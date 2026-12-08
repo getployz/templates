@@ -15,7 +15,7 @@ const db = mysql("mysql");
 export default template({
   id: "mysql",
   version: 1,
-  appVersion: "9.4",
+  appVersion: "9",
   name: "MySQL",
   description: "Relational database with persistent volume and exported connection variables.",
   category: "database",

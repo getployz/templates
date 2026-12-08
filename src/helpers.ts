@@ -251,7 +251,7 @@ export function redis(key = "redis", opts?: { volumeKey?: string }): DatabaseBun
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "redis:8.2",
+      image: "redis:8",
       template: { id: "redis", version: 1 },
       startCommand: `sh -c 'exec docker-entrypoint.sh redis-server --requirepass "$REDIS_PASSWORD" --save 60 1 --dir /data'`,
       healthcheck: { command: `redis-cli -h 127.0.0.1 -a "$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG` },
@@ -280,7 +280,7 @@ export function mongodb(key = "mongodb", opts?: { user?: string; volumeKey?: str
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "mongo:8.0",
+      image: "mongo:8",
       template: { id: "mongodb", version: 1 },
       startCommand: "docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false",
       healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
@@ -310,7 +310,7 @@ export function mysql(key = "mysql", opts?: { database?: string; volumeKey?: str
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "mysql:9.4",
+      image: "mysql:9",
       template: { id: "mysql", version: 1 },
       startCommand: "docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
       healthcheck: { command: `mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent` },

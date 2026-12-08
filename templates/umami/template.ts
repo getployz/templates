@@ -13,7 +13,7 @@ import { group, hex, postgres, service, template } from "../../src/helpers.ts";
 const db = postgres("postgres", { database: "umami" });
 
 const app = service("umami", {
-  image: "ghcr.io/umami-software/umami:postgresql-v2.17.0",
+  image: "ghcr.io/umami-software/umami:3",
   template: { id: "umami", version: 1 },
   healthcheck: { path: "/api/heartbeat", timeoutSeconds: 60 },
   public: { port: 3000 },
@@ -28,7 +28,7 @@ const app = service("umami", {
 export default template({
   id: "umami",
   version: 1,
-  appVersion: "2.17",
+  appVersion: "3",
   name: "Umami",
   description: "Privacy-focused web analytics backed by PostgreSQL. Initial sign-in uses admin / umami; change it immediately in Settings after first sign-in.",
   category: "analytics",

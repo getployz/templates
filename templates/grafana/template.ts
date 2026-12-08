@@ -13,7 +13,7 @@ import { group, input, inputRef, postgres, secret, service, template, volume } f
 const db = postgres("postgres", { database: "grafana" });
 
 const app = service("grafana", {
-  image: "grafana/grafana-oss:11.6.0",
+  image: "grafana/grafana-oss:13.0.2",
   template: { id: "grafana", version: 1 },
   healthcheck: { path: "/api/health", timeoutSeconds: 60 },
   public: { port: 3000 },
@@ -33,7 +33,7 @@ const app = service("grafana", {
 export default template({
   id: "grafana",
   version: 1,
-  appVersion: "11.6",
+  appVersion: "13.0",
   name: "Grafana",
   description: "Dashboards and observability backed by PostgreSQL.",
   category: "observability",

@@ -5,8 +5,8 @@ Grafana turns your metrics, logs and traces into dashboards and alerts. This tem
 ## What gets deployed
 
 - **grafana** (`grafana/grafana-oss:11.6.0`) exposed on port `3000` with `/api/health` healthcheck.
-- **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) wired over private networking.
-- **grafana-data** and **postgres-data** persistent volumes.
+- **grafana-postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) wired over private networking.
+- **grafana-data** and **grafana-postgres-data** persistent volumes.
 
 ## Optional inputs
 

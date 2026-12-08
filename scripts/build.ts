@@ -28,14 +28,6 @@ function sortKeys(value: unknown): unknown {
   return value;
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
 interface CatalogEntry {
   readonly id: string;
   readonly name: string;
@@ -151,65 +143,8 @@ if (!checkOnly) {
     "utf8",
   );
 
-  const cards = entries
-    .map(
-      (entry) => `      <article class="card">
-        <div class="head">
-          <img src="./icons/${escapeHtml(entry.id)}.svg" alt="${escapeHtml(entry.name)}" width="24" height="24" />
-          <h2>${escapeHtml(entry.name)}${entry.appVersion ? ` <span>${escapeHtml(entry.appVersion)}</span>` : ""}</h2>
-          <span class="cat">${escapeHtml(entry.category)}</span>
-        </div>
-        <p>${escapeHtml(entry.description)}</p>
-        <div class="links">
-          <code>ployz template install ${escapeHtml(entry.id)}</code>
-          <a href="./templates/${escapeHtml(entry.id)}.json">spec.json</a>
-        </div>
-      </article>`,
-    )
-    .join("\n");
-
-  const html = `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ployz Templates Catalog</title>
-    <style>
-      :root { color-scheme: light dark; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
-      body { max-width: 880px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-      header { margin-bottom: 24px; }
-      header p { opacity: 0.75; margin: 6px 0 0; }
-      .endpoints { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 28px; font-size: 13px; }
-      .endpoints a { text-decoration: none; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); padding: 4px 10px; border-radius: 6px; color: inherit; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
-      .card { border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-      .head { display: flex; align-items: center; gap: 10px; }
-      .head h2 { font-size: 16px; margin: 0; font-weight: 600; }
-      .head h2 span { font-family: ui-monospace, monospace; font-size: 12px; opacity: 0.65; font-weight: 400; }
-      .cat { margin-left: auto; font-size: 12px; opacity: 0.7; }
-      .card p { margin: 0; font-size: 13px; opacity: 0.8; }
-      .links { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
-      code { font-family: ui-monospace, monospace; background: color-mix(in srgb, currentColor 8%, transparent); padding: 3px 6px; border-radius: 5px; }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>Ployz Templates</h1>
-      <p>Static online template catalog published from <code>getployz/templates</code>.</p>
-    </header>
-    <div class="endpoints">
-      <a href="./specs.json">specs.json (Ployz CLI / Cloud)</a>
-      <a href="./catalog.json">catalog.json (SEO + README + metadata)</a>
-      <a href="https://github.com/getployz/templates">GitHub repository</a>
-    </div>
-    <section class="grid">
-${cards}
-    </section>
-  </body>
-</html>
-`;
-
-  await writeFile(join(distDir, "index.html"), html, "utf8");
+  // Prevent search engines from indexing the raw GitHub Pages JSON/SVG origin.
+  await writeFile(join(distDir, "robots.txt"), "User-agent: *\nDisallow: /\n", "utf8");
   console.log(`Built ${entries.length} templates into dist/.`);
 } else {
   console.log(`Validated ${entries.length} templates.`);

@@ -1,11 +1,12 @@
 # Umami
 
-Deploy Umami privacy-focused web analytics backed by PostgreSQL with a generated sealed `APP_SECRET` and public HTTPS routing.
+Umami is simple, privacy-friendly website analytics: an open-source alternative to Google Analytics that doesn't use cookies. This template runs it with PostgreSQL.
 
 ## What gets deployed
 
 - **umami** (`ghcr.io/umami-software/umami:postgresql-v2.17.0`) exposed on port `3000`.
-- **umami-postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) with persistent volume.
+- **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) wired over private networking.
+- **postgres-data** persistent volume.
 
 ## First sign-in
 

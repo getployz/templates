@@ -13,4 +13,56 @@ export interface TemplateMeta {
   readonly docs?: string;
   /** GitHub handle of the template maintainer, e.g. "getployz". */
   readonly author?: string;
+  /** Drives the page heading and title when `title` is unset, e.g. "n8n self hosted". */
+  readonly primaryKeyword?: string;
+  readonly secondaryKeywords?: readonly string[];
+  /** Overrides the page title, e.g. "Self-host n8n on your own server". */
+  readonly title?: string;
+  /** Meta description, at most 160 characters. */
+  readonly summary?: string;
+  /** Markdown: what it is and who it's for. */
+  readonly about?: string;
+  /** Paid tools it replaces, with their price as shown on their pricing page. */
+  readonly replaces?: readonly TemplateReplacement[];
+  readonly minServer?: TemplateServerSize;
+  /** Estimated server cost a month in USD, with what it assumes. */
+  readonly monthlyCost?: TemplateMonthlyCost;
+  /** Inline Markdown, one step each. */
+  readonly firstSteps?: readonly string[];
+  readonly faqs?: readonly TemplateFaq[];
+  readonly screenshots?: readonly TemplateScreenshot[];
+  /** SPDX id; defaults to the repository's license from GitHub. */
+  readonly license?: string;
+  /** YYYY-MM-DD the template was last deployed and checked. */
+  readonly verified?: string;
+  /** Other template ids, shown as "Pairs well with". */
+  readonly pairsWith?: readonly string[];
+}
+
+export interface TemplateReplacement {
+  readonly name: string;
+  readonly url?: string;
+  readonly price: string;
+}
+
+export interface TemplateServerSize {
+  readonly cpus?: number;
+  readonly memoryGb: number;
+  readonly diskGb?: number;
+}
+
+export interface TemplateMonthlyCost {
+  readonly usd: number;
+  readonly note?: string;
+}
+
+export interface TemplateFaq {
+  readonly q: string;
+  readonly a: string;
+}
+
+export interface TemplateScreenshot {
+  readonly src: string;
+  readonly alt: string;
+  readonly caption?: string;
 }

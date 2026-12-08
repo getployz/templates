@@ -1,5 +1,5 @@
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import type { TemplateSpec } from "../src/helpers.ts";
@@ -26,6 +26,56 @@ function sortKeys(value: unknown): unknown {
     return out;
   }
   return value;
+}
+
+function checkMeta(dirName: string, meta: TemplateMeta): void {
+  const where = `templates/${dirName}/template.ts: meta`;
+  if (meta.summary !== undefined && meta.summary.length > 160) {
+    throw new Error(`${where}.summary is ${meta.summary.length} characters; the limit is 160`);
+  }
+  if (meta.verified !== undefined) {
+    const date = new Date(`${meta.verified}T00:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.verified) || date.toISOString().slice(0, 10) !== meta.verified) {
+      throw new Error(`${where}.verified must be a YYYY-MM-DD date; got "${meta.verified}"`);
+    }
+  }
+  if (meta.minServer !== undefined && !(meta.minServer.memoryGb > 0)) {
+    throw new Error(`${where}.minServer.memoryGb must be positive`);
+  }
+  if (meta.monthlyCost !== undefined && !(meta.monthlyCost.usd >= 0)) {
+    throw new Error(`${where}.monthlyCost.usd must not be negative`);
+  }
+  if (meta.pairsWith?.includes(dirName)) {
+    throw new Error(`${where}.pairsWith must not list the template itself`);
+  }
+}
+
+async function publishScreenshots(dirName: string, folder: string, meta: TemplateMeta): Promise<TemplateMeta> {
+  if (!meta.screenshots) {
+    return meta;
+  }
+  const screenshots = await Promise.all(
+    meta.screenshots.map(async (shot) => {
+      if (/^https?:\/\//.test(shot.src)) {
+        return shot;
+      }
+      const name = basename(shot.src);
+      if (name !== shot.src) {
+        throw new Error(`templates/${dirName}: screenshot "${shot.src}" must be a URL or a file name in the template folder`);
+      }
+      try {
+        await readFile(join(folder, name));
+      } catch {
+        throw new Error(`templates/${dirName}: missing screenshot ${name}`);
+      }
+      if (!checkOnly) {
+        await mkdir(join(distDir, "screenshots", dirName), { recursive: true });
+        await copyFile(join(folder, name), join(distDir, "screenshots", dirName, name));
+      }
+      return { ...shot, src: `${baseUrl}/screenshots/${dirName}/${name}` };
+    }),
+  );
+  return { ...meta, screenshots };
 }
 
 interface CatalogEntry {
@@ -103,7 +153,8 @@ for (const dirName of dirs) {
   seenIds.add(spec.id);
 
   const normalizedSpec = sortKeys(spec) as TemplateSpec;
-  const meta: TemplateMeta = mod.meta ?? {};
+  checkMeta(dirName, mod.meta ?? {});
+  const meta = await publishScreenshots(dirName, folder, mod.meta ?? {});
   specs.push(normalizedSpec);
   entries.push({
     id: spec.id,
@@ -125,6 +176,14 @@ for (const dirName of dirs) {
       `${JSON.stringify(normalizedSpec, null, 2)}\n`,
       "utf8",
     );
+  }
+}
+
+for (const entry of entries) {
+  for (const id of entry.meta.pairsWith ?? []) {
+    if (!seenIds.has(id)) {
+      throw new Error(`templates/${entry.id}/template.ts: meta.pairsWith lists unknown template "${id}"`);
+    }
   }
 }
 

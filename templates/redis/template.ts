@@ -17,7 +17,7 @@ export default template({
   version: 1,
   appVersion: "8",
   name: "Redis",
-  description: "In-memory data store with password auth, RDB persistence, and exported connection variables.",
+  description: "An in-memory data store for caching, queues and sessions.",
   category: "database",
   icon: "redis",
   services: [db.service],

@@ -1,6 +1,6 @@
 # Grafana
 
-Grafana turns your metrics, logs and traces into dashboards and alerts. This template runs Grafana OSS with PostgreSQL and generates a strong admin password for you.
+Grafana turns your metrics, logs and traces into dashboards, and alerts you on your metrics and logs. This template runs Grafana OSS with PostgreSQL and generates a strong admin password for you.
 
 ## What gets deployed
 

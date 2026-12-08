@@ -90,7 +90,7 @@ export default template({
   version: 1,
   appVersion: "13.0",
   name: "Grafana",
-  description: "Dashboards and alerts for your metrics, logs and traces, backed by PostgreSQL.",
+  description: "Dashboards and alerts for your metrics and logs, backed by PostgreSQL.",
   category: "observability",
   icon: "grafana",
   inputs: [

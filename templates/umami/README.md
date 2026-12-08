@@ -5,8 +5,8 @@ Umami is simple, privacy-friendly website analytics: an open-source alternative 
 ## What gets deployed
 
 - **umami** (`ghcr.io/umami-software/umami:postgresql-v2.17.0`) exposed on port `3000`.
-- **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) wired over private networking.
-- **postgres-data** persistent volume.
+- **umami-postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) wired over private networking.
+- **umami-postgres-data** persistent volume.
 
 ## First sign-in
 

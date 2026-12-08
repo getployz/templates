@@ -6,6 +6,67 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/TryGhost/Ghost",
   docs: "https://ghost.org/docs/",
   author: "getployz",
+  primaryKeyword: "ghost hosting",
+  secondaryKeywords: [
+    "host ghost",
+    "self host ghost",
+    "self hosted ghost",
+    "ghost docker",
+    "ghost vps",
+  ],
+  title: "Host Ghost on your own server",
+  summary: "Run Ghost with MySQL on a server you rent, with your images and themes kept on a volume. Ployz is free on your own servers.",
+  about: "Ghost is a publishing platform for blogs, newsletters and paid memberships. Writers get a clean editor, readers can subscribe, and you can charge for posts through Stripe.\n\nSelf-hosting suits you if you want your own Ghost without a plan's limits on members or staff users. This template runs Ghost with MySQL, keeps your images and themes on a volume, and sets Ghost's site address for you.",
+  replaces: [
+    {
+      name: "Ghost(Pro) Starter",
+      url: "https://ghost.org/pricing/",
+      price: "$18 a month, billed yearly, for 1,000 members",
+    },
+    {
+      name: "Ghost(Pro) Publisher",
+      url: "https://ghost.org/pricing/",
+      price: "$29 a month, billed yearly",
+    },
+  ],
+  minServer: {
+    memoryGb: 2,
+    diskGb: 30,
+  },
+  monthlyCost: {
+    usd: 7,
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026.",
+  },
+  firstSteps: [
+    "Run `ployz get ghost.domains` for its https address.",
+    "Open `/ghost` at that address and create the owner account.",
+    "Pick a theme and set your site title under **Settings**.",
+    "To send newsletters, connect Mailgun in Ghost's email settings.",
+  ],
+  faqs: [
+    {
+      q: "Is self-hosted Ghost free?",
+      a: "Ghost is open source under the MIT license, so the software costs nothing. You pay for the server, and for Mailgun if you send newsletters.",
+    },
+    {
+      q: "Can this Ghost send newsletters?",
+      a: "Once you connect Mailgun. Ghost sends newsletters only through Mailgun, which you set up in Ghost's email settings. Member sign-in emails need mail settings too: see [Ghost's mail config](https://ghost.org/docs/config/#mail).",
+    },
+    {
+      q: "Where do I sign in to Ghost Admin?",
+      a: "At `/ghost` on your Ghost address. The first visit asks you to create the owner account.",
+    },
+    {
+      q: "Can I charge for subscriptions?",
+      a: "Yes. Connect Stripe in Ghost's membership settings. Ghost takes no cut of what members pay; Stripe charges its usual fees.",
+    },
+  ],
+  license: "MIT",
+  pairsWith: [
+    "umami",
+    "n8n",
+    "mysql",
+  ],
 };
 
 import { group, mysql, service, template, volume } from "../../src/helpers.ts";

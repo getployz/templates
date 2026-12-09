@@ -43,7 +43,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Grafana?",
-      a: "Members of your Ployz organization. Each one gets their own Grafana user, with the Admin role in Grafana's main organization, the first time they open it. To let someone in, invite them to your Ployz organization.",
+      a: "On its public address, members of your Ployz organization. Each one gets their own Grafana user, with the Admin role in Grafana's main organization, the first time they open it. To let someone in, invite them to your Ployz organization. Grafana trusts the `X-WEBAUTH-USER` header it gets, so any other service in your project that calls Grafana's private address can act as any user. Run only services you trust next to it.",
     },
     {
       q: "Can I still use Grafana's API?",

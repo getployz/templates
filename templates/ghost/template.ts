@@ -58,7 +58,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can reach Ghost Admin?",
-      a: "Only members of your Ployz organization: `/ghost` and Ghost's Admin API ask for the Ployz login. Your site, posts, member sign-up and search stay open to everyone. An outside tool that calls the Admin API with an integration key needs `/ghost/api/admin/` opened in the domain's login options.",
+      a: "Only members of your Ployz organization: `/ghost` and Ghost's Admin API ask for the Ployz login. Your site, posts, member sign-up and search stay open to everyone. An outside tool that calls the Admin API with an integration key needs `/ghost/api/admin/*` removed from the domain's **Login paths**; keep `/ghost/` there.",
     },
     {
       q: "Can I charge for subscriptions?",

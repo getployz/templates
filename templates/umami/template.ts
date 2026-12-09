@@ -66,7 +66,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Umami dashboard?",
-      a: "Only members of your Ployz organization reach it: the address asks for your Ployz login before Umami's own. The tracking script and the endpoints it sends to (`/script.js`, `/api/send`, `/api/batch`), plus Umami's pixels (`/p/`) and links (`/q/`), stay open so your sites keep counting visitors. Share links that show a dashboard to people outside your organization need the Ployz login too.",
+      a: "Only members of your Ployz organization reach it: the address asks for your Ployz login before Umami's own. The tracking script and the endpoints it sends to (`/script.js`, `/api/send`, `/api/batch`), plus Umami's pixels (`/p/`) and links (`/q/`), stay open so your sites keep counting visitors. Share links that show a dashboard to people outside your organization, and session replay, need the Ployz login too.",
     },
   ],
   license: "MIT",

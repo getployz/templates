@@ -10,6 +10,7 @@ Adding a template is a single PR with one new folder under `templates/<id>/`.
    - `id` must match the folder name (`<id>`), and `version` starts at 1. A Service whose key is the template's id carries `template: { id, version }` with the same values.
    - Pin explicit image versions (avoid `:latest`).
    - Use `${{ PLOYZ_PUBLIC_DOMAIN }}` for public URLs and `hex()` / `secret()` for generated secrets.
+   - Every Service needs a `healthcheck` that answers only once the app can serve requests (its database connected, migrations done), not once a port opens. Use the app's own health endpoint (`path`) or check command (`command`) when it has one.
 2. **`templates/<id>/icon.svg`**
    - Clean `24x24` SVG mark.
 3. **`templates/<id>/README.md`**

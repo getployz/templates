@@ -51,6 +51,21 @@ function checkMeta(dirName: string, meta: TemplateMeta): void {
   }
 }
 
+/** `template()` types cover these; this catches a default export built without it. */
+function checkHealthchecks(dirName: string, spec: TemplateSpec): void {
+  for (const service of spec.services) {
+    const where = `templates/${dirName}/template.ts: service "${service.key}"`;
+    const check = service.healthcheck as { path?: unknown; command?: unknown } | null | undefined;
+    const set = (probe: unknown) => typeof probe === "string" && probe.trim() !== "";
+    if (!set(check?.path) && !set(check?.command)) {
+      throw new Error(`${where} has no healthcheck; set a path or a command`);
+    }
+    if (check?.path !== undefined && check.command !== undefined) {
+      throw new Error(`${where}: a healthcheck sets a path or a command, not both`);
+    }
+  }
+}
+
 async function publishScreenshots(dirName: string, folder: string, meta: TemplateMeta): Promise<TemplateMeta> {
   if (!meta.screenshots) {
     return meta;
@@ -209,6 +224,7 @@ for (const dirName of dirs) {
   if (primary !== undefined && (primary.template?.id !== spec.id || primary.template.version !== spec.version)) {
     throw new Error(`templates/${dirName}/template.ts: service "${primary.key}" must carry template: { id: "${spec.id}", version: ${spec.version} }`);
   }
+  checkHealthchecks(dirName, spec);
   await freeze({ ...spec, id: spec.id, version: spec.version });
 
   const normalizedSpec = sortKeys(spec) as TemplateSpec;

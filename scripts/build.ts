@@ -116,7 +116,6 @@ if (dirs.length === 0) {
   throw new Error("No template folders found under templates/.");
 }
 
-const specs: TemplateSpec[] = [];
 const entries: CatalogEntry[] = [];
 const indexEntries: TemplateIndexEntry[] = [];
 const seenIds = new Set<string>();
@@ -206,8 +205,8 @@ for (const dirName of dirs) {
     meta?: TemplateMeta;
   };
   const spec = mod.default;
-  if (!spec || spec.schema !== 1 || !spec.id) {
-    throw new Error(`templates/${dirName}/template.ts: default export must be a schema 1 TemplateSpec with an id`);
+  if (!spec || !spec.id) {
+    throw new Error(`templates/${dirName}/template.ts: default export must be a TemplateSpec with an id`);
   }
   if (spec.id !== dirName) {
     throw new Error(`templates/${dirName}/template.ts: spec.id "${spec.id}" must match folder name "${dirName}"`);
@@ -230,11 +229,10 @@ for (const dirName of dirs) {
   const normalizedSpec = sortKeys(spec) as TemplateSpec;
   checkMeta(dirName, mod.meta ?? {});
   const meta = await publishScreenshots(dirName, folder, mod.meta ?? {});
-  specs.push(normalizedSpec);
   indexEntries.push({
     id: spec.id,
     version: spec.version,
-    schema: spec.schema,
+    ...(spec.requires?.length ? { requires: spec.requires } : {}),
     name: spec.name,
     description: spec.description,
     category: spec.category,
@@ -248,7 +246,7 @@ for (const dirName of dirs) {
     category: spec.category,
     ...(spec.appVersion ? { appVersion: spec.appVersion } : {}),
     iconUrl: `${baseUrl}/icons/${spec.id}.svg`,
-    specUrl: `${baseUrl}/templates/${spec.id}.json`,
+    specUrl: `${baseUrl}/templates/${spec.id}/${spec.version}.json`,
     meta,
     readme,
     spec: normalizedSpec,
@@ -256,11 +254,6 @@ for (const dirName of dirs) {
 
   if (!checkOnly) {
     await copyFile(iconFile, join(distDir, "icons", `${spec.id}.svg`));
-    await writeFile(
-      join(distDir, "templates", `${spec.id}.json`),
-      `${JSON.stringify(normalizedSpec, null, 2)}\n`,
-      "utf8",
-    );
   }
 }
 
@@ -273,7 +266,7 @@ for (const id of versionIds) {
   }
 }
 
-for (const spec of specs) {
+for (const { spec } of entries) {
   for (const service of spec.services) {
     const stamp = service.template;
     if (stamp !== undefined && !(await publishedVersions(stamp.id)).includes(stamp.version)) {
@@ -291,13 +284,6 @@ for (const entry of entries) {
 }
 
 if (!checkOnly) {
-  // What released CLIs and Clouds read (ployz v0.4.1 and earlier). Keep it until no supported release reads it.
-  await writeFile(
-    join(distDir, "specs.json"),
-    `${JSON.stringify(specs, null, 2)}\n`,
-    "utf8",
-  );
-
   // The catalog Ployz reads: each template's latest version, and every version ever published, unchanged.
   const index: TemplateIndex = { templates: indexEntries };
   await writeFile(join(distDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`, "utf8");
@@ -308,10 +294,10 @@ if (!checkOnly) {
     }
   }
 
-  // Rich catalog JSON (specs + Railway-style SEO metadata, README markdown, and icon URLs).
+  // The ployz.dev directory's feed: each template's spec with its SEO metadata, README markdown, and icon URL.
   await writeFile(
     join(distDir, "catalog.json"),
-    `${JSON.stringify({ schema: 1, templates: entries }, null, 2)}\n`,
+    `${JSON.stringify({ templates: entries }, null, 2)}\n`,
     "utf8",
   );
 

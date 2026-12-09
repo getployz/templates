@@ -4,11 +4,10 @@ Official and community application templates for [Ployz](https://github.com/getp
 
 ## Endpoints
 
-- `https://getployz.github.io/templates/index.json` — the catalog Ployz reads: each template's latest version, its `schema`, name, category and icon path. Ployz hides a template whose `schema` it doesn't read.
+- `https://getployz.github.io/templates/index.json` — the catalog Ployz reads: each template's latest version, its `requires`, name, category and icon path. Ployz hides a template that requires a feature it doesn't have.
 - `https://getployz.github.io/templates/templates/<id>/<version>.json` — one version's `TemplateSpec`, never changed once published.
 - `https://getployz.github.io/templates/icons/<id>.svg` — template SVG icons.
 - `https://getployz.github.io/templates/catalog.json` — full catalog with SEO metadata, `README.md` content, and icon URLs, for the ployz.dev directory.
-- `https://getployz.github.io/templates/specs.json` and `templates/<id>.json` — the latest specs as one array and one file each, which ployz v0.4.1 and earlier read. They go once no supported ployz release reads them.
 
 ## Repository layout
 

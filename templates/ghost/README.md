@@ -14,7 +14,9 @@ In the Ployz dashboard, choose **Create**, pick Ghost from the templates, then *
 
 ## First sign-in
 
-Open your Ghost address from the service in the Ployz dashboard and add `/ghost` to it. Ghost asks you to create the owner account on that first visit.
+Open your Ghost address from the service in the Ployz dashboard and add `/ghost` to it. Choose **Continue with Ployz**, then create the Ghost owner account, which Ghost asks for on that first visit.
+
+Only Ghost Admin (`/ghost` and its Admin API) needs the Ployz login. Your site, member sign-up and search stay open to everyone.
 
 ## Install via CLI
 

@@ -35,6 +35,9 @@ Every template follows these rules. `pnpm check` enforces the ones marked **Chec
 11. **Reuse shared building blocks.** Use the helpers in `src/helpers.ts` (`postgres()`, `redis()`, `mysql()`, `mongodb()`) instead of writing your own database service. When a block is missing, such as memcached or an S3 store, add a helper or template once and reuse it; don't inline it. **Checked:** a Postgres, Redis, MySQL or MongoDB image must come from its helper.
     *Why:* scaling options and upgrades then land once and reach every template that uses the block.
 
+12. **Public admin UIs use the Ployz login.** Give a public service `public.login` and the template `requires: ["login"]`. Leave the app's public endpoints open with `open` (Umami's `/api/send`, n8n's `/webhook/*`), or gate only the admin with `only` when the site itself is public (Ghost's `/ghost/`). When the app has a trusted-header mode, such as Grafana's auth proxy, send the user with `userHeader` and turn the app's own login off.
+    *Why:* an admin UI on the open internet invites password guessing and unauthenticated exploits, and a header-SSO app then needs no first-run password at all.
+
 ## Templates that don't meet a rule yet
 
 `pending` in [scripts/standards.ts](scripts/standards.ts) lists each violation that existed before its rule was checked, with the thread that fixes it. `pnpm check` prints them and fails on any other violation. It also fails once a listed violation is gone, so remove the entry in the same PR as the fix. Don't add entries: fix the template.

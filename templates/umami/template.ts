@@ -42,8 +42,8 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026.",
   },
   firstSteps: [
-    "Run `ployz get umami.domains` for its https address.",
-    "Sign in as `admin` with the password `umami`, then set a new password.",
+    "Open your Umami address, shown on the service in the dashboard, and choose **Continue with Ployz**.",
+    "Sign in to Umami as `admin` with the password `umami`, then set a new password.",
     "Add your website under **Websites** in Settings.",
     "Copy its tracking code and paste it into your site's `<head>`.",
   ],
@@ -64,6 +64,10 @@ export const meta: TemplateMeta = {
       q: "What is the first login?",
       a: "Umami creates a user `admin` with the password `umami` on its first start. Sign in and change it right away.",
     },
+    {
+      q: "Who can open my Umami dashboard?",
+      a: "Only members of your Ployz organization reach it: the address asks for your Ployz login before Umami's own. The tracking script and the endpoints it sends to (`/script.js`, `/api/send`, `/api/batch`), plus Umami's pixels (`/p/`) and links (`/q/`), stay open so your sites keep counting visitors. Share links that show a dashboard to people outside your organization, and session replay, need the Ployz login too.",
+    },
   ],
   license: "MIT",
   pairsWith: [
@@ -79,9 +83,9 @@ const db = postgres("postgres", { database: "umami" });
 
 const app = service("umami", {
   image: "ghcr.io/umami-software/umami:3",
-  template: { id: "umami", version: 3 },
+  template: { id: "umami", version: 4 },
   healthcheck: { path: "/api/heartbeat", timeoutSeconds: 60 },
-  public: { port: 3000 },
+  public: { port: 3000, login: { open: ["/script.js", "/api/send", "/api/batch", "/p/*", "/q/*"] } },
   env: {
     PORT: "3000",
     DATABASE_TYPE: "postgresql",
@@ -92,7 +96,8 @@ const app = service("umami", {
 
 export default template({
   id: "umami",
-  version: 3,
+  version: 4,
+  requires: ["login"],
   appVersion: "3",
   name: "Umami",
   description: "Privacy-friendly website analytics without cookies, backed by PostgreSQL.",

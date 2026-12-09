@@ -1,6 +1,6 @@
 # Contributing a template
 
-Adding a template is a single PR with one new folder under `templates/<id>/`.
+Adding a template is a single PR with one new folder under `templates/<id>/`. Every template meets [STANDARDS.md](STANDARDS.md); read it first.
 
 ## Required files
 
@@ -8,9 +8,6 @@ Adding a template is a single PR with one new folder under `templates/<id>/`.
    - Default export: `template({ ... })` using helpers from `../../src/helpers.ts`.
    - Optional named export: `meta` (`TemplateMeta` from `../../src/meta.ts`) with `tags`, `website`, `repository`, `docs`, `author`, and the directory page fields (keywords, title, summary, FAQs, screenshots and the rest; see `src/meta.ts`). A screenshot `src` is a URL or a file name in the template folder, which the build publishes next to the icons.
    - `id` must match the folder name (`<id>`), and `version` starts at 1. A Service whose key is the template's id carries `template: { id, version }` with the same values.
-   - Pin explicit image versions (avoid `:latest`).
-   - Use `${{ PLOYZ_PUBLIC_DOMAIN }}` for public URLs and `hex()` / `secret()` for generated secrets.
-   - Every Service needs a `healthcheck` that answers only once the app can serve requests (its database connected, migrations done), not once a port opens. Use the app's own health endpoint (`path`) or check command (`command`) when it has one.
 2. **`templates/<id>/icon.svg`**
    - Clean `24x24` SVG mark.
 3. **`templates/<id>/README.md`**

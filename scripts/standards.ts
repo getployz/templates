@@ -77,7 +77,8 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
   const keys = spec.services.map((service) => service.key);
 
   for (const service of spec.services) {
-    for (const image of imageVariants(spec, service.source.image)) {
+    const images = service.source.kind === "image" ? imageVariants(spec, service.source.image) : [];
+    for (const image of images) {
       const imageTag = tag(image);
       if (!/@sha256:[0-9a-f]{64}$/.test(image) && (imageTag === null || !imageTrack.test(imageTag))) {
         found.push(`rule 5: image ${image} on ${service.key} isn't a major or minor track`);

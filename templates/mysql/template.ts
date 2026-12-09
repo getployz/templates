@@ -68,7 +68,7 @@ const db = mysql("mysql");
 
 export default template({
   id: "mysql",
-  version: 2,
+  version: 3,
   appVersion: "9",
   name: "MySQL",
   description: "A relational database for apps such as Ghost, WordPress and Laravel.",

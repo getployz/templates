@@ -116,13 +116,15 @@ export function group(name: string, members: string[], children: TemplateGroup[]
   return { name, members, children };
 }
 
-/** The catalog schema these helpers write: ployz hides a template whose schema it doesn't read. */
-export const SCHEMA = 1;
-
+/**
+ * A catalog template. Ployz ignores fields it doesn't know, so an optional field needs nothing more; a field whose
+ * meaning a reader must implement goes with its feature in `requires`, and a Ployz without that feature hides the
+ * template.
+ */
 export function template(
-  spec: Omit<TemplateSpec, "schema" | "id" | "version" | "services"> & { id: string; version: number; services: CheckedService[] },
+  spec: Omit<TemplateSpec, "id" | "version" | "services"> & { id: string; version: number; services: CheckedService[] },
 ): TemplateSpec {
-  return { schema: SCHEMA, ...spec };
+  return spec;
 }
 
 export interface DatabaseBundle {
@@ -149,7 +151,7 @@ export function postgres(key = "postgres", opts?: { database?: string; user?: st
   return {
     service: service(key, {
       image: "ghcr.io/railwayapp-templates/postgres-ssl:18",
-      template: { id: "postgres", version: 1 },
+      template: { id: "postgres", version: 2 },
       healthcheck: { command: "pg_isready -h 127.0.0.1 -p 5432" },
       env: exportedEnv({
         POSTGRES_USER: user,
@@ -182,7 +184,7 @@ export function redis(key = "redis", opts?: { volumeKey?: string }): DatabaseBun
   return {
     service: service(key, {
       image: "redis:8",
-      template: { id: "redis", version: 2 },
+      template: { id: "redis", version: 3 },
       startCommand: `sh -c 'exec docker-entrypoint.sh redis-server --requirepass "$REDIS_PASSWORD" --save 60 1 --dir /data'`,
       healthcheck: { command: `redis-cli -h 127.0.0.1 -a "$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG` },
       env: exportedEnv({
@@ -211,7 +213,7 @@ export function mongodb(key = "mongodb", opts?: { user?: string; volumeKey?: str
   return {
     service: service(key, {
       image: "mongo:8",
-      template: { id: "mongodb", version: 2 },
+      template: { id: "mongodb", version: 3 },
       startCommand: "docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false",
       healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
       env: exportedEnv({
@@ -241,7 +243,7 @@ export function mysql(key = "mysql", opts?: { database?: string; volumeKey?: str
   return {
     service: service(key, {
       image: "mysql:9",
-      template: { id: "mysql", version: 2 },
+      template: { id: "mysql", version: 3 },
       startCommand: "docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
       healthcheck: { command: `mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent` },
       env: exportedEnv({

@@ -17,6 +17,10 @@ Adding a template is a single PR with one new folder under `templates/<id>/`. Ev
 
 A published version never changes. `pnpm build` writes each new version to `versions/<id>/<version>.json`; commit that file with the template. To change a published template, bump its `version` (and its Service's `template.version`). `pnpm check` refuses a spec that differs from its version's file.
 
+## Adding a field
+
+Ployz reads past fields it doesn't know, so a template can use an optional field as soon as ployz defines it: a Ployz release from before the field installs the template without it. When installing without the field would be wrong, name the field's feature in the template's `requires`, such as `requires: ["auth-gate"]`; a Ployz without that feature hides the template. The feature names are ployz's `TemplateFeature`, so `pnpm check` refuses one ployz doesn't define.
+
 ## Types
 
 The template format belongs to ployz. `pnpm types` fetches ployz's generated `templates/template-spec.d.ts` at the commit named in `package.json`'s `ployz` field, and `pnpm check` type-checks every template against it. Set `PLOYZ_CHECKOUT=../ployz` to try a type change from a local ployz checkout.

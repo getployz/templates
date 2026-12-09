@@ -78,7 +78,7 @@ const db = mongodb("mongodb");
 
 export default template({
   id: "mongodb",
-  version: 2,
+  version: 3,
   appVersion: "8",
   name: "MongoDB",
   description: "A document database for apps that store flexible JSON-like data.",

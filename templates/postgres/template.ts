@@ -74,7 +74,7 @@ const db = postgres("postgres");
 
 export default template({
   id: "postgres",
-  version: 1,
+  version: 2,
   appVersion: "18",
   name: "PostgreSQL",
   description: "A relational database for most web apps, with SSL on by default.",

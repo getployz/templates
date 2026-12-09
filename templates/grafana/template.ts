@@ -32,19 +32,19 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026.",
   },
   firstSteps: [
-    "Run `ployz get grafana.domains` for its https address.",
-    "Read the admin password with `ployz exec grafana -- printenv GF_SECURITY_ADMIN_PASSWORD`.",
-    "Sign in as `admin`, or the username you set with `ADMIN_USER`.",
+    "Open your Grafana address, shown on the service in the dashboard.",
+    "Sign in as `admin` with the password `admin`.",
+    "Grafana asks you for a new password right away. Pick a strong one.",
     "Add a data source under **Connections**, then build or import a dashboard.",
   ],
   faqs: [
     {
-      q: "What is the Grafana admin password?",
-      a: "The template generates a strong one when you install it. Read it with `ployz exec grafana -- printenv GF_SECURITY_ADMIN_PASSWORD`.",
+      q: "What is the Grafana admin login?",
+      a: "`admin` with the password `admin`, Grafana's own default. Grafana asks you to set a new password the first time you sign in.",
     },
     {
-      q: "Can I pick the admin username?",
-      a: "Yes. Install with `ployz template install grafana --set ADMIN_USER=yourname`. It defaults to `admin`.",
+      q: "Can I change the admin username?",
+      a: "Yes. Sign in, open your profile in Grafana, and change the username there.",
     },
     {
       q: "Can Grafana read a database in the same project?",
@@ -63,20 +63,18 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, input, inputRef, postgres, secret, service, template, volume } from "../../src/helpers.ts";
+import { group, postgres, service, template, volume } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "grafana" });
 
 const app = service("grafana", {
-  image: "grafana/grafana-oss:13.0.2",
-  template: { id: "grafana", version: 2 },
+  image: "grafana/grafana:13.0",
+  template: { id: "grafana", version: 3 },
   healthcheck: { path: "/api/health", timeoutSeconds: 60 },
   public: { port: 3000 },
   env: {
     PORT: "3000",
     GF_SERVER_ROOT_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
-    GF_SECURITY_ADMIN_USER: inputRef("ADMIN_USER"),
-    GF_SECURITY_ADMIN_PASSWORD: secret(32, "a-zA-Z0-9"),
     GF_DATABASE_TYPE: "postgres",
     GF_DATABASE_HOST: `${db.env.PGHOST!}:${db.env.PGPORT!}`,
     GF_DATABASE_NAME: db.env.PGDATABASE!,
@@ -87,19 +85,12 @@ const app = service("grafana", {
 
 export default template({
   id: "grafana",
-  version: 2,
+  version: 3,
   appVersion: "13.0",
   name: "Grafana",
   description: "Dashboards and alerts for your metrics and logs, backed by PostgreSQL.",
   category: "observability",
   icon: "grafana",
-  inputs: [
-    input.string("ADMIN_USER", {
-      label: "Admin username",
-      required: false,
-      default: "admin",
-    }),
-  ],
   services: [app, db.service],
   volumes: [
     volume("grafana-data", [{ service: "grafana", path: "/var/lib/grafana" }]),

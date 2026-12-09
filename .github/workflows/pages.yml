@@ -28,6 +28,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+      - id: pin
+        run: echo "ployz=$(node -p 'require("./package.json").ployz')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: getployz/ployz
+          ref: ${{ steps.pin.outputs.ployz }}
+          path: .ployz/${{ steps.pin.outputs.ployz }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: .ployz/${{ steps.pin.outputs.ployz }}/core -> target
+      - run: pnpm install-check
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:

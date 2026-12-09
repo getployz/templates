@@ -31,7 +31,10 @@ The template format belongs to ployz. `pnpm types` fetches ployz's generated `te
 pnpm install
 pnpm check
 pnpm build
+pnpm install-check
 ```
+
+`pnpm install-check` needs Rust. It installs every template in `dist/` with ployz's own validator and planner at the pinned commit, as CI does, and prints ployz's refusal for any template ployz wouldn't install. Set `PLOYZ_CHECKOUT=../ployz` to check against a local ployz checkout.
 
 You can also dry-run your compiled template directly against Ployz:
 

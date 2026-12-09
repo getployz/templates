@@ -11,11 +11,12 @@
     "types": "node scripts/types.ts",
     "build": "node scripts/types.ts && node scripts/build.ts",
     "check": "node scripts/types.ts && tsc --noEmit && node scripts/build.ts --check && node scripts/standards.ts",
-    "typecheck": "node scripts/types.ts && tsc --noEmit"
+    "typecheck": "node scripts/types.ts && tsc --noEmit",
+    "install-check": "node scripts/install-check.ts"
   },
   "devDependencies": {
     "@types/node": "26.0.1",
     "typescript": "5.8.3"
   },
-  "ployz": "b557cf4051b96b159fdbf3d06c01ea31866d43ec"
+  "ployz": "ea02aaf31b14c0c0841d7a90101f88696862f4b7"
 }

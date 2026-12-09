@@ -8,12 +8,14 @@
     "node": ">=22.22.0"
   },
   "scripts": {
-    "build": "node scripts/build.ts",
-    "check": "tsc --noEmit && node scripts/build.ts --check",
-    "typecheck": "tsc --noEmit"
+    "types": "node scripts/types.ts",
+    "build": "node scripts/types.ts && node scripts/build.ts",
+    "check": "node scripts/types.ts && tsc --noEmit && node scripts/build.ts --check",
+    "typecheck": "node scripts/types.ts && tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "26.0.1",
     "typescript": "5.8.3"
-  }
+  },
+  "ployz": "main"
 }

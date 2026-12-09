@@ -79,7 +79,7 @@ const db = postgres("postgres", { database: "n8n" });
 
 const app = service("n8n", {
   image: "docker.io/n8nio/n8n:2",
-  template: { id: "n8n", version: 1 },
+  template: { id: "n8n", version: 2 },
   healthcheck: { path: "/healthz", timeoutSeconds: 60 },
   public: { port: 5678 },
   env: {
@@ -101,7 +101,7 @@ const app = service("n8n", {
 
 export default template({
   id: "n8n",
-  version: 1,
+  version: 2,
   appVersion: "2",
   name: "n8n",
   description: "Automate workflows across your apps, APIs and AI models, backed by PostgreSQL.",

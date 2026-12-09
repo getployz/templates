@@ -69,7 +69,7 @@ const db = postgres("postgres", { database: "grafana" });
 
 const app = service("grafana", {
   image: "grafana/grafana-oss:13.0.2",
-  template: { id: "grafana", version: 1 },
+  template: { id: "grafana", version: 2 },
   healthcheck: { path: "/api/health", timeoutSeconds: 60 },
   public: { port: 3000 },
   env: {
@@ -87,7 +87,7 @@ const app = service("grafana", {
 
 export default template({
   id: "grafana",
-  version: 1,
+  version: 2,
   appVersion: "13.0",
   name: "Grafana",
   description: "Dashboards and alerts for your metrics and logs, backed by PostgreSQL.",

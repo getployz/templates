@@ -25,7 +25,7 @@ export interface ServiceOptions {
   template?: ServiceTemplate;
   startCommand?: string;
   preDeployCommand?: string;
-  healthcheck?: TemplateHealthcheck;
+  healthcheck: TemplateHealthcheck;
   replicas?: Replicas;
   stopGracePeriod?: number;
   stopSignal?: ServiceStopSignal;
@@ -33,6 +33,9 @@ export interface ServiceOptions {
   public?: TemplatePublic;
   env?: Record<string, EnvInput>;
 }
+
+/** A Service with a health check; `template()` takes only these. */
+export type CheckedService = TemplateService & { healthcheck: TemplateHealthcheck };
 
 export function secret(length: number, charset = "a-zA-Z0-9"): string {
   return `\${{ secret(${length}, "${charset}") }}`;
@@ -75,7 +78,7 @@ export const input = {
   },
 };
 
-export function service(key: string, opts: ServiceOptions): TemplateService {
+export function service(key: string, opts: ServiceOptions): CheckedService {
   const env: Record<string, TemplateEnvEntry> = {};
   for (const [envKey, entry] of Object.entries(opts.env ?? {})) {
     env[envKey] = typeof entry === "string" ? { value: entry } : entry;
@@ -86,7 +89,7 @@ export function service(key: string, opts: ServiceOptions): TemplateService {
     ...(opts.template !== undefined ? { template: opts.template } : {}),
     ...(opts.startCommand !== undefined ? { startCommand: opts.startCommand } : {}),
     ...(opts.preDeployCommand !== undefined ? { preDeployCommand: opts.preDeployCommand } : {}),
-    ...(opts.healthcheck !== undefined ? { healthcheck: opts.healthcheck } : {}),
+    healthcheck: opts.healthcheck,
     ...(opts.replicas !== undefined ? { replicas: opts.replicas } : {}),
     ...(opts.stopGracePeriod !== undefined ? { stopGracePeriod: opts.stopGracePeriod } : {}),
     ...(opts.stopSignal !== undefined ? { stopSignal: opts.stopSignal } : {}),
@@ -116,12 +119,14 @@ export function group(name: string, members: string[], children: TemplateGroup[]
 /** The catalog schema these helpers write: ployz hides a template whose schema it doesn't read. */
 export const SCHEMA = 1;
 
-export function template(spec: Omit<TemplateSpec, "schema" | "id" | "version"> & { id: string; version: number }): TemplateSpec {
+export function template(
+  spec: Omit<TemplateSpec, "schema" | "id" | "version" | "services"> & { id: string; version: number; services: CheckedService[] },
+): TemplateSpec {
   return { schema: SCHEMA, ...spec };
 }
 
 export interface DatabaseBundle {
-  service: TemplateService;
+  service: CheckedService;
   volume: TemplateVolume;
   env: Record<string, string>;
 }

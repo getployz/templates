@@ -79,20 +79,20 @@ const db = postgres("postgres", { database: "umami" });
 
 const app = service("umami", {
   image: "ghcr.io/umami-software/umami:3",
-  template: { id: "umami", version: 3 },
+  template: { id: "umami", version: 4 },
   healthcheck: { path: "/api/heartbeat", timeoutSeconds: 60 },
   public: { port: 3000 },
   env: {
     PORT: "3000",
     DATABASE_TYPE: "postgresql",
-    DATABASE_URL: db.env.DATABASE_URL!,
+    DATABASE_URL: "${{ shared-postgres.DATABASE_URL }}",
     APP_SECRET: hex(32),
   },
 });
 
 export default template({
   id: "umami",
-  version: 3,
+  version: 4,
   appVersion: "3",
   name: "Umami",
   description: "Privacy-friendly website analytics without cookies, backed by PostgreSQL.",

@@ -266,3 +266,118 @@ export function mysql(key = "mysql", opts?: { database?: string; volumeKey?: str
     },
   };
 }
+
+export interface ServiceBundle {
+  service: CheckedService;
+  volumes: TemplateVolume[];
+  configs: TemplateConfig[];
+  env: Record<string, string>;
+}
+
+export function memcached(key = "memcached", opts?: { itemSizeMb?: number }): ServiceBundle {
+  return {
+    service: service(key, {
+      image: "memcached:1.6-alpine",
+      startCommand: `memcached -I ${opts?.itemSizeMb ?? 1}M`,
+      healthcheck: { command: "echo stats | nc 127.0.0.1 11211" },
+      env: exportedEnv({ MEMCACHED_HOST: PRIVATE_HOST, MEMCACHED_PORT: "11211" }),
+    }),
+    volumes: [],
+    configs: [],
+    env: {
+      MEMCACHED_HOST: ref(key, "MEMCACHED_HOST"),
+      MEMCACHED_PORT: ref(key, "MEMCACHED_PORT"),
+    },
+  };
+}
+
+export function clickhouse(key = "clickhouse", opts?: { sizeGb?: number; configFile?: string; volumeKey?: string; env?: Record<string, string> }): ServiceBundle {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7",
+      healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8123/ping", timeoutSeconds: 120 },
+      env: {
+        ...opts?.env,
+        ...exportedEnv({
+        CLICKHOUSE_USER: "default",
+        CLICKHOUSE_PASSWORD: DATABASE_PASSWORD,
+        CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1",
+        CLICKHOUSE_HOST: PRIVATE_HOST,
+        CLICKHOUSE_PORT: "9000",
+        CLICKHOUSE_HTTP_PORT: "8123",
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/clickhouse" }], opts?.sizeGb !== undefined ? { sizeGb: opts.sizeGb } : undefined)],
+    configs: opts?.configFile !== undefined
+      ? [config(`${key}-config`, [{ name: "server.xml", content: opts.configFile }], [{ service: key, path: "/etc/clickhouse-server/config.d" }])]
+      : [],
+    env: {
+      CLICKHOUSE_HOST: ref(key, "CLICKHOUSE_HOST"),
+      CLICKHOUSE_PORT: ref(key, "CLICKHOUSE_PORT"),
+      CLICKHOUSE_HTTP_PORT: ref(key, "CLICKHOUSE_HTTP_PORT"),
+      CLICKHOUSE_USER: ref(key, "CLICKHOUSE_USER"),
+      CLICKHOUSE_PASSWORD: ref(key, "CLICKHOUSE_PASSWORD"),
+    },
+  };
+}
+
+/** A single-node KRaft Kafka with no auth, reachable only on the private network. */
+export function kafka(key = "kafka", opts?: { sizeGb?: number; volumeKey?: string; env?: Record<string, string> }): ServiceBundle {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "confluentinc/cp-kafka:7.6.14@sha256:b20da2c030172c556f1a5569ef70110e1b2937dcc03356a90da93ffa4467791f",
+      healthcheck: { command: "nc -z 127.0.0.1 9092", timeoutSeconds: 120 },
+      env: {
+        CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk",
+        KAFKA_NODE_ID: "1001",
+        KAFKA_PROCESS_ROLES: "broker,controller",
+        KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER",
+        KAFKA_CONTROLLER_QUORUM_VOTERS: "1001@127.0.0.1:29093",
+        KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:29092,INTERNAL://0.0.0.0:9093,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093",
+        KAFKA_ADVERTISED_LISTENERS: `PLAINTEXT://127.0.0.1:29092,INTERNAL://${PRIVATE_HOST}:9093,EXTERNAL://${PRIVATE_HOST}:9092`,
+        KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT",
+        KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT",
+        KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: "1",
+        KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1",
+        KAFKA_LOG_DIRS: "/var/lib/kafka/data/logs",
+        KAFKA_LOG4J_ROOT_LOGLEVEL: "WARN",
+        KAFKA_TOOLS_LOG4J_LOGLEVEL: "WARN",
+        CONFLUENT_SUPPORT_METRICS_ENABLE: "false",
+        ...opts?.env,
+        ...exportedEnv({ KAFKA_BROKERS: `${PRIVATE_HOST}:9092` }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/kafka/data" }], opts?.sizeGb !== undefined ? { sizeGb: opts.sizeGb } : undefined)],
+    configs: [],
+    env: { KAFKA_BROKERS: ref(key, "KAFKA_BROKERS") },
+  };
+}
+
+/** SeaweedFS in single-process mode as an S3-compatible store. Buckets are created by the app. */
+export function seaweedfs(key = "s3", opts?: { sizeGb?: number; volumeKey?: string }): ServiceBundle {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "chrislusf/seaweedfs:4.51_large_disk@sha256:f44a1d38dd2da974a16ccb26f9f9447152fd1c101ca03032e88819c6318d7bf6",
+      startCommand: "weed mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8333/healthz", timeoutSeconds: 120 },
+      env: exportedEnv({
+        AWS_ACCESS_KEY_ID: secret(20, "A-Z0-9"),
+        AWS_SECRET_ACCESS_KEY: secret(40, "a-zA-Z0-9"),
+        S3_ENDPOINT: `http://${PRIVATE_HOST}:8333`,
+        S3_REGION: "us-east-1",
+      }),
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/data" }], opts?.sizeGb !== undefined ? { sizeGb: opts.sizeGb } : undefined)],
+    configs: [],
+    env: {
+      S3_ENDPOINT: ref(key, "S3_ENDPOINT"),
+      S3_REGION: ref(key, "S3_REGION"),
+      S3_ACCESS_KEY_ID: ref(key, "AWS_ACCESS_KEY_ID"),
+      S3_SECRET_ACCESS_KEY: ref(key, "AWS_SECRET_ACCESS_KEY"),
+    },
+  };
+}

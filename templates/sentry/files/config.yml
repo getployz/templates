@@ -1,0 +1,2 @@
+mail.backend: 'dummy'
+transaction-events.force-disable-internal-project: true

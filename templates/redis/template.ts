@@ -73,7 +73,7 @@ const db = redis("redis");
 
 export default template({
   id: "redis",
-  version: 1,
+  version: 2,
   appVersion: "8",
   name: "Redis",
   description: "An in-memory data store for caching, queues and sessions.",

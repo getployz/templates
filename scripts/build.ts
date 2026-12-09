@@ -2,12 +2,13 @@ import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promi
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import type { TemplateSpec } from "../src/helpers.ts";
+import type { TemplateIndex, TemplateIndexEntry, TemplateSpec } from "../src/ployz.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const templatesDir = join(root, "templates");
 const distDir = join(root, "dist");
+const versionsDir = join(root, "versions");
 const checkOnly = process.argv.includes("--check");
 const baseUrl = (process.env.PAGES_BASE_URL ?? "https://getployz.github.io/templates").replace(/\/+$/, "");
 
@@ -102,7 +103,56 @@ if (dirs.length === 0) {
 
 const specs: TemplateSpec[] = [];
 const entries: CatalogEntry[] = [];
+const indexEntries: TemplateIndexEntry[] = [];
 const seenIds = new Set<string>();
+
+function specText(spec: TemplateSpec): string {
+  return `${JSON.stringify(sortKeys(spec), null, 2)}\n`;
+}
+
+async function readText(path: string): Promise<string | null> {
+  try {
+    return await readFile(path, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+async function publishedVersions(id: string): Promise<number[]> {
+  try {
+    const files = await readdir(join(versionsDir, id));
+    return files.filter((file) => /^[1-9][0-9]*\.json$/.test(file)).map((file) => Number.parseInt(file, 10));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * A published version never changes: `versions/<id>/<version>.json` holds it, and the build refuses a template whose
+ * spec differs from its version's file. `pnpm build` writes the file for a new version; commit it.
+ */
+async function freeze(spec: TemplateSpec & { id: string; version: number }): Promise<void> {
+  const where = `templates/${spec.id}/template.ts`;
+  const published = await publishedVersions(spec.id);
+  const newest = Math.max(0, ...published);
+  if (spec.version < newest) {
+    throw new Error(`${where}: version ${spec.version} is older than the published version ${newest}`);
+  }
+  const file = join(versionsDir, spec.id, `${spec.version}.json`);
+  const text = specText(spec);
+  const frozen = await readText(file);
+  if (frozen === text) {
+    return;
+  }
+  if (frozen !== null) {
+    throw new Error(`${where}: version ${spec.version} is published and this spec differs from it. Bump version to ${newest + 1}.`);
+  }
+  if (checkOnly) {
+    throw new Error(`${where}: version ${spec.version} isn't in versions/. Run pnpm build and commit versions/${spec.id}/${spec.version}.json.`);
+  }
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, text, "utf8");
+}
 
 if (!checkOnly) {
   await rm(distDir, { recursive: true, force: true });
@@ -152,10 +202,29 @@ for (const dirName of dirs) {
   }
   seenIds.add(spec.id);
 
+  if (spec.version === undefined) {
+    throw new Error(`templates/${dirName}/template.ts: spec.version is required`);
+  }
+  const primary = spec.services.find((service) => service.key === spec.id);
+  if (primary !== undefined && (primary.template?.id !== spec.id || primary.template.version !== spec.version)) {
+    throw new Error(`templates/${dirName}/template.ts: service "${primary.key}" must carry template: { id: "${spec.id}", version: ${spec.version} }`);
+  }
+  await freeze({ ...spec, id: spec.id, version: spec.version });
+
   const normalizedSpec = sortKeys(spec) as TemplateSpec;
   checkMeta(dirName, mod.meta ?? {});
   const meta = await publishScreenshots(dirName, folder, mod.meta ?? {});
   specs.push(normalizedSpec);
+  indexEntries.push({
+    id: spec.id,
+    version: spec.version,
+    schema: spec.schema,
+    name: spec.name,
+    description: spec.description,
+    category: spec.category,
+    ...(spec.appVersion ? { appVersion: spec.appVersion } : {}),
+    icon: `icons/${spec.id}.svg`,
+  });
   entries.push({
     id: spec.id,
     name: spec.name,
@@ -179,6 +248,24 @@ for (const dirName of dirs) {
   }
 }
 
+const versionIds = (await readdir(versionsDir, { withFileTypes: true }).catch(() => []))
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+for (const id of versionIds) {
+  if (!seenIds.has(id)) {
+    throw new Error(`versions/${id}: no template folder publishes it; a published template is never removed`);
+  }
+}
+
+for (const spec of specs) {
+  for (const service of spec.services) {
+    const stamp = service.template;
+    if (stamp !== undefined && !(await publishedVersions(stamp.id)).includes(stamp.version)) {
+      throw new Error(`templates/${spec.id}/template.ts: service "${service.key}" names ${stamp.id} version ${stamp.version}, which isn't published`);
+    }
+  }
+}
+
 for (const entry of entries) {
   for (const id of entry.meta.pairsWith ?? []) {
     if (!seenIds.has(id)) {
@@ -188,12 +275,22 @@ for (const entry of entries) {
 }
 
 if (!checkOnly) {
-  // Pure TemplateSpec[] for ployz-store / CLI deserialization (strict deny_unknown_fields).
+  // What released CLIs and Clouds read (ployz v0.4.1 and earlier). Keep it until no supported release reads it.
   await writeFile(
     join(distDir, "specs.json"),
     `${JSON.stringify(specs, null, 2)}\n`,
     "utf8",
   );
+
+  // The catalog Ployz reads: each template's latest version, and every version ever published, unchanged.
+  const index: TemplateIndex = { templates: indexEntries };
+  await writeFile(join(distDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`, "utf8");
+  for (const id of versionIds) {
+    for (const version of await publishedVersions(id)) {
+      await mkdir(join(distDir, "templates", id), { recursive: true });
+      await copyFile(join(versionsDir, id, `${version}.json`), join(distDir, "templates", id, `${version}.json`));
+    }
+  }
 
   // Rich catalog JSON (specs + Railway-style SEO metadata, README markdown, and icon URLs).
   await writeFile(

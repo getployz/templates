@@ -1,113 +1,35 @@
-export type TemplateInputKind = "string" | "number" | "boolean" | "select" | "secret";
+import type {
+  Replicas,
+  ServiceRestartPolicy,
+  ServiceStopSignal,
+  ServiceTemplate,
+  TemplateConfig,
+  TemplateConfigFile,
+  TemplateEnvEntry,
+  TemplateGroup,
+  TemplateHealthcheck,
+  TemplateInput,
+  TemplateMount,
+  TemplatePublic,
+  TemplateService,
+  TemplateSpec,
+  TemplateVolume,
+} from "./ployz.ts";
 
-export interface TemplateInput {
-  key: string;
-  label: string;
-  hint?: string;
-  kind: TemplateInputKind;
-  required: boolean;
-  default?: string | number | boolean;
-  min?: number;
-  max?: number;
-  options?: string[];
-}
-
-export type TemplateSource = { kind: "image"; image: string };
-
-export interface ServiceTemplateStamp {
-  id: string;
-  version: number;
-}
-
-export type TemplateHealthcheck =
-  | { path: string; timeoutSeconds?: number }
-  | { command: string; timeoutSeconds?: number };
-
-export interface TemplatePublic {
-  port?: number;
-}
-
-export interface TemplateEnvEntry {
-  value: string;
-  exported?: boolean;
-  secret?: boolean;
-}
-
-export interface TemplateService {
-  key: string;
-  source: TemplateSource;
-  template?: ServiceTemplateStamp;
-  startCommand?: string;
-  preDeployCommand?: string;
-  healthcheck?: TemplateHealthcheck;
-  replicas?: number;
-  stopGracePeriod?: number;
-  stopSignal?: string;
-  restartPolicy?: "unless-stopped" | "always" | "on-failure" | "no";
-  public?: TemplatePublic;
-  env: Record<string, TemplateEnvEntry>;
-}
-
-export interface TemplateMount {
-  service: string;
-  path: string;
-}
-
-export interface TemplateVolume {
-  key: string;
-  sizeGb?: number;
-  sharedWrites?: boolean;
-  mounts: TemplateMount[];
-}
-
-export interface TemplateConfigFile {
-  name: string;
-  content: string;
-  mode?: string;
-  uid?: number;
-  gid?: number;
-}
-
-export interface TemplateConfig {
-  key: string;
-  files: TemplateConfigFile[];
-  mounts: TemplateMount[];
-}
-
-export interface TemplateGroup {
-  name: string;
-  members: string[];
-  children: TemplateGroup[];
-}
-
-export interface TemplateSpec {
-  schema: 1;
-  id?: string;
-  version?: number;
-  appVersion?: string;
-  name: string;
-  description: string;
-  category: string;
-  icon: string;
-  inputs?: TemplateInput[];
-  services: TemplateService[];
-  volumes?: TemplateVolume[];
-  configs?: TemplateConfig[];
-  groups?: TemplateGroup[];
-}
+export type * from "./ployz.ts";
 
 export type EnvInput = string | TemplateEnvEntry;
 
 export interface ServiceOptions {
   image: string;
-  template?: ServiceTemplateStamp;
+  template?: ServiceTemplate;
   startCommand?: string;
   preDeployCommand?: string;
   healthcheck?: TemplateHealthcheck;
-  replicas?: number;
+  replicas?: Replicas;
   stopGracePeriod?: number;
-  stopSignal?: string;
-  restartPolicy?: "unless-stopped" | "always" | "on-failure" | "no";
+  stopSignal?: ServiceStopSignal;
+  restartPolicy?: ServiceRestartPolicy;
   public?: TemplatePublic;
   env?: Record<string, EnvInput>;
 }
@@ -191,8 +113,11 @@ export function group(name: string, members: string[], children: TemplateGroup[]
   return { name, members, children };
 }
 
-export function template(spec: Omit<TemplateSpec, "schema">): TemplateSpec {
-  return { schema: 1, ...spec };
+/** The catalog schema these helpers write: ployz hides a template whose schema it doesn't read. */
+export const SCHEMA = 1;
+
+export function template(spec: Omit<TemplateSpec, "schema" | "id" | "version"> & { id: string; version: number }): TemplateSpec {
+  return { schema: SCHEMA, ...spec };
 }
 
 export interface DatabaseBundle {
@@ -252,7 +177,7 @@ export function redis(key = "redis", opts?: { volumeKey?: string }): DatabaseBun
   return {
     service: service(key, {
       image: "redis:8",
-      template: { id: "redis", version: 1 },
+      template: { id: "redis", version: 2 },
       startCommand: `sh -c 'exec docker-entrypoint.sh redis-server --requirepass "$REDIS_PASSWORD" --save 60 1 --dir /data'`,
       healthcheck: { command: `redis-cli -h 127.0.0.1 -a "$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG` },
       env: exportedEnv({
@@ -281,7 +206,7 @@ export function mongodb(key = "mongodb", opts?: { user?: string; volumeKey?: str
   return {
     service: service(key, {
       image: "mongo:8",
-      template: { id: "mongodb", version: 1 },
+      template: { id: "mongodb", version: 2 },
       startCommand: "docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false",
       healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
       env: exportedEnv({
@@ -311,7 +236,7 @@ export function mysql(key = "mysql", opts?: { database?: string; volumeKey?: str
   return {
     service: service(key, {
       image: "mysql:9",
-      template: { id: "mysql", version: 1 },
+      template: { id: "mysql", version: 2 },
       startCommand: "docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
       healthcheck: { command: `mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent` },
       env: exportedEnv({

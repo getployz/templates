@@ -19,14 +19,12 @@ const pending: [violation: string, reason: string][] = [
   ["mysql: rule 3: meta.firstSteps uses `ployz service port-forward mysql 3306:3306`", "no dashboard path to a database from a laptop yet"],
   ["mysql: rule 3: meta.faqs uses `ployz service port-forward`", "no dashboard path to a database from a laptop yet"],
   ["mysql: rule 3: meta.faqs uses `ployz exec`", "no dashboard path to a database from a laptop yet"],
-  ["n8n: rule 3: meta.firstSteps uses `ployz get n8n.domains`", "not yet scheduled"],
   ["postgres: rule 3: meta.firstSteps uses `ployz service port-forward postgres 5432:5432`", "no dashboard path to a database from a laptop yet"],
   ["postgres: rule 3: meta.faqs uses `ployz service port-forward`", "no dashboard path to a database from a laptop yet"],
   ["postgres: rule 3: meta.faqs uses `ployz exec -T postgres -- pg_dump --format=custom > postgres.dump`", "no dashboard path to a database from a laptop yet"],
   ["redis: rule 3: meta.firstSteps uses `ployz service port-forward redis 6379:6379`", "no dashboard path to a database from a laptop yet"],
   ["redis: rule 3: meta.faqs uses `ployz service port-forward`", "no dashboard path to a database from a laptop yet"],
   ["redis: rule 3: meta.faqs uses `ployz exec`", "no dashboard path to a database from a laptop yet"],
-  ["umami: rule 3: meta.firstSteps uses `ployz get umami.domains`", "not yet scheduled"],
 ];
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");

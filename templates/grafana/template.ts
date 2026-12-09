@@ -14,8 +14,8 @@ export const meta: TemplateMeta = {
     "deploy grafana",
   ],
   title: "Self-host Grafana on your own server",
-  summary: "Run Grafana OSS with PostgreSQL on a server you rent, with a generated admin password. Ployz is free on your own servers.",
-  about: "Grafana turns metrics, logs and traces into dashboards and alerts. It reads from Prometheus, Loki, PostgreSQL, MySQL and many other data sources.\n\nSelf-hosting suits you if you want dashboards next to your own data without paying per series or per user. This template runs Grafana OSS, keeps its settings and dashboards in PostgreSQL, and generates a strong admin password.",
+  summary: "Run Grafana OSS with PostgreSQL on a server you rent, behind your Ployz login. Ployz is free on your own servers.",
+  about: "Grafana turns metrics, logs and traces into dashboards and alerts. It reads from Prometheus, Loki, PostgreSQL, MySQL and many other data sources.\n\nSelf-hosting suits you if you want dashboards next to your own data without paying per series or per user. This template runs Grafana OSS, keeps its settings and dashboards in PostgreSQL, and puts it behind your Ployz login, so you sign in to Grafana with your Ployz account.",
   replaces: [
     {
       name: "Grafana Cloud Pro",
@@ -33,18 +33,21 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Grafana address, shown on the service in the dashboard.",
-    "Sign in as `admin` with the password `admin`.",
-    "Grafana asks you for a new password right away. Pick a strong one.",
+    "Choose **Continue with Ployz** and sign in. Grafana opens already signed in as you.",
     "Add a data source under **Connections**, then build or import a dashboard.",
   ],
   faqs: [
     {
-      q: "What is the Grafana admin login?",
-      a: "`admin` with the password `admin`, Grafana's own default. Grafana asks you to set a new password the first time you sign in.",
+      q: "How do I sign in to Grafana?",
+      a: "With your Ployz account. Grafana's address asks for your Ployz login, and Grafana then signs you in by your email. There is no Grafana password to set.",
     },
     {
-      q: "Can I change the admin username?",
-      a: "Yes. Sign in, open your profile in Grafana, and change the username there.",
+      q: "Who can open my Grafana?",
+      a: "Members of your Ployz organization. Each one gets their own Grafana user, with the Admin role in Grafana's main organization, the first time they open it. To let someone in, invite them to your Ployz organization.",
+    },
+    {
+      q: "Can I still use Grafana's API?",
+      a: "Yes, from inside your project. Create a service account token in Grafana under **Administration** and call the API over Grafana's private address. Grafana's own password sign-in is turned off.",
     },
     {
       q: "Can Grafana read a database in the same project?",
@@ -69,12 +72,19 @@ const db = postgres("postgres", { database: "grafana" });
 
 const app = service("grafana", {
   image: "grafana/grafana:13.0",
-  template: { id: "grafana", version: 4 },
+  template: { id: "grafana", version: 5 },
   healthcheck: { path: "/api/health", timeoutSeconds: 60 },
-  public: { port: 3000 },
+  public: { port: 3000, login: { userHeader: "X-WEBAUTH-USER" } },
   env: {
     PORT: "3000",
     GF_SERVER_ROOT_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
+    GF_AUTH_PROXY_ENABLED: "true",
+    GF_AUTH_PROXY_HEADER_NAME: "X-WEBAUTH-USER",
+    GF_AUTH_PROXY_HEADER_PROPERTY: "email",
+    GF_AUTH_PROXY_AUTO_SIGN_UP: "true",
+    GF_USERS_AUTO_ASSIGN_ORG_ROLE: "Admin",
+    GF_AUTH_DISABLE_LOGIN_FORM: "true",
+    GF_AUTH_BASIC_ENABLED: "false",
     GF_DATABASE_TYPE: "postgres",
     GF_DATABASE_HOST: `${db.env.PGHOST!}:${db.env.PGPORT!}`,
     GF_DATABASE_NAME: db.env.PGDATABASE!,
@@ -85,7 +95,8 @@ const app = service("grafana", {
 
 export default template({
   id: "grafana",
-  version: 4,
+  version: 5,
+  requires: ["login"],
   appVersion: "13.0",
   name: "Grafana",
   description: "Dashboards and alerts for your metrics and logs, backed by PostgreSQL.",

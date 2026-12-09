@@ -13,10 +13,6 @@ import type { TemplateService, TemplateSpec } from "../src/ployz.ts";
  * other violation fails, and so does an entry that no longer matches one, so the list only shrinks.
  */
 const pending: [violation: string, reason: string][] = [
-  ["ghost: rule 3: meta.firstSteps uses `ployz get ghost.domains`", "PLOY-270"],
-  ["grafana: rule 3: meta.firstSteps uses `ployz get grafana.domains`", "PLOY-270"],
-  ["grafana: rule 3: meta.firstSteps uses `ployz exec grafana -- printenv GF_SECURITY_ADMIN_PASSWORD`", "PLOY-270"],
-  ["grafana: rule 3: meta.faqs uses `ployz exec grafana -- printenv GF_SECURITY_ADMIN_PASSWORD`", "PLOY-270"],
   ["mongodb: rule 3: meta.firstSteps uses `ployz service port-forward mongodb 27017:27017`", "no dashboard path to a database from a laptop yet"],
   ["mongodb: rule 3: meta.faqs uses `ployz service port-forward`", "no dashboard path to a database from a laptop yet"],
   ["mongodb: rule 3: meta.faqs uses `ployz exec`", "no dashboard path to a database from a laptop yet"],
@@ -31,8 +27,6 @@ const pending: [violation: string, reason: string][] = [
   ["redis: rule 3: meta.faqs uses `ployz service port-forward`", "no dashboard path to a database from a laptop yet"],
   ["redis: rule 3: meta.faqs uses `ployz exec`", "no dashboard path to a database from a laptop yet"],
   ["umami: rule 3: meta.firstSteps uses `ployz get umami.domains`", "not yet scheduled"],
-  ["grafana: rule 2: env GF_SECURITY_ADMIN_PASSWORD on grafana generates an admin password the user can't read", "PLOY-270"],
-  ["grafana: rule 5: image grafana/grafana-oss:13.0.2 on grafana isn't a major or minor track", "PLOY-270"],
 ];
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");

@@ -9,7 +9,7 @@ Activepieces is an open-source automation builder: flows start from a trigger su
 - **activepieces-redis** (`redis:8`) for the job queue.
 - **activepieces-postgres-data** and **activepieces-redis-data** persistent volumes.
 
-The encryption key for app connections and the JWT secret are generated at install. Code steps run on Deno, Activepieces' default: they can call APIs and use npm packages, but see none of the server's settings and write only to a temporary folder.
+The encryption key for app connections and the JWT secret are generated at install. Code steps run on Deno, Activepieces' default: they can call APIs and use npm packages, but don't get Activepieces' settings or secrets and write only to a temporary folder.
 
 ## First sign-in
 

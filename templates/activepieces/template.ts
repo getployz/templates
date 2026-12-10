@@ -50,7 +50,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What can Code steps do?",
-      a: "Code steps run JavaScript or TypeScript on Deno, Activepieces' default. They can call APIs and use npm packages, but they see none of the server's settings, write files only to a temporary folder and can't start programs. Anyone who can edit flows can run code there, so invite only people you trust.",
+      a: "Code steps run JavaScript or TypeScript on Deno, Activepieces' default. They can call APIs and use npm packages, but they don't get Activepieces' settings or secrets, write files only to a temporary folder and can't start programs. Anyone who can edit flows can run code there, so invite only people you trust.",
     },
     {
       q: "Where is my data kept?",

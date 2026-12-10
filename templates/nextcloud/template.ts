@@ -20,7 +20,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Nextcloud, the open-source Google Drive and Dropbox alternative",
   summary: "Run Nextcloud on your own server with PostgreSQL, Redis and background jobs set up, behind https: file sync, sharing, calendars and contacts.",
-  about: "Nextcloud is an open-source file sync and sharing platform. You keep your files on a server you control and reach them from the web, the desktop sync client for Windows, macOS and Linux, the Android and iOS apps, or any WebDAV client. It shares files and folders with links or other users, keeps old versions and a trash bin, and adds calendars, contacts, notes, office documents and video calls through apps.\n\nIt suits a person, family or team that wants Google Drive or Dropbox without paying per user or handing files to a third party. This template runs the official Nextcloud image (Apache) on PostgreSQL, with Redis for file locking and caching, a cron service for background jobs, and the https and reverse-proxy settings Nextcloud's admin overview checks for. Pick **S3 primary storage** under Customize to keep files in an S3 store instead of on the Nextcloud volume.",
+  about: "Nextcloud is an open-source file sync and sharing platform. You keep your files on a server you control and reach them from the web, the desktop sync client for Windows, macOS and Linux, the Android and iOS apps, or any WebDAV client. It shares files and folders with links or other users, keeps old versions and a trash bin, and adds calendars, contacts, notes, office documents and video calls through apps.\n\nIt suits a person, family or team that wants Google Drive or Dropbox without paying per user or handing files to a third party. This template runs the official Nextcloud image (Apache) on PostgreSQL, with Redis for file locking and caching, background jobs on cron, and the https and reverse-proxy settings Nextcloud's admin overview checks for. Pick the **S3 primary storage** variant when you add it to keep files in an S3 store instead of on the Nextcloud volume.",
   replaces: [
     {
       name: "Dropbox Plus",
@@ -42,7 +42,7 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Add a bigger disk or a volume for more files.",
   },
   firstSteps: [
-    "Before you deploy, set the admin username and password under **Customize**. Nextcloud creates that account during the first deploy, which takes a minute or two.",
+    "When you add the template, set the admin username and password. Nextcloud creates that account during the first deploy, which takes a minute or two.",
     "Open your Nextcloud address, shown on the nextcloud service in the dashboard, and sign in with that username and password.",
     "Upload a file from **Files**, then install the desktop or mobile app and connect it to the same address to keep a folder in sync.",
     "Add people under **Accounts**, or share a file or folder with a public link from its **Share** button.",
@@ -54,7 +54,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Do I need Docker Compose to run Nextcloud?",
-      a: "No. This template is the setup you'd otherwise write in a Nextcloud docker-compose file: the official `nextcloud` image, PostgreSQL, Redis and a cron container, wired together with generated passwords, plus https on your domain. You deploy it from the dashboard and update it like any other service.",
+      a: "No. This template is the setup you'd otherwise write in a Nextcloud docker-compose file: the official `nextcloud` image with its cron script, PostgreSQL and Redis, wired together with generated passwords, plus https on your domain. You deploy it from the dashboard and update it like any other service.",
     },
     {
       q: "Why are there two variants, Local volume and S3 primary storage?",
@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How are background jobs run?",
-      a: "The **nextcloud-cron** service runs Nextcloud's `cron.php` every 5 minutes, which is the mode Nextcloud recommends. **Administration settings** → **Basic settings** → **Background jobs** shows when the last job ran.",
+      a: "The nextcloud service runs Nextcloud's `cron.php` every 5 minutes with the image's own cron script, which is the mode Nextcloud recommends. **Administration settings** → **Basic settings** → **Background jobs** shows when the last job ran.",
     },
     {
       q: "Can I use my own domain?",

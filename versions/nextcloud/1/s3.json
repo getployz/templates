@@ -35,7 +35,6 @@
       "children": [],
       "members": [
         "nextcloud",
-        "cron",
         "postgres",
         "redis",
         "s3"
@@ -48,7 +47,7 @@
   "inputs": [
     {
       "default": "admin",
-      "hint": "The Nextcloud account created at install, with full admin rights.",
+      "hint": "The Nextcloud account created at install, with full admin rights. Use letters a-z and A-Z, digits, spaces and the characters _ . @ - ' only.",
       "key": "ADMIN_USER",
       "kind": "string",
       "label": "Admin username",
@@ -78,9 +77,6 @@
         "NEXTCLOUD_ADMIN_USER": {
           "value": "${{ inputs.ADMIN_USER }}"
         },
-        "NEXTCLOUD_TRUSTED_DOMAINS": {
-          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
-        },
         "OBJECTSTORE_S3_BUCKET": {
           "value": "nextcloud"
         },
@@ -106,11 +102,9 @@
           "value": "true"
         },
         "OVERWRITECLIURL": {
-          "exported": true,
           "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
         },
         "OVERWRITEHOST": {
-          "exported": true,
           "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
         },
         "OVERWRITEPROTOCOL": {
@@ -139,87 +133,28 @@
         }
       },
       "healthcheck": {
-        "path": "/status.php",
+        "command": "curl -fsS http://127.0.0.1/status.php | grep -q '\"installed\":true'",
         "timeoutSeconds": 300
       },
       "key": "nextcloud",
       "public": {
         "port": 80
       },
-      "source": {
-        "image": "nextcloud:35-apache",
-        "kind": "image"
-      },
-      "template": {
-        "id": "nextcloud",
-        "variant": "s3",
-        "version": 1
-      }
-    },
-    {
-      "after": [
-        "nextcloud"
-      ],
-      "env": {
-        "NC_maintenance_window_start": {
-          "value": "1"
-        },
-        "OBJECTSTORE_S3_BUCKET": {
-          "value": "nextcloud"
-        },
-        "OBJECTSTORE_S3_HOST": {
-          "value": "${{ s3.PLOYZ_PRIVATE_DOMAIN }}"
-        },
-        "OBJECTSTORE_S3_KEY": {
-          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
-        },
-        "OBJECTSTORE_S3_PORT": {
-          "value": "8333"
-        },
-        "OBJECTSTORE_S3_REGION": {
-          "value": "${{ s3.S3_REGION }}"
-        },
-        "OBJECTSTORE_S3_SECRET": {
-          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
-        },
-        "OBJECTSTORE_S3_SSL": {
-          "value": "false"
-        },
-        "OBJECTSTORE_S3_USEPATH_STYLE": {
-          "value": "true"
-        },
-        "OVERWRITECLIURL": {
-          "value": "${{ nextcloud.OVERWRITECLIURL }}"
-        },
-        "OVERWRITEHOST": {
-          "value": "${{ nextcloud.OVERWRITEHOST }}"
-        },
-        "OVERWRITEPROTOCOL": {
-          "value": "https"
-        },
-        "REDIS_HOST": {
-          "value": "${{ redis.REDISHOST }}"
-        },
-        "REDIS_HOST_PASSWORD": {
-          "value": "${{ redis.REDIS_PASSWORD }}"
-        },
-        "TRUSTED_PROXIES": {
-          "value": "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fd00::/8"
-        }
-      },
-      "healthcheck": {
-        "command": "su -p -s /bin/sh www-data -c \"php /var/www/html/occ status --exit-code\"",
-        "timeoutSeconds": 120
-      },
-      "key": "cron",
-      "replaceEntrypoint": false,
+      "replaceEntrypoint": true,
       "source": {
         "image": "nextcloud:35-apache",
         "kind": "image"
       },
       "startCommand": [
-        "/cron.sh"
-      ]
+        "sh",
+        "-c",
+        "/cron.sh & exec /entrypoint.sh apache2-foreground"
+      ],
+      "template": {
+        "id": "nextcloud",
+        "variant": "s3",
+        "version": 1
+      }
     },
     {
       "env": {
@@ -371,13 +306,8 @@
         {
           "path": "/var/www/html",
           "service": "nextcloud"
-        },
-        {
-          "path": "/var/www/html",
-          "service": "cron"
         }
       ],
-      "sharedWrites": true,
       "sizeGb": 3
     },
     {

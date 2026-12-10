@@ -1,4 +1,4 @@
-import { config, group, input, inputRef, postgres, redis, ref, seaweedfs, service, template, volume, type EnvInput, type TemplateSpec } from "../../src/helpers.ts";
+import { config, group, input, inputRef, postgres, redis, seaweedfs, service, template, volume, type EnvInput, type TemplateSpec } from "../../src/helpers.ts";
 
 const version = 1;
 const image = "nextcloud:35-apache";
@@ -40,15 +40,6 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
       }
     : {};
 
-  const shared: Record<string, EnvInput> = {
-    REDIS_HOST: cache.env.REDISHOST,
-    REDIS_HOST_PASSWORD: cache.env.REDISPASSWORD,
-    TRUSTED_PROXIES: "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fd00::/8",
-    OVERWRITEPROTOCOL: "https",
-    NC_maintenance_window_start: "1",
-    ...objectStore,
-  };
-
   const hooks = config(
     "hooks",
     [
@@ -62,46 +53,32 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
   const app = service("nextcloud", {
     image,
     template: { id: "nextcloud", version },
-    healthcheck: { path: "/status.php", timeoutSeconds: 300 },
+    startCommand: ["sh", "-c", "/cron.sh & exec /entrypoint.sh apache2-foreground"],
+    replaceEntrypoint: true,
+    healthcheck: { command: `curl -fsS http://127.0.0.1/status.php | grep -q '"installed":true'`, timeoutSeconds: 300 },
     public: { port: 80 },
     env: {
       NEXTCLOUD_ADMIN_USER: inputRef("ADMIN_USER"),
       NEXTCLOUD_ADMIN_PASSWORD: inputRef("ADMIN_PASSWORD"),
-      NEXTCLOUD_TRUSTED_DOMAINS: "${{ PLOYZ_PUBLIC_DOMAIN }}",
       POSTGRES_HOST: db.env.PGHOST,
       POSTGRES_DB: db.env.PGDATABASE,
       POSTGRES_USER: db.env.PGUSER,
       POSTGRES_PASSWORD: db.env.PGPASSWORD,
+      REDIS_HOST: cache.env.REDISHOST,
+      REDIS_HOST_PASSWORD: cache.env.REDISPASSWORD,
       APACHE_DISABLE_REWRITE_IP: "1",
-      OVERWRITEHOST: { value: "${{ PLOYZ_PUBLIC_DOMAIN }}", exported: true },
-      OVERWRITECLIURL: { value: "https://${{ PLOYZ_PUBLIC_DOMAIN }}", exported: true },
-      ...shared,
+      TRUSTED_PROXIES: "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fd00::/8",
+      OVERWRITEHOST: "${{ PLOYZ_PUBLIC_DOMAIN }}",
+      OVERWRITEPROTOCOL: "https",
+      OVERWRITECLIURL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
+      NC_maintenance_window_start: "1",
+      ...objectStore,
     },
   });
 
-  const cron = service("cron", {
-    image,
-    startCommand: ["/cron.sh"],
-    replaceEntrypoint: false,
-    after: ["nextcloud"],
-    healthcheck: { command: `su -p -s /bin/sh www-data -c "php /var/www/html/occ status --exit-code"`, timeoutSeconds: 120 },
-    env: {
-      OVERWRITEHOST: ref("nextcloud", "OVERWRITEHOST"),
-      OVERWRITECLIURL: ref("nextcloud", "OVERWRITECLIURL"),
-      ...shared,
-    },
-  });
+  const html = volume("nextcloud-data", [{ service: "nextcloud", path: "/var/www/html" }], { sizeGb: s3Storage ? 3 : 15 });
 
-  const html = volume(
-    "nextcloud-data",
-    [
-      { service: "nextcloud", path: "/var/www/html" },
-      { service: "cron", path: "/var/www/html" },
-    ],
-    { sizeGb: s3Storage ? 3 : 15, sharedWrites: true },
-  );
-
-  const members = ["nextcloud", "cron", "postgres", "redis", ...(s3Storage ? ["s3"] : [])];
+  const members = ["nextcloud", "postgres", "redis", ...(s3Storage ? ["s3"] : [])];
   return template({
     id: "nextcloud",
     version,
@@ -113,7 +90,7 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
     inputs: [
       input.string("ADMIN_USER", {
         label: "Admin username",
-        hint: "The Nextcloud account created at install, with full admin rights.",
+        hint: "The Nextcloud account created at install, with full admin rights. Use letters a-z and A-Z, digits, spaces and the characters _ . @ - ' only.",
         required: true,
         default: "admin",
       }),
@@ -122,7 +99,7 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
         hint: "Pick a long one you keep in your password manager. You sign in to Nextcloud with it, and can change it there later.",
       }),
     ],
-    services: [app, cron, db.service, cache.service, ...(s3Storage ? [s3.service] : [])],
+    services: [app, db.service, cache.service, ...(s3Storage ? [s3.service] : [])],
     volumes: [html, ...db.volumes, ...cache.volumes, ...(s3Storage ? s3.volumes : [])],
     configs: [hooks],
     groups: [group("Nextcloud", members)],

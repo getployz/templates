@@ -45,8 +45,16 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/berriai/litellm": "LiteLLM publishes only full release tags, branch builds and latest",
   "chatwoot/chatwoot": "Chatwoot publishes only full release tags, -ce builds, develop and latest",
   "nousresearch/hermes-agent": "Nous Research publishes only full release tags, canary and main builds, stable and latest",
+  "supabase/postgres": "Supabase publishes only full builds such as 17.6.1.136",
+  "supabase/gotrue": "Supabase publishes only full release tags and release candidates",
+  "supabase/realtime": "Supabase publishes only full release tags and latest",
+  "supabase/storage-api": "Supabase publishes only full release tags and latest",
+  "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
+  "supabase/edge-runtime": "Supabase publishes only full release tags",
+  "supabase/supavisor": "Supabase publishes only full release tags",
+  "supabase/studio": "Supabase publishes Studio only as dated builds such as 2026.11.30-sha-2135b29, and latest",
 };
-const fullVersion = /^v?\d+\.\d+\.\d+$/;
+const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}|\d{4}\.\d{2}\.\d{2}-sha-[0-9a-f]+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
@@ -69,17 +77,17 @@ const engines = Object.entries(tracks) as [EngineId, Engine][];
 const today = new Date().toISOString().slice(0, 10);
 const helperImages: Record<string, string> = {
   postgres: "postgres",
-  "postgres-ssl": "postgres",
+  "ghcr.io/railwayapp-templates/postgres-ssl": "postgres",
   redis: "redis",
   valkey: "valkey",
   mysql: "mysql",
   mongo: "mongodb",
   memcached: "memcached",
-  "clickhouse-server": "clickhouse",
-  kafka: "kafka",
-  seaweedfs: "seaweedfs",
-  meilisearch: "meilisearch",
-  ollama: "ollama",
+  "clickhouse/clickhouse-server": "clickhouse",
+  "apache/kafka": "kafka",
+  "chrislusf/seaweedfs": "seaweedfs",
+  "getmeili/meilisearch": "meilisearch",
+  "ollama/ollama": "ollama",
 };
 /** A single netcat `-z` probe or `/dev/tcp` open, with nothing after it that asks the app anything. */
 function portOnly(command: string): boolean {
@@ -91,7 +99,7 @@ function portOnly(command: string): boolean {
 }
 const shellSyntax = /\$|[&|;<>`]/;
 const viaShell = /^\s*(?:\S*\/)?(?:sh|bash|ash|dash)\s+-[a-z]*c[a-z]*\s/;
-const helperFor = (image: string) => helperImages[image.split("@")[0]!.split("/").pop()!.split(":")[0]!] ?? null;
+const helperFor = (image: string) => helperImages[imageName(image).replace(/^(?:docker\.io\/)?(?:library\/)?/, "")] ?? null;
 
 function imageName(image: string): string {
   const name = image.split("@")[0]!;
@@ -216,7 +224,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       if (credentialName.test(name) && !/_FILE$/i.test(name) && !value.includes("${{")) {
         found.push(`rule 7: env ${name} on ${service.key} is a literal credential`);
       }
-      const literal = value.replace(/\$\{\{[^}]*\}\}/g, "");
+      const literal = value.replace(/\$\{\{[^}]*\}\}/g, "\0");
       const internal = literal.match(internalHost);
       if (internal) {
         found.push(`rule 8: env ${name} on ${service.key} hard-codes ${internal[1]}`);

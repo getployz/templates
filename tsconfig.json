@@ -10,5 +10,6 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "templates/**/*.ts"]
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "templates/**/*.ts"],
+  "exclude": ["templates/*/files/**"]
 }

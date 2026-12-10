@@ -6,7 +6,7 @@ Directus is a headless CMS and no-code data studio: you model collections in the
 
 - **directus** (`directus/directus`) on port `8055`, public, with the `/server/ping` health check. It keeps no volume, so it can move between servers.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for collections, items, users and settings.
-- **redis** (`redis:8`) for Directus's data cache and rate limiter.
+- **redis** (`redis:8`) for Directus's data cache.
 - **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `directus` bucket for uploaded files and installed extensions.
 
 ## Install

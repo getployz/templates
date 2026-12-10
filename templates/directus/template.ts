@@ -85,7 +85,6 @@ const app = service("directus", {
     CACHE_ENABLED: "true",
     CACHE_STORE: "redis",
     CACHE_AUTO_PURGE: "true",
-    RATE_LIMITER_STORE: "redis",
     STORAGE_LOCATIONS: "s3",
     STORAGE_S3_DRIVER: "s3",
     STORAGE_S3_ENDPOINT: s3.env.S3_ENDPOINT,

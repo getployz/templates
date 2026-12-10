@@ -45,9 +45,6 @@
         "PUBLIC_URL": {
           "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
         },
-        "RATE_LIMITER_STORE": {
-          "value": "redis"
-        },
         "REDIS": {
           "value": "${{ redis.REDIS_URL }}"
         },

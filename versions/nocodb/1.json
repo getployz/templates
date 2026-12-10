@@ -1,0 +1,134 @@
+{
+  "appVersion": "2026.11",
+  "category": "database",
+  "description": "An open-source Airtable alternative: spreadsheet-style tables, shared views and forms, backed by PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "nocodb",
+        "postgres"
+      ],
+      "name": "NocoDB"
+    }
+  ],
+  "icon": "nocodb",
+  "id": "nocodb",
+  "name": "NocoDB",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "NC_AUTH_JWT_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "NC_PUBLIC_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PORT": {
+          "value": "8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/health",
+        "timeoutSeconds": 120
+      },
+      "key": "nocodb",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "nocodb/nocodb:2026.11.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "nocodb",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "nocodb"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "version": 2
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "nocodb-data",
+      "mounts": [
+        {
+          "path": "/usr/app/data",
+          "service": "nocodb"
+        }
+      ]
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

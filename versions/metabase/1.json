@@ -1,0 +1,140 @@
+{
+  "appVersion": "0.65",
+  "category": "analytics",
+  "description": "Business intelligence for everyone: questions, charts and dashboards over your data, backed by PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "metabase",
+        "postgres"
+      ],
+      "name": "Metabase"
+    }
+  ],
+  "icon": "metabase",
+  "id": "metabase",
+  "name": "Metabase",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "MB_DB_DBNAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "MB_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "MB_DB_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "MB_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "MB_DB_TYPE": {
+          "value": "postgres"
+        },
+        "MB_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "MB_ENCRYPTION_SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "MB_JETTY_PORT": {
+          "value": "3000"
+        },
+        "MB_SITE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "timeoutSeconds": 300
+      },
+      "key": "metabase",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "metabase/metabase:v0.65.x",
+        "kind": "image"
+      },
+      "template": {
+        "id": "metabase",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "metabase"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "version": 2
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

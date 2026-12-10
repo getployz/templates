@@ -63,7 +63,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't invite and password-reset emails arrive?",
-      a: "The template doesn't set up email. Add your SMTP server's details on both the chatwoot and chatwoot-worker services as `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD`, `SMTP_AUTHENTICATION=login`, `SMTP_ENABLE_STARTTLS_AUTO=true` and `MAILER_SENDER_EMAIL` (such as `Support <support@example.com>`), then deploy. Until then, add agents with a password from **Super Admin** → **Users** at `/super_admin`.",
+      a: "The template doesn't set up email. Add your SMTP server's details on both the chatwoot and chatwoot-worker services as `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD`, `SMTP_AUTHENTICATION=login`, `SMTP_ENABLE_STARTTLS_AUTO=true` and `MAILER_SENDER_EMAIL` (such as `Support <support@example.com>`), then deploy. Set it up before you invite agents: an invited agent sets their password from the email.",
     },
     {
       q: "How do I handle more conversations?",
@@ -78,7 +78,7 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, hex, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, ref, secret, seaweedfs, service, template } from "../../src/helpers.ts";
 import type { EnvInput } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "chatwoot" });
@@ -119,6 +119,9 @@ const app = service("chatwoot", {
   env: {
     PORT: "3000",
     SECRET_KEY_BASE: { value: hex(64), exported: true },
+    ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: { value: secret(32), exported: true },
+    ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: { value: secret(32), exported: true },
+    ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: { value: secret(32), exported: true },
     ...shared,
   },
 });
@@ -127,10 +130,12 @@ const worker = service("worker", {
   image,
   startCommand: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"],
   healthcheck: { path: "/", timeoutSeconds: 300 },
-  after: ["chatwoot"],
   env: {
     PORT: "7433",
     SECRET_KEY_BASE: ref("chatwoot", "SECRET_KEY_BASE"),
+    ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ref("chatwoot", "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY"),
+    ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ref("chatwoot", "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY"),
+    ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ref("chatwoot", "ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT"),
     ...shared,
   },
 });

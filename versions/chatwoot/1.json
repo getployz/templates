@@ -22,6 +22,18 @@
   "services": [
     {
       "env": {
+        "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
         "ACTIVE_STORAGE_SERVICE": {
           "value": "s3_compatible"
         },
@@ -119,10 +131,16 @@
       }
     },
     {
-      "after": [
-        "chatwoot"
-      ],
       "env": {
+        "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY": {
+          "value": "${{ chatwoot.ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "value": "${{ chatwoot.ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY": {
+          "value": "${{ chatwoot.ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY }}"
+        },
         "ACTIVE_STORAGE_SERVICE": {
           "value": "s3_compatible"
         },

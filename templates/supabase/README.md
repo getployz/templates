@@ -1,10 +1,10 @@
 # Supabase
 
-Supabase is the open-source Firebase alternative: a Postgres database with user sign-up and sign-in, an instant REST and GraphQL API over your tables, realtime subscriptions, file storage and edge functions, all behind one API that the `supabase-js` client talks to. This template self-hosts it the way Supabase's official Docker Compose setup does, with every secret generated at install.
+Supabase is the open-source Firebase alternative: a Postgres database with user sign-up and sign-in, an instant REST API over your tables, realtime subscriptions, file storage and edge functions, all behind one API that the `supabase-js` client talks to. This template self-hosts it the way Supabase's official Docker Compose setup does, with every secret generated at install.
 
 ## What gets deployed
 
-- **supabase** (`kong/kong:3.9`) on port `8000`, public: the API gateway your apps call. It routes `/rest/v1`, `/auth/v1`, `/realtime/v1`, `/storage/v1`, `/functions/v1`, `/graphql/v1` and `/pg` (service_role only), and every request needs the anon or service_role key.
+- **supabase** (`kong/kong:3.9`) on port `8000`, public: the API gateway your apps call. It routes `/rest/v1`, `/auth/v1`, `/realtime/v1`, `/storage/v1`, `/functions/v1`, `/graphql/v1` and `/pg` (service_role only). The database, Auth and Realtime APIs need the anon or service_role key. As upstream, Auth's email-link, OAuth callback and JWKS paths, files in public buckets and Edge Functions are reachable without one, so a function must check the caller itself. Its access log is off, because Realtime clients send their key in the query string.
 - **supabase-studio** (`supabase/studio`) on port `3000`, public behind the Ployz login: the Supabase dashboard. It keeps saved SQL snippets on a small volume.
 - **supabase-db** (`supabase/postgres:17`) with Supabase's extensions, roles and schemas, on an 8 GB volume. It isn't reachable from the internet.
 - **supabase-auth** (`supabase/gotrue`): sign-up, sign-in, sessions and JWTs.
@@ -12,7 +12,7 @@ Supabase is the open-source Firebase alternative: a Postgres database with user 
 - **supabase-realtime** (`supabase/realtime`): Postgres changes, broadcast and presence over WebSockets.
 - **supabase-storage** (`supabase/storage-api`) with **supabase-s3** (`chrislusf/seaweedfs`), the S3 store that holds uploaded files, and **supabase-imgproxy** for image resizing.
 - **supabase-meta** (`supabase/postgres-meta`): the database API Studio uses.
-- **supabase-functions** (`supabase/edge-runtime`): Deno edge functions from the `edge-functions` config.
+- **supabase-functions** (`supabase/edge-runtime`): Deno edge functions from the `supabase-edge-functions` config.
 - **supabase-supavisor** (`supabase/supavisor`): the Postgres connection pooler, on the private network.
 
 Only Postgres, the S3 store and Studio's snippets keep volumes; the API services have none.
@@ -39,9 +39,13 @@ No mail server is set up, so Auth confirms sign-ups right away and doesn't send 
 
 Logflare and Vector, upstream's optional logs stack, aren't deployed: Vector collects logs from the host's Docker socket, which a Ployz service can't mount. Studio's log explorer is off; each service's **Logs** in Ployz has the same output.
 
+## GraphQL
+
+The `pg_graphql` extension is off on a new database, as on Supabase Cloud. Turn it on under **Database** → **Extensions** in Studio, and `/graphql/v1` answers.
+
 ## License
 
-Supabase is open source under the [Apache 2.0 license](https://github.com/supabase/supabase/blob/master/LICENSE).
+Supabase is open source under the [Apache 2.0 license](https://github.com/supabase/supabase/blob/master/LICENSE), included as `files/LICENSE`. The files under `files/` come from upstream's `docker/volumes` folder. This template changes three of them: `api/kong.yml` reaches the other services by their Ployz private addresses and drops its routes to Studio, `api/kong-entrypoint.sh` reads that file from its config folder, and `functions/hello/index.ts` answers without an API key so it can serve as the health check. `jwt.sh` is new.
 
 ## Links
 

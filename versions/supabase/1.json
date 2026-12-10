@@ -213,7 +213,7 @@
           "value": "request-transformer,cors,key-auth,acl,basic-auth,request-termination,ip-restriction,post-function"
         },
         "KONG_PROXY_ACCESS_LOG": {
-          "value": "/dev/stdout combined"
+          "value": "off"
         },
         "KONG_ROUTER_FLAVOR": {
           "value": "expressions"

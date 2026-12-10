@@ -12,7 +12,7 @@ export const meta: TemplateMeta = {
   secondaryKeywords: ["self host supabase", "supabase docker", "supabase docker compose", "supabase hosting", "open source firebase alternative"],
   title: "Self-host Supabase, the open-source Firebase alternative",
   summary: "Run self-hosted Supabase on your own server: Postgres, Auth, an instant REST API, Realtime, Storage and Edge Functions, with Studio behind your Ployz login.",
-  about: "Supabase is an open-source backend for web and mobile apps, often called the open-source Firebase alternative. You get a full Postgres database, user sign-up and sign-in, an instant REST and GraphQL API over your tables, realtime subscriptions, file storage with image resizing, and Deno edge functions, all reached from the same `supabase-js` client you'd use with Supabase Cloud.\n\nThis template follows Supabase's official self-hosting Docker Compose setup and runs each part as its own service: the `supabase/postgres` database, Kong as the API gateway, Auth (GoTrue), PostgREST, Realtime, Storage on an S3 store (SeaweedFS), imgproxy, postgres-meta, Edge Functions, the Supavisor connection pooler and the Studio dashboard. The API keys are generated for you at install. Studio sits behind the Ployz login, while the API is public and protected by those keys, as on Supabase Cloud.",
+  about: "Supabase is an open-source backend for web and mobile apps, often called the open-source Firebase alternative. You get a full Postgres database, user sign-up and sign-in, an instant REST API over your tables (GraphQL too, once you turn on the `pg_graphql` extension), realtime subscriptions, file storage with image resizing, and Deno edge functions, all reached from the same `supabase-js` client you'd use with Supabase Cloud.\n\nThis template follows Supabase's official self-hosting Docker Compose setup and runs each part as its own service: the `supabase/postgres` database, Kong as the API gateway, Auth (GoTrue), PostgREST, Realtime, Storage on an S3 store (SeaweedFS), imgproxy, postgres-meta, Edge Functions, the Supavisor connection pooler and the Studio dashboard. The API keys are generated for you at install. Studio sits behind the Ployz login, while the API is public and protected by those keys, as on Supabase Cloud.",
   replaces: [
     { name: "Supabase Pro", url: "https://supabase.com/pricing", price: "From $25 a month per organization, plus usage" },
     { name: "Firebase Blaze", url: "https://firebase.google.com/pricing", price: "Pay as you go" },
@@ -48,7 +48,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can reach my Supabase?",
-      a: "The API on the supabase service's address is public, like Supabase Cloud, and every request needs the anon or service_role key. What the anon key can read is up to your Row Level Security policies, so turn RLS on for every table you expose. Studio has no accounts of its own, so it's behind the Ployz login: only members of your Ployz organization get in.",
+      a: "The API on the supabase service's address is public, like Supabase Cloud. The database, Auth and Realtime APIs need the anon or service_role key. A few paths are open by design, as upstream: Auth's email-link, OAuth callback and JWKS endpoints, files in buckets you mark public, and Edge Functions, which don't check keys, so a function must check the caller itself. What the anon key can read is up to your Row Level Security policies, so turn RLS on for every table you expose. Studio has no accounts of its own, so it's behind the Ployz login: only members of your Ployz organization get in.",
     },
     {
       q: "Do sign-ups need email confirmation?",
@@ -56,15 +56,15 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where is my data stored?",
-      a: "Tables, users and file metadata live in Postgres on the db service's volume. Uploaded files live in the S3 store (the s3 service, on its own volume), not on Storage itself, so the API services have no volumes and can move between servers. Ployz snapshots volumes before each deploy and every hour, but those snapshots stay on the server, so back up important data elsewhere too.",
+      a: "Tables, users and file metadata live in Postgres on the supabase-db service's volume. Uploaded files live in the S3 store (supabase-s3, on its own volume), not on Storage itself, so the API services have no volumes and can move between servers. Ployz snapshots volumes before each deploy and every hour, but those snapshots stay on the server, so back up important data elsewhere too.",
     },
     {
       q: "How do I connect to the database directly?",
-      a: "Other services in the same Ployz project can use the db service's `DATABASE_URL` (direct) or the supavisor service's `POOLER_URL` (pooled, transaction mode, port 6543) as variable references. The database isn't exposed to the internet. For one-off SQL, use Studio's **SQL Editor**.",
+      a: "Other services in the same Ployz project can use `DATABASE_URL` on supabase-db (direct) or `POOLER_URL` on supabase-supavisor (pooled, transaction mode, port 6543) as variable references. The database isn't exposed to the internet. For one-off SQL, use Studio's **SQL Editor**.",
     },
     {
       q: "How do I add my own Edge Functions?",
-      a: "Functions live in the `edge-functions` config. In the dashboard, open it, choose **Add file**, name it `my-function/index.ts`, paste your function, save and deploy. It's then served at `/functions/v1/my-function` on your API address, and Studio lists it under **Edge Functions**. The `hello` function is an example; the functions service also uses it as its health check, so keep it.",
+      a: "Functions live in the `supabase-edge-functions` config. In the dashboard, open it, choose **Add file**, name it `my-function/index.ts`, paste your function, save and deploy. It's then served at `/functions/v1/my-function` on your API address, and Studio lists it under **Edge Functions**. Anyone can call a function without a key, so check the `Authorization` header in your function before doing anything private. The `hello` function is an example; supabase-functions also uses it as its health check, so keep it.",
     },
     {
       q: "How do I update Supabase?",
@@ -277,7 +277,7 @@ const api = service("supabase", {
     KONG_PLUGINS: "request-transformer,cors,key-auth,acl,basic-auth,request-termination,ip-restriction,post-function",
     KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: "160k",
     KONG_NGINX_PROXY_PROXY_BUFFERS: "64 160k",
-    KONG_PROXY_ACCESS_LOG: "/dev/stdout combined",
+    KONG_PROXY_ACCESS_LOG: "off",
   },
 });
 

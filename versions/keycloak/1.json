@@ -28,7 +28,7 @@
   "services": [
     {
       "env": {
-        "KC_BOOTSTRAP_ADMIN_PASSWORD": {
+        "KCRAW_BOOTSTRAP_ADMIN_PASSWORD": {
           "value": "${{ inputs.ADMIN_PASSWORD }}"
         },
         "KC_BOOTSTRAP_ADMIN_USERNAME": {
@@ -60,9 +60,6 @@
         },
         "KC_HTTP_ENABLED": {
           "value": "true"
-        },
-        "KC_HTTP_PORT": {
-          "value": "8080"
         },
         "KC_METRICS_ENABLED": {
           "value": "true"

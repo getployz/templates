@@ -34,7 +34,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Keycloak address, shown on the keycloak service in the dashboard, once the deploy finishes. It opens the admin console's sign-in.",
-    "Sign in as `admin` with the admin password you chose when you installed the template. Keycloak marks this account as temporary: in the **master** realm, open **Users** → **Add user**, set a password under **Credentials**, give it the `admin` role under **Role mapping**, then sign in as that user and delete `admin`.",
+    "Sign in as `admin` with the admin password you chose when you installed the template. Keycloak marks this account as temporary: in the **master** realm, open **Users** → **Add user**, set a password under **Credentials**, then under **Role mapping** choose **Assign role** → **Realm roles** and assign `admin`. Sign in as that user and delete `admin`.",
     "Choose **Manage realms** → **Create realm** and make a realm for your apps' users. Keep **master** for Keycloak's own admins.",
     "In your new realm, add your app under **Clients** → **Create client** with its redirect URI, and add people under **Users**. Your app's issuer URL is `https://<your Keycloak address>/realms/<realm>`.",
   ],
@@ -103,12 +103,11 @@ const app = service("keycloak", {
     KC_DB_PASSWORD: db.env.PGPASSWORD,
     KC_HOSTNAME: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     KC_HTTP_ENABLED: "true",
-    KC_HTTP_PORT: "8080",
     KC_PROXY_HEADERS: "xforwarded",
     KC_HEALTH_ENABLED: "true",
     KC_METRICS_ENABLED: "true",
     KC_BOOTSTRAP_ADMIN_USERNAME: "admin",
-    KC_BOOTSTRAP_ADMIN_PASSWORD: inputRef("ADMIN_PASSWORD"),
+    KCRAW_BOOTSTRAP_ADMIN_PASSWORD: inputRef("ADMIN_PASSWORD"),
   },
 });
 

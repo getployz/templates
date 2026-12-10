@@ -22,7 +22,7 @@ In the Ployz dashboard, choose **Create**, pick Keycloak from the templates, typ
 
 Open your Keycloak address from the keycloak service in the Ployz dashboard. It opens the admin console's sign-in. Sign in as `admin` with the password you chose at install.
 
-Keycloak marks this account as a temporary admin and shows a warning until you replace it. In the **master** realm, open **Users** → **Add user**, set a password under **Credentials**, and give the user the `admin` role under **Role mapping**. Sign in as that user and delete `admin`. Changing the password variable later doesn't change any account: Keycloak reads it only on its first start.
+Keycloak marks this account as a temporary admin and shows a warning until you replace it. In the **master** realm, open **Users** → **Add user**, set a password under **Credentials**, then under **Role mapping** choose **Assign role** → **Realm roles** and assign `admin`. Sign in as that user and delete `admin`. Changing the password variable later doesn't change any account: Keycloak reads it only on its first start.
 
 Keycloak keeps its own accounts and is the sign-in for your other apps, so there's no Ployz login in front of it. The admin console at `/admin` needs a Keycloak admin account.
 

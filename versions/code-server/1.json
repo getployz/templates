@@ -1,0 +1,64 @@
+{
+  "appVersion": "4.149",
+  "category": "development",
+  "description": "VS Code in your browser, with your files and extensions on a volume.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "code-server"
+      ],
+      "name": "code-server"
+    }
+  ],
+  "icon": "code-server",
+  "id": "code-server",
+  "name": "code-server",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "PORT": {
+          "value": "8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "timeoutSeconds": 60
+      },
+      "key": "code-server",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "codercom/code-server:4.149.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "--auth",
+        "none"
+      ],
+      "template": {
+        "id": "code-server",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "code-server-data",
+      "mounts": [
+        {
+          "path": "/home/coder",
+          "service": "code-server"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

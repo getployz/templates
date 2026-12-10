@@ -1,0 +1,58 @@
+{
+  "appVersion": "2",
+  "category": "observability",
+  "description": "Uptime monitoring with alerts and public status pages.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "uptime-kuma"
+      ],
+      "name": "Uptime Kuma"
+    }
+  ],
+  "icon": "uptime-kuma",
+  "id": "uptime-kuma",
+  "name": "Uptime Kuma",
+  "services": [
+    {
+      "env": {
+        "PORT": {
+          "value": "3001"
+        },
+        "UPTIME_KUMA_DB_TYPE": {
+          "value": "sqlite"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/entry-page",
+        "timeoutSeconds": 120
+      },
+      "key": "uptime-kuma",
+      "public": {
+        "port": 3001
+      },
+      "source": {
+        "image": "louislam/uptime-kuma:2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "uptime-kuma",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "uptime-kuma-data",
+      "mounts": [
+        {
+          "path": "/app/data",
+          "service": "uptime-kuma"
+        }
+      ],
+      "sizeGb": 1
+    }
+  ]
+}

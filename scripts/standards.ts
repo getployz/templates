@@ -33,7 +33,10 @@ const templatesDir = join(root, "templates");
 const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\b[^`\n]*/g;
 const imageTrack = /^v?\d+(?:\.\d+)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
-const onlyFullVersions: Record<string, string> = { "apache/kafka": "Apache publishes no major or minor tags" };
+const onlyFullVersions: Record<string, string> = {
+  "apache/kafka": "Apache publishes no major or minor tags",
+  "codercom/code-server": "Coder publishes no major or minor tags",
+};
 const fullVersion = /^v?\d+\.\d+\.\d+$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 const adminPasswordName = /ADMIN.*PASS/i;

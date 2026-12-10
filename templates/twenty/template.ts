@@ -58,7 +58,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't invite and password reset emails arrive?",
-      a: "The template doesn't set up email. Add `EMAIL_DRIVER=SMTP`, `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` to both the twenty and worker services, then deploy. The invite link under **Settings → Members → Invite** works without email.",
+      a: "The template doesn't set up email. Add `EMAIL_DRIVER=SMTP`, `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` to both the twenty and worker services, then deploy. Without SMTP, Twenty writes each email, password reset links included, to its log, so the template keeps its log to warnings and errors; set `LOG_LEVELS=log,error,warn` on both services only after email works. The invite link under **Settings → Members → Invite** works without email.",
     },
     {
       q: "Can I sync Gmail or Outlook?",
@@ -83,6 +83,7 @@ const s3 = seaweedfs("s3", { sizeGb: 5, buckets: ["twenty"] });
 const shared: Record<string, EnvInput> = {
   PG_DATABASE_URL: db.env.DATABASE_URL,
   REDIS_URL: cache.env.REDIS_URL,
+  LOG_LEVELS: "error,warn",
   STORAGE_TYPE: "s3",
   STORAGE_S3_NAME: "twenty",
   STORAGE_S3_REGION: s3.env.S3_REGION,

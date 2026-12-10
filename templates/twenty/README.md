@@ -26,6 +26,8 @@ Twenty keeps its own accounts, so there's no Ployz login in front of it. Its API
 
 The template doesn't set up email, so invite and password reset emails aren't sent. To send them, add `EMAIL_DRIVER=SMTP`, `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` to both the twenty and worker services, then deploy.
 
+Without SMTP, Twenty writes each email, password reset links included, to its log. The template sets `LOG_LEVELS=error,warn` so those links never reach your logs; once email works you can set `LOG_LEVELS=log,error,warn` on both services for fuller logs.
+
 ## Links
 
 - [Twenty documentation](https://docs.twenty.com)

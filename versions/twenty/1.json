@@ -30,6 +30,9 @@
           "exported": true,
           "value": "${{ secret(64, \"0-9a-f\") }}"
         },
+        "LOG_LEVELS": {
+          "value": "error,warn"
+        },
         "NODE_PORT": {
           "value": "3000"
         },
@@ -92,6 +95,9 @@
         },
         "ENCRYPTION_KEY": {
           "value": "${{ twenty.ENCRYPTION_KEY }}"
+        },
+        "LOG_LEVELS": {
+          "value": "error,warn"
         },
         "PG_DATABASE_URL": {
           "value": "${{ postgres.DATABASE_URL }}"

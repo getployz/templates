@@ -78,7 +78,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do updates work?",
-      a: "The forgejo service runs the `15-rootless` tag, Forgejo's long-term-support line, supported until July 2027. Each deploy pins the 15.x image the tag points to then. When Forgejo ships a newer 15.x release, the forgejo service's panel in the dashboard shows it under **Latest**, with the way to deploy it. Moving to the next LTS line (19, due April 2027) is a change of image tag; Forgejo migrates its database on start, so back up first.",
+      a: "The forgejo service runs the `15-rootless` tag, Forgejo's long-term-support line, supported until July 2027. When Forgejo ships a newer 15.x release, the forgejo service's panel in the dashboard shows it under **Latest**. A **Redeploy** keeps the image it ran, so to update, set **Container image** on the forgejo service to that release's tag and deploy it. Moving to the next LTS line (19, due April 2027) is a change of image tag; Forgejo migrates its database on start, so back up first.",
     },
   ],
   verified: "2026-12-10",

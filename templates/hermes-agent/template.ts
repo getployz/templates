@@ -47,7 +47,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I add or change my model provider key?",
-      a: "Connect one in the app under **Settings** or the setup screen; Hermes saves it on the volume. A key you entered at install is a variable on the service, such as `OPENROUTER_API_KEY`, and a variable wins over a key saved in the app, so change or delete it under the service's Variables and deploy.",
+      a: "Connect one on the setup screen or under **Settings**, then **Providers & Keys**; Hermes saves it in `.env` on the volume. A key you entered at install is a variable on the service, such as `OPENROUTER_API_KEY`, that Hermes uses until you save a key for the same provider in the app. After that the saved key wins, so change or remove it in **Providers & Keys**.",
     },
     {
       q: "Can Hermes Agent use Ollama or LiteLLM?",
@@ -59,7 +59,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I talk to it from Telegram, Discord or Slack?",
-      a: "Yes. The gateway that serves the web app is the same one that connects messaging platforms. Set one up under **Connections** in the app, or add the platform's variables, such as `TELEGRAM_BOT_TOKEN`, to the service and deploy.",
+      a: "Yes. The gateway that serves the web app is the same one that connects messaging platforms. Set one up under **Connections**, then **Messaging** in the app, or add the platform's variables to the service and deploy, such as `TELEGRAM_BOT_TOKEN` with `TELEGRAM_ALLOWED_USERS` for the Telegram user IDs allowed to talk to it.",
     },
   ],
   license: "MIT",

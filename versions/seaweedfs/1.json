@@ -1,0 +1,114 @@
+{
+  "appVersion": "4.57",
+  "category": "storage",
+  "description": "An S3-compatible object store, a MinIO alternative, with a web admin behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "seaweedfs",
+        "admin"
+      ],
+      "name": "SeaweedFS"
+    }
+  ],
+  "icon": "seaweedfs",
+  "id": "seaweedfs",
+  "inputs": [
+    {
+      "default": "files",
+      "hint": "Comma-separated bucket names to create, such as photos,backups. Use 3 to 63 lowercase letters, digits, dots or hyphens; SeaweedFS skips any other name. Add more later in the web admin or from any S3 client.",
+      "key": "BUCKETS",
+      "kind": "string",
+      "label": "Buckets",
+      "required": false
+    }
+  ],
+  "name": "SeaweedFS",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "${{ inputs.BUCKETS }}"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "seaweedfs",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "SEAWEEDFS_ADMIN": {
+          "value": "${{ seaweedfs.PLOYZ_PRIVATE_DOMAIN }}:12535"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8080/health",
+        "timeoutSeconds": 120
+      },
+      "key": "admin",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "exec caddy reverse-proxy --from :8080 --to \"$SEAWEEDFS_ADMIN\""
+      ]
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "seaweedfs-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "seaweedfs"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

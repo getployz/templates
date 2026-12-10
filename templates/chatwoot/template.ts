@@ -83,7 +83,7 @@ import type { EnvInput } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "chatwoot" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: ["chatwoot"], public: true });
+const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "chatwoot", public: true });
 
 const image = "chatwoot/chatwoot:v4.20.3";
 

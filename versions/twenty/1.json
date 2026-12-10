@@ -1,0 +1,315 @@
+{
+  "appVersion": "2",
+  "category": "crm",
+  "description": "An open-source CRM with a background worker, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "twenty",
+        "worker",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Twenty"
+    }
+  ],
+  "icon": "twenty",
+  "id": "twenty",
+  "name": "Twenty",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "APP_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "ENCRYPTION_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "LOG_LEVELS": {
+          "value": "error,warn"
+        },
+        "NODE_PORT": {
+          "value": "3000"
+        },
+        "PG_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SERVER_URL": {
+          "exported": true,
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "STORAGE_S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "STORAGE_S3_NAME": {
+          "value": "twenty"
+        },
+        "STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "STORAGE_S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "STORAGE_TYPE": {
+          "value": "s3"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "timeoutSeconds": 300
+      },
+      "key": "twenty",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "twentycrm/twenty:v2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "twenty",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "APP_SECRET": {
+          "value": "${{ twenty.APP_SECRET }}"
+        },
+        "DISABLE_CRON_JOBS_REGISTRATION": {
+          "value": "true"
+        },
+        "DISABLE_DB_MIGRATIONS": {
+          "value": "true"
+        },
+        "ENCRYPTION_KEY": {
+          "value": "${{ twenty.ENCRYPTION_KEY }}"
+        },
+        "LOG_LEVELS": {
+          "value": "error,warn"
+        },
+        "PG_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SERVER_URL": {
+          "value": "${{ twenty.SERVER_URL }}"
+        },
+        "STORAGE_S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "STORAGE_S3_NAME": {
+          "value": "twenty"
+        },
+        "STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "STORAGE_S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "STORAGE_TYPE": {
+          "value": "s3"
+        }
+      },
+      "healthcheck": {
+        "command": "node -e 'const os=require(\"os\"),{Queue}=require(\"bullmq\"),Redis=require(\"ioredis\");const mine=new Set(Object.values(os.networkInterfaces()).flat().map(i=>i.address));const host=a=>a.slice(0,a.lastIndexOf(\":\")).replace(/^\\[|\\]$/g,\"\");new Queue(\"cron-queue\",{connection:new Redis(process.env.REDIS_URL,{maxRetriesPerRequest:null})}).getWorkers().then(w=>process.exit(w.some(x=>mine.has(host(x.addr)))?0:1),()=>process.exit(1))'",
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "twentycrm/twenty:v2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "yarn",
+        "worker:prod"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "twenty"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "twenty"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

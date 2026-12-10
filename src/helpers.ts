@@ -485,27 +485,34 @@ export function ollama(key = "ollama", opts?: { models?: string; sizeGb?: number
 }
 
 /**
- * SeaweedFS in single-process mode as an S3-compatible store with generated keys. `buckets` are created at startup, for
- * an app that expects its bucket to exist; otherwise the app creates its own.
+ * SeaweedFS in single-process mode as an S3-compatible store with generated keys. `buckets`, comma-separated and possibly
+ * an input reference, are created at startup for an app that expects its bucket to exist; otherwise the app creates its
+ * own. `public` serves the S3 API on the service's public domain. The admin UI listens on port 12535 of the private
+ * address with no password.
  */
 export function seaweedfs(
   key = "s3",
-  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string[] },
+  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string; public?: boolean },
 ): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
       image: "chrislusf/seaweedfs:4.57_large_disk",
+      template: { id: "seaweedfs", version: 1 },
       startCommand:
-        "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false" +
-        (opts?.buckets?.length ? ` -bucket=${opts.buckets.join(",")}` : ""),
+        "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
       healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8333/healthz", timeoutSeconds: 120 },
-      env: exportedEnv({
-        AWS_ACCESS_KEY_ID: secret(20, "A-Z0-9"),
-        AWS_SECRET_ACCESS_KEY: secret(40, "a-zA-Z0-9"),
-        S3_ENDPOINT: `http://${PRIVATE_HOST}:8333`,
-        S3_REGION: "us-east-1",
-      }),
+      ...(opts?.public === true ? { public: { port: 8333 } } : {}),
+      env: {
+        ...(opts?.buckets !== undefined ? { S3_BUCKET: opts.buckets } : {}),
+        ...(opts?.public === true ? { S3_EXTERNAL_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}" } : {}),
+        ...exportedEnv({
+          AWS_ACCESS_KEY_ID: secret(20, "A-Z0-9"),
+          AWS_SECRET_ACCESS_KEY: secret(40, "a-zA-Z0-9"),
+          S3_ENDPOINT: `http://${PRIVATE_HOST}:8333`,
+          S3_REGION: "us-east-1",
+        }),
+      },
     }),
     volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
     configs: [],

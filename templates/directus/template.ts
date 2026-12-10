@@ -68,11 +68,11 @@ import { group, hex, postgres, redis, seaweedfs, service, template } from "../..
 
 const db = postgres("postgres", { database: "directus" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 5, buckets: ["directus"] });
+const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "directus" });
 
 const app = service("directus", {
   image: "directus/directus:12",
-  template: { id: "directus", version: 1 },
+  template: { id: "directus", version: 2 },
   healthcheck: { path: "/server/ping", timeoutSeconds: 180 },
   public: { port: 8055 },
   env: {
@@ -99,7 +99,7 @@ const app = service("directus", {
 
 export default template({
   id: "directus",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "12",
   name: "Directus",

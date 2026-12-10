@@ -122,6 +122,43 @@ export function group(name: string, members: string[], children: TemplateGroup[]
   return { name, members, children };
 }
 
+/** One build of a template a person picks at install: a complete spec of its own. */
+export interface TemplateVariantSpec {
+  /** Shown in the variant picker, e.g. "Queue with workers". */
+  readonly name: string;
+  /** One line on when to pick it. */
+  readonly description: string;
+  readonly spec: TemplateSpec;
+}
+
+/** A template built as several complete specs, one per variant, from one `default`. */
+export interface TemplateVariants {
+  readonly default: string;
+  /** Each variant's spec, named and stamped with its variant id, the default first. */
+  readonly variants: readonly (TemplateVariantSpec & { readonly id: string; readonly spec: TemplateSpec & { variant: string } })[];
+}
+
+/**
+ * A template with variants, such as n8n alone or in queue mode. Every variant is a complete flat spec with the same id
+ * and version, and the build publishes each; there are no conditionals in a spec. Variants keep the members they share
+ * identical in key and kind (`pnpm check`, rule 16), so a later move between them only adds or removes members.
+ */
+export function variants<Id extends string>(opts: { default: NoInfer<Id>; variants: Record<Id, TemplateVariantSpec> }): TemplateVariants {
+  const ids = Object.keys(opts.variants) as Id[];
+  const ordered = [opts.default, ...ids.filter((id) => id !== opts.default)];
+  return {
+    default: opts.default,
+    variants: ordered.map((id) => {
+      const { name, description, spec } = opts.variants[id];
+      const services = spec.services.map((service) => {
+        const stamp = service.template;
+        return stamp !== undefined && stamp.id === spec.id ? { ...service, template: { ...stamp, variant: id } } : service;
+      });
+      return { id, name, description, spec: { ...spec, variant: id, services } };
+    }),
+  };
+}
+
 /**
  * A catalog template. Ployz ignores fields it doesn't know, so an optional field needs nothing more; a field whose
  * meaning a reader must implement goes with its feature in `requires`, and a Ployz without that feature hides the

@@ -13,6 +13,8 @@ export const meta: TemplateMeta = {
     "n8n docker",
     "n8n vps",
     "deploy n8n",
+    "n8n queue mode",
+    "n8n workers",
   ],
   title: "Self-host n8n on your own server",
   summary: "Run n8n with PostgreSQL on a server you rent, with an https address for webhooks. No execution limits, and Ployz is free on your own servers.",
@@ -61,6 +63,14 @@ export const meta: TemplateMeta = {
       a: "Pass it when you install, as in `ployz template install n8n --set TIMEZONE=Europe/Berlin`. It sets n8n's default timezone, which Schedule triggers use.",
     },
     {
+      q: "When should I pick Queue with workers instead of Single?",
+      a: "When executions pile up or a heavy workflow makes the editor slow. In queue mode the n8n service serves the editor and receives webhooks, puts each execution on a Redis queue, and two **n8n-worker** services run them, so the editor stays quick. For a few light workflows, Single is simpler and uses less memory. Pick it under **Customize** when you add the template.",
+    },
+    {
+      q: "How do I add more workers?",
+      a: "In queue mode, raise the replica count on the **n8n-worker** service in the dashboard and deploy. Every worker reads the same Redis queue and PostgreSQL database, and shares the generated encryption key, so they split the load with no other setup.",
+    },
+    {
       q: "Is there a limit on executions?",
       a: "n8n sets none when you host it yourself. How many workflows you can run at once depends on your server's CPU and memory.",
     },
@@ -72,51 +82,21 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, hex, input, inputRef, postgres, service, template, volume } from "../../src/helpers.ts";
+import { variants } from "../../src/helpers.ts";
+import { n8n } from "./n8n.ts";
 
-const db = postgres("postgres", { database: "n8n" });
-
-const app = service("n8n", {
-  image: "docker.io/n8nio/n8n:2",
-  template: { id: "n8n", version: 5 },
-  healthcheck: { path: "/healthz", timeoutSeconds: 60 },
-  public: { port: 5678 },
-  env: {
-    PORT: "5678",
-    N8N_HOST: "${{ PLOYZ_PUBLIC_DOMAIN }}",
-    N8N_PORT: "5678",
-    N8N_PROTOCOL: "https",
-    WEBHOOK_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}/",
-    N8N_ENCRYPTION_KEY: hex(32),
-    DB_TYPE: "postgresdb",
-    DB_POSTGRESDB_HOST: db.env.PGHOST,
-    DB_POSTGRESDB_PORT: db.env.PGPORT,
-    DB_POSTGRESDB_DATABASE: db.env.PGDATABASE,
-    DB_POSTGRESDB_USER: db.env.PGUSER,
-    DB_POSTGRESDB_PASSWORD: db.env.PGPASSWORD,
-    GENERIC_TIMEZONE: inputRef("TIMEZONE"),
+export default variants({
+  default: "single",
+  variants: {
+    single: {
+      name: "Single",
+      description: "One n8n service runs the editor, webhooks and every execution. Simplest, for a few light workflows.",
+      spec: n8n({ workers: 0 }),
+    },
+    queue: {
+      name: "Queue with workers",
+      description: "Two workers run executions from a Redis queue, so heavy workflows don't slow the editor. Add workers as load grows.",
+      spec: n8n({ workers: 2 }),
+    },
   },
-});
-
-export default template({
-  id: "n8n",
-  version: 5,
-  appVersion: "2",
-  name: "n8n",
-  description: "Automate workflows across your apps, APIs and AI models, backed by PostgreSQL.",
-  category: "automation",
-  icon: "n8n",
-  inputs: [
-    input.string("TIMEZONE", {
-      label: "Timezone",
-      hint: "Optional IANA timezone for scheduled workflows (e.g. America/New_York).",
-      required: false,
-    }),
-  ],
-  services: [app, db.service],
-  volumes: [
-    volume("n8n-data", [{ service: "n8n", path: "/home/node/.n8n" }]),
-    ...db.volumes,
-  ],
-  groups: [group("n8n", ["n8n", "postgres"])],
 });

@@ -62,9 +62,25 @@ Umami ([templates/umami/template.ts](templates/umami/template.ts)) is the worked
 3. **`templates/<id>/README.md`**
    - Short overview of what the template deploys, any required inputs or first-login notes, and upstream links. This markdown is rendered both on GitHub and on the template's web page.
 
+## Variants
+
+A template can offer variants a person picks under **Customize** (or `--variant` in the CLI), such as n8n alone or in queue mode with workers. Write one builder function and export `variants()` instead of `template()`:
+
+```ts
+export default variants({
+  default: "single",
+  variants: {
+    single: { name: "Single", description: "One service does everything.", spec: n8n({ workers: 0 }) },
+    queue: { name: "Queue with workers", description: "Workers run executions from a Redis queue.", spec: n8n({ workers: 2 }) },
+  },
+});
+```
+
+Each variant is a complete spec with the template's id and version; there are no conditionals in a spec. `variants()` names each spec and its own Services' stamps with the variant, so an install records which one it is. Variants keep the members they share identical in key and kind (rule 16), and their `requires` may differ. `meta`, the README and the icon are shared.
+
 ## Versions
 
-A published version never changes. `pnpm build` writes each new version to `versions/<id>/<version>.json`; commit that file with the template. To change a published template, bump its `version` (and its Service's `template.version`). `pnpm check` refuses a spec that differs from its version's file.
+A published version never changes. `pnpm build` writes each new version to `versions/<id>/<version>.json`, and each variant other than the default to `versions/<id>/<version>/<variant>.json`; commit them with the template. To change a published template, bump its `version` (and its Service's `template.version`). `pnpm check` refuses a spec that differs from its version's file.
 
 ## Adding a field
 

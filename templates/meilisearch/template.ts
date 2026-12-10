@@ -48,7 +48,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why isn't the Ployz login in front of it?",
-      a: "Meilisearch is an API that apps and browsers call with their own API keys, so a sign-in page in front of it would block them. Its key auth guards every route instead.",
+      a: "Meilisearch is an API that apps and browsers call with their own API keys, so a sign-in page in front of it would block them. Its API keys guard reading and changing data instead.",
     },
     {
       q: "How does my app connect to Meilisearch?",

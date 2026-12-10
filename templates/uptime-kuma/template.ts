@@ -55,7 +55,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Uptime Kuma?",
-      a: "Anyone can read your status pages, badges and push monitor URLs. The admin asks for the Uptime Kuma account you create on first open, so open the address right after the deploy and set a strong password.",
+      a: "Anyone can read your status pages and badges. Push monitor URLs carry a secret token, so share them only with the services that push to them. The admin asks for the Uptime Kuma account you create on first open, so open the address right after the deploy and set a strong password.",
     },
     {
       q: "Can I put a status page on my own domain?",
@@ -67,6 +67,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
+  verified: "2026-12-10",
   pairsWith: [
     "grafana",
     "n8n",

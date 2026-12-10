@@ -44,7 +44,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my code-server?",
-      a: "Only members of your Ployz organization. Every path asks for your Ployz login, and code-server's own password is off, since anyone who opens the editor has a terminal on the server.",
+      a: "Only members of your Ployz organization. Every path of its public address asks for your Ployz login, and code-server's own password is off. Other services in the same project can reach it on its private address without a login, so run only services you trust beside it.",
     },
     {
       q: "Do my files and extensions survive a redeploy?",
@@ -56,6 +56,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
+  verified: "2026-12-10",
   pairsWith: [
     "postgres",
     "redis",

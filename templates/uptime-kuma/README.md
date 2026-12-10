@@ -17,7 +17,7 @@ In the Ployz dashboard, choose **Create**, pick Uptime Kuma from the templates, 
 
 Open your Uptime Kuma address from the service in the Ployz dashboard right after the deploy, and create the admin account with a strong password. The first person to open the address sets the username and password.
 
-Uptime Kuma keeps its own login instead of the Ployz login: it can't turn its accounts off at install, and status pages, badges and push monitor URLs have to stay public.
+Uptime Kuma keeps its own login instead of the Ployz login: it can't turn its accounts off at install, and status pages, badges and push monitor URLs have to stay reachable. Push URLs carry a secret token, so share them only with the services that push to them.
 
 ## Install via CLI
 

@@ -1,0 +1,173 @@
+{
+  "appVersion": "20",
+  "category": "business",
+  "description": "Self-hosted Odoo Community, the open-source ERP and CRM with Sales, Invoicing, Inventory and Website apps, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "odoo",
+        "postgres"
+      ],
+      "name": "Odoo"
+    }
+  ],
+  "icon": "odoo",
+  "id": "odoo",
+  "inputs": [
+    {
+      "default": "admin@example.com",
+      "hint": "Your sign-in for Odoo's admin account. Put your own email here; it also becomes the account's email address.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "The password for that account. Only used to create it; change it later in Odoo.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    }
+  ],
+  "name": "Odoo",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "ODOO_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ODOO_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "ODOO_MASTER_PASSWORD": {
+          "value": "${{ secret(32, \"0-9a-f\") }}"
+        },
+        "PGDATABASE": {
+          "value": "odoo"
+        },
+        "PGHOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "PGPASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "PGUSER": {
+          "value": "${{ postgres.PGUSER }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/web/health?db_server_status=1",
+        "timeoutSeconds": 300
+      },
+      "key": "odoo",
+      "preDeployCommand": "set -e\nwait-for-psql.py --timeout=60\nexists=$(psql -d postgres -tAc \"select count(*) from pg_database where datname = '$PGDATABASE'\")\nready=f\nif [ \"$exists\" = 1 ]; then ready=$(psql -tAc \"select to_regclass('ir_module_module') is not null\"); fi\nif [ \"$ready\" = t ]; then echo \"Odoo database $PGDATABASE is ready\"; exit 0; fi\nexec odoo db init \"$PGDATABASE\" --force --username \"$ODOO_ADMIN_EMAIL\" --password \"$ODOO_ADMIN_PASSWORD\"",
+      "preDeployTimeout": 900,
+      "public": {
+        "port": 8069
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "odoo:20",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "printf '[options]\\naddons_path = /mnt/extra-addons\\ndata_dir = /var/lib/odoo\\nhttp_interface = 0.0.0.0\\nadmin_passwd = %s\\n' \"$ODOO_MASTER_PASSWORD\" > \"$ODOO_RC\" && exec /entrypoint.sh odoo --proxy-mode --no-database-list"
+      ],
+      "template": {
+        "id": "odoo",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "odoo"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "odoo-data",
+      "mounts": [
+        {
+          "path": "/var/lib/odoo",
+          "service": "odoo"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

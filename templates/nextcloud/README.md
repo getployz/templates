@@ -4,7 +4,7 @@ Nextcloud is an open-source file sync and sharing platform, a self-hosted altern
 
 ## What gets deployed
 
-- **nextcloud** (`nextcloud:35-apache`, Apache with PHP) on port `80`, public. Its check reads Nextcloud's `/status.php` and passes once Nextcloud is installed. Its code, config, apps and, in the default variant, your files live on the `nextcloud-data` volume (15 GB, or 3 GB with S3 primary storage). The same container runs the image's own `/cron.sh`, which runs Nextcloud's background jobs every 5 minutes, the cron mode Nextcloud recommends.
+- **nextcloud** (`nextcloud:35-apache`, Apache with PHP) on port `80`, public. Its check reads Nextcloud's `/status.php` and passes once Nextcloud is installed and its database is up to date. Its code, config, apps and, in the default variant, your files live on the `nextcloud-data` volume (15 GB, or 3 GB with S3 primary storage). The same container runs the image's own `/cron.sh`, which runs Nextcloud's background jobs every 5 minutes, the cron mode Nextcloud recommends.
 - **nextcloud-postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for Nextcloud's database. Nextcloud creates its own database user on install.
 - **nextcloud-redis** (`redis:8.2`) for transactional file locking, the shared cache and PHP sessions.
 - **nextcloud-s3** (`chrislusf/seaweedfs`), only with **S3 primary storage**: a private S3-compatible store with a `nextcloud` bucket, 15 GB.

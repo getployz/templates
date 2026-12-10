@@ -108,7 +108,7 @@
         }
       },
       "healthcheck": {
-        "command": "curl -fsS http://127.0.0.1/status.php | grep -q '\"installed\":true'",
+        "command": "curl -fsS http://127.0.0.1/status.php | grep '\"installed\":true' | grep -q '\"needsDbUpgrade\":false'",
         "timeoutSeconds": 300
       },
       "key": "nextcloud",
@@ -125,6 +125,7 @@
         "-c",
         "/cron.sh & exec /entrypoint.sh apache2-foreground"
       ],
+      "stopSignal": "SIGWINCH",
       "template": {
         "id": "nextcloud",
         "variant": "local",

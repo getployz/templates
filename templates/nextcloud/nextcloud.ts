@@ -55,7 +55,11 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
     template: { id: "nextcloud", version },
     startCommand: ["sh", "-c", "/cron.sh & exec /entrypoint.sh apache2-foreground"],
     replaceEntrypoint: true,
-    healthcheck: { command: `curl -fsS http://127.0.0.1/status.php | grep -q '"installed":true'`, timeoutSeconds: 300 },
+    stopSignal: "SIGWINCH",
+    healthcheck: {
+      command: `curl -fsS http://127.0.0.1/status.php | grep '"installed":true' | grep -q '"needsDbUpgrade":false'`,
+      timeoutSeconds: 300,
+    },
     public: { port: 80 },
     env: {
       NEXTCLOUD_ADMIN_USER: inputRef("ADMIN_USER"),

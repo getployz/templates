@@ -486,11 +486,13 @@ export function ollama(key = "ollama", opts?: { models?: string; sizeGb?: number
 
 /**
  * SeaweedFS in single-process mode as an S3-compatible store with generated keys. `buckets` are created at startup, for
- * an app that expects its bucket to exist; otherwise the app creates its own.
+ * an app that expects its bucket to exist; otherwise the app creates its own. `public` serves the S3 API on a public
+ * domain, for an app that hands browsers or other services signed links to its files; every request still needs the
+ * keys or a signed link.
  */
 export function seaweedfs(
   key = "s3",
-  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string[] },
+  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string[]; public?: boolean },
 ): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
@@ -500,6 +502,7 @@ export function seaweedfs(
         "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false" +
         (opts?.buckets?.length ? ` -bucket=${opts.buckets.join(",")}` : ""),
       healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8333/healthz", timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 8333 } } : {}),
       env: exportedEnv({
         AWS_ACCESS_KEY_ID: secret(20, "A-Z0-9"),
         AWS_SECRET_ACCESS_KEY: secret(40, "a-zA-Z0-9"),

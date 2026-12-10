@@ -203,9 +203,6 @@
         "KONG_DNS_VALID_TTL": {
           "value": "5"
         },
-        "KONG_LOG_LEVEL": {
-          "value": "crit"
-        },
         "KONG_NGINX_PROXY_PROXY_BUFFERS": {
           "value": "64 160k"
         },
@@ -217,6 +214,9 @@
         },
         "KONG_PROXY_ACCESS_LOG": {
           "value": "off"
+        },
+        "KONG_PROXY_ERROR_LOG": {
+          "value": "/dev/null"
         },
         "KONG_ROUTER_FLAVOR": {
           "value": "expressions"

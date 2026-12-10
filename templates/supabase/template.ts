@@ -278,7 +278,7 @@ const api = service("supabase", {
     KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: "160k",
     KONG_NGINX_PROXY_PROXY_BUFFERS: "64 160k",
     KONG_PROXY_ACCESS_LOG: "off",
-    KONG_LOG_LEVEL: "crit",
+    KONG_PROXY_ERROR_LOG: "/dev/null",
   },
 });
 

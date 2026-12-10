@@ -200,6 +200,9 @@
           "exported": true,
           "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
         },
+        "S3_BUCKET": {
+          "value": "glitchtip"
+        },
         "S3_ENDPOINT": {
           "exported": true,
           "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
@@ -218,7 +221,11 @@
         "image": "chrislusf/seaweedfs:4.57_large_disk",
         "kind": "image"
       },
-      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false -bucket=glitchtip"
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 1
+      }
     }
   ],
   "version": 1,

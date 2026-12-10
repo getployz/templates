@@ -77,7 +77,7 @@ import { group, hex, postgres, redis, seaweedfs, service, template } from "../..
 
 const db = postgres("postgres", { database: "glitchtip", settings: { max_locks_per_transaction: "512" } });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 5, buckets: ["glitchtip"] });
+const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "glitchtip" });
 
 const app = service("glitchtip", {
   image: "glitchtip/glitchtip:7",

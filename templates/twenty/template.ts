@@ -78,7 +78,7 @@ import { group, hex, postgres, redis, ref, seaweedfs, service, template, type En
 const image = "twentycrm/twenty:v2";
 const db = postgres("postgres", { database: "twenty" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 5, buckets: ["twenty"] });
+const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "twenty" });
 
 const shared: Record<string, EnvInput> = {
   PG_DATABASE_URL: db.env.DATABASE_URL,

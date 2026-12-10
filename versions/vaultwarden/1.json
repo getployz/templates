@@ -1,0 +1,134 @@
+{
+  "appVersion": "1.37",
+  "category": "security",
+  "description": "A Bitwarden-compatible password manager server, backed by PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "vaultwarden",
+        "postgres"
+      ],
+      "name": "Vaultwarden"
+    }
+  ],
+  "icon": "vaultwarden",
+  "id": "vaultwarden",
+  "name": "Vaultwarden",
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DOMAIN": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "IP_HEADER": {
+          "value": "X-Forwarded-For"
+        },
+        "SIGNUPS_ALLOWED": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/alive",
+        "timeoutSeconds": 60
+      },
+      "key": "vaultwarden",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "vaultwarden/server:1.37.5",
+        "kind": "image"
+      },
+      "template": {
+        "id": "vaultwarden",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "vaultwarden"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "version": 2
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "vaultwarden-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "vaultwarden"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

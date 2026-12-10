@@ -385,6 +385,37 @@ export function kafka(key = "kafka", opts?: { sizeGb?: number; volumeKey?: strin
   };
 }
 
+/**
+ * Meilisearch in production mode with a generated master key. Services in the project read `MEILI_URL` and
+ * `MEILI_MASTER_KEY`; `public` also gives it a public address, which every client reaches with an API key.
+ */
+export function meilisearch(
+  key = "meilisearch",
+  opts?: { public?: boolean; sizeGb?: number; volumeKey?: string },
+): Bundle<"MEILI_URL" | "MEILI_MASTER_KEY"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "getmeili/meilisearch:v1.60",
+      template: { id: "meilisearch", version: 1 },
+      healthcheck: { path: "/health", timeoutSeconds: 60 },
+      ...(opts?.public === true ? { public: { port: 7700 } } : {}),
+      env: {
+        MEILI_ENV: "production",
+        MEILI_NO_ANALYTICS: "true",
+        MEILI_DB_PATH: "/meili_data/data.ms",
+        ...exportedEnv({
+          MEILI_MASTER_KEY: secret(32, "a-zA-Z0-9"),
+          MEILI_URL: `http://${PRIVATE_HOST}:7700`,
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/meili_data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, { MEILI_URL: "MEILI_URL", MEILI_MASTER_KEY: "MEILI_MASTER_KEY" }),
+  };
+}
+
 /** SeaweedFS in single-process mode as an S3-compatible store with generated keys. The app creates its buckets. */
 export function seaweedfs(
   key = "s3",

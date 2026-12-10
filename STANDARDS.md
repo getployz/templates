@@ -35,13 +35,9 @@ Every template follows these rules. **Checked** marks what `pnpm check` (or `tsc
 11. **Reuse shared building blocks.** Use the helpers in [src/helpers.ts](src/helpers.ts) (`postgres()`, `mysql()`, `mongodb()`, `redis()`, `memcached()`, `clickhouse()`, `kafka()`, `seaweedfs()`) instead of writing your own. When a block is missing, add a helper once, to this standard, and reuse it. **Checked:** an image a helper runs must come from that helper.
     *Why:* scaling options and upgrades then land once and reach every template that uses the block.
 
-12. **Decide each public service's login.** Pick one:
-    - **The Ployz login on every path** (`login: true`), with `userHeader` when the app can trust a header for its user, and the app's own login turned off. Grafana's auth proxy reads `X-WEBAUTH-USER`.
-    - **The Ployz login with the app's public paths left out:** `open` for an admin app with public endpoints (Umami's `/api/send`, n8n's `/webhook/*`), or `only` for a public site with an admin (Ghost's `/ghost/`). The app keeps its own login behind it.
-    - **Only the app's own login**, when clients must reach the app with their own credentials, such as Vaultwarden's apps. Write why in `ownLogin`.
-
-    **Checked:** `tsc` refuses a `service()` whose `public` has neither `login` nor `ownLogin`. **Ployz checks** the paths and header.
-    *Why:* an admin UI on the open internet invites password guessing and unauthenticated exploits. Ployz strips a visitor's copy of the user header, but any service on your private network can still send it, so a header-SSO app trusts everything else in the project.
+12. **Use the Ployz login only where it replaces the app's accounts.** Give a public service `public.login` only when people then have no app account to sign in to: either the app signs them in from the Ployz user (`userHeader`, with the app's own login turned off, such as Grafana's auth proxy reading `X-WEBAUTH-USER`), or the template switches the app's own auth off and says how in `appAuthOff`. An app that keeps its own login, such as Umami, n8n or Ghost, gets no Ployz login. When the app supports both, pick the better first run for the template; a version with the Ployz login keeps the same service keys as one without, so the two can sit side by side.
+    **Checked:** `tsc` refuses a `service()` whose `public.login` has neither `userHeader` nor `appAuthOff`. **Ployz checks** the paths and header.
+    *Why:* a gate in front of an app that keeps its own accounts makes people sign in twice and hides the app's own first run behind a challenge. Ployz strips a visitor's copy of the user header, but any service on your private network can still send it, so a header-SSO app trusts everything else in the project.
 
 13. **A start command doesn't run in a shell.** A string is split into arguments, never run by a shell, and replaces the image's entrypoint unless you set `replaceEntrypoint: false`. `$VAR`, `&`, `&&`, pipes and redirects don't work, so wrap such a command in `sh -c '…'`. Pre-deploy and health-check strings run in `/bin/sh`, so on an image with no shell, write them as a list of arguments. **Checked** for start commands.
     *Why:* a split command stops at the first `;`, `&` or `|` and drops the rest without an error.
@@ -49,7 +45,7 @@ Every template follows these rules. **Checked** marks what `pnpm check` (or `tsc
 14. **`requires` lists exactly the features the template uses:** `login`, `limits`, `domains` and `repository`. **Checked** both ways, and **Ployz checks** that nothing used is missing.
     *Why:* a Ployz without the feature hides the template instead of installing it wrong, so a missing entry installs an admin UI in public, and an extra one hides the template for no reason.
 
-15. **Give the first run in `meta.firstSteps`.** Where the address is (on the service in the dashboard), **Continue with Ployz** when there's a login, the app's own first-run step (its owner form or default login), then the first useful thing to do. **Checked:** a template with a public service has `firstSteps`, and one with a login names **Continue with Ployz**.
+15. **Give the first run in `meta.firstSteps`.** Where the address is (on the service in the dashboard), **Continue with Ployz** when there's a Ployz login, the app's own first-run step (its owner form or default login), then the first useful thing to do. **Checked:** a template with a public service has `firstSteps`, and one with a login names **Continue with Ployz**.
     *Why:* the template's page on ployz.dev shows them as "After you deploy", to someone who has never seen the app, and they're the material for first-run hints in Ployz.
 
 ## Templates that don't meet a rule yet

@@ -72,10 +72,7 @@ const app = service("metabase", {
   image: "metabase/metabase:v0.65.x",
   template: { id: "metabase", version: 1 },
   healthcheck: { path: "/api/health", timeoutSeconds: 300 },
-  public: {
-    port: 3000,
-    ownLogin: "Metabase keeps its own accounts: its free edition can't trust a user header (JWT and SAML SSO are paid), and public links and embeds must reach it without a login.",
-  },
+  public: { port: 3000 },
   env: {
     MB_JETTY_PORT: "3000",
     MB_DB_TYPE: "postgres",

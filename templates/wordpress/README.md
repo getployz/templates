@@ -6,7 +6,7 @@ WordPress is the open-source CMS behind blogs, company sites, portfolios and Woo
 
 - **wordpress** (`wordpress:7-apache`, PHP 8.3 and Apache) on port `80`, public over HTTPS. Its health check is WordPress's `/wp-admin/install.php`, which answers once WordPress can reach its database.
 - **mysql** (`mysql:9`) for posts, pages, users and settings. WordPress recommends MySQL 8.4 or later.
-- A 10 GB volume for `wp-content`: your uploads, themes and plugins. The WordPress core comes from the image, so each deploy brings the latest WordPress 7 release.
+- A 10 GB volume for `wp-content`: your uploads, themes and plugins. The WordPress core comes from the image, so you update WordPress by deploying a newer `wordpress:7-apache` image; a core update WordPress applies by itself is replaced by the image's copy on the next deploy.
 - A small config that raises PHP's upload limit from 2 MB to 64 MB, so photos and plugin or theme zips upload.
 
 WordPress's eight security keys and salts are generated once at install, so signed-in users stay signed in across redeploys. WordPress knows it's served over HTTPS behind Ployz, and its site address follows the service's address, so there's no redirect loop or mixed content, and adding your own domain moves the site to it on the next deploy.

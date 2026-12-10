@@ -5,7 +5,7 @@
     {
       "files": [
         {
-          "content": "upload_max_filesize = 64M\npost_max_size = 64M\n",
+          "content": "upload_max_filesize = 64M\npost_max_size = 72M\n",
           "name": "uploads.ini"
         }
       ],

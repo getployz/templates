@@ -16,22 +16,22 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host WordPress with Docker on your own server",
   summary: "Deploy WordPress from its official Docker image with MySQL on a server you rent, with HTTPS, kept uploads and plugins, and no hosting plan's limits.",
-  about: "WordPress runs more of the web than any other CMS: blogs, company sites, portfolios and shops with WooCommerce, with tens of thousands of free themes and plugins.\n\nSelf-hosting suits you if you want plugins and themes without a Business plan, your own storage limits, and your site's files and database on a server you control. This template runs the official WordPress image (PHP 8.3 and Apache) with MySQL, keeps your uploads, themes and plugins on a volume, serves it over HTTPS, and generates WordPress's security keys once so sign-ins survive redeploys.",
+  about: "WordPress runs more of the web than any other CMS: blogs, company sites, portfolios and shops with WooCommerce, with tens of thousands of free themes and plugins.\n\nSelf-hosting suits you if you want any plugin or theme, storage limited only by your disk, and your site's files and database on a server you control, for the price of a small server. This template runs the official WordPress image (PHP 8.3 and Apache) with MySQL, keeps your uploads, themes and plugins on a volume, serves it over HTTPS, and generates WordPress's security keys once so sign-ins survive redeploys.",
   replaces: [
     {
       name: "WordPress.com Business",
       url: "https://wordpress.com/pricing/",
-      price: "$25 a month billed yearly, or $40 monthly; the first plan that installs plugins",
+      price: "$25 a month billed yearly, or $40 monthly, with 50 GB of storage",
     },
     {
       name: "WordPress.com Personal",
       url: "https://wordpress.com/pricing/",
-      price: "$4 a month billed yearly, or $9 monthly",
+      price: "$4 a month billed yearly, or $9 monthly, with 6 GB of storage",
     },
   ],
   minServer: {
     memoryGb: 2,
-    diskGb: 20,
+    diskGb: 30,
   },
   monthlyCost: {
     usd: 7,
@@ -50,11 +50,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I install plugins and themes?",
-      a: "Yes, from **Plugins** → **Add New** and **Appearance** → **Themes** as on any WordPress. They're kept on the WordPress volume with your uploads, so they survive redeploys. You can upload a plugin or theme zip of up to 64 MB.",
+      a: "Yes, from **Plugins** → **Add Plugin** and **Appearance** → **Themes** as on any WordPress. They're kept on the WordPress volume with your uploads, so they survive redeploys. You can upload a plugin or theme zip of up to 64 MB.",
     },
     {
       q: "How does WordPress itself get updated?",
-      a: "The WordPress core comes from the official `wordpress:7-apache` image, so each deploy brings the latest WordPress 7 release with its PHP and security fixes. WordPress may also apply a minor update in place between deploys; the next deploy replaces it with the image's copy. Plugins and themes update from WordPress's own **Updates** screen, as usual.",
+      a: "The WordPress core comes from the official `wordpress:7-apache` image, so you update it by deploying a newer image of that track, which Ployz offers on the wordpress service. A core update WordPress applies by itself lives only in the running container and is replaced by the image's copy on the next deploy. Plugins and themes are on the volume and update from WordPress's own **Updates** screen, as usual.",
     },
     {
       q: "Will WordPress send email, such as password resets?",
@@ -70,6 +70,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "GPL-2.0-or-later",
+  verified: "2026-12-10",
   pairsWith: ["umami", "mysql", "n8n"],
 };
 
@@ -79,7 +80,7 @@ const db = mysql("mysql", { database: "wordpress" });
 
 const phpSettings = config(
   "wordpress-php",
-  [{ name: "uploads.ini", content: "upload_max_filesize = 64M\npost_max_size = 64M\n" }],
+  [{ name: "uploads.ini", content: "upload_max_filesize = 64M\npost_max_size = 72M\n" }],
   [{ service: "wordpress", path: "/usr/local/etc/php/ployz.d" }],
 );
 

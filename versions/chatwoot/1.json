@@ -150,6 +150,9 @@
         "INSTALLATION_ENV": {
           "value": "docker"
         },
+        "LOG_LEVEL": {
+          "value": "error"
+        },
         "NODE_ENV": {
           "value": "production"
         },

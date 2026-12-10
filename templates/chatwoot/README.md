@@ -5,7 +5,7 @@ Chatwoot is an open-source customer support platform: a live-chat widget for you
 ## What gets deployed
 
 - **chatwoot** (`chatwoot/chatwoot`) on port `3000`, public, with the `/health` check. Each deploy first runs `rails db:chatwoot_prepare`, which creates or migrates the database, before the new version starts. It keeps no volume.
-- **chatwoot-worker** (`chatwoot/chatwoot`) runs Sidekiq for background work such as sending replies to channels, email and webhooks. Its check is Sidekiq's own health server on port `7433`. It keeps no volume.
+- **chatwoot-worker** (`chatwoot/chatwoot`) runs Sidekiq for background work such as sending replies to channels, email and webhooks. Its check is Sidekiq's own health server on port `7433`. It logs only errors (see [Email](#email)). It keeps no volume.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for conversations, contacts and settings. It includes the pgvector extension Chatwoot needs.
 - **redis** (`redis:8`) for Sidekiq's queue and live updates in the dashboard.
 - **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `chatwoot` bucket for attachments and avatars. It's public because Chatwoot sends browsers and channels signed links straight to files; every request needs the store's keys or a signed link.
@@ -23,6 +23,8 @@ Chatwoot keeps its own accounts, so there's no Ployz login in front of it. Your 
 ## Email
 
 The template doesn't set up email, so invites and password resets aren't sent. To send them, add `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD`, `SMTP_AUTHENTICATION=login`, `SMTP_ENABLE_STARTTLS_AUTO=true` and `MAILER_SENDER_EMAIL` on both the chatwoot and chatwoot-worker services, then deploy. Set it up before you invite agents: an invited agent sets their password from the email.
+
+When a mail job fails, Sidekiq logs the whole job, password-reset and invite links included. So the chatwoot-worker service sets `LOG_LEVEL=error`, and failed mail leaves no link in its logs. Once mail is set up and sending, you can set it back to `info` for more detail.
 
 ## License
 

@@ -63,7 +63,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't invite and password-reset emails arrive?",
-      a: "The template doesn't set up email. Add your SMTP server's details on both the chatwoot and chatwoot-worker services as `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD`, `SMTP_AUTHENTICATION=login`, `SMTP_ENABLE_STARTTLS_AUTO=true` and `MAILER_SENDER_EMAIL` (such as `Support <support@example.com>`), then deploy. Set it up before you invite agents: an invited agent sets their password from the email.",
+      a: "The template doesn't set up email. Add your SMTP server's details on both the chatwoot and chatwoot-worker services as `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD`, `SMTP_AUTHENTICATION=login`, `SMTP_ENABLE_STARTTLS_AUTO=true` and `MAILER_SENDER_EMAIL` (such as `Support <support@example.com>`), then deploy. Set it up before you invite agents: an invited agent sets their password from the email. A mail job that fails makes Sidekiq log the whole job, password-reset and invite links included, so the worker logs only errors (`LOG_LEVEL=error`); once mail is sent, you can set it back to `info`.",
     },
     {
       q: "How do I handle more conversations?",
@@ -132,6 +132,7 @@ const worker = service("worker", {
   healthcheck: { path: "/", timeoutSeconds: 300 },
   env: {
     PORT: "7433",
+    LOG_LEVEL: "error",
     SECRET_KEY_BASE: ref("chatwoot", "SECRET_KEY_BASE"),
     ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ref("chatwoot", "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY"),
     ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ref("chatwoot", "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY"),

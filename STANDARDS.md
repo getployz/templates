@@ -48,6 +48,9 @@ Every template follows these rules. **Checked** marks what `pnpm check` (or `tsc
 15. **Give the first run in `meta.firstSteps`.** Where the address is (on the service in the dashboard), **Continue with Ployz** when there's a Ployz login, the app's own first-run step (its owner form or default login), then the first useful thing to do. **Checked:** a template with a public service has `firstSteps`, and one with a login names **Continue with Ployz**.
     *Why:* the template's page on ployz.dev shows them as "After you deploy", to someone who has never seen the app, and they're the material for first-run hints in Ployz.
 
+16. **Variants share their members.** When a template has variants (`variants()` in [src/helpers.ts](src/helpers.ts)), a service, env var, volume, config or input that two variants both have keeps the same key and kind in each: the same image or repository, the same generator for a generated value, the same mounts for a volume, the same files for a config, the same input kind. They differ only in settings such as replicas, or by adding members. **Checked.**
+    *Why:* an install records its variant, and moving it to another variant later is the difference of the two specs. A renamed or regenerated member would drop data or a key instead of adding a worker.
+
 ## Templates that don't meet a rule yet
 
 `pending` in [scripts/standards.ts](scripts/standards.ts) lists each violation that existed before its rule was checked, with the thread that fixes it. `pnpm check` prints them and fails on any other violation. It also fails once a listed violation is gone, so remove the entry in the same PR as the fix. Don't add entries: fix the template.

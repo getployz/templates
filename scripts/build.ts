@@ -1,8 +1,9 @@
-import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import type { TemplateIndex, TemplateIndexEntry, TemplateSpec } from "../src/ployz.ts";
+import type { TemplateVariants } from "../src/helpers.ts";
+import type { TemplateIndex, TemplateIndexEntry, TemplateSpec, TemplateVariant } from "../src/ployz.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -106,6 +107,28 @@ interface CatalogEntry {
   readonly meta: TemplateMeta;
   readonly readme: string;
   readonly spec: TemplateSpec;
+  readonly variants?: readonly (TemplateVariant & { readonly specUrl: string })[];
+}
+
+/** One spec a template publishes: its only one, or one of its variants, the default first. */
+interface Built {
+  readonly variant: (TemplateVariant & { readonly default: boolean }) | null;
+  readonly spec: TemplateSpec;
+}
+
+function built(exported: TemplateSpec | TemplateVariants): Built[] {
+  if (!("variants" in exported)) {
+    return [{ variant: null, spec: exported }];
+  }
+  return exported.variants.map(({ id, name, description, spec }) => ({
+    variant: { id, name, description, ...(spec.requires?.length ? { requires: spec.requires } : {}), default: id === exported.default },
+    spec,
+  }));
+}
+
+/** Where a spec sits under versions/ and in the catalog: a default variant where a reader from before variants looks. */
+function specPath(id: string, version: number, variant: Built["variant"]): string {
+  return variant === null || variant.default ? `${id}/${version}.json` : `${id}/${version}/${variant.id}.json`;
 }
 
 const dirs = (await readdir(templatesDir, { withFileTypes: true }))
@@ -146,14 +169,14 @@ async function publishedVersions(id: string): Promise<number[]> {
  * A published version never changes: `versions/<id>/<version>.json` holds it, and the build refuses a template whose
  * spec differs from its version's file. `pnpm build` writes the file for a new version; commit it.
  */
-async function freeze(spec: TemplateSpec & { id: string; version: number }): Promise<void> {
-  const where = `templates/${spec.id}/template.ts`;
-  const published = await publishedVersions(spec.id);
+async function freeze(spec: TemplateSpec & { id: string; version: number }, variant: Built["variant"], published: number[]): Promise<void> {
+  const where = `templates/${spec.id}/template.ts${variant ? ` (variant ${variant.id})` : ""}`;
   const newest = Math.max(0, ...published);
   if (spec.version < newest) {
     throw new Error(`${where}: version ${spec.version} is older than the published version ${newest}`);
   }
-  const file = join(versionsDir, spec.id, `${spec.version}.json`);
+  const path = specPath(spec.id, spec.version, variant);
+  const file = join(versionsDir, path);
   const text = specText(spec);
   const frozen = await readText(file);
   if (frozen === text) {
@@ -162,8 +185,11 @@ async function freeze(spec: TemplateSpec & { id: string; version: number }): Pro
   if (frozen !== null) {
     throw new Error(`${where}: version ${spec.version} is published and this spec differs from it. Bump version to ${newest + 1}.`);
   }
+  if (published.includes(spec.version)) {
+    throw new Error(`${where}: version ${spec.version} is published without this variant. Bump version to ${newest + 1}.`);
+  }
   if (checkOnly) {
-    throw new Error(`${where}: version ${spec.version} isn't in versions/. Run pnpm build and commit versions/${spec.id}/${spec.version}.json.`);
+    throw new Error(`${where}: version ${spec.version} isn't in versions/. Run pnpm build and commit versions/${path}.`);
   }
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, text, "utf8");
@@ -202,11 +228,15 @@ for (const dirName of dirs) {
   }
 
   const mod = (await import(pathToFileURL(templateFile).href)) as {
-    default?: TemplateSpec;
+    default?: TemplateSpec | TemplateVariants;
     meta?: TemplateMeta;
   };
-  const spec = mod.default;
-  if (!spec || !spec.id) {
+  if (!mod.default) {
+    throw new Error(`templates/${dirName}/template.ts: default export must be a TemplateSpec or variants()`);
+  }
+  const specs = built(mod.default);
+  const spec = specs[0]!.spec;
+  if (!spec.id) {
     throw new Error(`templates/${dirName}/template.ts: default export must be a TemplateSpec with an id`);
   }
   if (spec.id !== dirName) {
@@ -220,12 +250,25 @@ for (const dirName of dirs) {
   if (spec.version === undefined) {
     throw new Error(`templates/${dirName}/template.ts: spec.version is required`);
   }
-  const primary = spec.services.find((service) => service.key === spec.id);
-  if (primary !== undefined && (primary.template?.id !== spec.id || primary.template.version !== spec.version)) {
-    throw new Error(`templates/${dirName}/template.ts: service "${primary.key}" must carry template: { id: "${spec.id}", version: ${spec.version} }`);
+  const published = await publishedVersions(spec.id);
+  for (const { variant, spec: each } of specs) {
+    const where = `templates/${dirName}/template.ts${variant ? ` (variant ${variant.id})` : ""}`;
+    if (each.id !== spec.id || each.version !== spec.version) {
+      throw new Error(`${where}: every variant has the template's id "${spec.id}" and version ${spec.version}`);
+    }
+    const primary = each.services.find((service) => service.key === spec.id);
+    if (primary !== undefined && (primary.template?.id !== spec.id || primary.template.version !== spec.version)) {
+      throw new Error(`${where}: service "${primary.key}" must carry template: { id: "${spec.id}", version: ${spec.version} }`);
+    }
+    checkHealthchecks(dirName, each);
+    await freeze({ ...each, id: spec.id, version: spec.version }, variant, published);
   }
-  checkHealthchecks(dirName, spec);
-  await freeze({ ...spec, id: spec.id, version: spec.version });
+  const variants = specs.flatMap(({ variant }): TemplateVariant[] => (variant === null ? [] : [{
+    id: variant.id,
+    name: variant.name,
+    description: variant.description,
+    ...(variant.requires ? { requires: variant.requires } : {}),
+  }]));
 
   const normalizedSpec = sortKeys(spec) as TemplateSpec;
   checkMeta(dirName, mod.meta ?? {});
@@ -239,6 +282,7 @@ for (const dirName of dirs) {
     category: spec.category,
     ...(spec.appVersion ? { appVersion: spec.appVersion } : {}),
     icon: `icons/${spec.id}.svg`,
+    ...(variants.length > 0 ? { variants } : {}),
   });
   entries.push({
     id: spec.id,
@@ -251,6 +295,14 @@ for (const dirName of dirs) {
     meta,
     readme,
     spec: normalizedSpec,
+    ...(variants.length > 0
+      ? {
+          variants: specs.map(({ variant }) => ({
+            ...variants.find((each) => each.id === variant!.id)!,
+            specUrl: `${baseUrl}/templates/${specPath(spec.id!, spec.version!, variant)}`,
+          })),
+        }
+      : {}),
   });
 
   if (!checkOnly) {
@@ -289,10 +341,7 @@ if (!checkOnly) {
   const index: TemplateIndex = { templates: indexEntries };
   await writeFile(join(distDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`, "utf8");
   for (const id of versionIds) {
-    for (const version of await publishedVersions(id)) {
-      await mkdir(join(distDir, "templates", id), { recursive: true });
-      await copyFile(join(versionsDir, id, `${version}.json`), join(distDir, "templates", id, `${version}.json`));
-    }
+    await cp(join(versionsDir, id), join(distDir, "templates", id), { recursive: true });
   }
 
   // The ployz.dev directory's feed: each template's spec with its SEO metadata, README markdown, and icon URL.

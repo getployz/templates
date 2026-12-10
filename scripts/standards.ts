@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, redis, seaweedfs, type Bundle } from "../src/helpers.ts";
+import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, redis, seaweedfs, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 
@@ -192,6 +192,50 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
   return found;
 }
 
+/**
+ * What a member is, beyond its key: two variants that share a member agree on this, and differ only in its settings, so
+ * moving an install between them adds and removes members but never renames, re-kinds or regenerates one.
+ */
+function members(spec: TemplateSpec): Map<string, string> {
+  const found = new Map<string, string>();
+  const generator = /^\s*\$\{\{\s*(?:secret|hex|base64|keypair)\s*\(.*\)\s*\}\}\s*$/;
+  for (const service of spec.services) {
+    const source = service.source.kind === "image" ? `image ${imageName(service.source.image)}` : `repository ${service.source.repository}`;
+    found.set(`service ${service.key}`, source);
+    for (const [name, entry] of Object.entries(service.env)) {
+      found.set(`env ${name} on ${service.key}`, generator.test(entry.value) ? `generated ${entry.value.replace(/\s+/g, "")}` : "set");
+    }
+  }
+  for (const volume of spec.volumes ?? []) {
+    const mounts = volume.mounts.map((mount) => `${mount.service}:${mount.path}`).sort().join(", ");
+    found.set(`volume ${volume.key}`, `${volume.sharedWrites ? "shared " : ""}mounted at ${mounts}`);
+  }
+  for (const config of spec.configs ?? []) {
+    found.set(`config ${config.key}`, `files ${config.files.map((file) => file.name).sort().join(", ")}`);
+  }
+  for (const input of spec.inputs ?? []) {
+    found.set(`input ${input.key}`, input.kind);
+  }
+  return found;
+}
+
+/** Rule 16: every pair of variants agrees on each member they share. */
+function checkVariants(exported: TemplateVariants): string[] {
+  const found: string[] = [];
+  const all = exported.variants.map((variant) => ({ id: variant.id, members: members(variant.spec) }));
+  all.forEach((one, i) => {
+    for (const other of all.slice(i + 1)) {
+      for (const [key, kind] of one.members) {
+        const theirs = other.members.get(key);
+        if (theirs !== undefined && theirs !== kind) {
+          found.push(`rule 16: ${key} is ${kind} in ${one.id} but ${theirs} in ${other.id}`);
+        }
+      }
+    }
+  });
+  return found;
+}
+
 const dirs = (await readdir(templatesDir, { withFileTypes: true }))
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
@@ -202,9 +246,17 @@ const waiting: string[] = [];
 const unused = [...pending];
 for (const dirName of dirs) {
   const folder = join(templatesDir, dirName);
-  const mod = (await import(pathToFileURL(join(folder, "template.ts")).href)) as { default: TemplateSpec; meta?: TemplateMeta };
+  const mod = (await import(pathToFileURL(join(folder, "template.ts")).href)) as { default: TemplateSpec | TemplateVariants; meta?: TemplateMeta };
   const readme = await readFile(join(folder, "README.md"), "utf8");
-  for (const violation of check(mod.default, mod.meta ?? {}, readme)) {
+  const exported = mod.default;
+  const violations =
+    "variants" in exported
+      ? [
+          ...new Set(exported.variants.flatMap((variant) => check(variant.spec, mod.meta ?? {}, readme).map((v) => `${variant.id}: ${v}`))),
+          ...checkVariants(exported),
+        ]
+      : check(exported, mod.meta ?? {}, readme);
+  for (const violation of violations) {
     const key = `${dirName}: ${violation}`;
     const index = unused.findIndex(([entry]) => entry === key);
     if (index !== -1) {

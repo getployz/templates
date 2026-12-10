@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host WordPress with Docker on your own server",
   summary: "Deploy WordPress from its official Docker image with MySQL on a server you rent, with HTTPS, kept uploads and plugins, and no hosting plan's limits.",
-  about: "WordPress runs more of the web than any other CMS: blogs, company sites, portfolios and shops with WooCommerce, with tens of thousands of free themes and plugins.\n\nSelf-hosting suits you if you want any plugin or theme, storage limited only by your disk, and your site's files and database on a server you control, for the price of a small server. This template runs the official WordPress image (PHP 8.3 and Apache) with MySQL, keeps your uploads, themes and plugins on a volume, serves it over HTTPS, and generates WordPress's security keys once so sign-ins survive redeploys.",
+  about: "WordPress runs more of the web than any other CMS: blogs, company sites, portfolios and shops with WooCommerce, with tens of thousands of free themes and plugins.\n\nSelf-hosting suits you if you want any plugin or theme, storage you can grow as needed, and your site's files and database on a server you control, for the price of a small server. This template runs the official WordPress image (PHP 8.3 and Apache) with MySQL, keeps your uploads, themes and plugins on a volume, serves it over HTTPS, and generates WordPress's security keys once so sign-ins survive redeploys.",
   replaces: [
     {
       name: "WordPress.com Business",

@@ -1,0 +1,936 @@
+{
+  "appVersion": "2026.11",
+  "category": "database",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "BEGIN;\n  -- Create pg_net extension\n  CREATE EXTENSION IF NOT EXISTS pg_net SCHEMA extensions;\n  -- Create supabase_functions schema\n  CREATE SCHEMA supabase_functions AUTHORIZATION supabase_admin;\n  GRANT USAGE ON SCHEMA supabase_functions TO postgres, anon, authenticated, service_role;\n  ALTER DEFAULT PRIVILEGES IN SCHEMA supabase_functions GRANT ALL ON TABLES TO postgres, anon, authenticated, service_role;\n  ALTER DEFAULT PRIVILEGES IN SCHEMA supabase_functions GRANT ALL ON FUNCTIONS TO postgres, anon, authenticated, service_role;\n  ALTER DEFAULT PRIVILEGES IN SCHEMA supabase_functions GRANT ALL ON SEQUENCES TO postgres, anon, authenticated, service_role;\n  -- supabase_functions.migrations definition\n  CREATE TABLE supabase_functions.migrations (\n    version text PRIMARY KEY,\n    inserted_at timestamptz NOT NULL DEFAULT NOW()\n  );\n  -- Initial supabase_functions migration\n  INSERT INTO supabase_functions.migrations (version) VALUES ('initial');\n  -- supabase_functions.hooks definition\n  CREATE TABLE supabase_functions.hooks (\n    id bigserial PRIMARY KEY,\n    hook_table_id integer NOT NULL,\n    hook_name text NOT NULL,\n    created_at timestamptz NOT NULL DEFAULT NOW(),\n    request_id bigint\n  );\n  CREATE INDEX supabase_functions_hooks_request_id_idx ON supabase_functions.hooks USING btree (request_id);\n  CREATE INDEX supabase_functions_hooks_h_table_id_h_name_idx ON supabase_functions.hooks USING btree (hook_table_id, hook_name);\n  COMMENT ON TABLE supabase_functions.hooks IS 'Supabase Functions Hooks: Audit trail for triggered hooks.';\n  CREATE FUNCTION supabase_functions.http_request()\n    RETURNS trigger\n    LANGUAGE plpgsql\n    AS $function$\n    DECLARE\n      request_id bigint;\n      payload jsonb;\n      url text := TG_ARGV[0]::text;\n      method text := TG_ARGV[1]::text;\n      headers jsonb DEFAULT '{}'::jsonb;\n      params jsonb DEFAULT '{}'::jsonb;\n      timeout_ms integer DEFAULT 1000;\n    BEGIN\n      IF url IS NULL OR url = 'null' THEN\n        RAISE EXCEPTION 'url argument is missing';\n      END IF;\n\n      IF method IS NULL OR method = 'null' THEN\n        RAISE EXCEPTION 'method argument is missing';\n      END IF;\n\n      IF TG_ARGV[2] IS NULL OR TG_ARGV[2] = 'null' THEN\n        headers = '{\"Content-Type\": \"application/json\"}'::jsonb;\n      ELSE\n        headers = TG_ARGV[2]::jsonb;\n      END IF;\n\n      IF TG_ARGV[3] IS NULL OR TG_ARGV[3] = 'null' THEN\n        params = '{}'::jsonb;\n      ELSE\n        params = TG_ARGV[3]::jsonb;\n      END IF;\n\n      IF TG_ARGV[4] IS NULL OR TG_ARGV[4] = 'null' THEN\n        timeout_ms = 1000;\n      ELSE\n        timeout_ms = TG_ARGV[4]::integer;\n      END IF;\n\n      CASE\n        WHEN method = 'GET' THEN\n          SELECT http_get INTO request_id FROM net.http_get(\n            url,\n            params,\n            headers,\n            timeout_ms\n          );\n        WHEN method = 'POST' THEN\n          payload = jsonb_build_object(\n            'old_record', OLD,\n            'record', NEW,\n            'type', TG_OP,\n            'table', TG_TABLE_NAME,\n            'schema', TG_TABLE_SCHEMA\n          );\n\n          SELECT http_post INTO request_id FROM net.http_post(\n            url,\n            payload,\n            params,\n            headers,\n            timeout_ms\n          );\n        ELSE\n          RAISE EXCEPTION 'method argument % is invalid', method;\n      END CASE;\n\n      INSERT INTO supabase_functions.hooks\n        (hook_table_id, hook_name, request_id)\n      VALUES\n        (TG_RELID, TG_NAME, request_id);\n\n      RETURN NEW;\n    END\n  $function$;\n  -- Supabase super admin\n  DO\n  $$\n  BEGIN\n    IF NOT EXISTS (\n      SELECT 1\n      FROM pg_roles\n      WHERE rolname = 'supabase_functions_admin'\n    )\n    THEN\n      CREATE USER supabase_functions_admin NOINHERIT CREATEROLE LOGIN NOREPLICATION;\n    END IF;\n  END\n  $$;\n  GRANT ALL PRIVILEGES ON SCHEMA supabase_functions TO supabase_functions_admin;\n  GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA supabase_functions TO supabase_functions_admin;\n  GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA supabase_functions TO supabase_functions_admin;\n  ALTER USER supabase_functions_admin SET search_path = \"supabase_functions\";\n  ALTER table \"supabase_functions\".migrations OWNER TO supabase_functions_admin;\n  ALTER table \"supabase_functions\".hooks OWNER TO supabase_functions_admin;\n  ALTER function \"supabase_functions\".http_request() OWNER TO supabase_functions_admin;\n  GRANT supabase_functions_admin TO postgres;\n  -- http_request() is SECURITY DEFINER and runs as supabase_functions_admin. Serializing\n  -- NEW/OLD can touch objects in the extensions schema (PostGIS geometry reads\n  -- extensions.spatial_ref_sys), so the role needs USAGE on it.\n  GRANT USAGE ON SCHEMA extensions TO supabase_functions_admin;\n  -- Remove unused supabase_pg_net_admin role\n  DO\n  $$\n  BEGIN\n    IF EXISTS (\n      SELECT 1\n      FROM pg_roles\n      WHERE rolname = 'supabase_pg_net_admin'\n    )\n    THEN\n      REASSIGN OWNED BY supabase_pg_net_admin TO supabase_admin;\n      DROP OWNED BY supabase_pg_net_admin;\n      DROP ROLE supabase_pg_net_admin;\n    END IF;\n  END\n  $$;\n  INSERT INTO supabase_functions.migrations (version) VALUES ('20210809183423_update_grants');\n  ALTER function supabase_functions.http_request() SECURITY DEFINER;\n  ALTER function supabase_functions.http_request() SET search_path = supabase_functions;\n  REVOKE ALL ON FUNCTION supabase_functions.http_request() FROM PUBLIC;\n  GRANT EXECUTE ON FUNCTION supabase_functions.http_request() TO postgres, anon, authenticated, service_role;\nCOMMIT;\n",
+          "name": "98-webhooks.sql"
+        },
+        {
+          "content": "-- NOTE: change to your own passwords for production environments\n\\set pgpass `echo \"$POSTGRES_PASSWORD\"`\n\nALTER USER authenticator WITH PASSWORD :'pgpass';\nALTER USER pgbouncer WITH PASSWORD :'pgpass';\nALTER USER supabase_auth_admin WITH PASSWORD :'pgpass';\nALTER USER supabase_functions_admin WITH PASSWORD :'pgpass';\nALTER USER supabase_storage_admin WITH PASSWORD :'pgpass';\n",
+          "name": "99-roles.sql"
+        },
+        {
+          "content": "\\set jwt_exp `echo \"$JWT_EXP\"`\n\nALTER DATABASE postgres SET \"app.settings.jwt_exp\" TO :'jwt_exp';\n",
+          "name": "99-jwt.sql"
+        }
+      ],
+      "key": "db-init",
+      "mounts": [
+        {
+          "path": "/docker-entrypoint-initdb.d/init-scripts",
+          "service": "db"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "\\set pguser `echo \"$POSTGRES_USER\"`\n\nCREATE DATABASE _supabase WITH OWNER :pguser;\n",
+          "name": "97-_supabase.sql"
+        },
+        {
+          "content": "\\set pguser `echo \"$POSTGRES_USER\"`\n\ncreate schema if not exists _realtime;\nalter schema _realtime owner to :pguser;\n",
+          "name": "99-realtime.sql"
+        },
+        {
+          "content": "\\set pguser `echo \"$POSTGRES_USER\"`\n\n\\c _supabase\ncreate schema if not exists _supavisor;\nalter schema _supavisor owner to :pguser;\n\\c postgres\n",
+          "name": "99-pooler.sql"
+        }
+      ],
+      "key": "db-migrations",
+      "mounts": [
+        {
+          "path": "/docker-entrypoint-initdb.d/migrations",
+          "service": "db"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "_format_version: '2.1'\n_transform: true\n\n###\n### Consumers / Users\n###\nconsumers:\n  - username: anon\n    keyauth_credentials:\n      - key: $SUPABASE_ANON_KEY\n      - key: $SUPABASE_PUBLISHABLE_KEY\n  - username: service_role\n    keyauth_credentials:\n      - key: $SUPABASE_SERVICE_KEY\n      - key: $SUPABASE_SECRET_KEY\n\n###\n### Access Control List\n###\nacls:\n  - consumer: anon\n    group: anon\n  - consumer: service_role\n    group: admin\n\n###\n### API Routes\n###\nservices:\n  ## Open Auth routes\n  - name: auth-v1-open\n    _comment: 'Auth: /auth/v1/verify* -> http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/verify*'\n    url: http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/verify\n    routes:\n      - name: auth-v1-open\n        strip_path: true\n        paths:\n          - /auth/v1/verify\n    plugins:\n      - name: cors\n  - name: auth-v1-open-callback\n    _comment: 'Auth: /auth/v1/callback* -> http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/callback*'\n    url: http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/callback\n    routes:\n      - name: auth-v1-open-callback\n        strip_path: true\n        paths:\n          - /auth/v1/callback\n    plugins:\n      - name: cors\n  - name: auth-v1-open-authorize\n    _comment: 'Auth: /auth/v1/authorize* -> http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/authorize*'\n    url: http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/authorize\n    routes:\n      - name: auth-v1-open-authorize\n        strip_path: true\n        paths:\n          - /auth/v1/authorize\n    plugins:\n      - name: cors\n  - name: auth-v1-open-jwks\n    _comment: 'Auth: /auth/v1/.well-known/jwks.json -> http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/.well-known/jwks.json'\n    url: http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/.well-known/jwks.json\n    routes:\n      - name: auth-v1-open-jwks\n        strip_path: true\n        paths:\n          - /auth/v1/.well-known/jwks.json\n    plugins:\n      - name: cors\n  - name: auth-v1-open-well-known-oauth\n    _comment: 'Auth: /auth/v1/.well-known/oauth-authorization-server -> http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/.well-known/oauth-authorization-server'\n    url: http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/.well-known/oauth-authorization-server\n    routes:\n      - name: auth-v1-open-well-known-oauth\n        strip_path: true\n        paths:\n          - /auth/v1/.well-known/oauth-authorization-server\n    plugins:\n      - name: cors\n  - name: auth-v1-open-well-known-openid\n    _comment: 'Auth: /auth/v1/.well-known/openid-configuration -> http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/.well-known/openid-configuration'\n    url: http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/.well-known/openid-configuration\n    routes:\n      - name: auth-v1-open-well-known-openid\n        strip_path: true\n        paths:\n          - /auth/v1/.well-known/openid-configuration\n    plugins:\n      - name: cors\n\n  - name: auth-v1-open-sso-acs\n    url: \"http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/sso/saml/acs\"\n    routes:\n      - name: auth-v1-open-sso-acs\n        strip_path: true\n        paths:\n        - /auth/v1/sso/saml/acs\n    plugins:\n      - name: cors\n\n  - name: auth-v1-open-sso-metadata\n    url: \"http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/sso/saml/metadata\"\n    routes:\n      - name: auth-v1-open-sso-metadata\n        strip_path: true\n        paths:\n        - /auth/v1/sso/saml/metadata\n    plugins:\n      - name: cors\n\n  ## OAuth 2.1 server endpoints that third-party clients call without an\n  ## API key. The consent endpoints (/oauth/authorizations/...) stay on the\n  ## secure auth-v1 route.\n  - name: auth-v1-open-oauth\n    _comment: 'Auth: /auth/v1/oauth/{authorize,clients/register,token,userinfo} -> http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/oauth/*'\n    url: http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/\n    routes:\n      - name: auth-v1-open-oauth\n        strip_path: false\n        paths:\n          - /auth/v1/oauth/(?<endpoint>authorize|clients/register|token|userinfo)$\n    plugins:\n      - name: cors\n      - name: request-transformer\n        config:\n          replace:\n            uri: /oauth/$(uri_captures.endpoint)\n\n  ## Secure Auth routes\n  - name: auth-v1\n    _comment: 'Auth: /auth/v1/* -> http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/*'\n    url: http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/\n    routes:\n      - name: auth-v1-all\n        strip_path: true\n        paths:\n          - /auth/v1/\n    plugins:\n      - name: cors\n      - name: key-auth\n        config:\n          hide_credentials: false\n      - name: request-transformer\n        config:\n          add:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n          replace:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n      - name: acl\n        config:\n          hide_groups_header: true\n          allow:\n            - admin\n            - anon\n\n  ## OpenAPI root - admin only\n  - name: rest-v1-openapi\n    _comment: 'PostgREST OpenAPI root: /rest/v1/ -> <http://${{ rest.PLOYZ_PRIVATE_DOMAIN }}:3000/> (admin only). See <https://github.com/orgs/supabase/discussions/42949>'\n    url: http://${{ rest.PLOYZ_PRIVATE_DOMAIN }}:3000/\n    routes:\n      - name: rest-v1-openapi-root\n        strip_path: true\n        expression: 'http.path == \"/rest/v1/\"'\n    plugins:\n      - name: cors\n      - name: key-auth\n        config:\n          hide_credentials: false\n      - name: request-transformer\n        config:\n          add:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n          replace:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n      - name: acl\n        config:\n          hide_groups_header: true\n          allow:\n            - admin\n\n  ## Secure PostgREST routes\n  - name: rest-v1\n    _comment: 'PostgREST: /rest/v1/* -> http://${{ rest.PLOYZ_PRIVATE_DOMAIN }}:3000/*'\n    url: http://${{ rest.PLOYZ_PRIVATE_DOMAIN }}:3000/\n    routes:\n      - name: rest-v1-all\n        strip_path: true\n        paths:\n          - /rest/v1/\n    plugins:\n      - name: cors\n      - name: key-auth\n        config:\n          hide_credentials: false\n      - name: request-transformer\n        config:\n          add:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n          replace:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n      - name: acl\n        config:\n          hide_groups_header: true\n          allow:\n            - admin\n            - anon\n      # Sandboxes responses, since Studio shares this origin: a document opened\n      # from these routes can't run script or submit forms. Subresources (<img>,\n      # fetch, downloads) ignore the policy. media-src 'self' lets the browser's player\n      # load audio and video opened directly, and style-src 'unsafe-inline' keeps\n      # inline styles in SVG files. `&sandbox_response` is a YAML anchor:\n      # the storage-v1 and functions-v1 services below reuse this same Lua code\n      # through the `*sandbox_response` alias, which YAML expands into a copy.\n      - name: post-function\n        config:\n          header_filter:\n            - &sandbox_response |\n              kong.response.set_header(\n                \"Content-Security-Policy\",\n                \"default-src 'none'; media-src 'self'; style-src 'unsafe-inline'; sandbox\"\n              )\n\n  ## Secure GraphQL routes\n  - name: graphql-v1\n    _comment: 'PostgREST: /graphql/v1/* -> http://${{ rest.PLOYZ_PRIVATE_DOMAIN }}:3000/rpc/graphql'\n    url: http://${{ rest.PLOYZ_PRIVATE_DOMAIN }}:3000/rpc/graphql\n    routes:\n      - name: graphql-v1-all\n        strip_path: true\n        paths:\n          - /graphql/v1\n    plugins:\n      - name: cors\n      - name: key-auth\n        config:\n          hide_credentials: false\n      - name: request-transformer\n        config:\n          add:\n            headers:\n              - \"Content-Profile: graphql_public\"\n              - \"Authorization: $LUA_AUTH_EXPR\"\n          replace:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n      - name: acl\n        config:\n          hide_groups_header: true\n          allow:\n            - admin\n            - anon\n\n  ## Secure Realtime routes\n  - name: realtime-v1-ws\n    _comment: 'Realtime: /realtime/v1/* -> ws://realtime:4000/socket/*'\n    url: http://${{ realtime.PLOYZ_PRIVATE_DOMAIN }}:4000/socket\n    protocol: ws\n    routes:\n      - name: realtime-v1-ws\n        strip_path: true\n        paths:\n          - /realtime/v1/\n    plugins:\n      - name: cors\n      - name: key-auth\n        config:\n          hide_credentials: false\n      - name: request-transformer\n        config:\n          add:\n            headers:\n              - \"x-api-key:$LUA_RT_WS_EXPR\"\n          replace:\n            querystring:\n              - \"apikey:$LUA_RT_WS_EXPR\"\n      - name: acl\n        config:\n          hide_groups_header: true\n          allow:\n            - admin\n            - anon\n\n  # Block access to /realtime/v1/api/openapi\n  - name: realtime-v1-rest-openapi\n    _comment: 'Realtime: /realtime/v1/api/openapi/* -> http://realtime:4000/api/openapi/* (blocked)'\n    url: http://${{ realtime.PLOYZ_PRIVATE_DOMAIN }}:4000/api/openapi\n    protocol: http\n    routes:\n      - name: realtime-v1-rest-openapi\n        strip_path: true\n        paths:\n          - /realtime/v1/api/openapi\n    plugins:\n      - name: request-termination\n        config:\n          status_code: 403\n          message: \"Access is forbidden.\"\n\n  # Block access to /realtime/v1/api/tenants\n  - name: realtime-v1-rest-tenants\n    _comment: 'Realtime: /realtime/v1/api/tenants/* -> http://realtime:4000/api/tenants/* (blocked)'\n    url: http://${{ realtime.PLOYZ_PRIVATE_DOMAIN }}:4000/api/tenants\n    protocol: http\n    routes:\n      - name: realtime-v1-rest-tenants\n        strip_path: true\n        paths:\n          - /realtime/v1/api/tenants\n    plugins:\n      - name: request-termination\n        config:\n          status_code: 403\n          message: \"Access is forbidden.\"\n\n  - name: realtime-v1-rest\n    _comment: 'Realtime: /realtime/v1/api/* -> http://realtime:4000/api/*'\n    url: http://${{ realtime.PLOYZ_PRIVATE_DOMAIN }}:4000/api\n    protocol: http\n    routes:\n      - name: realtime-v1-rest\n        strip_path: true\n        paths:\n          - /realtime/v1/api\n    plugins:\n      - name: cors\n      - name: key-auth\n        config:\n          hide_credentials: false\n      - name: request-transformer\n        config:\n          add:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n          replace:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n      - name: acl\n        config:\n          hide_groups_header: true\n          allow:\n            - admin\n            - anon\n\n  ## Storage API endpoint (with Authorization header transformation).\n  ## No key-auth - S3 protocol requests don't carry an apikey header.\n  ##\n  ## The request-transformer translates opaque API keys to asymmetric JWTs\n  ## and passes through existing Authorization headers (user JWTs, AWS SigV4).\n  ## When no Authorization or apikey header is present (S3 presigned URLs),\n  ## the Lua expression evaluates to nil which Kong renders as empty string.\n  ## The post-function strips this empty header so Storage's S3 signature\n  ## verification falls through to query-parameter parsing.\n  - name: storage-v1\n    _comment: 'Storage: /storage/v1/* -> http://${{ storage.PLOYZ_PRIVATE_DOMAIN }}:5000/*'\n    url: http://${{ storage.PLOYZ_PRIVATE_DOMAIN }}:5000/\n    routes:\n      - name: storage-v1-all\n        strip_path: true\n        paths:\n          - /storage/v1/\n    plugins:\n      - name: cors\n      - name: request-transformer\n        config:\n          add:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n          replace:\n            headers:\n              - \"Authorization: $LUA_AUTH_EXPR\"\n      - name: post-function\n        config:\n          access:\n            - |\n              local auth = kong.request.get_header(\"authorization\")\n              if auth == nil or auth == \"\" or auth:find(\"^%s*$\") then\n                kong.service.request.clear_header(\"authorization\")\n              end\n          header_filter:\n            # Same Lua code as the rest-v1 service (YAML alias of `&sandbox_response`)\n            - *sandbox_response\n\n  ## Edge Functions routes\n  ##\n  ## Functions header handling: opaque sb_ keys are translated to the pre-signed\n  ## internal asymmetric JWT and injected as a raw `sb-api-key` header (no\n  ## `Bearer` prefix), while `Authorization` is left untouched so user-session\n  ## JWTs and legacy bearers flow through to the runtime.\n  ##\n  ## No `key-auth`: Functions is a passthrough that does NOT validate keys. Kong\n  ## cannot reject an invalid key while still letting unauthenticated requests\n  ## through (key-auth's `anonymous` fallback accepts missing AND invalid keys\n  ## alike), so unknown/invalid keys simply pass to the runtime, which handles\n  ## verify_jwt itself.\n  ##\n  ## The request-transformer strips any client-supplied `sb-api-key` (anti-spoof)\n  ## and re-adds the translated value; on no match the Lua expression yields nil\n  ## (an empty header) which the post-function then removes.\n  ##\n  ## No `cors`: functions handle CORS themselves, as on the platform. Preflights\n  ## reach the function and its responses pass through unchanged.\n  - name: functions-v1\n    _comment: 'Edge Functions: /functions/v1/* -> http://${{ functions.PLOYZ_PRIVATE_DOMAIN }}:9000/*'\n    url: http://${{ functions.PLOYZ_PRIVATE_DOMAIN }}:9000/\n    # Limit inactivity between reads, leaving 10s for the runtime's 150s idle timeout.\n    read_timeout: 160000\n    routes:\n      - name: functions-v1-all\n        strip_path: true\n        paths:\n          - /functions/v1/\n    plugins:\n      - name: request-transformer\n        config:\n          remove:\n            headers:\n              - \"sb-api-key\"\n          add:\n            headers:\n              - \"sb-api-key:$LUA_FUNCTIONS_EXPR\"\n      - name: post-function\n        config:\n          access:\n            - |\n              local v = kong.request.get_header(\"sb-api-key\")\n              if v == nil or v == \"\" or v:find(\"^%s*$\") then\n                kong.service.request.clear_header(\"sb-api-key\")\n              end\n          header_filter:\n            # Same Lua code as the rest-v1 service (YAML alias of `&sandbox_response`)\n            - *sandbox_response\n\n  ## OAuth 2.0 Authorization Server Metadata (RFC 8414)\n  - name: well-known-oauth\n    _comment: 'Auth: /.well-known/oauth-authorization-server/auth/v1 -> http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/.well-known/oauth-authorization-server'\n    url: http://${{ auth.PLOYZ_PRIVATE_DOMAIN }}:9999/.well-known/oauth-authorization-server\n    routes:\n      - name: well-known-oauth\n        strip_path: true\n        paths:\n          - /.well-known/oauth-authorization-server/auth/v1\n    plugins:\n      - name: cors\n\n  ## Secure Database routes\n  - name: meta\n    _comment: 'pg-meta: /pg/* -> http://pg-meta:8080/*'\n    url: http://${{ meta.PLOYZ_PRIVATE_DOMAIN }}:8080/\n    routes:\n      - name: meta-all\n        strip_path: true\n        paths:\n          - /pg/\n    plugins:\n      - name: key-auth\n        config:\n          hide_credentials: false\n      - name: acl\n        config:\n          hide_groups_header: true\n          allow:\n            - admin\n",
+          "name": "kong.yml"
+        },
+        {
+          "content": "#!/bin/sh\n# Custom entrypoint for Kong that builds Lua expressions for request-transformer\n# and performs environment variable substitution in the declarative config.\n\n# Build Lua expressions for translating opaque API keys to asymmetric JWTs.\n# When opaque keys are not configured (empty env vars), expressions fall through\n# to legacy-only behavior - just passing apikey as-is.\n#\n# Full expression logic (when opaque keys are configured):\n#   1. If Authorization header exists and is NOT an sb_ key -> pass through (user session JWT)\n#   2. If apikey matches secret key -> set service_role asymmetric JWT internal \"API key\"\n#   3. If apikey matches publishable key -> set anon asymmetric JWT internal \"API key\"\n#   4. Fallback: pass apikey as-is (legacy HS256 JWT)\n\nif [ -n \"$SUPABASE_SECRET_KEY\" ] && [ -n \"$SUPABASE_PUBLISHABLE_KEY\" ]; then\n    # Opaque keys configured -> full translation expressions\n    export LUA_AUTH_EXPR=\"\\$((headers.authorization ~= nil and headers.authorization:sub(1, 10) ~= 'Bearer sb_' and headers.authorization) or (headers.apikey == '$SUPABASE_SECRET_KEY' and 'Bearer $SERVICE_ROLE_KEY_ASYMMETRIC') or (headers.apikey == '$SUPABASE_PUBLISHABLE_KEY' and 'Bearer $ANON_KEY_ASYMMETRIC') or headers.apikey)\"\n\n    # Realtime WebSocket: reads from query_params.apikey (supabase-js sends apikey\n    # via query string), outputs to x-api-key header which Realtime checks first.\n    export LUA_RT_WS_EXPR=\"\\$((query_params.apikey == '$SUPABASE_SECRET_KEY' and '$SERVICE_ROLE_KEY_ASYMMETRIC') or (query_params.apikey == '$SUPABASE_PUBLISHABLE_KEY' and '$ANON_KEY_ASYMMETRIC') or query_params.apikey)\"\n\n    # Functions: translate opaque sb_ keys to the pre-signed internal asymmetric\n    # JWT and emit it as a raw `sb-api-key` header (no Bearer prefix), leaving\n    # Authorization untouched. The key is read from the apikey header or an\n    # Authorization `Bearer sb_...` fallback (header only, matching platform\n    # behavior. On no match the expression yields nil (rendered as an empty\n    # header) which the route's post-function then strips.\n    export LUA_FUNCTIONS_EXPR=\"\\$((headers.apikey == '$SUPABASE_SECRET_KEY' and '$SERVICE_ROLE_KEY_ASYMMETRIC') or (headers.apikey == '$SUPABASE_PUBLISHABLE_KEY' and '$ANON_KEY_ASYMMETRIC') or (headers.authorization == 'Bearer $SUPABASE_SECRET_KEY' and '$SERVICE_ROLE_KEY_ASYMMETRIC') or (headers.authorization == 'Bearer $SUPABASE_PUBLISHABLE_KEY' and '$ANON_KEY_ASYMMETRIC') or nil)\"\nelse\n    # Legacy API keys, not sb_ API keys -> pass apikey through unchanged\n    export LUA_AUTH_EXPR=\"\\$((headers.authorization ~= nil and headers.authorization:sub(1, 10) ~= 'Bearer sb_' and headers.authorization) or headers.apikey)\"\n    export LUA_RT_WS_EXPR=\"\\$(query_params.apikey)\"\n\n    # Functions: no opaque keys configured -> never set sb-api-key (the empty\n    # value is stripped by the route's post-function).\n    export LUA_FUNCTIONS_EXPR=\"\\$(nil)\"\nfi\n\n# Substitute environment variables in the Kong declarative config.\n# Uses awk instead of eval/echo to preserve YAML quoting (eval strips double\n# quotes, breaking \"Header: value\" patterns that YAML parses as mappings).\nawk '{\n  result = \"\"\n  rest = $0\n  while (match(rest, /\\$[A-Za-z_][A-Za-z_0-9]*/)) {\n    varname = substr(rest, RSTART + 1, RLENGTH - 1)\n    if (varname in ENVIRON) {\n      result = result substr(rest, 1, RSTART - 1) ENVIRON[varname]\n    } else {\n      result = result substr(rest, 1, RSTART + RLENGTH - 1)\n    }\n    rest = substr(rest, RSTART + RLENGTH)\n  }\n  print result rest\n}' /home/kong/supabase/kong.yml > \"$KONG_DECLARATIVE_CONFIG\"\n\n# Remove empty key-auth credentials (unconfigured opaque keys)\nsed -i '/^[[:space:]]*- key:[[:space:]]*$/d' \"$KONG_DECLARATIVE_CONFIG\"\n\nexec /entrypoint.sh kong docker-start\n",
+          "name": "kong-entrypoint.sh"
+        }
+      ],
+      "key": "kong",
+      "mounts": [
+        {
+          "path": "/home/kong/supabase",
+          "service": "supabase"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }\nsign() {\n  header=$(printf '%s' '{\"alg\":\"HS256\",\"typ\":\"JWT\"}' | b64url)\n  payload=$(printf '{\"role\":\"%s\",\"iss\":\"supabase\",\"iat\":1767225600,\"exp\":2082758400}' \"$1\" | b64url)\n  signature=$(printf '%s.%s' \"$header\" \"$payload\" | openssl dgst -sha256 -hmac \"$JWT_SECRET\" -binary | b64url)\n  printf '%s.%s.%s' \"$header\" \"$payload\" \"$signature\"\n}\nSUPABASE_ANON_KEY=$(sign anon)\nSUPABASE_SERVICE_KEY=$(sign service_role)\nSUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_KEY\nexport SUPABASE_ANON_KEY SUPABASE_SERVICE_KEY SUPABASE_SERVICE_ROLE_KEY\n",
+          "name": "jwt.sh"
+        }
+      ],
+      "key": "jwt",
+      "mounts": [
+        {
+          "path": "/etc/supabase",
+          "service": "supabase"
+        },
+        {
+          "path": "/etc/supabase",
+          "service": "studio"
+        },
+        {
+          "path": "/etc/supabase",
+          "service": "functions"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "import * as jose from 'jsr:@panva/jose@6'\nimport { emitLog, logInternal } from './logging.ts'\nimport { startMemoryPressureLoop } from './memory-pressure.ts'\n\nlogInternal('main', 'info', 'main function started')\nstartMemoryPressureLoop()\n\naddEventListener('unhandledrejection', (ev) => {\n  // Without preventDefault(), a floating rejection destroys the main worker and the process exits.\n  // Sync throws inside timer callbacks are still fatal; wrap them in try/catch.\n  ev.preventDefault()\n  logInternal('main', 'error', 'unhandled promise rejection in main worker', ev.reason)\n})\n\nconst MAX_WORKER_RETRIES = 3\n\nconst JWT_SECRET = Deno.env.get('JWT_SECRET')\nconst SUPABASE_JWKS = parseJwks(Deno.env.get('SUPABASE_JWKS'))\nconst LOCAL_JWKS = SUPABASE_JWKS ? jose.createLocalJWKSet(SUPABASE_JWKS) : null\nconst VERIFY_JWT = Deno.env.get('VERIFY_JWT') === 'true'\n\ntype AuthFailure = {\n  code: RequestErrors\n  message?: string\n}\n\ntype FunctionFailure = {\n  code: RequestErrors\n  message: string\n  status: number\n}\n\nexport enum RequestErrors {\n  InvalidLegacyJWT = 'UNAUTHORIZED_LEGACY_JWT',\n  InvalidAsymmetricJWT = 'UNAUTHORIZED_ASYMMETRIC_JWT',\n  InvalidTokenFormat = 'UNAUTHORIZED_INVALID_JWT_FORMAT',\n  UnsupportedTokenAlgorithm = 'UNAUTHORIZED_UNSUPPORTED_TOKEN_ALGORITHM',\n  MissingAuthHeader = 'UNAUTHORIZED_NO_AUTH_HEADER',\n  NotFound = 'NOT_FOUND',\n  BootError = 'BOOT_ERROR',\n  EdgeFunctionError = 'EDGE_FUNCTION_ERROR',\n  IdleTimeout = 'IDLE_TIMEOUT',\n  WorkerResourceLimit = 'WORKER_RESOURCE_LIMIT',\n  WorkerError = 'WORKER_ERROR',\n  InvalidResponseStatusCode = 'INVALID_RESPONSE_STATUS_CODE',\n}\n\n// Errors from this router stay readable from browsers, as on the platform.\n// Function responses keep the function's own CORS headers.\nconst ERROR_CORS_HEADERS = {\n  'Access-Control-Allow-Origin': '*',\n  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey',\n  'Access-Control-Expose-Headers': 'sb-error-code',\n}\n\nfunction getFunctionErrorResponse({ code, message, status }: FunctionFailure): Response {\n  return Response.json(\n    { code, message },\n    {\n      status,\n      headers: {\n        ...ERROR_CORS_HEADERS,\n        'sb-error-code': code,\n      },\n    }\n  )\n}\n\nfunction onError(e: unknown): Response {\n  const ref = crypto.randomUUID()\n  logInternal('main', 'error', `unhandled error in request handler (ref: ${ref})`, e)\n  return getFunctionErrorResponse({\n    code: RequestErrors.BootError,\n    message: `Internal Server Error (ref: ${ref})`,\n    status: 503,\n  })\n}\n\nfunction handleWorkerResponse(response: Response): Response {\n  if (response.status < 500) return response\n\n  const headers = new Headers(response.headers)\n  headers.set('sb-error-code', RequestErrors.EdgeFunctionError)\n\n  const exposedHeaders = (headers.get('Access-Control-Expose-Headers') ?? '')\n    .split(',')\n    .map((name) => name.trim())\n    .filter(Boolean)\n  if (!exposedHeaders.some((name) => name.toLowerCase() === 'sb-error-code')) {\n    exposedHeaders.push('sb-error-code')\n  }\n  headers.set('Access-Control-Expose-Headers', exposedHeaders.join(', '))\n\n  return new Response(response.body, {\n    status: response.status,\n    statusText: response.statusText,\n    headers,\n  })\n}\n\nfunction resolveRuntimeError(e: unknown): FunctionFailure {\n  // These error classes are supplied by Edge Runtime, rather than stock Deno.\n  if (e instanceof Deno.errors.InvalidWorkerCreation) {\n    return {\n      code: RequestErrors.BootError,\n      message: 'Function failed to start (please check logs)',\n      status: 503,\n    }\n  }\n  if (e instanceof Deno.errors.WorkerRequestCancelled) {\n    return {\n      code: RequestErrors.WorkerResourceLimit,\n      message: 'Function failed due to not having enough compute resources (please check logs)',\n      status: 546,\n    }\n  }\n  if (e instanceof Deno.errors.WorkerRequestIdleTimeout) {\n    return {\n      code: RequestErrors.IdleTimeout,\n      message: 'Request idle timeout limit (150s) reached',\n      status: 504,\n    }\n  }\n  // No dedicated runtime error class exists for invalid response statuses.\n  // The Response constructor throws directly here or inside the user worker.\n  if (\n    (e instanceof RangeError || e instanceof Deno.errors.InvalidWorkerResponse) &&\n    e.message.includes('is not equal to 101 and outside the range [200, 599]')\n  ) {\n    return {\n      code: RequestErrors.InvalidResponseStatusCode,\n      message: 'Function returned an invalid HTTP status code (please check logs)',\n      status: 500,\n    }\n  }\n  if (\n    e instanceof Deno.errors.WorkerAlreadyRetired ||\n    e instanceof Deno.errors.InvalidWorkerResponse\n  ) {\n    return {\n      code: RequestErrors.WorkerError,\n      message: 'Function exited due to an error (please check logs)',\n      status: 500,\n    }\n  }\n  return { code: RequestErrors.EdgeFunctionError, message: 'Internal Server Error', status: 500 }\n}\n\n// NOTE:(kallebysantos) We don't check for valid keys but just the bare array parsing,\n// let this for 'jose' lib verification\nexport function parseJwks(raw: string | undefined): jose.JSONWebKeySet | null {\n  if (!raw) return null\n  try {\n    const parsed = JSON.parse(raw)\n    if (parsed?.keys && Array.isArray(parsed.keys)) {\n      return parsed as jose.JSONWebKeySet\n    }\n    return null\n  } catch {\n    return null\n  }\n}\n\n/**\n * Extract JWT token from 'Authorization' header or fallback to 'sb-api-key' compatibility\n *\n * Parses the Authorization header to extract the Bearer token.\n * Expects format: \"Bearer <token>\"\n *\n * @param req - The HTTP request object\n * @returns The JWT token string or an authentication failure\n */\nfunction extractBearerToken(authHeader: string | null): string | null {\n  const tokenParts = (authHeader ?? '').trim().split(/\\s+/)\n  const [bearer, token] = tokenParts\n  if (bearer.toLowerCase() !== 'bearer' || tokenParts.length !== 2 || !token) {\n    return null\n  }\n  return token\n}\n\nfunction getAuthToken(req: Request): string | AuthFailure {\n  const authHeader = req.headers.get('authorization')\n  const sbApiKeyCompatibilityToken = req.headers.get('sb-api-key')\n\n  if (!authHeader && !sbApiKeyCompatibilityToken) {\n    return {\n      code: RequestErrors.MissingAuthHeader,\n      message: 'Missing authorization header',\n    }\n  }\n\n  // NOTE:(kallebysantos) Compatibility mode is triggered when all conditions match:\n  // - API proxy mints a temp token\n  // - Original bearer is not present or is ApiKey\n  const bearerToken = extractBearerToken(authHeader)\n  const token = !bearerToken || bearerToken.startsWith('sb_')\n    ? sbApiKeyCompatibilityToken\n    : bearerToken\n\n  if (!token) {\n    return {\n      code: RequestErrors.InvalidTokenFormat,\n      message: 'Invalid JWT format',\n    }\n  }\n\n  return token\n}\n\nfunction getAuthErrorResponse({ code, message = 'Invalid JWT' }: AuthFailure) {\n  return Response.json(\n    {\n      code,\n      message,\n      // DEPRECATED: Retained for backward compatibility.\n      msg: message,\n    },\n    {\n      status: 401,\n      headers: {\n        ...ERROR_CORS_HEADERS,\n        'sb-error-code': code,\n      },\n    }\n  )\n}\n\nasync function isValidLegacyJWT(jwt: string): Promise<AuthFailure | null> {\n  if (!JWT_SECRET) {\n    logInternal('main', 'error', 'JWT_SECRET not available for HS256 token verification')\n    return { code: RequestErrors.InvalidLegacyJWT }\n  }\n\n  const encoder = new TextEncoder();\n  const secretKey = encoder.encode(JWT_SECRET);\n\n  try {\n    await jose.jwtVerify(jwt, secretKey);\n  } catch (e) {\n    logInternal('main', 'error', 'Symmetric Legacy JWT verification error', e);\n    return { code: RequestErrors.InvalidLegacyJWT }\n  }\n  return null\n}\n\nasync function isValidJWT(jwt: string): Promise<AuthFailure | null> {\n  if (!LOCAL_JWKS) {\n    logInternal('main', 'error', 'JWKS not available for ES256/RS256 token verification')\n    return { code: RequestErrors.InvalidAsymmetricJWT }\n  }\n\n  try {\n    await jose.jwtVerify(jwt, LOCAL_JWKS);\n  } catch (e) {\n    logInternal('main', 'error', 'Asymmetric JWT verification error', e);\n    return { code: RequestErrors.InvalidAsymmetricJWT }\n  }\n\n  return null\n}\n\n/**\n * Verify JWT token, handling both legacy (HS256) and newer (ES256/RS256) algorithms\n * \n * This function automatically detects the algorithm used in the token and applies\n * the appropriate verification method:\n * - HS256: Uses JWT_SECRET (symmetric key)\n * - ES256/RS256: Uses JWKS endpoint (asymmetric public keys)\n * \n * This fix ensures compatibility with both legacy tokens and newer asymmetric tokens,\n * resolving the \"Key for the ES256 algorithm must be of type CryptoKey\" error.\n * \n * @param jwt - The JWT token string to verify\n * @returns Authentication failure details, or null when verification succeeds\n */\nasync function isValidHybridJWT(jwt: string): Promise<AuthFailure | null> {\n  let jwtAlgorithm: string | undefined\n  try {\n    jwtAlgorithm = jose.decodeProtectedHeader(jwt).alg\n  } catch (e) {\n    logInternal('main', 'error', 'JWT format error', e)\n    return {\n      code: RequestErrors.InvalidTokenFormat,\n      message: 'Invalid JWT format',\n    }\n  }\n\n  if (typeof jwtAlgorithm !== 'string' || !jwtAlgorithm) {\n    return {\n      code: RequestErrors.InvalidTokenFormat,\n      message: 'Invalid JWT format',\n    }\n  }\n\n  if (jwtAlgorithm === 'HS256') {\n    logInternal('main', 'info', `Legacy token type detected, attempting ${jwtAlgorithm} verification.`)\n\n    return await isValidLegacyJWT(jwt)\n  }\n\n  if (jwtAlgorithm === 'ES256' || jwtAlgorithm === 'RS256') {\n    return await isValidJWT(jwt)\n  }\n\n  return {\n    code: RequestErrors.UnsupportedTokenAlgorithm,\n    message: `Unsupported JWT algorithm ${jwtAlgorithm}`,\n  }\n}\n\nDeno.serve({ onError }, async (req: Request) => {\n  const start = performance.now()\n  const requestId = crypto.randomUUID()\n  const url = new URL(req.url)\n  const { pathname } = url\n  const path_parts = pathname.split('/')\n  const service_name = path_parts[1]\n\n  // Every response this handler returns goes through logResponse, so each request\n  // gets exactly one record. Thrown errors are answered by onError instead.\n  const logResponse = (response: Response, executionId?: string): Response => {\n    try {\n      emitLog({\n        stream: 'request',\n        timestamp: new Date().toISOString(),\n        msg: `${req.method} ${pathname} ${response.status}`,\n        metadata: {\n          // Omitted for the bare root path; Vector then stores null.\n          function_id: service_name || undefined,\n          request_id: requestId,\n          execution_id: executionId,\n          request: { method: req.method, pathname },\n          response: { status_code: response.status },\n          execution_time_ms: Math.round(performance.now() - start),\n        },\n      })\n    } catch (error) {\n      logInternal('main', 'error', 'main worker failed to emit request log', error)\n    }\n    return response\n  }\n\n  if (req.method !== 'OPTIONS' && VERIFY_JWT) {\n    const token = getAuthToken(req)\n    if (typeof token !== 'string') {\n      return logResponse(getAuthErrorResponse(token))\n    }\n    const authFailure = await isValidHybridJWT(token)\n    if (authFailure) {\n      return logResponse(getAuthErrorResponse(authFailure))\n    }\n  }\n\n  if (!service_name || service_name === 'main') {\n    return logResponse(\n      getFunctionErrorResponse({\n        code: RequestErrors.NotFound,\n        message: 'Requested function was not found',\n        status: 404,\n      })\n    )\n  }\n\n  const servicePath = `/home/deno/functions/${service_name}`\n\n  try {\n    const serviceInfo = await Deno.stat(servicePath)\n    if (!serviceInfo.isDirectory) {\n      return logResponse(\n        getFunctionErrorResponse({\n          code: RequestErrors.NotFound,\n          message: 'Requested function was not found',\n          status: 404,\n        })\n      )\n    }\n  } catch (e) {\n    if (e instanceof Deno.errors.NotFound) {\n      return logResponse(\n        getFunctionErrorResponse({\n          code: RequestErrors.NotFound,\n          message: 'Requested function was not found',\n          status: 404,\n        })\n      )\n    }\n    logInternal('main', 'error', 'function dispatch failed', e)\n    return logResponse(\n      getFunctionErrorResponse({\n        code: RequestErrors.BootError,\n        message: 'Function failed to start (please check logs)',\n        status: 503,\n      })\n    )\n  }\n\n  const memoryLimitMb = 256\n  // Keep the wall clock above the 150s request idle timeout configured in Compose.\n  const workerTimeoutMs = 400_000\n  const requestAbsentTimeoutMs = 60_000\n  const noModuleCache = false\n  // Using a common Import Map for all functions \n  // to use a scope 'deno.json' it must be dinamically resolved base on the 'service_name'\n  const importMapPath = `/home/deno/functions/deno.jsonc`\n  // SUPABASE_FUNCTION_SLUG is listed after the container env snapshot so\n  // nothing in it can shadow the value, and it is per-request because only this\n  // worker knows which function the request resolved to.\n  const envVarsObj = { ...Deno.env.toObject(), SUPABASE_FUNCTION_SLUG: service_name }\n  const envVars = Object.keys(envVarsObj).map((k) => [k, envVarsObj[k]])\n\n  let executionId: string | undefined\n\n  const callWorker = async (req: Request, retriesLeft = MAX_WORKER_RETRIES): Promise<Response> => {\n    executionId = undefined\n    // Preserve the body before fetch() can consume it, even on a failed attempt.\n    // Must run before `new Request(req)` below, which takes over the body.\n    // The unread retry branch can buffer the entire body in main-worker memory,\n    // even when the first attempt succeeds.\n    const retryReq = retriesLeft > 0 ? req.clone() : null\n\n    try {\n      const worker = await EdgeRuntime.userWorkers.create({\n        servicePath,\n        memoryLimitMb,\n        workerTimeoutMs,\n        context: { supervisor: { requestAbsentTimeoutMs } },\n        noModuleCache,\n        importMapPath,\n        envVars,\n      })\n      executionId = worker.key\n      // Gateway-minted internal JWT is for this router only; never expose it to user functions.\n      const userReq = new Request(req)\n      userReq.headers.delete('sb-api-key')\n      EdgeRuntime.applySupabaseTag(req, userReq)\n      return handleWorkerResponse(await worker.fetch(userReq))\n    } catch (e) {\n      // Retirement rejects before dispatch, so user code has not run yet.\n      if (e instanceof Deno.errors.WorkerAlreadyRetired && retryReq) {\n        logInternal('main', 'warning', `${service_name}: worker retired before dispatch; retrying (${retriesLeft} left)`)\n        // Request.clone() does not copy the tag that connects streaming to the client.\n        EdgeRuntime.applySupabaseTag(req, retryReq)\n        return await callWorker(retryReq, retriesLeft - 1)\n      }\n\n      logInternal('main', 'error', 'function dispatch failed', e)\n      return getFunctionErrorResponse(resolveRuntimeError(e))\n    }\n  }\n\n  let response: Response\n  try {\n    response = await callWorker(req)\n  } catch (error) {\n    // Also account for preparation failures outside callWorker's inner try.\n    logInternal('main', 'error', 'request preparation failed', error)\n    response = getFunctionErrorResponse(resolveRuntimeError(error))\n  }\n\n  // user_workers.js constructs a new Response before returning it.\n  // Its headers are mutable; a response/body rebuild is unnecessary.\n  if (executionId) {\n    response.headers.set('x-deno-execution-id', executionId)\n    const exposed = (response.headers.get('Access-Control-Expose-Headers') ?? '')\n      .split(',').map((name) => name.trim()).filter(Boolean)\n    if (!exposed.some((name) => name.toLowerCase() === 'x-deno-execution-id')) {\n      exposed.push('x-deno-execution-id')\n    }\n    response.headers.set('Access-Control-Expose-Headers', exposed.join(', '))\n  }\n\n  return logResponse(response, executionId)\n})\n",
+          "name": "main/index.ts"
+        },
+        {
+          "content": "type LogRecord = {\n  stream: 'request' | 'runtime' | 'internal'\n  msg: string\n  metadata: object\n  timestamp?: string\n}\n\nexport function emitLog({ stream, msg, metadata, timestamp = new Date().toISOString() }: LogRecord): void {\n  console.log(JSON.stringify({\n    schema: 'supabase.edge.logs.v1',\n    stream,\n    timestamp,\n    msg,\n    metadata,\n  }))\n}\n\nexport function logInternal(\n  component: 'main' | 'event-worker',\n  level: 'info' | 'warning' | 'error',\n  msg: string,\n  error?: unknown,\n): void {\n  emitLog({\n    stream: 'internal',\n    msg,\n    metadata: {\n      component,\n      level,\n      ...(error !== undefined && {\n        error: error instanceof Error\n          ? { name: error.name, message: error.message, stack: error.stack }\n          : String(error),\n      }),\n    },\n  })\n}\n",
+          "name": "main/logging.ts"
+        },
+        {
+          "content": "import { logInternal } from './logging.ts'\n\nconst CHECK_INTERVAL_MS = 1_000\nconst PRESSURE_THRESHOLD = 0.8\nconst CLEANUP_TIMEOUT_MS = 1_000\nconst RETRY_INTERVAL_MS = 5_000\n\nfunction parseBytes(value: string, minimum: number): number {\n  const bytes = Number(value)\n  if (!/^\\d+$/.test(value) || !Number.isSafeInteger(bytes) || bytes < minimum) {\n    throw new Error('Invalid cgroup memory value')\n  }\n  return bytes\n}\n\nexport function startMemoryPressureLoop(): void {\n  let errorReported = false\n  let activeReported = false\n\n  const tick = async () => {\n    let delay = CHECK_INTERVAL_MS\n    try {\n      const max = (await Deno.readTextFile('/sys/fs/cgroup/memory.max')).trim()\n      if (max === 'max') {\n        logInternal('main', 'warning', 'Memory pressure monitor disabled: a finite memory limit is required')\n        return\n      }\n      const current = (await Deno.readTextFile('/sys/fs/cgroup/memory.current')).trim()\n      const stat = await Deno.readTextFile('/sys/fs/cgroup/memory.stat')\n      const limitBytes = parseBytes(max, 1)\n      const currentBytes = parseBytes(current, 0)\n      const inactiveFileBytes = parseBytes(stat.match(/^inactive_file[ \\t]+(\\S+)[ \\t]*$/m)?.[1] ?? '', 0)\n      // Exclude inactive file cache that the kernel can reclaim under pressure.\n      const workingSetBytes = Math.max(0, currentBytes - inactiveFileBytes)\n      // Logged once so operators (and test-container-logs.sh) can confirm monitoring is on.\n      if (!activeReported) {\n        logInternal('main', 'info', `Memory pressure monitor active (limit ${limitBytes} bytes)`)\n        activeReported = true\n      }\n\n      if (workingSetBytes / limitBytes >= PRESSURE_THRESHOLD) {\n        delay = RETRY_INTERVAL_MS\n        const acknowledged = await EdgeRuntime.userWorkers.tryCleanupIdleWorkers(CLEANUP_TIMEOUT_MS)\n        EdgeRuntime.miCollect()\n        if (acknowledged > 0) {\n          logInternal(\n            'main',\n            'warning',\n            `Memory pressure: working set ${workingSetBytes} / ${limitBytes} bytes before cleanup; ` +\n              `${acknowledged} worker(s) acknowledged retirement`\n          )\n        }\n      }\n      errorReported = false\n    } catch (error) {\n      if (error instanceof Deno.errors.NotFound || error instanceof Deno.errors.PermissionDenied) {\n        logInternal('main', 'warning', 'Memory pressure monitor disabled', error)\n        return\n      }\n      delay = RETRY_INTERVAL_MS\n      if (!errorReported) {\n        logInternal('main', 'warning', 'Memory pressure monitor failed; retrying', error)\n        errorReported = true\n      }\n    }\n    // Schedule only after this cycle finishes: no overlapping work or queued ticks.\n    setTimeout(() => void tick(), delay)\n  }\n\n  setTimeout(() => void tick(), CHECK_INTERVAL_MS)\n}\n",
+          "name": "main/memory-pressure.ts"
+        },
+        {
+          "content": "import { emitLog, logInternal } from '../logging.ts'\n\n// Event-worker protocol from supabase/edge-runtime (ext/event_worker/events.rs).\n// The runtime supplies EventManager but does not publish ambient types for it.\ntype EventPayloads = {\n  Boot: { boot_time: number }\n  BootFailure: { msg: string }\n  UncaughtException: { exception: string; cpu_time_used: number }\n  Shutdown: { reason: string; cpu_time_used: number; memory_used: { total: number; heap: number; external: number } }\n  Log: { msg: string; level: 'Debug' | 'Info' | 'Warning' | 'Error' }\n}\ntype WorkerEvent = {\n  [K in keyof EventPayloads]: {\n    event_type: K\n    event: EventPayloads[K]\n    timestamp: string\n    metadata?: { service_path?: string | null; execution_id?: string | null } | null\n  }\n}[keyof EventPayloads]\ndeclare class EventManager {\n  [Symbol.asyncIterator](): AsyncIterator<WorkerEvent | undefined>\n}\n\nconst MAX_MESSAGE_LENGTH = 10_000\nconst MAX_LOGS_PER_FUNCTION_PER_WINDOW = 100\nconst THROTTLE_WINDOW_MS = 1_000\n\n// Strip terminal CSI sequences (including colors) and OSC sequences (including links).\n// An OSC body stops at the next ESC, so each OSC attempt scans only up to the next\n// escape and the scan stays linear. Allowing ESC inside the body made a message of\n// repeated unterminated `ESC ]` prefixes take quadratic time and stall the event worker.\n// deno-lint-ignore no-control-regex\nconst ANSI_PATTERN = /(?:\\x1b\\][^\\x07\\x1b]*(?:\\x07|\\x1b\\\\))|(?:(?:\\x1b\\[|\\x9b)[0-?]*[ -/]*[@-~])/g\n\nfunction sanitize(msg: string): string {\n  const message = msg.replace(ANSI_PATTERN, '')\n  // Do not emit an unmatched surrogate when truncating an astral character.\n  const truncated = message.slice(0, MAX_MESSAGE_LENGTH).replace(/[\\uD800-\\uDBFF]$/, '')\n  return message.length > MAX_MESSAGE_LENGTH ? `${truncated} ....[truncated]` : truncated\n}\n\nfunction emit(msg: string, metadata: object, timestamp = new Date().toISOString()): void {\n  emitLog({ stream: 'runtime', timestamp, msg: sanitize(msg), metadata })\n}\n\ninterface ThrottleState {\n  count: number\n  dropped: number\n}\n\nconst throttleState = new Map<string, ThrottleState>()\n\nfunction allowLog(fn: string): boolean {\n  let state = throttleState.get(fn)\n  if (!state) {\n    state = { count: 0, dropped: 0 }\n    throttleState.set(fn, state)\n    // A fixed window starting with this function's first log. The timer reports\n    // drops without waiting for another event and releases inactive entries.\n    setTimeout(() => {\n      const completed = throttleState.get(fn)\n      throttleState.delete(fn)\n      if (!completed?.dropped) return\n      try {\n        emit(`${completed.dropped} log event(s) dropped due to throttling`, {\n          function_id: fn,\n          event_type: 'Log',\n          level: 'warning',\n          dropped_count: completed.dropped,\n          synthetic: true,\n        })\n      } catch (error) {\n        logInternal('event-worker', 'error', 'event worker failed to report dropped logs', error)\n      }\n    }, THROTTLE_WINDOW_MS)\n  }\n  if (state.count >= MAX_LOGS_PER_FUNCTION_PER_WINDOW) {\n    state.dropped++\n    return false\n  }\n  state.count++\n  return true\n}\n\nfunction extractFunctionName(servicePath?: string | null): string {\n  return servicePath?.split('/').filter(Boolean).pop() || 'unknown'\n}\n\n// EventManager is supplied by Edge Runtime only in an event worker.\nfor await (const ev of new EventManager()) {\n  if (!ev) continue\n  try {\n    const fn = extractFunctionName(ev.metadata?.service_path)\n    const base = {\n      function_id: fn,\n      execution_id: ev.metadata?.execution_id,\n      event_type: ev.event_type,\n    }\n    switch (ev.event_type) {\n      case 'Boot':\n        emit(`booted (time: ${ev.event.boot_time}ms)`, {\n          ...base, level: 'info', boot_time: ev.event.boot_time,\n        }, ev.timestamp)\n        break\n      case 'BootFailure':\n        emit(ev.event.msg, { ...base, level: 'error' }, ev.timestamp)\n        break\n      case 'UncaughtException':\n        emit(ev.event.exception, {\n          ...base, level: 'error', cpu_time_used: ev.event.cpu_time_used,\n        }, ev.timestamp)\n        break\n      case 'Shutdown': {\n        const { reason, cpu_time_used, memory_used } = ev.event\n        const level = reason === 'CPUTime' || reason === 'Memory' ? 'error' : 'info'\n        emit(`shutdown (${reason})`, {\n          ...base, level, reason, cpu_time_used,\n          memory_used: {\n            total: memory_used.total,\n            heap: memory_used.heap,\n            external: memory_used.external,\n          },\n        }, ev.timestamp)\n        break\n      }\n      case 'Log':\n        if (allowLog(fn)) {\n          emit(ev.event.msg, {\n            ...base, level: String(ev.event.level ?? 'Info').toLowerCase(),\n          }, ev.timestamp)\n        }\n        break\n    }\n  } catch (error) {\n    logInternal('event-worker', 'error', 'event worker failed to process event', error)\n  }\n}\n\nexport {}\n",
+          "name": "main/events/index.ts"
+        },
+        {
+          "content": "export default {\n  fetch: () => Response.json({ message: \"Hello from Edge Functions!\" }),\n};\n",
+          "name": "hello/index.ts"
+        },
+        {
+          "content": "{\n  \"imports\": {\n    \"@supabase/functions-js\": \"jsr:@supabase/functions-js@^2\",\n    \"@supabase/server\": \"npm:@supabase/server@^1\"\n  }\n}\n",
+          "name": "deno.jsonc"
+        }
+      ],
+      "key": "edge-functions",
+      "mounts": [
+        {
+          "path": "/home/deno/functions",
+          "service": "functions"
+        },
+        {
+          "path": "/app/edge-functions",
+          "service": "studio"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "{:ok, _} = Application.ensure_all_started(:supavisor)\n\n{:ok, version} =\n  case Supavisor.Repo.query!(\"select version()\") do\n    %{rows: [[ver]]} -> Supavisor.Helpers.parse_pg_version(ver)\n    _ -> nil\n  end\n\nparams = %{\n  \"external_id\" => System.get_env(\"POOLER_TENANT_ID\"),\n  \"db_host\" => System.get_env(\"POSTGRES_HOST\") || \"db\",\n  \"db_port\" => System.get_env(\"POSTGRES_PORT\"),\n  \"db_database\" => System.get_env(\"POSTGRES_DB\"),\n  \"require_user\" => false,\n  \"auth_query\" => \"SELECT * FROM pgbouncer.get_auth($1)\",\n  \"default_max_clients\" => System.get_env(\"POOLER_MAX_CLIENT_CONN\"),\n  \"default_pool_size\" => System.get_env(\"POOLER_DEFAULT_POOL_SIZE\"),\n  \"default_parameter_status\" => %{\"server_version\" => version},\n  \"users\" => [%{\n    \"db_user\" => \"pgbouncer\",\n    \"db_password\" => System.get_env(\"POSTGRES_PASSWORD\"),\n    \"mode_type\" => System.get_env(\"POOLER_POOL_MODE\"),\n    \"pool_size\" => System.get_env(\"POOLER_DEFAULT_POOL_SIZE\"),\n    \"is_manager\" => true\n  }]\n}\n\nif !Supavisor.Tenants.get_tenant_by_external_id(params[\"external_id\"]) do\n  {:ok, _} = Supavisor.Tenants.create_tenant(params)\nend\n",
+          "name": "pooler.exs"
+        }
+      ],
+      "key": "pooler",
+      "mounts": [
+        {
+          "path": "/etc/pooler",
+          "service": "supavisor"
+        }
+      ]
+    }
+  ],
+  "description": "Self-hosted Supabase, the open-source Firebase alternative: Postgres with Auth, a REST API, Realtime, Storage on S3, Edge Functions and Studio.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "supabase",
+        "studio",
+        "db",
+        "auth",
+        "rest",
+        "realtime",
+        "storage",
+        "imgproxy",
+        "meta",
+        "functions",
+        "supavisor",
+        "s3"
+      ],
+      "name": "Supabase"
+    }
+  ],
+  "icon": "supabase",
+  "id": "supabase",
+  "inputs": [
+    {
+      "default": "http://localhost:3000",
+      "hint": "Your app's address. Auth sends people back here from sign-in and confirmation links.",
+      "key": "SITE_URL",
+      "kind": "string",
+      "label": "Site URL",
+      "required": false
+    }
+  ],
+  "name": "Supabase",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        },
+        "KONG_DATABASE": {
+          "value": "off"
+        },
+        "KONG_DECLARATIVE_CONFIG": {
+          "value": "/usr/local/kong/kong.yml"
+        },
+        "KONG_DNS_NOT_FOUND_TTL": {
+          "value": "1"
+        },
+        "KONG_DNS_ORDER": {
+          "value": "LAST,A,CNAME"
+        },
+        "KONG_DNS_VALID_TTL": {
+          "value": "5"
+        },
+        "KONG_NGINX_PROXY_PROXY_BUFFERS": {
+          "value": "64 160k"
+        },
+        "KONG_NGINX_PROXY_PROXY_BUFFER_SIZE": {
+          "value": "160k"
+        },
+        "KONG_PLUGINS": {
+          "value": "request-transformer,cors,key-auth,acl,basic-auth,request-termination,ip-restriction,post-function"
+        },
+        "KONG_PROXY_ACCESS_LOG": {
+          "value": "/dev/stdout combined"
+        },
+        "KONG_ROUTER_FLAVOR": {
+          "value": "expressions"
+        },
+        "PORT": {
+          "value": "8000"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "kong",
+          "health"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "supabase",
+      "public": {
+        "port": 8000
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "kong/kong:3.9",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        ". /etc/supabase/jwt.sh && exec sh /home/kong/supabase/kong-entrypoint.sh"
+      ],
+      "template": {
+        "id": "supabase",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "AUTH_JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        },
+        "DEFAULT_ORGANIZATION_NAME": {
+          "value": "Default Organization"
+        },
+        "DEFAULT_PROJECT_NAME": {
+          "value": "Default Project"
+        },
+        "EDGE_FUNCTIONS_MANAGEMENT_FOLDER": {
+          "value": "/app/edge-functions"
+        },
+        "ENABLED_FEATURES_LOGS_ALL": {
+          "value": "false"
+        },
+        "HOSTNAME": {
+          "value": "0.0.0.0"
+        },
+        "JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        },
+        "PGRST_DB_EXTRA_SEARCH_PATH": {
+          "value": "public"
+        },
+        "PGRST_DB_MAX_ROWS": {
+          "value": "1000"
+        },
+        "PGRST_DB_SCHEMAS": {
+          "value": "public,graphql_public"
+        },
+        "PG_META_CRYPTO_KEY": {
+          "value": "${{ meta.CRYPTO_KEY }}"
+        },
+        "PORT": {
+          "value": "3000"
+        },
+        "POSTGRES_DB": {
+          "value": "postgres"
+        },
+        "POSTGRES_HOST": {
+          "value": "${{ db.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "POSTGRES_PASSWORD": {
+          "value": "${{ db.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_PORT": {
+          "value": "5432"
+        },
+        "POSTGRES_USER_READ_WRITE": {
+          "value": "postgres"
+        },
+        "SNIPPETS_MANAGEMENT_FOLDER": {
+          "value": "/app/snippets"
+        },
+        "STUDIO_PG_META_URL": {
+          "value": "http://${{ meta.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "SUPABASE_PUBLIC_URL": {
+          "value": "https://${{ supabase.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SUPABASE_URL": {
+          "value": "http://${{ supabase.PLOYZ_PRIVATE_DOMAIN }}:8000"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/platform/profile",
+        "timeoutSeconds": 180
+      },
+      "key": "studio",
+      "public": {
+        "login": true,
+        "port": 3000
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "supabase/studio:2026.11.30-sha-2135b29",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        ". /etc/supabase/jwt.sh && exec docker-entrypoint.sh node apps/studio/server.js"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://postgres:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/postgres"
+        },
+        "JWT_EXP": {
+          "value": "3600"
+        },
+        "PGDATABASE": {
+          "value": "postgres"
+        },
+        "PGPASSWORD": {
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "value": "5432"
+        },
+        "PGSODIUM_ROOT_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "POSTGRES_DB": {
+          "value": "postgres"
+        },
+        "POSTGRES_HOST": {
+          "value": "/var/run/postgresql"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "POSTGRES_PORT": {
+          "value": "5432"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-U",
+          "postgres",
+          "-h",
+          "localhost"
+        ]
+      },
+      "key": "db",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "supabase/postgres:17.6.1.136",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "printf %s \"$PGSODIUM_ROOT_KEY\" > /etc/postgresql-custom/pgsodium_root.key && chown postgres:postgres /etc/postgresql-custom/pgsodium_root.key && chmod 600 /etc/postgresql-custom/pgsodium_root.key && exec docker-entrypoint.sh postgres -c config_file=/etc/postgresql/postgresql.conf -c log_min_messages=fatal"
+      ]
+    },
+    {
+      "env": {
+        "API_EXTERNAL_URL": {
+          "value": "https://${{ supabase.PLOYZ_PUBLIC_DOMAIN }}/auth/v1"
+        },
+        "GOTRUE_API_HOST": {
+          "value": "0.0.0.0"
+        },
+        "GOTRUE_API_PORT": {
+          "value": "9999"
+        },
+        "GOTRUE_DB_DATABASE_URL": {
+          "value": "postgres://supabase_auth_admin:${{ db.POSTGRES_PASSWORD }}@${{ db.PLOYZ_PRIVATE_DOMAIN }}:5432/postgres"
+        },
+        "GOTRUE_DB_DRIVER": {
+          "value": "postgres"
+        },
+        "GOTRUE_DB_MAX_IDLE_POOL_SIZE": {
+          "value": "10"
+        },
+        "GOTRUE_DB_MAX_POOL_SIZE": {
+          "value": "10"
+        },
+        "GOTRUE_DISABLE_SIGNUP": {
+          "value": "false"
+        },
+        "GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED": {
+          "value": "false"
+        },
+        "GOTRUE_EXTERNAL_EMAIL_ENABLED": {
+          "value": "true"
+        },
+        "GOTRUE_EXTERNAL_PHONE_ENABLED": {
+          "value": "false"
+        },
+        "GOTRUE_JWT_ADMIN_ROLES": {
+          "value": "service_role"
+        },
+        "GOTRUE_JWT_AUD": {
+          "value": "authenticated"
+        },
+        "GOTRUE_JWT_DEFAULT_GROUP_NAME": {
+          "value": "authenticated"
+        },
+        "GOTRUE_JWT_EXP": {
+          "value": "3600"
+        },
+        "GOTRUE_JWT_ISSUER": {
+          "value": "https://${{ supabase.PLOYZ_PUBLIC_DOMAIN }}/auth/v1"
+        },
+        "GOTRUE_JWT_SECRET": {
+          "value": "${{ JWT_SECRET }}"
+        },
+        "GOTRUE_MAILER_AUTOCONFIRM": {
+          "value": "true"
+        },
+        "GOTRUE_MAILER_URLPATHS_CONFIRMATION": {
+          "value": "/auth/v1/verify"
+        },
+        "GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE": {
+          "value": "/auth/v1/verify"
+        },
+        "GOTRUE_MAILER_URLPATHS_INVITE": {
+          "value": "/auth/v1/verify"
+        },
+        "GOTRUE_MAILER_URLPATHS_RECOVERY": {
+          "value": "/auth/v1/verify"
+        },
+        "GOTRUE_SITE_URL": {
+          "value": "${{ inputs.SITE_URL }}"
+        },
+        "GOTRUE_SMS_AUTOCONFIRM": {
+          "value": "false"
+        },
+        "JWT_SECRET": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "PORT": {
+          "value": "9999"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "timeoutSeconds": 120
+      },
+      "key": "auth",
+      "source": {
+        "image": "supabase/gotrue:v2.199.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "PGRST_ADMIN_SERVER_HOST": {
+          "value": "localhost"
+        },
+        "PGRST_ADMIN_SERVER_PORT": {
+          "value": "3001"
+        },
+        "PGRST_APP_SETTINGS_JWT_EXP": {
+          "value": "3600"
+        },
+        "PGRST_DB_ANON_ROLE": {
+          "value": "anon"
+        },
+        "PGRST_DB_EXTRA_SEARCH_PATH": {
+          "value": "public"
+        },
+        "PGRST_DB_MAX_ROWS": {
+          "value": "1000"
+        },
+        "PGRST_DB_SCHEMAS": {
+          "value": "public,graphql_public"
+        },
+        "PGRST_DB_URI": {
+          "value": "postgres://authenticator:${{ db.POSTGRES_PASSWORD }}@${{ db.PLOYZ_PRIVATE_DOMAIN }}:5432/postgres"
+        },
+        "PGRST_JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "/bin/postgrest",
+          "--ready"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "rest",
+      "source": {
+        "image": "postgrest/postgrest:v14.18",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "API_JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        },
+        "APP_NAME": {
+          "value": "realtime"
+        },
+        "CLUSTER_STRATEGIES": {
+          "value": ""
+        },
+        "DB_AFTER_CONNECT_QUERY": {
+          "value": "SET search_path TO _realtime"
+        },
+        "DB_ENC_KEY": {
+          "value": "${{ secret(16, \"a-zA-Z0-9\") }}"
+        },
+        "DB_HOST": {
+          "value": "${{ db.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "DB_NAME": {
+          "value": "postgres"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ db.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "5432"
+        },
+        "DB_USER": {
+          "value": "supabase_admin"
+        },
+        "DISABLE_HEALTHCHECK_LOGGING": {
+          "value": "true"
+        },
+        "ERL_AFLAGS": {
+          "value": "-proto_dist inet_tcp"
+        },
+        "GEN_RPC_SOCKET_IP": {
+          "value": "127.0.0.1"
+        },
+        "METRICS_JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        },
+        "PORT": {
+          "value": "4000"
+        },
+        "RELEASE_COOKIE": {
+          "value": "${{ secret(56, \"0-9a-f\") }}"
+        },
+        "RLIMIT_NOFILE": {
+          "value": "10000"
+        },
+        "RUN_JANITOR": {
+          "value": "true"
+        },
+        "SECRET_KEY_BASE": {
+          "value": "${{ secret(64, \"a-zA-Z0-9\") }}"
+        },
+        "SEED_SELF_HOST": {
+          "value": "true"
+        },
+        "SELF_HOST_TENANT_NAME": {
+          "value": "${{ PLOYZ_SERVICE_NAME }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthcheck",
+        "timeoutSeconds": 180
+      },
+      "key": "realtime",
+      "source": {
+        "image": "supabase/realtime:v2.177.1",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "AUTH_JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        },
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "DATABASE_URL": {
+          "value": "postgres://supabase_storage_admin:${{ db.POSTGRES_PASSWORD }}@${{ db.PLOYZ_PRIVATE_DOMAIN }}:5432/postgres"
+        },
+        "ENABLE_IMAGE_TRANSFORMATION": {
+          "value": "true"
+        },
+        "FILE_SIZE_LIMIT": {
+          "value": "52428800"
+        },
+        "GLOBAL_S3_BUCKET": {
+          "value": "stub"
+        },
+        "GLOBAL_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "GLOBAL_S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "IMGPROXY_URL": {
+          "value": "http://${{ imgproxy.PLOYZ_PRIVATE_DOMAIN }}:5001"
+        },
+        "PORT": {
+          "value": "5000"
+        },
+        "REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "REQUEST_ALLOW_X_FORWARDED_PATH": {
+          "value": "true"
+        },
+        "SERVER_PORT": {
+          "value": "5000"
+        },
+        "STORAGE_BACKEND": {
+          "value": "s3"
+        },
+        "STORAGE_PUBLIC_URL": {
+          "value": "https://${{ supabase.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "TENANT_ID": {
+          "value": "stub"
+        },
+        "UPLOAD_SIGNED_URL_EXPIRATION_TIME": {
+          "value": "7200"
+        }
+      },
+      "healthcheck": {
+        "path": "/status",
+        "timeoutSeconds": 180
+      },
+      "key": "storage",
+      "source": {
+        "image": "supabase/storage-api:v1.98.7",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "IMGPROXY_AUTO_WEBP": {
+          "value": "true"
+        },
+        "IMGPROXY_BIND": {
+          "value": ":5001"
+        },
+        "IMGPROXY_FORMAT_QUALITY": {
+          "value": "jpeg=80,avif=62,webp=80"
+        },
+        "IMGPROXY_JPEG_PROGRESSIVE": {
+          "value": "true"
+        },
+        "IMGPROXY_MAX_ANIMATION_FRAMES": {
+          "value": "150"
+        },
+        "IMGPROXY_MAX_SRC_FILE_SIZE": {
+          "value": "52428800"
+        },
+        "IMGPROXY_MAX_SRC_RESOLUTION": {
+          "value": "16.8"
+        },
+        "IMGPROXY_USE_ETAG": {
+          "value": "false"
+        },
+        "PORT": {
+          "value": "5001"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "imgproxy",
+          "health"
+        ]
+      },
+      "key": "imgproxy",
+      "source": {
+        "image": "ghcr.io/imgproxy/imgproxy:v4",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "CRYPTO_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "PG_META_DB_HOST": {
+          "value": "${{ db.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PG_META_DB_NAME": {
+          "value": "postgres"
+        },
+        "PG_META_DB_PASSWORD": {
+          "value": "${{ db.POSTGRES_PASSWORD }}"
+        },
+        "PG_META_DB_PORT": {
+          "value": "5432"
+        },
+        "PG_META_DB_USER": {
+          "value": "postgres"
+        },
+        "PG_META_PORT": {
+          "value": "8080"
+        },
+        "PORT": {
+          "value": "8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "timeoutSeconds": 120
+      },
+      "key": "meta",
+      "source": {
+        "image": "supabase/postgres-meta:v0.100.1",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        },
+        "PORT": {
+          "value": "9000"
+        },
+        "SUPABASE_DB_URL": {
+          "value": "postgresql://postgres:${{ db.POSTGRES_PASSWORD }}@${{ db.PLOYZ_PRIVATE_DOMAIN }}:5432/postgres"
+        },
+        "SUPABASE_PUBLIC_URL": {
+          "value": "https://${{ supabase.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SUPABASE_URL": {
+          "value": "http://${{ supabase.PLOYZ_PRIVATE_DOMAIN }}:8000"
+        },
+        "VERIFY_JWT": {
+          "value": "false"
+        }
+      },
+      "healthcheck": {
+        "path": "/hello",
+        "timeoutSeconds": 180
+      },
+      "key": "functions",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "supabase/edge-runtime:v1.79.2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        ". /etc/supabase/jwt.sh && exec edge-runtime start --user-worker-request-idle-timeout 150000 --event-worker /home/deno/functions/main/events --main-service /home/deno/functions/main"
+      ]
+    },
+    {
+      "env": {
+        "API_JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        },
+        "CLUSTER_POSTGRES": {
+          "value": "true"
+        },
+        "DATABASE_URL": {
+          "value": "ecto://supabase_admin:${{ db.POSTGRES_PASSWORD }}@${{ db.PLOYZ_PRIVATE_DOMAIN }}:5432/_supabase"
+        },
+        "DB_POOL_SIZE": {
+          "value": "5"
+        },
+        "ERL_AFLAGS": {
+          "value": "-proto_dist inet_tcp"
+        },
+        "METRICS_JWT_SECRET": {
+          "value": "${{ auth.JWT_SECRET }}"
+        },
+        "POOLER_DEFAULT_POOL_SIZE": {
+          "value": "20"
+        },
+        "POOLER_MAX_CLIENT_CONN": {
+          "value": "100"
+        },
+        "POOLER_POOL_MODE": {
+          "value": "transaction"
+        },
+        "POOLER_TENANT_ID": {
+          "value": "supabase"
+        },
+        "POOLER_URL": {
+          "exported": true,
+          "value": "postgresql://postgres.supabase:${{ db.POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:6543/postgres"
+        },
+        "PORT": {
+          "value": "4000"
+        },
+        "POSTGRES_DB": {
+          "value": "postgres"
+        },
+        "POSTGRES_HOST": {
+          "value": "${{ db.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "POSTGRES_PASSWORD": {
+          "value": "${{ db.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_PORT": {
+          "value": "5432"
+        },
+        "REGION": {
+          "value": "local"
+        },
+        "SECRET_KEY_BASE": {
+          "value": "${{ secret(64, \"a-zA-Z0-9\") }}"
+        },
+        "VAULT_ENC_KEY": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "timeoutSeconds": 180
+      },
+      "key": "supavisor",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "supabase/supavisor:2.10.2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "/app/bin/migrate && /app/bin/supavisor eval \"$(cat /etc/pooler/pooler.exs)\" && exec /app/bin/server"
+      ]
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "stub"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "db-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "db"
+        }
+      ],
+      "sizeGb": 8
+    },
+    {
+      "key": "snippets",
+      "mounts": [
+        {
+          "path": "/app/snippets",
+          "service": "studio"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 8
+    }
+  ]
+}

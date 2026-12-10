@@ -1,0 +1,118 @@
+{
+  "appVersion": "1.0",
+  "category": "ai",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "webapp:\n  enabled: true\n  host: 0.0.0.0\n  port: 9120\n  public_url: \"${HERMES_PUBLIC_URL}\"\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/etc/hermes",
+          "service": "hermes-agent"
+        }
+      ]
+    }
+  ],
+  "description": "Nous Research's open-source AI agent that learns skills and remembers you, with its web app on your own server.",
+  "icon": "hermes-agent",
+  "id": "hermes-agent",
+  "inputs": [
+    {
+      "hint": "You sign in to the Hermes web app as admin with this password. Use at least 12 characters.",
+      "key": "WEBAPP_PASSWORD",
+      "kind": "secret",
+      "label": "Web app password",
+      "required": true
+    },
+    {
+      "hint": "Optional. You can connect a provider in the app instead.",
+      "key": "OPENROUTER_API_KEY",
+      "kind": "secret",
+      "label": "OpenRouter API key",
+      "required": false
+    },
+    {
+      "hint": "Optional. You can connect a provider in the app instead.",
+      "key": "OPENAI_API_KEY",
+      "kind": "secret",
+      "label": "OpenAI API key",
+      "required": false
+    },
+    {
+      "hint": "Optional. You can connect a provider in the app instead.",
+      "key": "ANTHROPIC_API_KEY",
+      "kind": "secret",
+      "label": "Anthropic API key",
+      "required": false
+    }
+  ],
+  "name": "Hermes Agent",
+  "services": [
+    {
+      "env": {
+        "ANTHROPIC_API_KEY": {
+          "value": "${{ inputs.ANTHROPIC_API_KEY }}"
+        },
+        "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD": {
+          "value": "${{ inputs.WEBAPP_PASSWORD }}"
+        },
+        "HERMES_DASHBOARD_BASIC_AUTH_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "HERMES_DASHBOARD_BASIC_AUTH_USERNAME": {
+          "value": "admin"
+        },
+        "HERMES_PUBLIC_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENAI_API_KEY": {
+          "value": "${{ inputs.OPENAI_API_KEY }}"
+        },
+        "OPENROUTER_API_KEY": {
+          "value": "${{ inputs.OPENROUTER_API_KEY }}"
+        },
+        "PORT": {
+          "value": "9120"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/status",
+        "timeoutSeconds": 300
+      },
+      "key": "hermes-agent",
+      "public": {
+        "port": 9120
+      },
+      "source": {
+        "image": "nousresearch/hermes-agent:v1.0.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "gateway",
+        "run"
+      ],
+      "template": {
+        "id": "hermes-agent",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "hermes-agent-data",
+      "mounts": [
+        {
+          "path": "/opt/data",
+          "service": "hermes-agent"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

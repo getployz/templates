@@ -10,7 +10,7 @@ Umami is simple, privacy-friendly website analytics: an open-source alternative 
 
 ## First sign-in
 
-Open your Umami address from the service in the Ployz dashboard and sign in with the account Umami seeds (`admin` / `umami`). Change the password right away in Settings.
+Open your Umami address from the service in the Ployz dashboard and sign in with the account Umami seeds (`admin` / `umami`). Umami then asks you to replace that password with your own.
 
 ## Install via CLI
 

@@ -43,8 +43,8 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Umami address, shown on the service in the dashboard.",
-    "Sign in as `admin` with the password `umami`, then set a new password.",
-    "Add your website under **Websites** in Settings.",
+    "Sign in as `admin` with the password `umami`. Umami asks you to replace it with your own password.",
+    "Choose **Websites** in the sidebar, then **Add website**.",
     "Copy its tracking code and paste it into your site's `<head>`.",
   ],
   faqs: [
@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What is the first login?",
-      a: "Umami creates a user `admin` with the password `umami` on its first start. Sign in and change it right away.",
+      a: "Umami creates a user `admin` with the password `umami` on its first start. Your first sign-in asks you to replace that password with your own.",
     },
   ],
   license: "MIT",

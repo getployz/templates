@@ -78,7 +78,7 @@ export default variants({
 
 Each variant is a complete spec with the template's id and version; there are no conditionals in a spec. `variants()` names each spec and its own Services' stamps with the variant, so an install records which one it is. Variants keep the members they share identical in key and kind (rule 16), and their `requires` may differ. `meta`, the README and the icon are shared.
 
-A data-store template builds its variants from [src/tracks.ts](src/tracks.ts) with `trackVariants("postgres", (version) => template({ …, appVersion: version, services: [postgres("postgres", { version }).service] }))`: one variant per supported upstream line, the default first (STANDARDS rule 5). To add or drop a line, edit src/tracks.ts and bump the template; every app template using that helper's default bumps too when the default changes.
+A data-store template builds its variants from [src/tracks.ts](src/tracks.ts) with `trackVariants("postgres", (version) => template({ …, appVersion: version, services: [postgres("postgres", { version }).service] }))`: one variant per supported upstream line, the default first (STANDARDS rule 5). To add or drop a line, edit src/tracks.ts and bump the template. A helper stamps its service with the engine template's version, so bumping an engine template also changes every app template that uses its helper: bump each one whose rendered spec changes, even when only the stamp did.
 
 ## Versions
 

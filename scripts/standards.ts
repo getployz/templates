@@ -166,9 +166,17 @@ function untrackedLine(image: string): string | null {
 
 /** Rule 5: a data-store template offers exactly its engine's lines, the default first. */
 function checkTrackVariants(id: EngineId, exported: TemplateSpec | TemplateVariants): string[] {
-  const want = tracks[id].lines.map((line) => variantId(line.version)).join(", ");
+  const engine: Engine = tracks[id];
+  const want = engine.lines.map((line) => variantId(line.version)).join(", ");
   const have = "variants" in exported ? exported.variants.map((variant) => variant.id).join(", ") : "";
-  return have === want ? [] : [`rule 5: variants must be the lines in src/tracks.ts (${want}); use trackVariants("${id}", …)`];
+  if (have !== want || !("variants" in exported)) {
+    return [`rule 5: variants must be the lines in src/tracks.ts (${want}); use trackVariants("${id}", …)`];
+  }
+  return exported.variants.flatMap((variant, i) => {
+    const image = `${engine.image}:${engine.lines[i]!.version}`;
+    const runs = variant.spec.services.some((service) => service.source.kind === "image" && service.source.image === image);
+    return runs ? [] : [`rule 5: variant ${variant.id} doesn't run ${image}`];
+  });
 }
 
 function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[] {

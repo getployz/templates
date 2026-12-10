@@ -55,7 +55,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I move to another version of MySQL later?",
-      a: "Pick the version when you install; the newest one is the default. Changing the version of a running database isn't a setting you flip: MySQL upgrades data in place only to a newer version, and never back, so an install on 9.7 can't move to 8.4 at all. Dump the data, install the version you want next to it, and restore the dump there.",
+      a: "Pick the version when you install; the newest one is the default. Changing the version of a running database isn't a setting you flip: MySQL upgrades data in place only to a newer version, and never back, so an install on 9.7 can't move to 8.4 in place. Dump the data, install the version you want next to it, and restore the dump there; a dump from a newer version restores into an older one only if it uses nothing the older one lacks.",
     },
   ],
   license: "GPL-2.0-only",

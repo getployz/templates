@@ -8,6 +8,8 @@ Ghost is a publishing platform for blogs, newsletters and paid memberships. This
 - **mysql** (`mysql:8.4`, MySQL 8.4 LTS, because Ghost supports only MySQL 8 in production) wired over private networking.
 - **ghost-content** and **mysql-data** persistent volumes.
 
+Earlier versions of this template ran `mysql:9`. MySQL 8.4 can't open a data directory MySQL 9 wrote, so never update such an install to this version in place: dump the database with `mysqldump`, install this version fresh, and restore the dump into it.
+
 ## Install
 
 In the Ployz dashboard, choose **Create**, pick Ghost from the templates, then **Stage template** and **Deploy**.

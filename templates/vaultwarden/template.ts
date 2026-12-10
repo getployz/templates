@@ -82,7 +82,7 @@ const db = postgres("postgres", { database: "vaultwarden" });
 
 const app = service("vaultwarden", {
   image: "vaultwarden/server:1.37.5",
-  template: { id: "vaultwarden", version: 1 },
+  template: { id: "vaultwarden", version: 2 },
   healthcheck: { path: "/alive", timeoutSeconds: 60 },
   public: { port: 80 },
   env: {
@@ -95,7 +95,7 @@ const app = service("vaultwarden", {
 
 export default template({
   id: "vaultwarden",
-  version: 1,
+  version: 2,
   appVersion: "1.37",
   name: "Vaultwarden",
   description: "A Bitwarden-compatible password manager server, backed by PostgreSQL.",

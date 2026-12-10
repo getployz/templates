@@ -17,6 +17,9 @@ Every template follows these rules. **Checked** marks what `pnpm check` (or `tsc
 5. **Pin each image to a major or minor track.** `postgres:18`, `ghost:6-alpine`, `clickhouse/clickhouse-server:26.8` and Metabase's `v0.65.x` are fine; `:latest`, no tag, a patch pin like `:13.0.2` and a `@sha256:` digest are not. A publisher that tags only full versions goes in `onlyFullVersions` in [scripts/standards.ts](scripts/standards.ts) with why (Apache Kafka, NocoDB). **Checked.**
    *Why:* a track picks up patch and security fixes on every deploy, while `:latest` can jump a major version, and Postgres and MySQL data doesn't survive a major upgrade. A digest or patch pin never gets a fix.
 
+   **A data store runs a line upstream supports, and defaults to its longest-supported one.** [src/tracks.ts](src/tracks.ts) lists each engine's lines (PostgreSQL, MySQL, MongoDB, Redis, Valkey) with the day upstream stops fixing each, the default first. Only lines with a published end-of-support date go in, so the default is an LTS or long-supported major, never an innovation, rapid or preview line such as MySQL 26.x. The engine's template offers every listed line as a variant through `trackVariants()`, and its helper takes one as `version`. An app template calls the helper's default unless the app needs another line, and says why next to the call. **Checked:** a line past its end of support (against the day `pnpm check` runs), a default that isn't the line supported longest, an image of a listed engine on a tag that isn't listed, and an engine template whose variants aren't its lines all fail.
+   *Why:* `mysql:9` followed MySQL's Innovation releases, each fixed for about three months, until 9.7 happened to become an LTS line. A new install should start on the line that will get fixes longest, and an old line should leave the catalog the day upstream drops it.
+
 6. **A published version never changes.** Any change to the spec bumps `version`. **Checked:** `pnpm check` compares each spec with `versions/<id>/<version>.json`.
    *Why:* the embedded and online n8n were both "version 1" while one ran `n8n:1` and the other `n8n:2`.
 
@@ -50,6 +53,7 @@ Every template follows these rules. **Checked** marks what `pnpm check` (or `tsc
 
 16. **Variants share their members.** When a template has variants (`variants()` in [src/helpers.ts](src/helpers.ts)), a service, env var, volume, config or input that two variants both have keeps the same key and kind in each: the same image or repository, the same generator for a generated value, the same mounts for a volume, the same files for a config, the same input kind. They differ only in settings such as replicas, or by adding members. **Checked.**
     *Why:* an install records its variant, and moving it to another variant later is the difference of the two specs. A renamed or regenerated member would drop data or a key instead of adding a worker.
+    The variants of a data-store template (rule 5) are the exception to "differ only in settings": each runs a different upstream line, so its volume holds data in that line's format. Moving an install between them isn't a settings change. A newer line may upgrade the data in place (MySQL, MongoDB one major at a time, Redis) or refuse it until `pg_upgrade` (PostgreSQL), and an older line can't read it at all. Only dump and restore moves one safely.
 
 ## Templates that don't meet a rule yet
 

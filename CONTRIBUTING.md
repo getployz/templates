@@ -78,6 +78,8 @@ export default variants({
 
 Each variant is a complete spec with the template's id and version; there are no conditionals in a spec. `variants()` names each spec and its own Services' stamps with the variant, so an install records which one it is. Variants keep the members they share identical in key and kind (rule 16), and their `requires` may differ. `meta`, the README and the icon are shared.
 
+A data-store template builds its variants from [src/tracks.ts](src/tracks.ts) with `trackVariants("postgres", (version) => template({ …, appVersion: version, services: [postgres("postgres", { version }).service] }))`: one variant per supported upstream line, the default first (STANDARDS rule 5). To add or drop a line, edit src/tracks.ts and bump the template; every app template using that helper's default bumps too when the default changes.
+
 ## Versions
 
 A published version never changes. `pnpm build` writes each new version to `versions/<id>/<version>.json`, and each variant other than the default to `versions/<id>/<version>/<variant>.json`; commit them with the template. To change a published template, bump its `version` (and its Service's `template.version`). `pnpm check` refuses a spec that differs from its version's file.

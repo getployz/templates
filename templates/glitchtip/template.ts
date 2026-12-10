@@ -81,7 +81,7 @@ const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "glitchtip" });
 
 const app = service("glitchtip", {
   image: "glitchtip/glitchtip:7",
-  template: { id: "glitchtip", version: 1 },
+  template: { id: "glitchtip", version: 2 },
   healthcheck: { path: "/_health/", timeoutSeconds: 180 },
   preDeployCommand: ["./bin/run-migrate.sh"],
   preDeployTimeout: 900,
@@ -104,7 +104,7 @@ const app = service("glitchtip", {
 
 export default template({
   id: "glitchtip",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "7",
   name: "GlitchTip",

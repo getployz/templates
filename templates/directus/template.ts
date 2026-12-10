@@ -72,7 +72,7 @@ const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "directus" });
 
 const app = service("directus", {
   image: "directus/directus:12",
-  template: { id: "directus", version: 2 },
+  template: { id: "directus", version: 3 },
   healthcheck: { path: "/server/ping", timeoutSeconds: 180 },
   public: { port: 8055 },
   env: {
@@ -99,7 +99,7 @@ const app = service("directus", {
 
 export default template({
   id: "directus",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "12",
   name: "Directus",

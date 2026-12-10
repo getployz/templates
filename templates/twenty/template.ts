@@ -94,7 +94,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("twenty", {
   image,
-  template: { id: "twenty", version: 1 },
+  template: { id: "twenty", version: 2 },
   healthcheck: { path: "/healthz", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -130,7 +130,7 @@ const worker = service("worker", {
 
 export default template({
   id: "twenty",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "2",
   name: "Twenty",

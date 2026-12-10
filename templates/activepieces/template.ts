@@ -73,7 +73,7 @@ const cache = redis("redis");
 
 const app = service("activepieces", {
   image: "ghcr.io/activepieces/activepieces:0.94.0",
-  template: { id: "activepieces", version: 1 },
+  template: { id: "activepieces", version: 2 },
   healthcheck: { path: "/api/v1/health", timeoutSeconds: 300 },
   public: { port: 80 },
   env: {
@@ -90,7 +90,7 @@ const app = service("activepieces", {
 
 export default template({
   id: "activepieces",
-  version: 1,
+  version: 2,
   appVersion: "0.94",
   name: "Activepieces",
   description: "Automate work across hundreds of apps with flows, webhooks, code and AI steps, backed by PostgreSQL and Redis.",

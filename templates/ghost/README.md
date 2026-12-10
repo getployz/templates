@@ -5,8 +5,8 @@ Ghost is a publishing platform for blogs, newsletters and paid memberships. This
 ## What gets deployed
 
 - **ghost** (`ghost:6-alpine`) exposed on port `2368` with persistent `/var/lib/ghost/content` volume.
-- **ghost-mysql** (`mysql:9`) wired over private networking.
-- **ghost-content** and **ghost-mysql-data** persistent volumes.
+- **mysql** (`mysql:8.4`, MySQL 8.4 LTS, because Ghost supports only MySQL 8 in production) wired over private networking.
+- **ghost-content** and **mysql-data** persistent volumes.
 
 ## Install
 

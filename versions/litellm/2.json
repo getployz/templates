@@ -1,0 +1,228 @@
+{
+  "appVersion": "1.113",
+  "category": "ai",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "general_settings:\n  coordination_redis:\n    url: os.environ/REDIS_URL\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "litellm-config",
+      "mounts": [
+        {
+          "path": "/etc/litellm",
+          "service": "litellm"
+        }
+      ]
+    }
+  ],
+  "description": "An OpenAI-compatible gateway to 100+ model providers with virtual keys, budgets and spend tracking, backed by PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "litellm",
+        "postgres",
+        "redis"
+      ],
+      "name": "LiteLLM"
+    }
+  ],
+  "icon": "litellm",
+  "id": "litellm",
+  "inputs": [
+    {
+      "hint": "You sign in to the LiteLLM admin UI as admin with this password. Use at least 12 characters.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    }
+  ],
+  "name": "LiteLLM",
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DOCS_URL": {
+          "value": "/docs"
+        },
+        "LITELLM_MASTER_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "LITELLM_SALT_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "PORT": {
+          "value": "4000"
+        },
+        "PROXY_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "ROOT_REDIRECT_URL": {
+          "value": "/ui/"
+        },
+        "STORE_MODEL_IN_DB": {
+          "value": "True"
+        },
+        "UI_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "UI_USERNAME": {
+          "value": "admin"
+        }
+      },
+      "healthcheck": {
+        "path": "/health/readiness",
+        "timeoutSeconds": 300
+      },
+      "key": "litellm",
+      "public": {
+        "port": 4000
+      },
+      "source": {
+        "image": "ghcr.io/berriai/litellm:v1.113.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "--config",
+        "/etc/litellm/config.yaml"
+      ],
+      "template": {
+        "id": "litellm",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "litellm"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

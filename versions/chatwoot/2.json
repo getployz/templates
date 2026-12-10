@@ -1,0 +1,403 @@
+{
+  "appVersion": "4",
+  "category": "support",
+  "description": "An open-source customer support inbox for live chat, email and social channels, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "chatwoot",
+        "worker",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Chatwoot"
+    }
+  ],
+  "icon": "chatwoot",
+  "id": "chatwoot",
+  "name": "Chatwoot",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ACTIVE_STORAGE_SERVICE": {
+          "value": "s3_compatible"
+        },
+        "FRONTEND_URL": {
+          "value": "https://${{ chatwoot.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "INSTALLATION_ENV": {
+          "value": "docker"
+        },
+        "NODE_ENV": {
+          "value": "production"
+        },
+        "PORT": {
+          "value": "3000"
+        },
+        "POSTGRES_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRES_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRES_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRES_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RAILS_ENV": {
+          "value": "production"
+        },
+        "RAILS_LOG_TO_STDOUT": {
+          "value": "true"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SECRET_KEY_BASE": {
+          "exported": true,
+          "value": "${{ secret(128, \"0-9a-f\") }}"
+        },
+        "STORAGE_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "STORAGE_BUCKET_NAME": {
+          "value": "chatwoot"
+        },
+        "STORAGE_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "STORAGE_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "STORAGE_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "STORAGE_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "timeoutSeconds": 300
+      },
+      "key": "chatwoot",
+      "preDeployCommand": [
+        "bundle",
+        "exec",
+        "rails",
+        "db:chatwoot_prepare"
+      ],
+      "preDeployTimeout": 600,
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "chatwoot/chatwoot:v4.20.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bundle",
+        "exec",
+        "rails",
+        "s",
+        "-p",
+        "3000",
+        "-b",
+        "0.0.0.0"
+      ],
+      "template": {
+        "id": "chatwoot",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY": {
+          "value": "${{ chatwoot.ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "value": "${{ chatwoot.ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY": {
+          "value": "${{ chatwoot.ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY }}"
+        },
+        "ACTIVE_STORAGE_SERVICE": {
+          "value": "s3_compatible"
+        },
+        "FRONTEND_URL": {
+          "value": "https://${{ chatwoot.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "INSTALLATION_ENV": {
+          "value": "docker"
+        },
+        "LOG_LEVEL": {
+          "value": "error"
+        },
+        "NODE_ENV": {
+          "value": "production"
+        },
+        "PORT": {
+          "value": "7433"
+        },
+        "POSTGRES_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRES_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRES_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRES_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RAILS_ENV": {
+          "value": "production"
+        },
+        "RAILS_LOG_TO_STDOUT": {
+          "value": "true"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SECRET_KEY_BASE": {
+          "value": "${{ chatwoot.SECRET_KEY_BASE }}"
+        },
+        "STORAGE_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "STORAGE_BUCKET_NAME": {
+          "value": "chatwoot"
+        },
+        "STORAGE_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "STORAGE_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "STORAGE_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "STORAGE_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "chatwoot/chatwoot:v4.20.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bundle",
+        "exec",
+        "sidekiq",
+        "-C",
+        "config/sidekiq.yml"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "chatwoot"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "chatwoot"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

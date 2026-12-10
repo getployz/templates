@@ -15,8 +15,8 @@ export const meta: TemplateMeta = {
     "deploy postgres",
   ],
   title: "Host PostgreSQL on your own server",
-  summary: "Run PostgreSQL 18 on a server you rent, with SSL, a generated password and connection variables your app reads. No per-database bill.",
-  about: "PostgreSQL is the open-source relational database most web apps run on, from Rails and Django to Next.js and Laravel.\n\nHosting it yourself suits you once a managed database costs more than the server it could share with your app. This template runs PostgreSQL 18 with SSL on, a generated password and its data on a volume. It has no public address, so only your own services can reach it.",
+  summary: "Run PostgreSQL 18, 17, 16 or 15 on a server you rent, with SSL, a generated password and connection variables your app reads. No per-database bill.",
+  about: "PostgreSQL is the open-source relational database most web apps run on, from Rails and Django to Next.js and Laravel.\n\nHosting it yourself suits you once a managed database costs more than the server it could share with your app. This template runs PostgreSQL 18 by default, or any older major version upstream still supports, with SSL on, a generated password and its data on a volume. It has no public address, so only your own services can reach it.",
   replaces: [
     {
       name: "Supabase Pro",
@@ -59,6 +59,10 @@ export const meta: TemplateMeta = {
       q: "What is the database called?",
       a: "It starts with a database named `ployz` and the user `postgres`. `PGDATABASE` and `PGUSER` hold both.",
     },
+    {
+      q: "Can I move to another version of PostgreSQL later?",
+      a: "Pick the version when you install; the newest one is the default. Changing the version of a running database isn't a setting you flip: a newer major version can't open the old data directory until it's upgraded with pg_upgrade, and no version opens data a newer one wrote. Dump the data, install the version you want next to it, and restore the dump there.",
+    },
   ],
   license: "PostgreSQL",
   pairsWith: [
@@ -68,18 +72,19 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { postgres, template } from "../../src/helpers.ts";
+import { postgres, template, trackVariants } from "../../src/helpers.ts";
 
-const db = postgres("postgres");
-
-export default template({
-  id: "postgres",
-  version: 2,
-  appVersion: "18",
-  name: "PostgreSQL",
-  description: "A relational database for most web apps, with SSL on by default.",
-  category: "database",
-  icon: "postgres",
-  services: [db.service],
-  volumes: db.volumes,
+export default trackVariants("postgres", (version) => {
+  const db = postgres("postgres", { version });
+  return template({
+    id: "postgres",
+    version: 3,
+    appVersion: version,
+    name: "PostgreSQL",
+    description: "A relational database for most web apps, with SSL on by default.",
+    category: "database",
+    icon: "postgres",
+    services: [db.service],
+    volumes: db.volumes,
+  });
 });

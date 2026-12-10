@@ -71,11 +71,12 @@ export const meta: TemplateMeta = {
 
 import { group, mysql, service, template, volume } from "../../src/helpers.ts";
 
-const db = mysql("mysql", { database: "ghost" });
+// Ghost supports only MySQL 8 in production: https://docs.ghost.org/faq/supported-databases
+const db = mysql("mysql", { database: "ghost", version: "8.4" });
 
 const app = service("ghost", {
   image: "ghost:6-alpine",
-  template: { id: "ghost", version: 6 },
+  template: { id: "ghost", version: 7 },
   startCommand:
     'sh -c \'export url="$GHOST_URL" database__client=mysql database__connection__host="$GHOST_DB_HOST" database__connection__port="$GHOST_DB_PORT" database__connection__user="$GHOST_DB_USER" database__connection__password="$GHOST_DB_PASSWORD" database__connection__database="$GHOST_DB_NAME"; exec docker-entrypoint.sh node current/index.js\'',
   healthcheck: { path: "/ghost/api/admin/authentication/setup/", timeoutSeconds: 60 },
@@ -94,7 +95,7 @@ const app = service("ghost", {
 
 export default template({
   id: "ghost",
-  version: 6,
+  version: 7,
   appVersion: "6",
   name: "Ghost",
   description: "Publish a blog, newsletter or membership site, backed by MySQL.",

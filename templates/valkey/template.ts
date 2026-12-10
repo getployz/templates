@@ -15,7 +15,7 @@ export const meta: TemplateMeta = {
     "open source redis",
   ],
   title: "Self-host Valkey, the open-source Redis alternative",
-  summary: "Run Valkey 9, the BSD-licensed fork of Redis, on a server you rent. Redis clients connect to it unchanged, with a password and data saved to disk.",
+  summary: "Run Valkey 9.2 or 8.1, the BSD-licensed fork of Redis, on a server you rent. Redis clients connect to it unchanged, with a password and data saved to disk.",
   about: "Valkey is an in-memory key-value store. Redis contributors forked it from Redis 7.2.4 in 2024, when Redis left its BSD license, and launched it under the Linux Foundation. It speaks the Redis protocol and keeps the Redis 7.2 commands, so Redis clients and libraries connect unchanged, and apps use it the same way: caching, background job queues, sessions, rate limits and pub/sub.\n\nPick it over Redis when you want a cache that stays under a permissive open-source license, run by a foundation with AWS, Google, Oracle and others contributing. This template turns on a password, saves data with both an append-only file and snapshots so it survives restarts and redeploys, and keeps Valkey off the public internet.",
   replaces: [
     {
@@ -77,18 +77,19 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { template, valkey } from "../../src/helpers.ts";
+import { template, trackVariants, valkey } from "../../src/helpers.ts";
 
-const cache = valkey("valkey");
-
-export default template({
-  id: "valkey",
-  version: 1,
-  appVersion: "9",
-  name: "Valkey",
-  description: "The open-source Redis fork: an in-memory store for caching, queues and sessions.",
-  category: "database",
-  icon: "valkey",
-  services: [cache.service],
-  volumes: cache.volumes,
+export default trackVariants("valkey", (version) => {
+  const cache = valkey("valkey", { version });
+  return template({
+    id: "valkey",
+    version: 2,
+    appVersion: version,
+    name: "Valkey",
+    description: "The open-source Redis fork: an in-memory store for caching, queues and sessions.",
+    category: "database",
+    icon: "valkey",
+    services: [cache.service],
+    volumes: cache.volumes,
+  });
 });

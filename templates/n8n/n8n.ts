@@ -1,6 +1,6 @@
 import { group, hex, input, inputRef, postgres, redis, ref, service, template, volume, type EnvInput, type TemplateSpec } from "../../src/helpers.ts";
 
-const version = 6;
+const version = 7;
 
 /**
  * n8n, alone or in queue mode with `workers` worker replicas. Queue mode only adds services and env, so every member the

@@ -11,6 +11,7 @@ import type {
   TemplateSpec,
   TemplateVolume,
 } from "./ployz.ts";
+import { line, tracks, variantId, type EngineId, type Line, type Version } from "./tracks.ts";
 
 export type * from "./ployz.ts";
 
@@ -160,6 +161,30 @@ export function variants<Id extends string>(opts: { default: NoInfer<Id>; varian
 }
 
 /**
+ * A data-store template offering each line of `engine` in src/tracks.ts as a variant whose id is the line's, the default
+ * first. `build` returns one line's complete spec.
+ */
+export function trackVariants<E extends EngineId>(engine: E, build: (version: Version<E>) => TemplateSpec): TemplateVariants {
+  const { name, lines } = tracks[engine];
+  const until = (each: Line) =>
+    new Date(`${each.endOfSupport}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const built = variants({
+    default: variantId(lines[0].version),
+    variants: Object.fromEntries(
+      lines.map((each: Line, i) => [
+        variantId(each.version),
+        {
+          name: `${name} ${each.version}`,
+          description: `${i === 0 ? "Recommended for new installs. " : ""}Upstream ships fixes for it until ${until(each)}.`,
+          spec: build(each.version as Version<E>),
+        },
+      ]),
+    ),
+  });
+  return { ...built, variants: lines.map((each: Line) => built.variants.find((variant) => variant.id === variantId(each.version))!) };
+}
+
+/**
  * A catalog template. Ployz ignores fields it doesn't know, so an optional field needs nothing more; a field whose
  * meaning a reader must implement goes with its feature in `requires`, and a Ployz without that feature hides the
  * template.
@@ -204,19 +229,23 @@ function sized(sizeGb: number | undefined): { sizeGb?: number } | undefined {
   return sizeGb !== undefined ? { sizeGb } : undefined;
 }
 
-/** PostgreSQL 18 with a generated password. `settings` become `-c name=value` server flags, for an app that needs one raised. */
+/**
+ * PostgreSQL on `version`, a line in src/tracks.ts (its default when unset), with a generated password. `settings`
+ * become `-c name=value` server flags, for an app that needs one raised.
+ */
 export function postgres(
   key = "postgres",
-  opts?: { database?: string; user?: string; volumeKey?: string; settings?: Record<string, string> },
+  opts?: { version?: Version<"postgres">; database?: string; user?: string; volumeKey?: string; settings?: Record<string, string> },
 ): Bundle<"DATABASE_URL" | "PGHOST" | "PGPORT" | "PGUSER" | "PGPASSWORD" | "PGDATABASE"> {
+  const track = line("postgres", opts?.version);
   const db = opts?.database ?? "ployz";
   const user = opts?.user ?? "postgres";
   const volKey = opts?.volumeKey ?? `${key}-data`;
   const settings = Object.entries(opts?.settings ?? {});
   return {
     service: service(key, {
-      image: "ghcr.io/railwayapp-templates/postgres-ssl:18",
-      template: { id: "postgres", version: 2 },
+      image: track.image,
+      template: { id: "postgres", version: 3, variant: track.id },
       ...(settings.length
         ? {
             startCommand: ["postgres", "-p", "5432", "-c", "listen_addresses=*", ...settings.flatMap(([k, v]) => ["-c", `${k}=${v}`])],
@@ -251,12 +280,17 @@ export function postgres(
   };
 }
 
-export function redis(key = "redis", opts?: { volumeKey?: string }): Bundle<"REDIS_URL" | "REDISHOST" | "REDISPORT" | "REDISUSER" | "REDISPASSWORD"> {
+/** Redis on `version`, a line in src/tracks.ts (its default when unset), with a password and its data saved to a volume. */
+export function redis(
+  key = "redis",
+  opts?: { version?: Version<"redis">; volumeKey?: string },
+): Bundle<"REDIS_URL" | "REDISHOST" | "REDISPORT" | "REDISUSER" | "REDISPASSWORD"> {
+  const track = line("redis", opts?.version);
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "redis:8",
-      template: { id: "redis", version: 3 },
+      image: track.image,
+      template: { id: "redis", version: 4, variant: track.id },
       startCommand: `sh -c 'exec docker-entrypoint.sh redis-server --requirepass "$REDIS_PASSWORD" --save 60 1 --dir /data'`,
       healthcheck: { command: `redis-cli -h 127.0.0.1 -a "$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG` },
       env: exportedEnv({
@@ -281,15 +315,20 @@ export function redis(key = "redis", opts?: { volumeKey?: string }): Bundle<"RED
 }
 
 /**
- * Valkey 9, the open-source Redis fork, with a generated password and AOF plus RDB snapshots on its volume. `env` has
- * the same names as `redis()`'s, so a template switches by swapping the helper.
+ * Valkey, the open-source Redis fork, on `version`, a line in src/tracks.ts (its default when unset), with a generated
+ * password and AOF plus RDB snapshots on its volume. `env` has the same names as `redis()`'s, so a template switches by
+ * swapping the helper.
  */
-export function valkey(key = "valkey", opts?: { volumeKey?: string }): Bundle<"REDIS_URL" | "REDISHOST" | "REDISPORT" | "REDISUSER" | "REDISPASSWORD"> {
+export function valkey(
+  key = "valkey",
+  opts?: { version?: Version<"valkey">; volumeKey?: string },
+): Bundle<"REDIS_URL" | "REDISHOST" | "REDISPORT" | "REDISUSER" | "REDISPASSWORD"> {
+  const track = line("valkey", opts?.version);
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "valkey/valkey:9",
-      template: { id: "valkey", version: 1 },
+      image: track.image,
+      template: { id: "valkey", version: 2, variant: track.id },
       startCommand: `sh -c 'exec docker-entrypoint.sh valkey-server --requirepass "$VALKEY_PASSWORD" --appendonly yes --save 60 1 --dir /data'`,
       healthcheck: { command: `valkey-cli -h 127.0.0.1 -a "$VALKEY_PASSWORD" --no-auth-warning ping | grep -q PONG` },
       env: exportedEnv({
@@ -313,13 +352,18 @@ export function valkey(key = "valkey", opts?: { volumeKey?: string }): Bundle<"R
   };
 }
 
-export function mongodb(key = "mongodb", opts?: { user?: string; volumeKey?: string }): Bundle<"MONGO_URL" | "MONGOHOST" | "MONGOPORT" | "MONGOUSER" | "MONGOPASSWORD"> {
+/** MongoDB on `version`, a line in src/tracks.ts (its default when unset), with a generated root password. */
+export function mongodb(
+  key = "mongodb",
+  opts?: { version?: Version<"mongodb">; user?: string; volumeKey?: string },
+): Bundle<"MONGO_URL" | "MONGOHOST" | "MONGOPORT" | "MONGOUSER" | "MONGOPASSWORD"> {
+  const track = line("mongodb", opts?.version);
   const user = opts?.user ?? "mongo";
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "mongo:8",
-      template: { id: "mongodb", version: 3 },
+      image: track.image,
+      template: { id: "mongodb", version: 4, variant: track.id },
       startCommand: "docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false",
       healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
       env: exportedEnv({
@@ -344,13 +388,21 @@ export function mongodb(key = "mongodb", opts?: { user?: string; volumeKey?: str
   };
 }
 
-export function mysql(key = "mysql", opts?: { database?: string; volumeKey?: string }): Bundle<"MYSQL_URL" | "MYSQLHOST" | "MYSQLPORT" | "MYSQLUSER" | "MYSQLPASSWORD" | "MYSQLDATABASE"> {
+/**
+ * MySQL on `version`, a line in src/tracks.ts (its default when unset), with a generated root password. Every line
+ * authenticates with caching_sha2_password; 8.4 ships mysql_native_password disabled and 9.x without it.
+ */
+export function mysql(
+  key = "mysql",
+  opts?: { version?: Version<"mysql">; database?: string; volumeKey?: string },
+): Bundle<"MYSQL_URL" | "MYSQLHOST" | "MYSQLPORT" | "MYSQLUSER" | "MYSQLPASSWORD" | "MYSQLDATABASE"> {
+  const track = line("mysql", opts?.version);
   const db = opts?.database ?? "ployz";
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "mysql:9",
-      template: { id: "mysql", version: 3 },
+      image: track.image,
+      template: { id: "mysql", version: 4, variant: track.id },
       startCommand: "docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
       healthcheck: { command: `mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent` },
       env: exportedEnv({

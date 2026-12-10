@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Langflow, the visual builder for AI agents",
   summary: "Run Langflow with PostgreSQL on a server you rent: build AI agents and RAG flows on a canvas, then call them from your apps over its API.",
-  about: "Langflow is a visual editor for AI apps. You drag model, prompt, tool, vector store and agent components onto a canvas, wire them together, try the flow in its Playground, and call it from your own code over a REST API or as an MCP server.\n\nIts hosted cloud closed in April 2026, so self-hosting is how you run it now. This template runs Langflow with PostgreSQL for flows and users, keeps uploaded files and knowledge bases on a small volume, and puts the editor behind your Ployz login.",
+  about: "Langflow is a visual editor for AI apps. You drag model, prompt, tool, vector store and agent components onto a canvas, wire them together, try the flow in its Playground, and call it from your own code over a REST API.\n\nIts hosted cloud closed in April 2026, so self-hosting is how you run it now. This template runs Langflow with PostgreSQL for flows and users, keeps uploaded files and knowledge bases on a small volume, and puts the editor behind your Ployz login.",
   minServer: {
     memoryGb: 4,
     diskGb: 30,
@@ -38,7 +38,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Langflow?",
-      a: "Only members of your Ployz organization reach the editor. Langflow's own login is off, so everyone who passes the Ployz login works as the same Langflow user. Other services in the same project can reach Langflow on its private address without a login, so run only services you trust beside it.",
+      a: "Only members of your Ployz organization reach the editor. Langflow's own login is off, so everyone who passes the Ployz login works as the same Langflow user. The Ployz login guards the public address only: any other service on your servers can reach Langflow on the private network without a login, so run only services you trust on them.",
     },
     {
       q: "Can my apps call a flow without the Ployz login?",

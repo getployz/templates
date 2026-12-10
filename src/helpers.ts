@@ -17,10 +17,15 @@ export type * from "./ployz.ts";
 export type EnvInput = string | TemplateEnvEntry;
 
 /**
- * A public service either puts its domain behind the Ployz login or says why the app keeps its own, such as clients
- * that sign in to its API with their own keys. `ownLogin` is for the reader and isn't published.
+ * A public service keeps the app's own login unless the Ployz login replaces it: the app signs people in from
+ * `login.userHeader`, or `appAuthOff` says how the template turns the app's own auth off. `appAuthOff` is for the reader
+ * and isn't published.
  */
-export type PublicOptions = { port?: number } & ({ login: TemplateLogin; ownLogin?: never } | { login?: never; ownLogin: string });
+export type PublicOptions = { port?: number } & (
+  | { login?: never; appAuthOff?: never }
+  | { login: Extract<TemplateLogin, object> & { userHeader: string }; appAuthOff?: never }
+  | { login: TemplateLogin; appAuthOff: string }
+);
 
 export interface ServiceOptions extends Omit<TemplateService, "key" | "source" | "build" | "healthcheck" | "public" | "env"> {
   image: string;

@@ -43,8 +43,7 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026.",
   },
   firstSteps: [
-    "Open your n8n address, shown on the service in the dashboard, and choose **Continue with Ployz**.",
-    "Create the n8n owner account. The first person to sign up becomes the owner.",
+    "Open your n8n address, shown on the service in the dashboard, and create the owner account. The first person to sign up becomes the owner.",
     "Add credentials for the apps your workflows use. n8n encrypts them with a key the template generated for you.",
     "Build a workflow with a Webhook trigger. Its production URL uses your https address, so you can paste it into the service that calls it.",
   ],
@@ -56,10 +55,6 @@ export const meta: TemplateMeta = {
     {
       q: "Do n8n webhooks work with this template?",
       a: "Yes. The template gives n8n an https address and sets `WEBHOOK_URL` to it, so webhook triggers show a URL other services can reach.",
-    },
-    {
-      q: "Who can open my n8n?",
-      a: "Only members of your Ployz organization reach the editor: the address asks for your Ployz login before n8n's own. Webhooks, forms and MCP triggers (`/webhook/`, `/webhook-test/`, `/webhook-waiting/`, `/form/`, `/form-test/`, `/form-waiting/`, `/mcp/`, `/mcp-test/`) stay open, so other services and the people filling in your forms can still reach them. n8n's public REST API under `/api/` needs the Ployz login.",
     },
     {
       q: "How do I set the timezone for scheduled workflows?",
@@ -83,14 +78,9 @@ const db = postgres("postgres", { database: "n8n" });
 
 const app = service("n8n", {
   image: "docker.io/n8nio/n8n:2",
-  template: { id: "n8n", version: 4 },
+  template: { id: "n8n", version: 5 },
   healthcheck: { path: "/healthz", timeoutSeconds: 60 },
-  public: {
-    port: 5678,
-    login: {
-      open: ["/webhook/*", "/webhook-test/*", "/webhook-waiting/*", "/form/*", "/form-test/*", "/form-waiting/*", "/mcp/*", "/mcp-test/*"],
-    },
-  },
+  public: { port: 5678 },
   env: {
     PORT: "5678",
     N8N_HOST: "${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -110,8 +100,7 @@ const app = service("n8n", {
 
 export default template({
   id: "n8n",
-  version: 4,
-  requires: ["login"],
+  version: 5,
   appVersion: "2",
   name: "n8n",
   description: "Automate workflows across your apps, APIs and AI models, backed by PostgreSQL.",

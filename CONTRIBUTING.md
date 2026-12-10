@@ -4,10 +4,10 @@ Adding a template is a single PR with one new folder under `templates/<id>/`. Ev
 
 ## How to write a template
 
-Umami ([templates/umami/template.ts](templates/umami/template.ts)) is the worked example: an app, its database, a login with public endpoints left open, and a generated app secret.
+Umami ([templates/umami/template.ts](templates/umami/template.ts)) is the worked example: an app, its database, the app's own login, and a generated app secret.
 
 1. **Learn the app's first run.** Read its Docker docs for the image, port, health endpoint, how it reads its database, and what a new user sees. Umami listens on 3000, answers `/api/heartbeat`, reads `DATABASE_URL`, and starts with `admin`/`umami`, which it makes you change (rule 2).
-2. **Pick the login (rule 12).** Umami is an admin UI whose tracking script and collect endpoints must stay public, so it gets the Ployz login with those paths in `open`.
+2. **Pick the login (rule 12).** Umami keeps its own accounts and has no trusted-header mode, so it gets no Ployz login. Grafana ([templates/grafana/template.ts](templates/grafana/template.ts)) is the other case: it signs people in from the Ployz user header, so it gets `login: { userHeader: "X-WEBAUTH-USER" }` and its own login form is off.
 3. **Reuse the blocks it needs (rule 11):**
 
    ```ts
@@ -19,9 +19,9 @@ Umami ([templates/umami/template.ts](templates/umami/template.ts)) is the worked
    ```ts
    const app = service("umami", {
      image: "ghcr.io/umami-software/umami:3",
-     template: { id: "umami", version: 4 },
+     template: { id: "umami", version: 5 },
      healthcheck: { path: "/api/heartbeat", timeoutSeconds: 60 },
-     public: { port: 3000, login: { open: ["/script.js", "/api/send", "/api/batch", "/p/*", "/q/*"] } },
+     public: { port: 3000 },
      env: {
        PORT: "3000",
        DATABASE_TYPE: "postgresql",
@@ -31,13 +31,12 @@ Umami ([templates/umami/template.ts](templates/umami/template.ts)) is the worked
    });
    ```
 
-5. **Assemble the template** with every service, volume and config, a canvas group, and the features it uses in `requires` (rule 14):
+5. **Assemble the template** with every service, volume and config, a canvas group, and the features it uses in `requires` (rule 14; Umami uses none):
 
    ```ts
    export default template({
      id: "umami",
-     version: 4,
-     requires: ["login"],
+     version: 5,
      appVersion: "3",
      name: "Umami",
      description: "Privacy-friendly website analytics without cookies, backed by PostgreSQL.",
@@ -49,7 +48,7 @@ Umami ([templates/umami/template.ts](templates/umami/template.ts)) is the worked
    });
    ```
 
-6. **Write `meta`** with the first run in `firstSteps` (rules 3 and 15): open the address, **Continue with Ployz**, the app's own sign-in, then adding the first website.
+6. **Write `meta`** with the first run in `firstSteps` (rules 3 and 15): open the address, the app's own sign-in, then adding the first website.
 7. **Check it:** `pnpm build`, `pnpm check` and `pnpm install-check` (below), then install it from the dashboard on a real Server, deploy, and go through `firstSteps` as a new user (rule 1).
 
 ## Required files

@@ -39,7 +39,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Ghost address, shown on the service in the dashboard, and add `/ghost` to it.",
-    "Choose **Continue with Ployz**, then create the Ghost owner account. Ghost asks for it on the first visit.",
+    "Create the owner account. Ghost asks for it on the first visit.",
     "Pick a theme and set your site title under **Settings**.",
     "To send newsletters, connect Mailgun in Ghost's email settings.",
   ],
@@ -54,11 +54,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where do I sign in to Ghost Admin?",
-      a: "At `/ghost` on your Ghost address. It asks for your Ployz login first, then Ghost's own. The first visit asks you to create the owner account.",
-    },
-    {
-      q: "Who can reach Ghost Admin?",
-      a: "Only members of your Ployz organization: `/ghost` and Ghost's Admin API ask for the Ployz login. Your site, posts, member sign-up and search stay open to everyone. An outside tool that calls the Admin API with an integration key needs `/ghost/api/admin/*` removed from the domain's **Login paths**; keep `/ghost/` there.",
+      a: "At `/ghost` on your Ghost address. The first visit asks you to create the owner account.",
     },
     {
       q: "Can I charge for subscriptions?",
@@ -79,11 +75,11 @@ const db = mysql("mysql", { database: "ghost" });
 
 const app = service("ghost", {
   image: "ghost:6-alpine",
-  template: { id: "ghost", version: 5 },
+  template: { id: "ghost", version: 6 },
   startCommand:
     'sh -c \'export url="$GHOST_URL" database__client=mysql database__connection__host="$GHOST_DB_HOST" database__connection__port="$GHOST_DB_PORT" database__connection__user="$GHOST_DB_USER" database__connection__password="$GHOST_DB_PASSWORD" database__connection__database="$GHOST_DB_NAME"; exec docker-entrypoint.sh node current/index.js\'',
   healthcheck: { path: "/ghost/api/admin/authentication/setup/", timeoutSeconds: 60 },
-  public: { port: 2368, login: { only: ["/ghost/", "/ghost/api/admin/*"] } },
+  public: { port: 2368 },
   env: {
     NODE_ENV: "production",
     PORT: "2368",
@@ -98,8 +94,7 @@ const app = service("ghost", {
 
 export default template({
   id: "ghost",
-  version: 5,
-  requires: ["login"],
+  version: 6,
   appVersion: "6",
   name: "Ghost",
   description: "Publish a blog, newsletter or membership site, backed by MySQL.",

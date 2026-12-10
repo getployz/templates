@@ -88,11 +88,11 @@ const app = service("ghost", {
     NODE_ENV: "production",
     PORT: "2368",
     GHOST_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
-    GHOST_DB_HOST: db.env.MYSQLHOST!,
-    GHOST_DB_PORT: db.env.MYSQLPORT!,
-    GHOST_DB_USER: db.env.MYSQLUSER!,
-    GHOST_DB_PASSWORD: db.env.MYSQLPASSWORD!,
-    GHOST_DB_NAME: db.env.MYSQLDATABASE!,
+    GHOST_DB_HOST: db.env.MYSQLHOST,
+    GHOST_DB_PORT: db.env.MYSQLPORT,
+    GHOST_DB_USER: db.env.MYSQLUSER,
+    GHOST_DB_PASSWORD: db.env.MYSQLPASSWORD,
+    GHOST_DB_NAME: db.env.MYSQLDATABASE,
   },
 });
 
@@ -108,7 +108,7 @@ export default template({
   services: [app, db.service],
   volumes: [
     volume("ghost-content", [{ service: "ghost", path: "/var/lib/ghost/content" }]),
-    db.volume,
+    ...db.volumes,
   ],
   groups: [group("Ghost", ["ghost", "mysql"])],
 });

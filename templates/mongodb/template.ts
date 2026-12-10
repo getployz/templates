@@ -85,5 +85,5 @@ export default template({
   category: "database",
   icon: "mongodb",
   services: [db.service],
-  volumes: [db.volume],
+  volumes: db.volumes,
 });

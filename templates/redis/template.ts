@@ -80,5 +80,5 @@ export default template({
   category: "database",
   icon: "redis",
   services: [db.service],
-  volumes: [db.volume],
+  volumes: db.volumes,
 });

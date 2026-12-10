@@ -99,11 +99,11 @@ const app = service("n8n", {
     WEBHOOK_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}/",
     N8N_ENCRYPTION_KEY: hex(32),
     DB_TYPE: "postgresdb",
-    DB_POSTGRESDB_HOST: db.env.PGHOST!,
-    DB_POSTGRESDB_PORT: db.env.PGPORT!,
-    DB_POSTGRESDB_DATABASE: db.env.PGDATABASE!,
-    DB_POSTGRESDB_USER: db.env.PGUSER!,
-    DB_POSTGRESDB_PASSWORD: db.env.PGPASSWORD!,
+    DB_POSTGRESDB_HOST: db.env.PGHOST,
+    DB_POSTGRESDB_PORT: db.env.PGPORT,
+    DB_POSTGRESDB_DATABASE: db.env.PGDATABASE,
+    DB_POSTGRESDB_USER: db.env.PGUSER,
+    DB_POSTGRESDB_PASSWORD: db.env.PGPASSWORD,
     GENERIC_TIMEZONE: inputRef("TIMEZONE"),
   },
 });
@@ -127,7 +127,7 @@ export default template({
   services: [app, db.service],
   volumes: [
     volume("n8n-data", [{ service: "n8n", path: "/home/node/.n8n" }]),
-    db.volume,
+    ...db.volumes,
   ],
   groups: [group("n8n", ["n8n", "postgres"])],
 });

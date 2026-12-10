@@ -1,16 +1,12 @@
 import type {
-  Replicas,
-  ServiceRestartPolicy,
-  ServiceStopSignal,
-  ServiceTemplate,
   TemplateConfig,
   TemplateConfigFile,
   TemplateEnvEntry,
   TemplateGroup,
   TemplateHealthcheck,
   TemplateInput,
+  TemplateLogin,
   TemplateMount,
-  TemplatePublic,
   TemplateService,
   TemplateSpec,
   TemplateVolume,
@@ -20,17 +16,16 @@ export type * from "./ployz.ts";
 
 export type EnvInput = string | TemplateEnvEntry;
 
-export interface ServiceOptions {
+/**
+ * A public service either puts its domain behind the Ployz login or says why the app keeps its own, such as clients
+ * that sign in to its API with their own keys. `ownLogin` is for the reader and isn't published.
+ */
+export type PublicOptions = { port?: number } & ({ login: TemplateLogin; ownLogin?: never } | { login?: never; ownLogin: string });
+
+export interface ServiceOptions extends Omit<TemplateService, "key" | "source" | "build" | "healthcheck" | "public" | "env"> {
   image: string;
-  template?: ServiceTemplate;
-  startCommand?: string;
-  preDeployCommand?: string;
   healthcheck: TemplateHealthcheck;
-  replicas?: Replicas;
-  stopGracePeriod?: number;
-  stopSignal?: ServiceStopSignal;
-  restartPolicy?: ServiceRestartPolicy;
-  public?: TemplatePublic;
+  public?: PublicOptions;
   env?: Record<string, EnvInput>;
 }
 
@@ -50,6 +45,16 @@ export function base64(bytes: number): string {
     throw new Error(`base64(bytes) requires a positive multiple of 3 for unpadded output; got ${bytes}`);
   }
   return secret((bytes / 3) * 4, "A-Za-z0-9+/");
+}
+
+/**
+ * An Ed25519 private key, sealed like `secret()`. Its public key lands in the plain variable `publicVar` of the same
+ * Service, so other Services reference it as `${{ service.publicVar }}`.
+ */
+export function keypair(publicVar: string, encoding: "base64url" | "base64" | "hex" = "base64url"): string {
+  return encoding === "base64url"
+    ? `\${{ keypair("ed25519", "${publicVar}") }}`
+    : `\${{ keypair("ed25519", "${publicVar}", "${encoding}") }}`;
 }
 
 export function ref(serviceKey: string, key: string): string {
@@ -79,24 +84,20 @@ export const input = {
 };
 
 export function service(key: string, opts: ServiceOptions): CheckedService {
+  const { image, env: authored, public: publicOptions, ...settings } = opts;
   const env: Record<string, TemplateEnvEntry> = {};
-  for (const [envKey, entry] of Object.entries(opts.env ?? {})) {
+  for (const [envKey, entry] of Object.entries(authored ?? {})) {
     env[envKey] = typeof entry === "string" ? { value: entry } : entry;
   }
-  return {
-    key,
-    source: { kind: "image", image: opts.image },
-    ...(opts.template !== undefined ? { template: opts.template } : {}),
-    ...(opts.startCommand !== undefined ? { startCommand: opts.startCommand } : {}),
-    ...(opts.preDeployCommand !== undefined ? { preDeployCommand: opts.preDeployCommand } : {}),
-    healthcheck: opts.healthcheck,
-    ...(opts.replicas !== undefined ? { replicas: opts.replicas } : {}),
-    ...(opts.stopGracePeriod !== undefined ? { stopGracePeriod: opts.stopGracePeriod } : {}),
-    ...(opts.stopSignal !== undefined ? { stopSignal: opts.stopSignal } : {}),
-    ...(opts.restartPolicy !== undefined ? { restartPolicy: opts.restartPolicy } : {}),
-    ...(opts.public !== undefined ? { public: opts.public } : {}),
-    env,
-  };
+  const published = publicOptions === undefined
+    ? {}
+    : {
+        public: {
+          ...(publicOptions.port !== undefined ? { port: publicOptions.port } : {}),
+          ...(publicOptions.login !== undefined ? { login: publicOptions.login } : {}),
+        },
+      };
+  return { key, source: { kind: "image", image }, ...settings, ...published, env };
 }
 
 export function volume(key: string, mounts: TemplateMount[], opts?: { sizeGb?: number; sharedWrites?: boolean }): TemplateVolume {
@@ -127,10 +128,15 @@ export function template(
   return spec;
 }
 
-export interface DatabaseBundle {
+/**
+ * A shared building block: its service with what it mounts, and `env`, the references other services read, such as
+ * `db.env.DATABASE_URL` for `${{ postgres.DATABASE_URL }}`. A name `env` doesn't have fails `tsc`.
+ */
+export interface Bundle<Env extends string> {
   service: CheckedService;
-  volume: TemplateVolume;
-  env: Record<string, string>;
+  volumes: TemplateVolume[];
+  configs: TemplateConfig[];
+  env: Record<Env, string>;
 }
 
 const DATABASE_PASSWORD = secret(32, "a-zA-Z");
@@ -144,7 +150,19 @@ function exportedEnv(entries: Record<string, string>): Record<string, TemplateEn
   return out;
 }
 
-export function postgres(key = "postgres", opts?: { database?: string; user?: string; volumeKey?: string }): DatabaseBundle {
+function refs<Env extends string>(key: string, vars: Record<Env, string>): Record<Env, string> {
+  const out = {} as Record<Env, string>;
+  for (const [name, variable] of Object.entries(vars) as [Env, string][]) {
+    out[name] = ref(key, variable);
+  }
+  return out;
+}
+
+function sized(sizeGb: number | undefined): { sizeGb?: number } | undefined {
+  return sizeGb !== undefined ? { sizeGb } : undefined;
+}
+
+export function postgres(key = "postgres", opts?: { database?: string; user?: string; volumeKey?: string }): Bundle<"DATABASE_URL" | "PGHOST" | "PGPORT" | "PGUSER" | "PGPASSWORD" | "PGDATABASE"> {
   const db = opts?.database ?? "ployz";
   const user = opts?.user ?? "postgres";
   const volKey = opts?.volumeKey ?? `${key}-data`;
@@ -167,19 +185,20 @@ export function postgres(key = "postgres", opts?: { database?: string; user?: st
         DATABASE_URL: `postgresql://\${{ PGUSER }}:\${{ POSTGRES_PASSWORD }}@${PRIVATE_HOST}:5432/\${{ PGDATABASE }}`,
       }),
     }),
-    volume: volume(volKey, [{ service: key, path: "/var/lib/postgresql/data" }]),
-    env: {
-      DATABASE_URL: ref(key, "DATABASE_URL"),
-      PGHOST: ref(key, "PGHOST"),
-      PGPORT: ref(key, "PGPORT"),
-      PGUSER: ref(key, "PGUSER"),
-      PGPASSWORD: ref(key, "POSTGRES_PASSWORD"),
-      PGDATABASE: ref(key, "PGDATABASE"),
-    },
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/postgresql/data" }])],
+    configs: [],
+    env: refs(key, {
+      DATABASE_URL: "DATABASE_URL",
+      PGHOST: "PGHOST",
+      PGPORT: "PGPORT",
+      PGUSER: "PGUSER",
+      PGPASSWORD: "POSTGRES_PASSWORD",
+      PGDATABASE: "PGDATABASE",
+    }),
   };
 }
 
-export function redis(key = "redis", opts?: { volumeKey?: string }): DatabaseBundle {
+export function redis(key = "redis", opts?: { volumeKey?: string }): Bundle<"REDIS_URL" | "REDISHOST" | "REDISPORT" | "REDISUSER" | "REDISPASSWORD"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
@@ -196,18 +215,19 @@ export function redis(key = "redis", opts?: { volumeKey?: string }): DatabaseBun
         REDIS_URL: "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}",
       }),
     }),
-    volume: volume(volKey, [{ service: key, path: "/data" }]),
-    env: {
-      REDIS_URL: ref(key, "REDIS_URL"),
-      REDISHOST: ref(key, "REDISHOST"),
-      REDISPORT: ref(key, "REDISPORT"),
-      REDISUSER: ref(key, "REDISUSER"),
-      REDISPASSWORD: ref(key, "REDIS_PASSWORD"),
-    },
+    volumes: [volume(volKey, [{ service: key, path: "/data" }])],
+    configs: [],
+    env: refs(key, {
+      REDIS_URL: "REDIS_URL",
+      REDISHOST: "REDISHOST",
+      REDISPORT: "REDISPORT",
+      REDISUSER: "REDISUSER",
+      REDISPASSWORD: "REDIS_PASSWORD",
+    }),
   };
 }
 
-export function mongodb(key = "mongodb", opts?: { user?: string; volumeKey?: string }): DatabaseBundle {
+export function mongodb(key = "mongodb", opts?: { user?: string; volumeKey?: string }): Bundle<"MONGO_URL" | "MONGOHOST" | "MONGOPORT" | "MONGOUSER" | "MONGOPASSWORD"> {
   const user = opts?.user ?? "mongo";
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
@@ -226,18 +246,19 @@ export function mongodb(key = "mongodb", opts?: { user?: string; volumeKey?: str
         MONGO_URL: `mongodb://\${{ MONGO_INITDB_ROOT_USERNAME }}:\${{ MONGO_INITDB_ROOT_PASSWORD }}@${PRIVATE_HOST}:27017`,
       }),
     }),
-    volume: volume(volKey, [{ service: key, path: "/data/db" }]),
-    env: {
-      MONGO_URL: ref(key, "MONGO_URL"),
-      MONGOHOST: ref(key, "MONGOHOST"),
-      MONGOPORT: ref(key, "MONGOPORT"),
-      MONGOUSER: ref(key, "MONGOUSER"),
-      MONGOPASSWORD: ref(key, "MONGO_INITDB_ROOT_PASSWORD"),
-    },
+    volumes: [volume(volKey, [{ service: key, path: "/data/db" }])],
+    configs: [],
+    env: refs(key, {
+      MONGO_URL: "MONGO_URL",
+      MONGOHOST: "MONGOHOST",
+      MONGOPORT: "MONGOPORT",
+      MONGOUSER: "MONGOUSER",
+      MONGOPASSWORD: "MONGO_INITDB_ROOT_PASSWORD",
+    }),
   };
 }
 
-export function mysql(key = "mysql", opts?: { database?: string; volumeKey?: string }): DatabaseBundle {
+export function mysql(key = "mysql", opts?: { database?: string; volumeKey?: string }): Bundle<"MYSQL_URL" | "MYSQLHOST" | "MYSQLPORT" | "MYSQLUSER" | "MYSQLPASSWORD" | "MYSQLDATABASE"> {
   const db = opts?.database ?? "ployz";
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
@@ -257,14 +278,134 @@ export function mysql(key = "mysql", opts?: { database?: string; volumeKey?: str
         MYSQL_URL: `mysql://\${{ MYSQLUSER }}:\${{ MYSQL_ROOT_PASSWORD }}@${PRIVATE_HOST}:3306/\${{ MYSQL_DATABASE }}`,
       }),
     }),
-    volume: volume(volKey, [{ service: key, path: "/var/lib/mysql" }]),
-    env: {
-      MYSQL_URL: ref(key, "MYSQL_URL"),
-      MYSQLHOST: ref(key, "MYSQLHOST"),
-      MYSQLPORT: ref(key, "MYSQLPORT"),
-      MYSQLUSER: ref(key, "MYSQLUSER"),
-      MYSQLPASSWORD: ref(key, "MYSQL_ROOT_PASSWORD"),
-      MYSQLDATABASE: ref(key, "MYSQL_DATABASE"),
-    },
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/mysql" }])],
+    configs: [],
+    env: refs(key, {
+      MYSQL_URL: "MYSQL_URL",
+      MYSQLHOST: "MYSQLHOST",
+      MYSQLPORT: "MYSQLPORT",
+      MYSQLUSER: "MYSQLUSER",
+      MYSQLPASSWORD: "MYSQL_ROOT_PASSWORD",
+      MYSQLDATABASE: "MYSQL_DATABASE",
+    }),
+  };
+}
+
+/** Memcached with no auth and no volume, reachable only on the private network. */
+export function memcached(key = "memcached", opts?: { itemSizeMb?: number }): Bundle<"MEMCACHED_HOST" | "MEMCACHED_PORT"> {
+  return {
+    service: service(key, {
+      image: "memcached:1.6-alpine",
+      startCommand: `memcached -I ${opts?.itemSizeMb ?? 1}M`,
+      healthcheck: { command: "echo version | nc -w 1 127.0.0.1 11211 | grep -q VERSION" },
+      env: exportedEnv({ MEMCACHED_HOST: PRIVATE_HOST, MEMCACHED_PORT: "11211" }),
+    }),
+    volumes: [],
+    configs: [],
+    env: refs(key, { MEMCACHED_HOST: "MEMCACHED_HOST", MEMCACHED_PORT: "MEMCACHED_PORT" }),
+  };
+}
+
+/** ClickHouse on its LTS track. `configFile` lands in `config.d/server.xml`; `env` adds the app's own variables. */
+export function clickhouse(
+  key = "clickhouse",
+  opts?: { sizeGb?: number; configFile?: string; volumeKey?: string; env?: Record<string, string> },
+): Bundle<"CLICKHOUSE_HOST" | "CLICKHOUSE_PORT" | "CLICKHOUSE_HTTP_PORT" | "CLICKHOUSE_USER" | "CLICKHOUSE_PASSWORD"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "clickhouse/clickhouse-server:26.8",
+      healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8123/ping", timeoutSeconds: 120 },
+      env: {
+        ...opts?.env,
+        ...exportedEnv({
+          CLICKHOUSE_USER: "default",
+          CLICKHOUSE_PASSWORD: DATABASE_PASSWORD,
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1",
+          CLICKHOUSE_HOST: PRIVATE_HOST,
+          CLICKHOUSE_PORT: "9000",
+          CLICKHOUSE_HTTP_PORT: "8123",
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/clickhouse" }], sized(opts?.sizeGb))],
+    configs: opts?.configFile !== undefined
+      ? [config(`${key}-config`, [{ name: "server.xml", content: opts.configFile }], [{ service: key, path: "/etc/clickhouse-server/config.d" }])]
+      : [],
+    env: refs(key, {
+      CLICKHOUSE_HOST: "CLICKHOUSE_HOST",
+      CLICKHOUSE_PORT: "CLICKHOUSE_PORT",
+      CLICKHOUSE_HTTP_PORT: "CLICKHOUSE_HTTP_PORT",
+      CLICKHOUSE_USER: "CLICKHOUSE_USER",
+      CLICKHOUSE_PASSWORD: "CLICKHOUSE_PASSWORD",
+    }),
+  };
+}
+
+/**
+ * A single-node KRaft Kafka with no auth, reachable only on the private network. Each install generates its own
+ * cluster ID: 22 base64url characters, never a leading `-`, which `kafka-storage format` would read as a flag.
+ */
+export function kafka(key = "kafka", opts?: { sizeGb?: number; volumeKey?: string; env?: Record<string, string> }): Bundle<"KAFKA_BROKERS"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "apache/kafka:4.3.2",
+      healthcheck: {
+        command: `KAFKA_HEAP_OPTS=-Xmx64m KAFKA_JVM_PERFORMANCE_OPTS="-XX:TieredStopAtLevel=1 -XX:+UseSerialGC" /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server 127.0.0.1:29092 >/dev/null`,
+        timeoutSeconds: 120,
+      },
+      env: {
+        KAFKA_NODE_ID: "1001",
+        KAFKA_PROCESS_ROLES: "broker,controller",
+        KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER",
+        KAFKA_CONTROLLER_QUORUM_VOTERS: "1001@127.0.0.1:29093",
+        KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093",
+        KAFKA_ADVERTISED_LISTENERS: `PLAINTEXT://127.0.0.1:29092,EXTERNAL://${PRIVATE_HOST}:9092`,
+        KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT",
+        KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT",
+        KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: "1",
+        KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1",
+        KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1",
+        KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1",
+        KAFKA_LOG_DIRS: "/var/lib/kafka/data/logs",
+        ...opts?.env,
+        CLUSTER_ID: secret(22, "A-Za-z0-9_"),
+        ...exportedEnv({ KAFKA_BROKERS: `${PRIVATE_HOST}:9092` }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/kafka/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, { KAFKA_BROKERS: "KAFKA_BROKERS" }),
+  };
+}
+
+/** SeaweedFS in single-process mode as an S3-compatible store with generated keys. The app creates its buckets. */
+export function seaweedfs(
+  key = "s3",
+  opts?: { sizeGb?: number; volumeKey?: string },
+): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "chrislusf/seaweedfs:4.57_large_disk",
+      startCommand:
+        "weed mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8333/healthz", timeoutSeconds: 120 },
+      env: exportedEnv({
+        AWS_ACCESS_KEY_ID: secret(20, "A-Z0-9"),
+        AWS_SECRET_ACCESS_KEY: secret(40, "a-zA-Z0-9"),
+        S3_ENDPOINT: `http://${PRIVATE_HOST}:8333`,
+        S3_REGION: "us-east-1",
+      }),
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, {
+      S3_ENDPOINT: "S3_ENDPOINT",
+      S3_REGION: "S3_REGION",
+      S3_ACCESS_KEY_ID: "AWS_ACCESS_KEY_ID",
+      S3_SECRET_ACCESS_KEY: "AWS_SECRET_ACCESS_KEY",
+    }),
   };
 }

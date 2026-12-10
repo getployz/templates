@@ -2,6 +2,56 @@
 
 Adding a template is a single PR with one new folder under `templates/<id>/`. Every template meets [STANDARDS.md](STANDARDS.md); read it first.
 
+## How to write a template
+
+Umami ([templates/umami/template.ts](templates/umami/template.ts)) is the worked example: an app, its database, a login with public endpoints left open, and a generated app secret.
+
+1. **Learn the app's first run.** Read its Docker docs for the image, port, health endpoint, how it reads its database, and what a new user sees. Umami listens on 3000, answers `/api/heartbeat`, reads `DATABASE_URL`, and starts with `admin`/`umami`, which it makes you change (rule 2).
+2. **Pick the login (rule 12).** Umami is an admin UI whose tracking script and collect endpoints must stay public, so it gets the Ployz login with those paths in `open`.
+3. **Reuse the blocks it needs (rule 11):**
+
+   ```ts
+   const db = postgres("postgres", { database: "umami" });
+   ```
+
+4. **Write the app service.** Pick a major or minor image track (rule 5) and the app's own health check (rule 4). Read the database through the helper's exports (rule 8), and generate the app's secret (rule 7):
+
+   ```ts
+   const app = service("umami", {
+     image: "ghcr.io/umami-software/umami:3",
+     template: { id: "umami", version: 4 },
+     healthcheck: { path: "/api/heartbeat", timeoutSeconds: 60 },
+     public: { port: 3000, login: { open: ["/script.js", "/api/send", "/api/batch", "/p/*", "/q/*"] } },
+     env: {
+       PORT: "3000",
+       DATABASE_TYPE: "postgresql",
+       DATABASE_URL: db.env.DATABASE_URL,
+       APP_SECRET: hex(32),
+     },
+   });
+   ```
+
+5. **Assemble the template** with every service, volume and config, a canvas group, and the features it uses in `requires` (rule 14):
+
+   ```ts
+   export default template({
+     id: "umami",
+     version: 4,
+     requires: ["login"],
+     appVersion: "3",
+     name: "Umami",
+     description: "Privacy-friendly website analytics without cookies, backed by PostgreSQL.",
+     category: "analytics",
+     icon: "umami",
+     services: [app, db.service],
+     volumes: db.volumes,
+     groups: [group("Umami", ["umami", "postgres"])],
+   });
+   ```
+
+6. **Write `meta`** with the first run in `firstSteps` (rules 3 and 15): open the address, **Continue with Ployz**, the app's own sign-in, then adding the first website.
+7. **Check it:** `pnpm build`, `pnpm check` and `pnpm install-check` (below), then install it from the dashboard on a real Server, deploy, and go through `firstSteps` as a new user (rule 1).
+
 ## Required files
 
 1. **`templates/<id>/template.ts`**
@@ -19,7 +69,7 @@ A published version never changes. `pnpm build` writes each new version to `vers
 
 ## Adding a field
 
-Ployz reads past fields it doesn't know, so a template can use an optional field as soon as ployz defines it: a Ployz release from before the field installs the template without it. When installing without the field would be wrong, name the field's feature in the template's `requires`, such as `requires: ["auth-gate"]`; a Ployz without that feature hides the template. The feature names are ployz's `TemplateFeature`, so `pnpm check` refuses one ployz doesn't define.
+Ployz reads past fields it doesn't know, so a template can use an optional field as soon as ployz defines it: a Ployz release from before the field installs the template without it. When installing without the field would be wrong, name the field's feature in the template's `requires`, such as `requires: ["login"]`; a Ployz without that feature hides the template. The feature names are ployz's `TemplateFeature`, so `tsc` refuses one ployz doesn't define.
 
 ## Types
 

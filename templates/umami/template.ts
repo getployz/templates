@@ -89,7 +89,7 @@ const app = service("umami", {
   env: {
     PORT: "3000",
     DATABASE_TYPE: "postgresql",
-    DATABASE_URL: db.env.DATABASE_URL!,
+    DATABASE_URL: db.env.DATABASE_URL,
     APP_SECRET: hex(32),
   },
 });
@@ -104,6 +104,6 @@ export default template({
   category: "analytics",
   icon: "umami",
   services: [app, db.service],
-  volumes: [db.volume],
+  volumes: db.volumes,
   groups: [group("Umami", ["umami", "postgres"])],
 });

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Changed for Ployz from supabase/supabase docker/volumes/api/kong-entrypoint.sh: reads kong.yml from /home/kong/supabase.
 # Custom entrypoint for Kong that builds Lua expressions for request-transformer
 # and performs environment variable substitution in the declarative config.
 

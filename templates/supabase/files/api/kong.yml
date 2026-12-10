@@ -1,3 +1,4 @@
+# Changed for Ployz from supabase/supabase docker/volumes/api/kong.yml: services are reached at their Ployz private addresses, and the Studio routes are removed.
 _format_version: '2.1'
 _transform: true
 

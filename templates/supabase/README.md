@@ -4,7 +4,7 @@ Supabase is the open-source Firebase alternative: a Postgres database with user 
 
 ## What gets deployed
 
-- **supabase** (`kong/kong:3.9`) on port `8000`, public: the API gateway your apps call. It routes `/rest/v1`, `/auth/v1`, `/realtime/v1`, `/storage/v1`, `/functions/v1`, `/graphql/v1` and `/pg` (service_role only). The database, Auth and Realtime APIs need the anon or service_role key. As upstream, Auth's email-link, OAuth callback and JWKS paths, files in public buckets and Edge Functions are reachable without one, so a function must check the caller itself. Its access log is off, because Realtime clients send their key in the query string.
+- **supabase** (`kong/kong:3.9`) on port `8000`, public: the API gateway your apps call. It routes `/rest/v1`, `/auth/v1`, `/realtime/v1`, `/storage/v1`, `/functions/v1`, `/graphql/v1` and `/pg` (service_role only). The database, Auth and Realtime APIs need the anon or service_role key. As upstream, Auth's email-link, OAuth callback and JWKS paths, files in public buckets and Edge Functions are reachable without one, so a function must check the caller itself. Its access log is off and its error log keeps only critical errors, because Realtime clients send their key in the query string and both logs would record it.
 - **supabase-studio** (`supabase/studio`) on port `3000`, public behind the Ployz login: the Supabase dashboard. It keeps saved SQL snippets on a small volume.
 - **supabase-db** (`supabase/postgres:17`) with Supabase's extensions, roles and schemas, on an 8 GB volume. It isn't reachable from the internet.
 - **supabase-auth** (`supabase/gotrue`): sign-up, sign-in, sessions and JWTs.

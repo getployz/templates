@@ -20,7 +20,7 @@ In the Ployz dashboard, choose **Create**, pick Open WebUI from the templates, t
 
 Open your Open WebUI address from the open-webui service in the Ployz dashboard and choose **Continue with Ployz**. Open WebUI reads who you are from your Ployz login, so it opens signed in as your email, with no password to set. The first person in becomes Open WebUI's admin, and every other member of your Ployz organization gets a normal account the first time they open it. Open WebUI's own password sign-in is off.
 
-Open WebUI trusts the `X-Webauth-Email` header on every request it gets. Ployz removes that header from visitors on the public address, but another service that reaches Open WebUI's private address can send it and act as any user, so run only services you trust in the same project.
+Open WebUI trusts the `X-Webauth-Email` header on every request it gets. Ployz removes that header from visitors on the public address, but every service on your servers, in any project, can reach Open WebUI's private address, send the header and act as any user. Run only services you trust on the same servers.
 
 ## Models and APIs
 

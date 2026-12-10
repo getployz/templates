@@ -46,7 +46,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Open WebUI?",
-      a: "Only members of your Ployz organization. The address asks for your Ployz login, and Open WebUI trusts it to know who you are, so its own password sign-in is off. Open WebUI trusts the `X-Webauth-Email` header that Ployz sends, so run only services you trust in the same project: they can reach its private address and send that header.",
+      a: "Only members of your Ployz organization. The address asks for your Ployz login, and Open WebUI trusts it to know who you are, so its own password sign-in is off. Open WebUI trusts the `X-Webauth-Email` header that Ployz sends. Every service on your servers can reach Open WebUI's private address and send that header itself, so run only services you trust on the same servers.",
     },
     {
       q: "Which models can I run?",
@@ -61,7 +61,7 @@ export const meta: TemplateMeta = {
       a: "Chats, users, settings and document search live in PostgreSQL. Uploaded files go to the S3 store in the template, and Ollama keeps its models on its own volume. Nothing leaves your servers unless you connect an outside API.",
     },
   ],
-  license: "BSD-3-Clause",
+  license: "Open WebUI License",
   pairsWith: [
     "ollama",
     "n8n",

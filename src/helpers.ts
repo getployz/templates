@@ -280,6 +280,39 @@ export function redis(key = "redis", opts?: { volumeKey?: string }): Bundle<"RED
   };
 }
 
+/**
+ * Valkey 9, the open-source Redis fork, with a generated password and AOF plus RDB snapshots on its volume. `env` has
+ * the same names as `redis()`'s, so a template switches by swapping the helper.
+ */
+export function valkey(key = "valkey", opts?: { volumeKey?: string }): Bundle<"REDIS_URL" | "REDISHOST" | "REDISPORT" | "REDISUSER" | "REDISPASSWORD"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "valkey/valkey:9",
+      template: { id: "valkey", version: 1 },
+      startCommand: `sh -c 'exec docker-entrypoint.sh valkey-server --requirepass "$VALKEY_PASSWORD" --appendonly yes --save 60 1 --dir /data'`,
+      healthcheck: { command: `valkey-cli -h 127.0.0.1 -a "$VALKEY_PASSWORD" --no-auth-warning ping | grep -q PONG` },
+      env: exportedEnv({
+        VALKEY_PASSWORD: DATABASE_PASSWORD,
+        VALKEYUSER: "default",
+        VALKEYPASSWORD: "${{ VALKEY_PASSWORD }}",
+        VALKEYHOST: PRIVATE_HOST,
+        VALKEYPORT: "6379",
+        VALKEY_URL: "redis://${{ VALKEYUSER }}:${{ VALKEY_PASSWORD }}@${{ VALKEYHOST }}:${{ VALKEYPORT }}",
+      }),
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/data" }])],
+    configs: [],
+    env: refs(key, {
+      REDIS_URL: "VALKEY_URL",
+      REDISHOST: "VALKEYHOST",
+      REDISPORT: "VALKEYPORT",
+      REDISUSER: "VALKEYUSER",
+      REDISPASSWORD: "VALKEY_PASSWORD",
+    }),
+  };
+}
+
 export function mongodb(key = "mongodb", opts?: { user?: string; volumeKey?: string }): Bundle<"MONGO_URL" | "MONGOHOST" | "MONGOPORT" | "MONGOUSER" | "MONGOPASSWORD"> {
   const user = opts?.user ?? "mongo";
   const volKey = opts?.volumeKey ?? `${key}-data`;

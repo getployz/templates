@@ -1,0 +1,72 @@
+{
+  "appVersion": "1.60",
+  "category": "search",
+  "description": "A fast, typo-tolerant search engine with an HTTP API and API keys.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "meilisearch"
+      ],
+      "name": "Meilisearch"
+    }
+  ],
+  "icon": "meilisearch",
+  "id": "meilisearch",
+  "name": "Meilisearch",
+  "services": [
+    {
+      "env": {
+        "MEILI_DB_PATH": {
+          "value": "/meili_data/data.ms"
+        },
+        "MEILI_ENV": {
+          "value": "production"
+        },
+        "MEILI_MASTER_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "MEILI_NO_ANALYTICS": {
+          "value": "true"
+        },
+        "MEILI_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:7700"
+        },
+        "PORT": {
+          "value": "7700"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "timeoutSeconds": 60
+      },
+      "key": "meilisearch",
+      "public": {
+        "port": 7700
+      },
+      "source": {
+        "image": "getmeili/meilisearch:v1.60",
+        "kind": "image"
+      },
+      "template": {
+        "id": "meilisearch",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "meilisearch-data",
+      "mounts": [
+        {
+          "path": "/meili_data",
+          "service": "meilisearch"
+        }
+      ],
+      "sizeGb": 2
+    }
+  ]
+}

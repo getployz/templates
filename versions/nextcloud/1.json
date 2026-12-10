@@ -1,0 +1,271 @@
+{
+  "appVersion": "35",
+  "category": "storage",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "#!/bin/sh\nset -eu\nphp /var/www/html/occ db:add-missing-indices\nphp /var/www/html/occ maintenance:repair --include-expensive\n",
+          "mode": "0555",
+          "name": "post-installation/repair.sh"
+        },
+        {
+          "content": "#!/bin/sh\nset -eu\nphp /var/www/html/occ db:add-missing-indices\nphp /var/www/html/occ maintenance:repair --include-expensive\n",
+          "mode": "0555",
+          "name": "post-upgrade/repair.sh"
+        },
+        {
+          "content": "#!/bin/sh\nset -eu\nhtaccess=/var/www/html/.htaccess\nif ! grep -q Strict-Transport-Security \"$htaccess\"; then\n  printf '\\n<IfModule mod_headers.c>\\n  Header always set Strict-Transport-Security \"max-age=15552000\"\\n</IfModule>\\n' >> \"$htaccess\"\nfi\n",
+          "mode": "0555",
+          "name": "before-starting/hsts.sh"
+        }
+      ],
+      "key": "hooks",
+      "mounts": [
+        {
+          "path": "/docker-entrypoint-hooks.d",
+          "service": "nextcloud"
+        }
+      ]
+    }
+  ],
+  "description": "Self-hosted file sync and sharing, a Google Drive and Dropbox alternative, on PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "nextcloud",
+        "postgres",
+        "redis"
+      ],
+      "name": "Nextcloud"
+    }
+  ],
+  "icon": "nextcloud",
+  "id": "nextcloud",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "The Nextcloud account created at install, with full admin rights. Use letters a-z and A-Z, digits, spaces and the characters _ . @ - ' only.",
+      "key": "ADMIN_USER",
+      "kind": "string",
+      "label": "Admin username",
+      "required": true
+    },
+    {
+      "hint": "Pick a long one you keep in your password manager. You sign in to Nextcloud with it, and can change it there later.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    }
+  ],
+  "name": "Nextcloud",
+  "services": [
+    {
+      "env": {
+        "APACHE_DISABLE_REWRITE_IP": {
+          "value": "1"
+        },
+        "NC_maintenance_window_start": {
+          "value": "1"
+        },
+        "NEXTCLOUD_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "NEXTCLOUD_ADMIN_USER": {
+          "value": "${{ inputs.ADMIN_USER }}"
+        },
+        "OVERWRITECLIURL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OVERWRITEHOST": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OVERWRITEPROTOCOL": {
+          "value": "https"
+        },
+        "POSTGRES_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRES_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRES_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_HOST_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "TRUSTED_PROXIES": {
+          "value": "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fd00::/8"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS http://127.0.0.1/status.php | grep '\"installed\":true' | grep -q '\"needsDbUpgrade\":false'",
+        "timeoutSeconds": 300
+      },
+      "key": "nextcloud",
+      "public": {
+        "port": 80
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "nextcloud:35-apache",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "/cron.sh & exec /entrypoint.sh apache2-foreground"
+      ],
+      "stopSignal": "SIGWINCH",
+      "template": {
+        "id": "nextcloud",
+        "variant": "local",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "nextcloud"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "variant": "local",
+  "version": 1,
+  "volumes": [
+    {
+      "key": "nextcloud-data",
+      "mounts": [
+        {
+          "path": "/var/www/html",
+          "service": "nextcloud"
+        }
+      ],
+      "sizeGb": 15
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

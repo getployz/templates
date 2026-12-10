@@ -64,7 +64,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "When should I pick Queue with workers instead of Single?",
-      a: "When executions pile up or a heavy workflow makes the editor slow. In queue mode the n8n service serves the editor and receives webhooks, puts each execution on a Redis queue, and two **n8n-worker** services run them, so the editor stays quick. For a few light workflows, Single is simpler and uses less memory. Pick it under **Customize** when you add the template.",
+      a: "When executions pile up or a heavy workflow makes the editor slow. In queue mode the n8n service serves the editor and receives webhooks, puts each execution on a Redis queue, and the **n8n-worker** service runs them on two replicas, so the editor stays quick. For a few light workflows, Single is simpler and uses less memory. Pick it under **Customize** when you add the template.",
     },
     {
       q: "How do I add more workers?",

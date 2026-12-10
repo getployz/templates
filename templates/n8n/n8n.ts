@@ -49,7 +49,7 @@ export function n8n(opts: { workers: number }): TemplateSpec {
     },
   });
 
-  const worker = service("n8n-worker", {
+  const worker = service("worker", {
     image: "docker.io/n8nio/n8n:2",
     startCommand: ["worker"],
     replaceEntrypoint: false,
@@ -87,6 +87,6 @@ export function n8n(opts: { workers: number }): TemplateSpec {
       ...db.volumes,
       ...(queue ? cache.volumes : []),
     ],
-    groups: [group("n8n", queue ? ["n8n", "n8n-worker", "postgres", "redis"] : ["n8n", "postgres"])],
+    groups: [group("n8n", queue ? ["n8n", "worker", "postgres", "redis"] : ["n8n", "postgres"])],
   });
 }

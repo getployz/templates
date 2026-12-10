@@ -1,6 +1,6 @@
 # Valkey
 
-Valkey 9 is the open-source fork of Redis, kept under the BSD 3-Clause license by the Linux Foundation. It speaks the Redis protocol, so Redis clients and commands work unchanged. This template requires a password and saves data with an append-only file plus snapshots, so your data survives restarts and redeploys.
+Valkey 9 is the open-source fork of Redis, kept under the BSD 3-Clause license by the Linux Foundation. It speaks the Redis protocol and keeps the Redis 7.2 commands, so Redis clients connect unchanged. This template requires a password and saves data with an append-only file plus snapshots, so your data survives restarts and redeploys.
 
 ## What gets deployed
 
@@ -19,7 +19,7 @@ Templates in this repository use the `valkey()` helper instead of `redis()` to r
 
 ## Redis or Valkey?
 
-Both work for caching, queues and sessions. Pick Valkey for a permissive open-source license; pick the Redis template when your app needs a module built into Redis 8, such as JSON or search.
+Both work for caching, queues and sessions on the Redis 7.2 commands. Pick Valkey for a permissive open-source license; pick the Redis template when your app needs a command or module Redis 8 added, such as vector sets, JSON or search.
 
 ## Install via CLI
 

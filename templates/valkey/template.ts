@@ -15,8 +15,8 @@ export const meta: TemplateMeta = {
     "open source redis",
   ],
   title: "Self-host Valkey, the open-source Redis alternative",
-  summary: "Run Valkey 9, the BSD-licensed fork of Redis, on a server you rent. Same commands and clients as Redis, with a password and data saved to disk.",
-  about: "Valkey is an in-memory key-value store that the Linux Foundation forked from Redis 7.2.4 in 2024, when Redis left its BSD license. It speaks the Redis protocol, so the Redis clients, libraries and commands you already use work unchanged, and apps use it the same way: caching, background job queues, sessions, rate limits and pub/sub.\n\nPick it over Redis when you want a cache that stays under a permissive open-source license, run by a foundation with AWS, Google, Oracle and others contributing. This template turns on a password, saves data with both an append-only file and snapshots so it survives restarts and redeploys, and keeps Valkey off the public internet.",
+  summary: "Run Valkey 9, the BSD-licensed fork of Redis, on a server you rent. Redis clients connect to it unchanged, with a password and data saved to disk.",
+  about: "Valkey is an in-memory key-value store. Redis contributors forked it from Redis 7.2.4 in 2024, when Redis left its BSD license, and launched it under the Linux Foundation. It speaks the Redis protocol and keeps the Redis 7.2 commands, so Redis clients and libraries connect unchanged, and apps use it the same way: caching, background job queues, sessions, rate limits and pub/sub.\n\nPick it over Redis when you want a cache that stays under a permissive open-source license, run by a foundation with AWS, Google, Oracle and others contributing. This template turns on a password, saves data with both an append-only file and snapshots so it survives restarts and redeploys, and keeps Valkey off the public internet.",
   replaces: [
     {
       name: "DigitalOcean Managed Caching for Valkey",
@@ -45,11 +45,11 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is Valkey a drop-in replacement for Redis?",
-      a: "For apps written against Redis 7.2 and earlier, yes. Valkey speaks the same protocol and commands, and Redis clients such as redis-py, ioredis, go-redis, Jedis and Sidekiq connect to it unchanged with a `redis://` URL. Features Redis added after the fork, such as the JSON and search modules built into Redis 8, aren't in this Valkey.",
+      a: "For most apps, yes. Redis clients such as redis-py, ioredis, go-redis, Jedis and Sidekiq connect to it unchanged with a `redis://` URL, and apps that use the Redis 7.2 commands work as they do on Redis. Redis 8 added commands and modules after the fork, such as vector sets and the built-in JSON and search, that this Valkey doesn't have, so check those if your app needs Redis 8.",
     },
     {
       q: "Why choose Valkey over Redis?",
-      a: "Valkey stays under the BSD 3-Clause license and is run by the Linux Foundation, while Redis 8 is under AGPLv3 or Redis's own source-available licenses. Pick Redis if your app needs Redis 8's built-in modules; otherwise either works.",
+      a: "Valkey stays under the permissive BSD 3-Clause license and is run by the Linux Foundation. Redis 8 is offered under AGPLv3, RSALv2 or SSPLv1, so its open-source option is copyleft. Pick Redis if your app needs a Redis 8 command or module; for caches, queues and sessions on Redis 7.2 commands, Valkey works the same.",
     },
     {
       q: "How does my app connect to Valkey?",

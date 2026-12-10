@@ -1,0 +1,79 @@
+{
+  "appVersion": "1.20",
+  "category": "ai",
+  "description": "Chat with your documents using a built-in local model or your own AI provider.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "anythingllm"
+      ],
+      "name": "AnythingLLM"
+    }
+  ],
+  "icon": "anythingllm",
+  "id": "anythingllm",
+  "name": "AnythingLLM",
+  "services": [
+    {
+      "env": {
+        "ANYTHINGLLM_CHROMIUM_ARGS": {
+          "value": "--no-sandbox,--disable-setuid-sandbox"
+        },
+        "DISABLE_TELEMETRY": {
+          "value": "true"
+        },
+        "ENABLE_BUILT_IN_LLM": {
+          "value": "true"
+        },
+        "SERVER_PORT": {
+          "value": "3001"
+        },
+        "SIG_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SIG_SALT": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "STORAGE_DIR": {
+          "value": "/app/server/storage"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/ping",
+        "timeoutSeconds": 180
+      },
+      "key": "anythingllm",
+      "public": {
+        "port": 3001
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "mintplexlabs/anythingllm:1.20",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "touch \"$STORAGE_DIR/.env\" && ln -sf \"$STORAGE_DIR/.env\" /app/server/.env && exec /bin/bash /usr/local/bin/docker-entrypoint.sh"
+      ],
+      "template": {
+        "id": "anythingllm",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "anythingllm-data",
+      "mounts": [
+        {
+          "path": "/app/server/storage",
+          "service": "anythingllm"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

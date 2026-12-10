@@ -325,6 +325,12 @@ for (const { spec } of entries) {
     if (stamp !== undefined && !(await publishedVersions(stamp.id)).includes(stamp.version)) {
       throw new Error(`templates/${spec.id}/template.ts: service "${service.key}" names ${stamp.id} version ${stamp.version}, which isn't published`);
     }
+    if (stamp?.variant !== undefined) {
+      const named = JSON.parse((await readText(join(versionsDir, stamp.id, `${stamp.version}.json`)))!) as TemplateSpec;
+      if (named.variant !== stamp.variant && (await readText(join(versionsDir, stamp.id, String(stamp.version), `${stamp.variant}.json`))) === null) {
+        throw new Error(`templates/${spec.id}/template.ts: service "${service.key}" names ${stamp.id} version ${stamp.version} variant ${stamp.variant}, which isn't published`);
+      }
+    }
   }
 }
 

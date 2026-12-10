@@ -79,7 +79,7 @@ const db = postgres("postgres", { database: "umami" });
 
 const app = service("umami", {
   image: "ghcr.io/umami-software/umami:3",
-  template: { id: "umami", version: 5 },
+  template: { id: "umami", version: 6 },
   healthcheck: { path: "/api/heartbeat", timeoutSeconds: 60 },
   public: { port: 3000 },
   env: {
@@ -92,7 +92,7 @@ const app = service("umami", {
 
 export default template({
   id: "umami",
-  version: 5,
+  version: 6,
   appVersion: "3",
   name: "Umami",
   description: "Privacy-friendly website analytics without cookies, backed by PostgreSQL.",

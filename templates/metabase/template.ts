@@ -70,7 +70,7 @@ const db = postgres("postgres", { database: "metabase" });
 
 const app = service("metabase", {
   image: "metabase/metabase:v0.65.x",
-  template: { id: "metabase", version: 1 },
+  template: { id: "metabase", version: 2 },
   healthcheck: { path: "/api/health", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -88,7 +88,7 @@ const app = service("metabase", {
 
 export default template({
   id: "metabase",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "0.65",
   name: "Metabase",

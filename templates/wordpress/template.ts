@@ -86,7 +86,7 @@ const phpSettings = config(
 
 const app = service("wordpress", {
   image: "wordpress:7-apache",
-  template: { id: "wordpress", version: 1 },
+  template: { id: "wordpress", version: 2 },
   healthcheck: { path: "/wp-admin/install.php", timeoutSeconds: 120 },
   public: { port: 80 },
   env: {
@@ -111,7 +111,7 @@ const app = service("wordpress", {
 
 export default template({
   id: "wordpress",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "7",
   name: "WordPress",

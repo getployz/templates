@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
+import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
 
 /** Checks the rules in STANDARDS.md that a machine can check. Rule numbers match STANDARDS.md. */
 
@@ -49,7 +50,22 @@ const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
-const helpers: Record<string, (key: string) => Bundle<string>> = { postgres, redis, valkey, mysql, mongodb, memcached, clickhouse, kafka, seaweedfs, meilisearch, ollama };
+/** Every build of each helper's service a template may run: one per line in src/tracks.ts for a data store. */
+const helpers: Record<string, (key: string) => Bundle<string>[]> = {
+  postgres: (key) => tracks.postgres.lines.map((line) => postgres(key, { version: line.version })),
+  redis: (key) => tracks.redis.lines.map((line) => redis(key, { version: line.version })),
+  valkey: (key) => tracks.valkey.lines.map((line) => valkey(key, { version: line.version })),
+  mysql: (key) => tracks.mysql.lines.map((line) => mysql(key, { version: line.version })),
+  mongodb: (key) => tracks.mongodb.lines.map((line) => mongodb(key, { version: line.version })),
+  memcached: (key) => [memcached(key)],
+  clickhouse: (key) => [clickhouse(key)],
+  kafka: (key) => [kafka(key)],
+  seaweedfs: (key) => [seaweedfs(key)],
+  meilisearch: (key) => [meilisearch(key)],
+  ollama: (key) => [ollama(key)],
+};
+const engines = Object.entries(tracks) as [EngineId, Engine][];
+const today = new Date().toISOString().slice(0, 10);
 const helperImages: Record<string, string> = {
   postgres: "postgres",
   "postgres-ssl": "postgres",
@@ -107,9 +123,60 @@ function namesSiblingHost(value: string, keys: readonly string[], envName: strin
 }
 
 function sameAsHelper(service: TemplateService, helper: string): boolean {
-  const built = helpers[helper]!(service.key).service;
   const shape = (s: TemplateService) => JSON.stringify([s.source, s.healthcheck, s.template?.id]);
-  return shape(service) === shape(built);
+  return helpers[helper]!(service.key).some((built) => shape(built.service) === shape(service));
+}
+
+/** Rule 5: each data store offers only lines upstream still fixes, and defaults to the one it fixes longest. */
+function checkTracks(): string[] {
+  const found: string[] = [];
+  for (const [id, engine] of engines) {
+    const ids = new Set<string>();
+    for (const line of engine.lines) {
+      if (ids.has(line.version)) {
+        found.push(`rule 5: ${id} lists line ${line.version} twice`);
+      }
+      ids.add(line.version);
+      if (!/^\d+(?:\.\d+)?$/.test(line.version)) {
+        found.push(`rule 5: ${id} line ${line.version} isn't a major or minor track`);
+      }
+      const date = new Date(`${line.endOfSupport}T00:00:00Z`);
+      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== line.endOfSupport) {
+        found.push(`rule 5: ${id} ${line.version} endOfSupport must be a YYYY-MM-DD date; got "${line.endOfSupport}"`);
+      } else if (line.endOfSupport < today) {
+        found.push(`rule 5: ${id} ${line.version} reached its upstream end of support on ${line.endOfSupport}; remove it from src/tracks.ts`);
+      }
+    }
+    const longest = engine.lines.reduce((best, line) => (line.endOfSupport > best.endOfSupport ? line : best));
+    if (longest !== engine.lines[0]) {
+      found.push(`rule 5: ${id} defaults to ${engine.lines[0].version}, but upstream supports ${longest.version} longer; list it first`);
+    }
+  }
+  return found;
+}
+
+/** Rule 5: an image of an engine in src/tracks.ts runs one of its lines. */
+function untrackedLine(image: string): string | null {
+  const engine = engines.find(([, each]) => each.image === imageName(image));
+  if (engine === undefined || engine[1].lines.some((line) => line.version === tag(image))) {
+    return null;
+  }
+  return `rule 5: image ${image} isn't a line of ${engine[0]} in src/tracks.ts`;
+}
+
+/** Rule 5: a data-store template offers exactly its engine's lines, the default first. */
+function checkTrackVariants(id: EngineId, exported: TemplateSpec | TemplateVariants): string[] {
+  const engine: Engine = tracks[id];
+  const want = engine.lines.map((line) => variantId(line.version)).join(", ");
+  const have = "variants" in exported ? exported.variants.map((variant) => variant.id).join(", ") : "";
+  if (have !== want || !("variants" in exported)) {
+    return [`rule 5: variants must be the lines in src/tracks.ts (${want}); use trackVariants("${id}", …)`];
+  }
+  return exported.variants.flatMap((variant, i) => {
+    const image = `${engine.image}:${engine.lines[i]!.version}`;
+    const runs = variant.spec.services.some((service) => service.source.kind === "image" && service.source.image === image);
+    return runs ? [] : [`rule 5: variant ${variant.id} doesn't run ${image}`];
+  });
 }
 
 function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[] {
@@ -123,6 +190,10 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       const pinnedFull = imageTag !== null && fullVersion.test(imageTag) && imageName(image) in onlyFullVersions;
       if (image.includes("@") || imageTag === null || !(imageTrack.test(imageTag) || pinnedFull)) {
         found.push(`rule 5: image ${image} on ${service.key} isn't a major or minor track`);
+      }
+      const untracked = untrackedLine(image);
+      if (untracked !== null) {
+        found.push(`${untracked} (service ${service.key})`);
       }
       const helper = helperFor(image);
       if (helper !== null && !sameAsHelper(service, helper)) {
@@ -240,6 +311,17 @@ function checkVariants(exported: TemplateVariants): string[] {
   return found;
 }
 
+/** A violation every variant has, such as one in the shared meta or README, is named once; the rest name their variant. */
+function variantViolations(exported: TemplateVariants, meta: TemplateMeta, readme: string): string[] {
+  const each = exported.variants.map((variant) => ({ id: variant.id, found: check(variant.spec, meta, readme) }));
+  const everywhere = each[0]!.found.filter((violation) => each.every((variant) => variant.found.includes(violation)));
+  return [
+    ...everywhere,
+    ...each.flatMap((variant) => variant.found.filter((violation) => !everywhere.includes(violation)).map((violation) => `${variant.id}: ${violation}`)),
+    ...checkVariants(exported),
+  ];
+}
+
 const dirs = (await readdir(templatesDir, { withFileTypes: true }))
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
@@ -253,13 +335,10 @@ for (const dirName of dirs) {
   const mod = (await import(pathToFileURL(join(folder, "template.ts")).href)) as { default: TemplateSpec | TemplateVariants; meta?: TemplateMeta };
   const readme = await readFile(join(folder, "README.md"), "utf8");
   const exported = mod.default;
-  const violations =
-    "variants" in exported
-      ? [
-          ...new Set(exported.variants.flatMap((variant) => check(variant.spec, mod.meta ?? {}, readme).map((v) => `${variant.id}: ${v}`))),
-          ...checkVariants(exported),
-        ]
-      : check(exported, mod.meta ?? {}, readme);
+  const violations = "variants" in exported ? variantViolations(exported, mod.meta ?? {}, readme) : check(exported, mod.meta ?? {}, readme);
+  if (dirName in tracks) {
+    violations.push(...checkTrackVariants(dirName as EngineId, exported));
+  }
   for (const violation of violations) {
     const key = `${dirName}: ${violation}`;
     const index = unused.findIndex(([entry]) => entry === key);
@@ -269,6 +348,9 @@ for (const dirName of dirs) {
       errors.push(`templates/${key}. See STANDARDS.md.`);
     }
   }
+}
+for (const violation of checkTracks()) {
+  errors.push(`src/tracks.ts: ${violation}. See STANDARDS.md.`);
 }
 for (const [key] of unused) {
   errors.push(`scripts/standards.ts: "${key}" is fixed; remove it from pending`);

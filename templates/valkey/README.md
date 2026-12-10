@@ -1,10 +1,21 @@
 # Valkey
 
-Valkey 9 is the open-source fork of Redis, kept under the BSD 3-Clause license by the Linux Foundation. It speaks the Redis protocol and keeps the Redis 7.2 commands, so Redis clients connect unchanged. This template requires a password and saves data with an append-only file plus snapshots, so your data survives restarts and redeploys.
+Valkey is the open-source fork of Redis, kept under the BSD 3-Clause license by the Linux Foundation. It speaks the Redis protocol and keeps the Redis 7.2 commands, so Redis clients connect unchanged. This template requires a password and saves data with an append-only file plus snapshots, so your data survives restarts and redeploys.
+
+## Versions
+
+Pick one under **Customize** when you install. Each runs that line's newest patch release.
+
+| Version | Image | Upstream fixes until |
+| --- | --- | --- |
+| 9.2 (default) | `valkey/valkey:9.2` | 19 November 2031 |
+| 8.1 | `valkey/valkey:8.1` | 31 March 2030 |
+
+Dates are from [Valkey's release lifecycle](https://valkey.io/topics/releases/). An older Valkey can't load data a newer one wrote, so don't move an install from 9.2 to 8.1. Earlier versions of this template ran `valkey/valkey:9`, which is 9.2 today.
 
 ## What gets deployed
 
-- **valkey** (`valkey/valkey:9`) with a generated password and a `valkey-cli ping` health check. It has no public address.
+- **valkey** with a generated password and a `valkey-cli ping` health check. It has no public address.
 - **valkey-data** persistent volume mounted at `/data`, holding the append-only file and the snapshot.
 
 ## Install

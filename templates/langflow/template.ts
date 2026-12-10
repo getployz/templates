@@ -63,7 +63,7 @@ const db = postgres("postgres", { database: "langflow" });
 
 const app = service("langflow", {
   image: "langflowai/langflow:1.14.0",
-  template: { id: "langflow", version: 1 },
+  template: { id: "langflow", version: 2 },
   healthcheck: { path: "/health_check", timeoutSeconds: 300 },
   public: {
     port: 7860,
@@ -84,7 +84,7 @@ const app = service("langflow", {
 
 export default template({
   id: "langflow",
-  version: 1,
+  version: 2,
   requires: ["login"],
   appVersion: "1.14",
   name: "Langflow",

@@ -1,0 +1,178 @@
+{
+  "appVersion": "7",
+  "category": "cms",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "upload_max_filesize = 64M\npost_max_size = 72M\n",
+          "name": "uploads.ini"
+        }
+      ],
+      "key": "wordpress-php",
+      "mounts": [
+        {
+          "path": "/usr/local/etc/php/ployz.d",
+          "service": "wordpress"
+        }
+      ]
+    }
+  ],
+  "description": "The official WordPress image with MySQL, served over HTTPS, with uploads, themes and plugins kept on a volume.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "wordpress",
+        "mysql"
+      ],
+      "name": "WordPress"
+    }
+  ],
+  "icon": "wordpress",
+  "id": "wordpress",
+  "name": "WordPress",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "PHP_INI_SCAN_DIR": {
+          "value": ":/usr/local/etc/php/ployz.d"
+        },
+        "PORT": {
+          "value": "80"
+        },
+        "WORDPRESS_AUTH_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WORDPRESS_AUTH_SALT": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WORDPRESS_CONFIG_EXTRA": {
+          "value": "define('WP_HOME', getenv('WP_HOME')); define('WP_SITEURL', getenv('WP_HOME'));"
+        },
+        "WORDPRESS_DB_HOST": {
+          "value": "${{ mysql.MYSQLHOST }}:${{ mysql.MYSQLPORT }}"
+        },
+        "WORDPRESS_DB_NAME": {
+          "value": "${{ mysql.MYSQL_DATABASE }}"
+        },
+        "WORDPRESS_DB_PASSWORD": {
+          "value": "${{ mysql.MYSQL_ROOT_PASSWORD }}"
+        },
+        "WORDPRESS_DB_USER": {
+          "value": "${{ mysql.MYSQLUSER }}"
+        },
+        "WORDPRESS_LOGGED_IN_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WORDPRESS_LOGGED_IN_SALT": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WORDPRESS_NONCE_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WORDPRESS_NONCE_SALT": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WORDPRESS_SECURE_AUTH_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WORDPRESS_SECURE_AUTH_SALT": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WP_HOME": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/wp-admin/install.php",
+        "timeoutSeconds": 120
+      },
+      "key": "wordpress",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "wordpress:7-apache",
+        "kind": "image"
+      },
+      "template": {
+        "id": "wordpress",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "MYSQLDATABASE": {
+          "exported": true,
+          "value": "${{ MYSQL_DATABASE }}"
+        },
+        "MYSQLHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MYSQLPASSWORD": {
+          "exported": true,
+          "value": "${{ MYSQL_ROOT_PASSWORD }}"
+        },
+        "MYSQLPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MYSQLUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MYSQL_DATABASE": {
+          "exported": true,
+          "value": "wordpress"
+        },
+        "MYSQL_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MYSQL_URL": {
+          "exported": true,
+          "value": "mysql://${{ MYSQLUSER }}:${{ MYSQL_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MYSQL_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"
+      },
+      "key": "mysql",
+      "source": {
+        "image": "mysql:9.7",
+        "kind": "image"
+      },
+      "startCommand": "docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
+      "template": {
+        "id": "mysql",
+        "variant": "9-7",
+        "version": 4
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "wordpress-data",
+      "mounts": [
+        {
+          "path": "/var/www/html/wp-content",
+          "service": "wordpress"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "mysql-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mysql"
+        }
+      ]
+    }
+  ]
+}

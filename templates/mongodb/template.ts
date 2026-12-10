@@ -14,8 +14,8 @@ export const meta: TemplateMeta = {
     "deploy mongodb",
   ],
   title: "Host MongoDB on your own server",
-  summary: "Run MongoDB 8 on a server you rent, with sign-in turned on, a generated password and a volume for your data. No cluster bill.",
-  about: "MongoDB is a document database. It stores records as flexible, JSON-like documents, so your app can change their shape without a migration.\n\nHosting it yourself suits you when a dedicated Atlas cluster costs more than your whole server. This template runs MongoDB 8 with sign-in required, a generated root password and its data on a volume. It has no public address, so only your own services can reach it.",
+  summary: "Run MongoDB 9.0, 8.0 or 7.0 on a server you rent, with sign-in turned on, a generated password and a volume for your data. No cluster bill.",
+  about: "MongoDB is a document database. It stores records as flexible, JSON-like documents, so your app can change their shape without a migration.\n\nHosting it yourself suits you when a dedicated Atlas cluster costs more than your whole server. This template runs MongoDB 9.0 by default, or 8.0 or 7.0, with sign-in required, a generated root password and its data on a volume. It has no public address, so only your own services can reach it.",
   replaces: [
     {
       name: "MongoDB Atlas Flex",
@@ -63,6 +63,10 @@ export const meta: TemplateMeta = {
       q: "How do I back up MongoDB?",
       a: "Run `mongodump` through `ployz exec` and keep the archive off your servers. [Back up a database](/docs/services/databases#back-up-a-database) has the command.",
     },
+    {
+      q: "Can I move to another version of MongoDB later?",
+      a: "Pick the version when you install; the newest one is the default. Changing the version of a running database isn't a setting you flip: MongoDB upgrades data one major version at a time and doesn't move back once the new version's features are on. Dump the data, install the version you want next to it, and restore the dump there.",
+    },
   ],
   license: "SSPL-1.0",
   pairsWith: [
@@ -72,18 +76,19 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { mongodb, template } from "../../src/helpers.ts";
+import { mongodb, template, trackVariants } from "../../src/helpers.ts";
 
-const db = mongodb("mongodb");
-
-export default template({
-  id: "mongodb",
-  version: 3,
-  appVersion: "8",
-  name: "MongoDB",
-  description: "A document database for apps that store flexible JSON-like data.",
-  category: "database",
-  icon: "mongodb",
-  services: [db.service],
-  volumes: db.volumes,
+export default trackVariants("mongodb", (version) => {
+  const db = mongodb("mongodb", { version });
+  return template({
+    id: "mongodb",
+    version: 4,
+    appVersion: version,
+    name: "MongoDB",
+    description: "A document database for apps that store flexible JSON-like data.",
+    category: "database",
+    icon: "mongodb",
+    services: [db.service],
+    volumes: db.volumes,
+  });
 });

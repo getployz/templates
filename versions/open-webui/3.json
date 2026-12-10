@@ -1,0 +1,333 @@
+{
+  "appVersion": "0.14",
+  "category": "ai",
+  "description": "A private ChatGPT-style chat app with Ollama models, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "open-webui",
+        "postgres",
+        "redis",
+        "s3",
+        "ollama"
+      ],
+      "name": "Open WebUI"
+    }
+  ],
+  "icon": "open-webui",
+  "id": "open-webui",
+  "inputs": [
+    {
+      "default": "gemma3:1b",
+      "hint": "Space-separated Ollama model names, such as gemma3:1b llama3.2:3b. Ollama downloads them when it starts; pull more later from Open WebUI.",
+      "key": "MODELS",
+      "kind": "string",
+      "label": "Models to download",
+      "required": false
+    }
+  ],
+  "name": "Open WebUI",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DEFAULT_USER_ROLE": {
+          "value": "user"
+        },
+        "ENABLE_LOGIN_FORM": {
+          "value": "false"
+        },
+        "ENABLE_WEBSOCKET_SUPPORT": {
+          "value": "true"
+        },
+        "OLLAMA_BASE_URL": {
+          "value": "${{ ollama.OLLAMA_BASE_URL }}"
+        },
+        "PGVECTOR_DB_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "PORT": {
+          "value": "8080"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_ADDRESSING_STYLE": {
+          "value": "path"
+        },
+        "S3_BUCKET_NAME": {
+          "value": "open-webui"
+        },
+        "S3_ENDPOINT_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION_NAME": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "STORAGE_PROVIDER": {
+          "value": "s3"
+        },
+        "VECTOR_DB": {
+          "value": "pgvector"
+        },
+        "WEBSOCKET_MANAGER": {
+          "value": "redis"
+        },
+        "WEBUI_AUTH_TRUSTED_EMAIL_HEADER": {
+          "value": "X-Webauth-Email"
+        },
+        "WEBUI_SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WEBUI_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health/db",
+        "timeoutSeconds": 300
+      },
+      "key": "open-webui",
+      "public": {
+        "login": {
+          "userHeader": "X-Webauth-Email"
+        },
+        "port": 8080
+      },
+      "source": {
+        "image": "ghcr.io/open-webui/open-webui:0.14",
+        "kind": "image"
+      },
+      "template": {
+        "id": "open-webui",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "openwebui"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "OLLAMA_BASE_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:11434"
+        },
+        "OLLAMA_HOST": {
+          "value": "0.0.0.0:11434"
+        },
+        "PORT": {
+          "value": "11434"
+        },
+        "PULL_MODELS": {
+          "value": "${{ inputs.MODELS }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/version",
+        "timeoutSeconds": 60
+      },
+      "key": "ollama",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ollama/ollama:0.40.21",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "(until ollama list >/dev/null 2>&1; do sleep 1; done; for model in $PULL_MODELS; do ollama pull \"$model\"; done) & exec ollama serve"
+      ],
+      "template": {
+        "id": "ollama",
+        "version": 1
+      }
+    }
+  ],
+  "version": 3,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "ollama-data",
+      "mounts": [
+        {
+          "path": "/root/.ollama",
+          "service": "ollama"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

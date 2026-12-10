@@ -14,7 +14,7 @@ export const meta: TemplateMeta = {
     "deploy redis",
   ],
   title: "Host Redis on your own server",
-  summary: "Run Redis 8 on a server you rent, with a password and data saved to disk. Use it for caching, queues and sessions next to your app.",
+  summary: "Run Redis 8.2 or 7.2 on a server you rent, with a password and data saved to disk. Use it for caching, queues and sessions next to your app.",
   about: "Redis is an in-memory data store. Apps use it for caching, background job queues, sessions and rate limits, because it keeps data in memory and answers fast.\n\nHosting it yourself suits you when a hosted Redis charges per command or per GB and your app already runs on a server. This template turns on a password, saves data to disk so it survives a restart, and keeps it off the public internet.",
   replaces: [
     {
@@ -58,6 +58,10 @@ export const meta: TemplateMeta = {
       q: "How do I back up Redis?",
       a: "Save a copy with `redis-cli --rdb` through `ployz exec` and keep it off your servers. [Back up a database](/docs/services/databases#back-up-a-database) has the command.",
     },
+    {
+      q: "Can I move to another version of Redis later?",
+      a: "Pick the version when you install; the newest one is the default. Changing the version of a running database isn't a setting you flip: a newer Redis loads an older save file, but an older Redis can't load one a newer Redis wrote. Dump the data, install the version you want next to it, and restore the dump there.",
+    },
   ],
   license: "AGPL-3.0-only",
   pairsWith: [
@@ -67,18 +71,19 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { redis, template } from "../../src/helpers.ts";
+import { redis, template, trackVariants } from "../../src/helpers.ts";
 
-const db = redis("redis");
-
-export default template({
-  id: "redis",
-  version: 3,
-  appVersion: "8",
-  name: "Redis",
-  description: "An in-memory data store for caching, queues and sessions.",
-  category: "database",
-  icon: "redis",
-  services: [db.service],
-  volumes: db.volumes,
+export default trackVariants("redis", (version) => {
+  const db = redis("redis", { version });
+  return template({
+    id: "redis",
+    version: 4,
+    appVersion: version,
+    name: "Redis",
+    description: "An in-memory data store for caching, queues and sessions.",
+    category: "database",
+    icon: "redis",
+    services: [db.service],
+    volumes: db.volumes,
+  });
 });

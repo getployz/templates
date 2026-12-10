@@ -1,7 +1,7 @@
 import type { TemplateMeta } from "../../src/meta.ts";
 
 export const meta: TemplateMeta = {
-  tags: ["activepieces", "automation", "workflows", "zapier alternative", "ai agents", "mcp"],
+  tags: ["activepieces", "automation", "workflows", "zapier alternative", "webhooks", "ai"],
   website: "https://www.activepieces.com",
   repository: "https://github.com/activepieces/activepieces",
   docs: "https://www.activepieces.com/docs",
@@ -15,8 +15,8 @@ export const meta: TemplateMeta = {
     "activepieces postgres",
   ],
   title: "Self-host Activepieces, the open-source Zapier alternative",
-  summary: "Run Activepieces with PostgreSQL and Redis on a server you rent: automate work across 600+ apps with flows, webhooks and AI agents.",
-  about: "Activepieces is a no-code automation builder. A flow starts from a trigger, such as a new Gmail message, a schedule or a webhook, and runs steps across hundreds of apps, with branches, loops, code and AI agents along the way. Each app is a \"piece\", and the same pieces are also served to AI clients over MCP.\n\nThis template runs Activepieces with PostgreSQL for flows, runs and files, and Redis for its job queue, so the app itself keeps nothing on disk. Webhooks and app triggers use your app's public address out of the box. You keep Activepieces' own accounts: the first person to sign up owns it and invites everyone else.",
+  summary: "Run Activepieces with PostgreSQL and Redis on a server you rent: automate work across hundreds of apps with flows, webhooks, code and AI steps.",
+  about: "Activepieces is a no-code automation builder. A flow starts from a trigger, such as a new Gmail message, a schedule or a webhook, and runs steps across hundreds of apps, with branches, loops, code and AI steps along the way. Each app is a \"piece\", and you can write your own.\n\nThis template runs Activepieces with PostgreSQL for flows, runs and files, and Redis for its job queue, so the app itself needs no volume. Webhooks and app triggers use your app's public address out of the box. You keep Activepieces' own accounts: the first person to sign up owns it and invites everyone else.",
   replaces: [
     { name: "Zapier Professional", url: "https://zapier.com/pricing", price: "$19.99/month" },
     { name: "Activepieces Cloud", url: "https://www.activepieces.com/pricing", price: "Usage-based" },
@@ -32,8 +32,8 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Open your Activepieces address, shown on the activepieces service in the dashboard. It opens on **Sign up**.",
     "Sign up with your name, email and a password. The first account owns this Activepieces and becomes its platform admin; after that, people join only by invitation.",
-    "Choose **New flow** (or **Create** → **Flow**), pick a trigger such as **Schedule** or **Webhook**, and add a step from any app.",
-    "Choose **Test** on each step, then **Publish**. Your flow runs on its own, and every run shows under **Runs**.",
+    "Under **Build a Flow**, choose **Start from scratch**, pick a trigger such as **Catch Webhook** or **Schedule**, then add a step from any app with **+**.",
+    "Choose **Publish**. The flow turns on and runs on its own, and every run shows under **Runs**. A webhook flow's address is shown on its trigger.",
   ],
   faqs: [
     {
@@ -42,23 +42,19 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign in?",
-      a: "Only Activepieces accounts. The first person to sign up owns the instance, so open the address and sign up right after your first deploy. Everyone else needs an invitation: use **Invite** in the sidebar, or **Platform Admin** → **Users**. Without email set up, Activepieces shows the invite link for you to send yourself.",
+      a: "Only Activepieces accounts. The first person to sign up owns the instance, so open the address and sign up right after your first deploy. Everyone else needs an invitation: open **Platform Admin** → **Users** → **Invite**. Without email set up, Activepieces shows the invite link for you to send yourself.",
     },
     {
       q: "Do webhooks and app triggers work?",
-      a: "Yes. The template sets Activepieces' public URL to your app's address, so webhook triggers and OAuth sign-ins to apps such as Google or Slack use it. If you add a custom domain, update `AP_FRONTEND_URL` on the activepieces service to match and deploy.",
+      a: "Yes. The template sets Activepieces' public URL to your app's address, so webhook triggers and OAuth sign-ins to apps such as Google or Slack use it. If you add a custom domain, deploy again and Activepieces switches to it; flows that gave their webhook address to another app need the new one there.",
     },
     {
-      q: "Can Code steps install npm packages?",
-      a: "No. The template runs Code steps in isolated V8 sandboxes (`AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`), the mode Activepieces Cloud uses: a step can't read the server's files or settings, and it can't `require` packages. Plain JavaScript and the built-in pieces work.",
+      q: "What can Code steps do?",
+      a: "Code steps run JavaScript or TypeScript on Deno, Activepieces' default. They can call APIs and use npm packages, but they see none of the server's settings, write files only to a temporary folder and can't start programs. Anyone who can edit flows can run code there, so invite only people you trust.",
     },
     {
       q: "Where is my data kept?",
       a: "Flows, connections, run logs and uploaded files are in PostgreSQL, and app connections are encrypted with a key generated at install. Redis holds the job queue. Run data is kept for 30 days by default.",
-    },
-    {
-      q: "Do knowledge bases work?",
-      a: "Not on this database. Activepieces' knowledge bases and semantic piece search need the pgvector extension, which the PostgreSQL in this template doesn't include, so Activepieces skips them and uses keyword search. Flows, pieces and AI agents work as usual.",
     },
   ],
   license: "MIT",
@@ -87,7 +83,7 @@ const app = service("activepieces", {
     AP_JWT_SECRET: hex(32),
     AP_POSTGRES_URL: db.env.DATABASE_URL,
     AP_REDIS_URL: cache.env.REDIS_URL,
-    AP_EXECUTION_MODE: "SANDBOX_CODE_ONLY",
+    AP_EXECUTION_MODE: "UNSANDBOXED",
     AP_TELEMETRY_ENABLED: "false",
   },
 });
@@ -97,7 +93,7 @@ export default template({
   version: 1,
   appVersion: "0.94",
   name: "Activepieces",
-  description: "Automate work across hundreds of apps with flows, webhooks and AI agents, backed by PostgreSQL and Redis.",
+  description: "Automate work across hundreds of apps with flows, webhooks, code and AI steps, backed by PostgreSQL and Redis.",
   category: "automation",
   icon: "activepieces",
   services: [app, db.service, cache.service],

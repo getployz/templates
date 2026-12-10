@@ -1,7 +1,7 @@
 {
   "appVersion": "0.94",
   "category": "automation",
-  "description": "Automate work across hundreds of apps with flows, webhooks and AI agents, backed by PostgreSQL and Redis.",
+  "description": "Automate work across hundreds of apps with flows, webhooks, code and AI steps, backed by PostgreSQL and Redis.",
   "groups": [
     {
       "children": [],
@@ -26,7 +26,7 @@
           "value": "prod"
         },
         "AP_EXECUTION_MODE": {
-          "value": "SANDBOX_CODE_ONLY"
+          "value": "UNSANDBOXED"
         },
         "AP_FRONTEND_URL": {
           "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"

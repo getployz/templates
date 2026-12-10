@@ -81,5 +81,5 @@ export default template({
   category: "database",
   icon: "postgres",
   services: [db.service],
-  volumes: [db.volume],
+  volumes: db.volumes,
 });

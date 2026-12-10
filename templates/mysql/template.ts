@@ -75,5 +75,5 @@ export default template({
   category: "database",
   icon: "mysql",
   services: [db.service],
-  volumes: [db.volume],
+  volumes: db.volumes,
 });

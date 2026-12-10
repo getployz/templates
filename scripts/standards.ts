@@ -2,9 +2,9 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { mongodb, mysql, postgres, redis, type DatabaseBundle } from "../src/helpers.ts";
+import { clickhouse, kafka, memcached, mongodb, mysql, postgres, redis, seaweedfs, type Bundle } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
-import type { TemplateService, TemplateSpec } from "../src/ployz.ts";
+import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 
 /** Checks the rules in STANDARDS.md that a machine can check. Rule numbers match STANDARDS.md. */
 
@@ -31,14 +31,38 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const templatesDir = join(root, "templates");
 
 const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\b[^`\n]*/g;
-const imageTrack = /^v?\d+(?:\.\d+)?(?:-[a-z0-9][a-z0-9.-]*)?$/i;
+const imageTrack = /^v?\d+(?:\.\d+)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
+/** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
+const onlyFullVersions: Record<string, string> = { "apache/kafka": "Apache publishes no major or minor tags" };
+const fullVersion = /^v?\d+\.\d+\.\d+$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
-const helpers: Record<string, (key: string) => DatabaseBundle> = { postgres, redis, mysql, mongodb };
-const helperImages: Record<string, string> = { postgres: "postgres", "postgres-ssl": "postgres", redis: "redis", mysql: "mysql", mongo: "mongodb" };
+const helpers: Record<string, (key: string) => Bundle<string>> = { postgres, redis, mysql, mongodb, memcached, clickhouse, kafka, seaweedfs };
+const helperImages: Record<string, string> = {
+  postgres: "postgres",
+  "postgres-ssl": "postgres",
+  redis: "redis",
+  mysql: "mysql",
+  mongo: "mongodb",
+  memcached: "memcached",
+  "clickhouse-server": "clickhouse",
+  kafka: "kafka",
+  "cp-kafka": "kafka",
+  seaweedfs: "seaweedfs",
+  minio: "seaweedfs",
+};
+const portOnly = /\bnc\b[^|;&]*\s-z\b|\/dev\/tcp\//;
+const shellSyntax = /\$|&&|\|\||[|;<>`]/;
+const viaShell = /^\s*(?:\/bin\/)?(?:sh|bash|ash)\s+-c\s/;
 const helperFor = (image: string) => helperImages[image.split("@")[0]!.split("/").pop()!.split(":")[0]!] ?? null;
+
+function imageName(image: string): string {
+  const name = image.split("@")[0]!;
+  const colon = name.lastIndexOf(":");
+  return colon > name.lastIndexOf("/") ? name.slice(0, colon) : name;
+}
 
 function tag(image: string): string | null {
   const name = image.split("@")[0]!;
@@ -66,7 +90,7 @@ function namesSiblingHost(value: string, keys: readonly string[], envName: strin
 
 function sameAsHelper(service: TemplateService, helper: string): boolean {
   const built = helpers[helper]!(service.key).service;
-  const shape = (s: TemplateService) => JSON.stringify([s.source, s.startCommand, s.healthcheck, s.template?.id]);
+  const shape = (s: TemplateService) => JSON.stringify([s.source, s.healthcheck, s.template?.id]);
   return shape(service) === shape(built);
 }
 
@@ -78,13 +102,21 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
     const images = service.source.kind === "image" ? imageVariants(spec, service.source.image) : [];
     for (const image of images) {
       const imageTag = tag(image);
-      if (!/@sha256:[0-9a-f]{64}$/.test(image) && (imageTag === null || !imageTrack.test(imageTag))) {
+      const pinnedFull = imageTag !== null && fullVersion.test(imageTag) && imageName(image) in onlyFullVersions;
+      if (image.includes("@") || imageTag === null || !(imageTrack.test(imageTag) || pinnedFull)) {
         found.push(`rule 5: image ${image} on ${service.key} isn't a major or minor track`);
       }
       const helper = helperFor(image);
       if (helper !== null && !sameAsHelper(service, helper)) {
         found.push(`rule 11: service ${service.key} runs ${image} by hand; use ${helper}() from src/helpers.ts`);
       }
+    }
+    const check = service.healthcheck;
+    if (check !== undefined && "command" in check && portOnly.test([check.command].flat().join(" "))) {
+      found.push(`rule 4: the health check on ${service.key} only tests that a port opens; use the app's own check`);
+    }
+    if (typeof service.startCommand === "string" && !viaShell.test(service.startCommand) && shellSyntax.test(service.startCommand)) {
+      found.push(`rule 13: the start command on ${service.key} needs a shell; wrap it in sh -c '…'`);
     }
     for (const [name, entry] of Object.entries(service.env)) {
       const value = entry.value;
@@ -104,6 +136,33 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
         found.push(`rule 8: env ${name} on ${service.key} hard-codes host ${sibling}`);
       }
     }
+  }
+
+  const used = new Set<TemplateFeature>();
+  for (const service of spec.services) {
+    if (service.public?.login !== undefined) used.add("login");
+    if (service.source.kind === "repository") used.add("repository");
+    if ((service.domains ?? []).length > 0) used.add("domains");
+    if (service.cpuLimit !== undefined || service.memLimit !== undefined) used.add("limits");
+  }
+  const requires = new Set(spec.requires ?? []);
+  for (const feature of requires) {
+    if (!used.has(feature)) {
+      found.push(`rule 14: requires lists ${feature}, which no service uses`);
+    }
+  }
+  for (const feature of used) {
+    if (!requires.has(feature)) {
+      found.push(`rule 14: a service uses ${feature}; add it to requires`);
+    }
+  }
+
+  const steps = meta.firstSteps ?? [];
+  if (spec.services.some((service) => service.public !== undefined) && steps.length === 0) {
+    found.push("rule 15: a public service needs meta.firstSteps");
+  }
+  if (requires.has("login") && !steps.some((step) => step.includes("**Continue with Ployz**"))) {
+    found.push("rule 15: meta.firstSteps doesn't say where to choose **Continue with Ployz**");
   }
 
   const texts: [string, string][] = [

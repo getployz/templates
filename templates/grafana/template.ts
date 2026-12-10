@@ -86,10 +86,10 @@ const app = service("grafana", {
     GF_AUTH_DISABLE_LOGIN_FORM: "true",
     GF_AUTH_BASIC_ENABLED: "false",
     GF_DATABASE_TYPE: "postgres",
-    GF_DATABASE_HOST: `${db.env.PGHOST!}:${db.env.PGPORT!}`,
-    GF_DATABASE_NAME: db.env.PGDATABASE!,
-    GF_DATABASE_USER: db.env.PGUSER!,
-    GF_DATABASE_PASSWORD: db.env.PGPASSWORD!,
+    GF_DATABASE_HOST: `${db.env.PGHOST}:${db.env.PGPORT}`,
+    GF_DATABASE_NAME: db.env.PGDATABASE,
+    GF_DATABASE_USER: db.env.PGUSER,
+    GF_DATABASE_PASSWORD: db.env.PGPASSWORD,
   },
 });
 
@@ -105,7 +105,7 @@ export default template({
   services: [app, db.service],
   volumes: [
     volume("grafana-data", [{ service: "grafana", path: "/var/lib/grafana" }]),
-    db.volume,
+    ...db.volumes,
   ],
   groups: [group("Grafana", ["grafana", "postgres"])],
 });

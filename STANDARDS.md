@@ -1,6 +1,6 @@
 # Template standards
 
-Every template follows these rules. `pnpm check` enforces the ones marked **Checked**; the rest are on you and your reviewer.
+Every template follows these rules. **Checked** marks what `pnpm check` (or `tsc`, which it runs) enforces, and **Ployz checks** marks what `pnpm install-check` gets from ployz's own validator and planner. The rest are on you and your reviewer. [CONTRIBUTING.md](CONTRIBUTING.md) walks through writing one.
 
 1. **Judge a template by the app's real first run.** Install it from the dashboard, deploy it, and open the app as a new user before you ship it.
    *Why:* Ghost's failing health check and Grafana's unreadable admin password both looked fine in the config and only showed up on a real deploy.
@@ -11,32 +11,46 @@ Every template follows these rules. `pnpm check` enforces the ones marked **Chec
 3. **Newcomers live in the dashboard.** No `firstSteps` entry, FAQ or README step may need the CLI (`ployz get`, `ployz exec`, `ployz service port-forward`). **Checked** in `meta.firstSteps`, `meta.faqs` and `README.md`.
    *Why:* the only way to read Grafana's password was `ployz exec … printenv`, which a dashboard user doesn't have.
 
-4. **Every service has a health check, and it's the app's own.** If the app has a way to health-check, use it: an endpoint such as Grafana's `/api/health`, n8n's `/healthz` or Umami's `/api/heartbeat`, or a command such as `pg_isready`. The check should pass only once the app can serve requests, not just once a port opens. An HTTP check must get a 2xx over plain HTTP, because the probe doesn't follow redirects. **Checked:** `service()` requires a `healthcheck`.
-   *Why:* Ghost's admin endpoint answered the plain-HTTP probe with a 301 to https, so every Ghost deploy failed.
+4. **Every service has a health check, and it's the app's own.** Use the app's health endpoint or client: Grafana's `/api/health`, n8n's `/healthz`, Umami's `/api/heartbeat`, ClickHouse's `/ping`, `pg_isready`, `redis-cli ping`. It should pass only once the app serves requests. An HTTP check needs a 2xx over plain HTTP, because the probe doesn't follow redirects. **Checked:** `service()` requires a `healthcheck`, and a check that only opens a port (`nc -z`, `/dev/tcp`) fails.
+   *Why:* Ghost's admin endpoint answered the plain-HTTP probe with a 301 to https, so every Ghost deploy failed. An open port says nothing about readiness, and dependents wait on this check before they start.
 
-5. **Pin each image to a major or minor track, never `:latest`.** `postgres:18`, `ghost:6-alpine`, `mysql:8.4` and a `@sha256:` digest are fine; `:latest`, a missing tag and a patch pin like `:13.0.2` are not. **Checked.**
-   *Why:* a track picks up patch and security fixes on every deploy, while `:latest` can jump a major version, and Postgres and MySQL data doesn't survive a major upgrade.
+5. **Pin each image to a major or minor track.** `postgres:18`, `ghost:6-alpine`, `clickhouse/clickhouse-server:26.8` are fine; `:latest`, no tag, a patch pin like `:13.0.2` and a `@sha256:` digest are not. A publisher that tags only full versions goes in `onlyFullVersions` in [scripts/standards.ts](scripts/standards.ts) with why (Apache Kafka). **Checked.**
+   *Why:* a track picks up patch and security fixes on every deploy, while `:latest` can jump a major version, and Postgres and MySQL data doesn't survive a major upgrade. A digest or patch pin never gets a fix.
 
 6. **A published version never changes.** Any change to the spec bumps `version`. **Checked:** `pnpm check` compares each spec with `versions/<id>/<version>.json`.
    *Why:* the embedded and online n8n were both "version 1" while one ran `n8n:1` and the other `n8n:2`.
 
-7. **Generate internal credentials with `secret()` or `hex()`.** Database passwords, encryption keys and app secrets are generated at install and never regenerated after it. **Checked:** an env var named like a password, secret, token or key can't be a literal (`*_FILE` paths are fine).
-   *Why:* a literal password is the same on every install and public in this repo, and Postgres reads `POSTGRES_PASSWORD` only on its first start, so a new value would lock the app out of its own data.
+7. **Generate every credential and key at install.** `secret(len, charset)`, `hex(bytes)` or `base64(bytes)` for random values, and `keypair(publicVar)` for an Ed25519 keypair whose public half other services read as `${{ service.publicVar }}`. Each must be a variable's whole value. Never ask the user to run a tool and paste a key in. **Checked:** an env var named like a password, secret, token or key can't be a literal (`*_FILE` paths are fine).
+   *Why:* a literal is the same on every install and public in this repo. A generated value is made once per install and never regenerated, so Postgres keeps the password it read on its first start, and two Kafka installs never share a cluster ID.
 
-8. **Wire services together through references, never hard-coded hosts.** Use `${{ service.VAR }}` (such as `${{ postgres.DATABASE_URL }}` or `${{ postgres.PLOYZ_PRIVATE_DOMAIN }}`), and `${{ PLOYZ_PUBLIC_DOMAIN }}` for public URLs. **Checked:** env can't name a `*.internal` host or another service's key as a host.
+8. **Wire services together through references.** Read a helper's exports as `db.env.DATABASE_URL`, which is `${{ postgres.DATABASE_URL }}`; any other service's variable as `ref("svc", "VAR")`; hosts as `${{ svc.PLOYZ_PRIVATE_DOMAIN }}`; and public URLs as `https://${{ PLOYZ_PUBLIC_DOMAIN }}`. **Checked:** env can't name a `*.internal` host or another service's key as a host, and `tsc` refuses an export name a helper doesn't have. **Ployz checks** that every reference resolves.
    *Why:* a service's live name gains a suffix such as `postgres-2` when the name is taken, so `postgres.internal` points at someone else's database, and the public domain changes when the user adds a custom domain.
 
-9. **There is one catalog: this repo.** Nothing is embedded in Ployz; every install reads the catalog published from here.
+9. **There is one catalog: this repo.** Nothing is embedded in Ployz; the dashboard, CLI and MCP all read the catalog published from here.
    *Why:* Ployz's embedded copy of n8n drifted from the published one, and MCP installs only ever saw the embedded eight templates.
 
-10. **Keep complex templates easy to spread across Servers.** When a multi-service template's app has the option, turn it on: object storage (S3) instead of local files, state in a database instead of on a volume, a shared cache or queue instead of an in-process one, and stateless app services.
-    *Why:* a template that keeps its state in object storage and databases can scale out and move between Servers without volume moves.
+10. **Keep complex templates easy to spread across Servers.** When the app has the option, turn it on: files in S3 (`seaweedfs()`) instead of on a volume, state in a database, a shared cache or queue (`redis()`, `memcached()`, `kafka()`) instead of an in-process one, and app services with no volume. Order startup with `after` when a service needs one it doesn't reference.
+    *Why:* a service with no volume can run more than one replica and move between Servers without a volume move. A volume pins its service to one writer.
 
-11. **Reuse shared building blocks.** Use the helpers in `src/helpers.ts` (`postgres()`, `redis()`, `mysql()`, `mongodb()`) instead of writing your own database service. When a block is missing, such as memcached or an S3 store, add a helper or template once and reuse it; don't inline it. **Checked:** a Postgres, Redis, MySQL or MongoDB image must come from its helper.
+11. **Reuse shared building blocks.** Use the helpers in [src/helpers.ts](src/helpers.ts) (`postgres()`, `mysql()`, `mongodb()`, `redis()`, `memcached()`, `clickhouse()`, `kafka()`, `seaweedfs()`) instead of writing your own. When a block is missing, add a helper once, to this standard, and reuse it. **Checked:** an image a helper runs must come from that helper.
     *Why:* scaling options and upgrades then land once and reach every template that uses the block.
 
-12. **Public admin UIs use the Ployz login.** Give a public service `public.login` and the template `requires: ["login"]`. Leave the app's public endpoints open with `open` (Umami's `/api/send`, n8n's `/webhook/*`), or gate only the admin with `only` when the site itself is public (Ghost's `/ghost/`). When the app has a trusted-header mode, such as Grafana's auth proxy, send the user with `userHeader` and turn the app's own login off.
-    *Why:* an admin UI on the open internet invites password guessing and unauthenticated exploits, and a header-SSO app then needs no first-run password at all.
+12. **Decide each public service's login.** Pick one:
+    - **The Ployz login on every path** (`login: true`), with `userHeader` when the app can trust a header for its user, and the app's own login turned off. Grafana's auth proxy reads `X-WEBAUTH-USER`.
+    - **The Ployz login with the app's public paths left out:** `open` for an admin app with public endpoints (Umami's `/api/send`, n8n's `/webhook/*`), or `only` for a public site with an admin (Ghost's `/ghost/`). The app keeps its own login behind it.
+    - **Only the app's own login**, when clients must reach the app with their own credentials, such as Vaultwarden's apps. Write why in `ownLogin`.
+
+    **Checked:** `tsc` refuses a `public` with neither `login` nor `ownLogin`. **Ployz checks** the paths and header.
+    *Why:* an admin UI on the open internet invites password guessing and unauthenticated exploits. Ployz strips a visitor's copy of the user header, but any service on your private network can still send it, so a header-SSO app trusts everything else in the project.
+
+13. **A start command doesn't run in a shell.** A string is split into arguments and replaces the image's entrypoint; `$VAR`, `&&`, pipes and redirects don't work, so wrap such a command in `sh -c '…'`, or keep the entrypoint with `replaceEntrypoint: false`. Pre-deploy and health-check strings run in `/bin/sh`, so on an image with no shell, write them as a list of arguments. **Checked** for start commands.
+    *Why:* a split command stops at the first `;`, `&` or `|` and drops the rest without an error.
+
+14. **`requires` lists exactly the features the template uses:** `login`, `limits`, `domains` and `repository`. **Checked** both ways, and **Ployz checks** that nothing used is missing.
+    *Why:* a Ployz without the feature hides the template instead of installing it wrong, so a missing entry installs an admin UI in public, and an extra one hides the template for no reason.
+
+15. **Give the first run in `meta.firstSteps`.** Where the address is (on the service in the dashboard), **Continue with Ployz** when there's a login, the app's own first-run step (its owner form or default login), then the first useful thing to do. **Checked:** a template with a public service has `firstSteps`, and one with a login names **Continue with Ployz**.
+    *Why:* the template's page on ployz.dev shows them as "After you deploy", to someone who has never seen the app, and they're the material for first-run hints in Ployz.
 
 ## Templates that don't meet a rule yet
 

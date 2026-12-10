@@ -1,0 +1,211 @@
+{
+  "appVersion": "15",
+  "category": "development",
+  "description": "Self-hosted Forgejo, the community-run Git forge and GitHub alternative behind Codeberg, with repositories, pull requests and issues on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "forgejo",
+        "postgres"
+      ],
+      "name": "Forgejo"
+    }
+  ],
+  "icon": "forgejo",
+  "id": "forgejo",
+  "inputs": [
+    {
+      "default": "owner",
+      "hint": "Your sign-in name for Forgejo's admin account. Letters, numbers, dashes and dots. Forgejo reserves the name admin.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Admin username",
+      "required": true
+    },
+    {
+      "default": "owner@example.com",
+      "hint": "The email address on that account. Put your own; you can also sign in with it.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. Only used to create the account; change it later in Forgejo.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    }
+  ],
+  "name": "Forgejo",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "FORGEJO_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "FORGEJO_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "FORGEJO_ADMIN_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "FORGEJO__database__DB_TYPE": {
+          "value": "postgres"
+        },
+        "FORGEJO__database__HOST": {
+          "value": "${{ postgres.PGHOST }}:${{ postgres.PGPORT }}"
+        },
+        "FORGEJO__database__NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "FORGEJO__database__PASSWD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "FORGEJO__database__USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "FORGEJO__oauth2__JWT_SECRET": {
+          "value": "${{ secret(43, \"A-Za-z0-9_-\") }}"
+        },
+        "FORGEJO__security__INSTALL_LOCK": {
+          "value": "true"
+        },
+        "FORGEJO__security__INTERNAL_TOKEN": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "FORGEJO__security__SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "FORGEJO__server__DISABLE_SSH": {
+          "value": "true"
+        },
+        "FORGEJO__server__DOMAIN": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "FORGEJO__server__HTTP_PORT": {
+          "value": "3000"
+        },
+        "FORGEJO__server__LFS_JWT_SECRET": {
+          "value": "${{ secret(43, \"A-Za-z0-9_-\") }}"
+        },
+        "FORGEJO__server__LFS_START_SERVER": {
+          "value": "true"
+        },
+        "FORGEJO__server__ROOT_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "FORGEJO__server__START_SSH_SERVER": {
+          "value": "false"
+        },
+        "FORGEJO__service__DISABLE_REGISTRATION": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "forgejo",
+      "preDeployCommand": "set -e\n/usr/local/bin/docker-setup.sh\nforgejo migrate\nadmins=\"$(forgejo admin user list --admin)\"\nif [ \"$(printf '%s\\n' \"$admins\" | wc -l)\" -gt 1 ]; then echo \"Forgejo already has an admin account\"; exit 0; fi\nexec forgejo admin user create --admin --username \"$FORGEJO_ADMIN_USERNAME\" --email \"$FORGEJO_ADMIN_EMAIL\" --password \"$FORGEJO_ADMIN_PASSWORD\" --must-change-password=false",
+      "preDeployTimeout": 300,
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "codeberg.org/forgejo/forgejo:15-rootless",
+        "kind": "image"
+      },
+      "template": {
+        "id": "forgejo",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "forgejo"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "forgejo-data",
+      "mounts": [
+        {
+          "path": "/var/lib/gitea",
+          "service": "forgejo"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

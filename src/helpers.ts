@@ -401,6 +401,7 @@ export function meilisearch(
       healthcheck: { path: "/health", timeoutSeconds: 60 },
       ...(opts?.public === true ? { public: { port: 7700 } } : {}),
       env: {
+        PORT: "7700",
         MEILI_ENV: "production",
         MEILI_NO_ANALYTICS: "true",
         MEILI_DB_PATH: "/meili_data/data.ms",

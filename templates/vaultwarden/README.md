@@ -22,7 +22,7 @@ Vaultwarden keeps its own login instead of the Ployz login, because the Bitwarde
 
 ## Signups and the admin page
 
-Anyone who opens the address can create an account until you turn signups off. Once your family or team has signed up, set `SIGNUPS_ALLOWED` to `false` in the vaultwarden service's Variables and deploy. Owners of an organization can still invite people by email from the web vault.
+Anyone who opens the address can create an account until you turn signups off. Once your family or team has signed up, set `SIGNUPS_ALLOWED` to `false` in the vaultwarden service's Variables and deploy. Vaultwarden sends no email until you set up SMTP, so to add someone later, invite them to your organization in the web vault and send them your address; they can then create an account with the invited email.
 
 The admin page at `/admin` is off. To turn it on, add an `ADMIN_TOKEN` variable to the vaultwarden service, ticked **Sealed**, with a long random value you keep a copy of, then deploy.
 

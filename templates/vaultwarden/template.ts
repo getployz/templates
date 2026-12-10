@@ -41,7 +41,7 @@ export const meta: TemplateMeta = {
     "Choose **Create account**, then pick a strong master password and keep it safe. It encrypts your vault, so nobody, Ployz included, can reset it.",
     "Skip the browser extension prompt for now, then choose **Add** > **Login** and save your first password.",
     "In a Bitwarden app or browser extension, pick **self-hosted** on the sign-in screen, enter your Vaultwarden address, and sign in.",
-    "Once everyone has an account, set `SIGNUPS_ALLOWED` to `false` in the vaultwarden service's Variables and deploy. You can still invite people to an organization from the web vault.",
+    "Once everyone has an account, set `SIGNUPS_ALLOWED` to `false` in the vaultwarden service's Variables and deploy. You can still invite people to an organization from the web vault, then send them your address to sign up with the invited email.",
   ],
   faqs: [
     {
@@ -58,7 +58,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can anyone create an account?",
-      a: "At first, yes, so you can create yours. Once your family or team has signed up, set `SIGNUPS_ALLOWED` to `false` on the vaultwarden service and deploy. Members of an organization you own can still invite people by email.",
+      a: "At first, yes, so you can create yours. Once your family or team has signed up, set `SIGNUPS_ALLOWED` to `false` on the vaultwarden service and deploy. Organization owners can still invite people in the web vault. Vaultwarden sends no email until you set up SMTP, so send invitees your address yourself; they sign up with the invited email.",
     },
     {
       q: "Is the admin page on?",

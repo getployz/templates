@@ -33,6 +33,9 @@
         "MEILI_URL": {
           "exported": true,
           "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:7700"
+        },
+        "PORT": {
+          "value": "7700"
         }
       },
       "healthcheck": {

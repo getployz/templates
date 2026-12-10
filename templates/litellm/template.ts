@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host LiteLLM, the open-source LLM gateway",
   summary: "Run the LiteLLM proxy with PostgreSQL and Redis on your own server: one OpenAI-compatible API for 100+ model providers, with virtual keys and budgets.",
-  about: "LiteLLM is a gateway that sits between your apps and your model providers. Your apps call one OpenAI-compatible API, and LiteLLM routes each request to OpenAI, Anthropic, Gemini, Bedrock, Azure, Ollama or any of 100+ other providers, with fallbacks and load balancing between them.\n\nYou hand out virtual keys instead of your provider keys, and each key can carry its own budget, rate limits and model list, so a team or an app can never overspend. Every request's tokens and cost land in the admin UI.\n\nThis template runs the LiteLLM proxy and admin UI with PostgreSQL for models, keys and spend logs, and Redis so rate limits and budgets hold across more than one replica.",
+  about: "LiteLLM is a gateway that sits between your apps and your model providers. Your apps call one OpenAI-compatible API, and LiteLLM routes each request to OpenAI, Anthropic, Gemini, Bedrock, Azure, Ollama or any of 100+ other providers, with fallbacks and load balancing between them.\n\nYou hand out virtual keys instead of your provider keys, and each key can carry its own budget, rate limits and model list. LiteLLM tracks tokens and spend per key, team and model for every model it has prices for, which covers the major providers.\n\nThis template runs the LiteLLM proxy and admin UI with PostgreSQL for models, keys and spend logs, and Redis so rate limits and budgets hold across more than one replica.",
   replaces: [
     {
       name: "OpenRouter",
@@ -40,7 +40,7 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Open your LiteLLM address, shown on the service in the dashboard. It opens the admin UI's sign-in page.",
     "Sign in with the username `admin` and the **Admin password** you chose when you installed the template.",
-    "Go to **Models + Endpoints**, open **Add Model**, pick your provider and models, paste the provider's API key, then choose **Test Connect** and **Add Model**.",
+    "Go to **Model Management**, open the **Add Model** tab, pick your provider and models, paste the provider's API key, then choose **Test Connect** and **Add Model**.",
     "Try the model in **Playground**, then create a key for your app under **Virtual Keys** > **Create New Key**. Copy it, because it's shown only once.",
     "Point any OpenAI SDK at your LiteLLM address as its base URL, with the virtual key as its API key.",
   ],
@@ -63,7 +63,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use models on my own servers?",
-      a: "Yes. Deploy the Ollama template, give the litellm service a variable `OLLAMA_BASE_URL` whose value is `${{ ollama.OLLAMA_BASE_URL }}`, and deploy. Then add a model in LiteLLM with the provider **Ollama** and the API base `os.environ/OLLAMA_BASE_URL`. Requests to it stay on your servers.",
+      a: "Yes. Deploy the Ollama template, give the litellm service a variable `OLLAMA_BASE_URL` whose value is `${{ ollama.OLLAMA_BASE_URL }}`, and deploy. Then add a model in LiteLLM with the provider **Ollama**, the model's name, such as `llama3.2:3b`, and the API base `os.environ/OLLAMA_BASE_URL`, and choose **Add Model**. **Test Connect** doesn't read variables, so skip it and try the model in **Playground**. Requests to it stay on your servers.",
     },
     {
       q: "Where are my provider keys kept?",
@@ -111,7 +111,7 @@ const app = service("litellm", {
     UI_PASSWORD: inputRef("ADMIN_PASSWORD"),
     PROXY_BASE_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     DOCS_URL: "/docs",
-    ROOT_REDIRECT_URL: "/ui",
+    ROOT_REDIRECT_URL: "/ui/",
   },
 });
 

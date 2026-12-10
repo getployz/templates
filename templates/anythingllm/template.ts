@@ -25,18 +25,18 @@ export const meta: TemplateMeta = {
     },
   ],
   minServer: {
-    memoryGb: 2,
+    memoryGb: 4,
     diskGb: 20,
   },
   monthlyCost: {
     usd: 10,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. It runs built-in models up to about 3B parameters on CPU; with an API key instead, a 4 GB server is enough.",
+    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. It runs built-in models up to about 3B parameters on CPU; with an API provider instead, a 4 GB server is enough.",
   },
   firstSteps: [
-    "Open your AnythingLLM address, shown on the service in the dashboard, right after the deploy, and choose **Get started**.",
-    "Pick the model. **Built-in** runs one on your server: download a small one such as Qwen3 1.7B from the table. Or pick a provider such as OpenAI or Anthropic and paste your API key.",
+    "Open your AnythingLLM address, shown on the service in the dashboard, right after the deploy, and choose **Get Started**.",
+    "Pick the model. **Built-in** runs one on your server: download a small one such as Qwen3.5-0.8B from the table. Or pick a provider such as OpenAI or Anthropic and paste your API key.",
     "Choose who uses it. **My team** creates your admin account; **Just me** asks you to turn on a password. Set one either way, because the address is public and the first person to open it sets this up.",
-    "Create a workspace, upload a document with the paperclip in the chat box, and ask it a question.",
+    "In **My Workspace**, attach a document with the **+** in the chat box and ask it a question. The answer lists the document under **Sources**.",
   ],
   faqs: [
     {
@@ -49,7 +49,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Do I need Ollama or a GPU?",
-      a: "No. The built-in engine runs open models inside AnythingLLM on CPU, and models up to about 3B parameters answer at a readable speed on an 8 GB server. To use Ollama instead, add the Ollama template to the same project, give the anythingllm service a variable `OLLAMA_BASE_PATH` with the value `${{ ollama.OLLAMA_BASE_URL }}`, deploy, and pick **Ollama** under **Settings**, then **AI Providers**, then **LLM**.",
+      a: "No. The built-in engine runs open models inside AnythingLLM on CPU. Qwen3.5-0.8B answered at about 4 tokens a second on 2 vCPUs, so more vCPUs give faster replies, and an 8 GB server fits models up to about 3B parameters. To use Ollama instead, add the Ollama template to the same project, give the anythingllm service a variable `OLLAMA_BASE_PATH` with the value `${{ ollama.OLLAMA_BASE_URL }}`, deploy, and pick **Ollama** under **Settings**, then **AI Providers**, then **LLM**.",
     },
     {
       q: "Where are my documents and settings kept?",
@@ -57,10 +57,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I add more people?",
-      a: "Yes, in **My team** mode. Open **Settings**, then **Users**, and add an account or create an invite link. In **Just me** mode you can switch to **My team** under **Settings**, then **Security**.",
+      a: "Yes, in **My team** mode. Open **Settings**, then **Admin**, then **Users** to add an account, or **Invites** for an invite link. In **Just me** mode you can switch to **My team** under **Settings**, then **Security**.",
     },
   ],
   license: "MIT",
+  verified: "2026-12-10",
   pairsWith: [
     "ollama",
     "litellm",

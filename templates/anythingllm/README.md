@@ -15,13 +15,17 @@ In the Ployz dashboard, choose **Create**, pick AnythingLLM from the templates, 
 
 ## First run
 
-Open your AnythingLLM address from the service in the Ployz dashboard right after the deploy and choose **Get started**.
+Open your AnythingLLM address from the service in the Ployz dashboard right after the deploy and choose **Get Started**.
 
-1. **LLM preference:** keep **Built-in** and download a small model from the table, such as Qwen3 1.7B, or pick a provider such as OpenAI, Anthropic or Ollama and enter its key or address.
+1. **LLM preference:** keep **Built-in** and download a small model from the table, such as Qwen3.5-0.8B, or pick a provider such as OpenAI, Anthropic or Ollama and enter its key or address.
 2. **Who uses it:** **My team** creates the admin account; **Just me** offers a password. Set one either way, because the address is public and, until setup is done, the first person to open it sets it up.
-3. Create a workspace, upload a document with the paperclip in the chat box, and ask about it.
+3. In **My Workspace**, attach a document with the **+** in the chat box and ask about it. The answer lists the document under **Sources**.
 
 AnythingLLM keeps its own accounts, so the template puts no Ployz login in front of it. Its developer API and embeddable chat widget use keys you create in its settings.
+
+## Settings survive redeploys
+
+AnythingLLM saves the provider, model and sign-in settings you pick in its UI to a `.env` file. The template's start command keeps that file on the volume, so a redeploy or a move keeps them.
 
 ## Using Ollama instead
 

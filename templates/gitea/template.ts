@@ -27,7 +27,7 @@ export const meta: TemplateMeta = {
   ],
   minServer: {
     memoryGb: 1,
-    diskGb: 20,
+    diskGb: 40,
   },
   monthlyCost: {
     usd: 7,
@@ -93,9 +93,10 @@ const db = postgres("postgres", { database: "gitea", user: "gitea" });
 const createAdmin = [
   "set -e",
   "/usr/local/bin/docker-setup.sh",
-  "tries=0",
-  "until gitea migrate >/dev/null; do tries=$((tries + 1)); [ \"$tries\" -lt 30 ] || exit 1; sleep 2; done",
-  "if [ \"$(gitea admin user list --admin | wc -l)\" -gt 1 ]; then echo \"Gitea already has an admin\"; exit 0; fi",
+  "gitea migrate >/dev/null",
+  "admins=$(gitea admin user list --admin)",
+  "if [ \"$(printf '%s\\n' \"$admins\" | wc -l)\" -gt 1 ]; then echo \"Gitea already has an admin\"; exit 0; fi",
+  "if [ \"${#GITEA_ADMIN_PASSWORD}\" -lt 8 ]; then echo \"The admin password must be at least 8 characters\"; exit 1; fi",
   "exec gitea admin user create --admin --username=\"$GITEA_ADMIN_USERNAME\" --email=\"$GITEA_ADMIN_EMAIL\" --password=\"$GITEA_ADMIN_PASSWORD\" --must-change-password=false",
 ].join("\n");
 

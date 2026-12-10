@@ -18,10 +18,12 @@ In the Ployz dashboard, choose **Create**, pick AnythingLLM from the templates, 
 Open your AnythingLLM address from the service in the Ployz dashboard right after the deploy and choose **Get Started**.
 
 1. **LLM preference:** keep **Built-in** and download a small model from the table, such as Qwen3.5-0.8B, or pick a provider such as OpenAI, Anthropic or Ollama and enter its key or address.
-2. **Who uses it:** **My team** creates the admin account; **Just me** offers a password. Set one either way, because the address is public and, until setup is done, the first person to open it sets it up.
+2. **Who uses it:** **My team** creates the admin account; **Just me** offers a password. Set one either way before you upload anything: the address is public, and until you do, anyone who opens it gets in. If you land in the app without signing in, set a password or turn on **My team** under **Settings → Security**.
 3. In **My Workspace**, attach a document with the **+** in the chat box and ask about it. The answer lists the document under **Sources**.
 
-AnythingLLM keeps its own accounts, so the template puts no Ployz login in front of it. Its developer API and embeddable chat widget use keys you create in its settings.
+AnythingLLM keeps its own accounts, so the template puts no Ployz login in front of it. Its developer API uses API keys you create in its settings, and a chat widget you publish answers anyone on the sites you allow.
+
+Documents, vectors and models stay on the volume. With a hosted provider such as OpenAI, your questions and the relevant document excerpts are sent to that provider.
 
 ## Settings survive redeploys
 

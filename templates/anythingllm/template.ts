@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host AnythingLLM on your own server",
   summary: "Run AnythingLLM on a server you rent: chat with your documents using a local model or your own API key, with your files kept on your server.",
-  about: "AnythingLLM is an all-in-one AI workspace: upload documents or websites, and chat with them using any model, with answers that cite their sources. It also has AI agents, an embeddable chat widget and a developer API.\n\nIt suits you when you want a private ChatGPT for your team's files. This template runs AnythingLLM with its built-in model engine turned on, so you can download a small open model from the app and chat without any API key, or connect OpenAI, Anthropic, Ollama and 30 other providers instead. Documents, vectors and models stay on a volume on your server.",
+  about: "AnythingLLM is an all-in-one AI workspace: upload documents or websites, and chat with them using any model, with answers that cite their sources. It also has AI agents, an embeddable chat widget and a developer API.\n\nIt suits you when you want a private ChatGPT for your team's files. This template runs AnythingLLM with its built-in model engine turned on, so you can download a small open model from the app and chat without any API key, or connect OpenAI, Anthropic, Ollama and 30 other providers instead. Documents, vectors and models stay on a volume on your server; with a hosted provider, your questions and the relevant document excerpts go to that provider.",
   replaces: [
     {
       name: "ChatGPT Business",
@@ -26,7 +26,7 @@ export const meta: TemplateMeta = {
   ],
   minServer: {
     memoryGb: 4,
-    diskGb: 20,
+    diskGb: 40,
   },
   monthlyCost: {
     usd: 10,
@@ -35,7 +35,7 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Open your AnythingLLM address, shown on the service in the dashboard, right after the deploy, and choose **Get Started**.",
     "Pick the model. **Built-in** runs one on your server: download a small one such as Qwen3.5-0.8B from the table. Or pick a provider such as OpenAI or Anthropic and paste your API key.",
-    "Choose who uses it. **My team** creates your admin account; **Just me** asks you to turn on a password. Set one either way, because the address is public and the first person to open it sets this up.",
+    "Choose who uses it. **My team** creates your admin account; **Just me** asks you to turn on a password. Set one either way and finish this step before anything else: the address is public, and until you do, anyone who opens it gets in. If you ever land in the app without signing in, set a password or turn on **My team** under **Settings**, then **Security**.",
     "In **My Workspace**, attach a document with the **+** in the chat box and ask it a question. The answer lists the document under **Sources**.",
   ],
   faqs: [
@@ -45,7 +45,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my AnythingLLM?",
-      a: "Anyone who knows the address reaches its sign-in page. AnythingLLM keeps its own accounts: the admin you create in **My team** mode, or the password you set in **Just me** mode. Until you finish its setup, the first person to open the address sets it up, so do it right after the deploy. The developer API and the chat widget use their own keys.",
+      a: "Anyone who knows the address reaches its sign-in page. AnythingLLM keeps its own accounts: the admin you create in **My team** mode, or the password you set in **Just me** mode. Until you set one during its setup, anyone who opens the address gets in, so do it right after the deploy. The developer API uses API keys you create in its settings, and a chat widget you publish answers anyone on the sites you allow.",
     },
     {
       q: "Do I need Ollama or a GPU?",

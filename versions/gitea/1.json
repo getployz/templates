@@ -1,0 +1,220 @@
+{
+  "appVersion": "28",
+  "category": "development",
+  "description": "Self-hosted Gitea, the lightweight open-source GitHub alternative with pull requests, issues, packages and Actions, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "gitea",
+        "postgres"
+      ],
+      "name": "Gitea"
+    }
+  ],
+  "icon": "gitea",
+  "id": "gitea",
+  "inputs": [
+    {
+      "default": "gitea-admin",
+      "hint": "Your Gitea username. Your repositories live under it, as in /username/repository.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Admin username",
+      "required": true
+    },
+    {
+      "default": "admin@example.com",
+      "hint": "The email address on your Gitea account. Use your own; Git commits made with it link to your profile.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. Only used to create your account; change it later in Gitea.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    }
+  ],
+  "name": "Gitea",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "GITEA_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "GITEA_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "GITEA_ADMIN_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "GITEA_APP_INI": {
+          "value": "/var/lib/gitea/custom/conf/app.ini"
+        },
+        "GITEA__actions__ENABLED": {
+          "value": "true"
+        },
+        "GITEA__database__DB_TYPE": {
+          "value": "postgres"
+        },
+        "GITEA__database__HOST": {
+          "value": "${{ postgres.PGHOST }}:${{ postgres.PGPORT }}"
+        },
+        "GITEA__database__NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "GITEA__database__PASSWD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "GITEA__database__USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "GITEA__oauth2__JWT_SECRET": {
+          "value": "${{ secret(43, \"A-Za-z0-9_-\") }}"
+        },
+        "GITEA__security__INSTALL_LOCK": {
+          "value": "true"
+        },
+        "GITEA__security__INTERNAL_TOKEN": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "GITEA__security__SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "GITEA__server__DISABLE_SSH": {
+          "value": "true"
+        },
+        "GITEA__server__DOMAIN": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "GITEA__server__HTTP_PORT": {
+          "value": "3000"
+        },
+        "GITEA__server__LFS_JWT_SECRET": {
+          "value": "${{ secret(43, \"A-Za-z0-9_-\") }}"
+        },
+        "GITEA__server__LFS_START_SERVER": {
+          "value": "true"
+        },
+        "GITEA__server__ROOT_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "GITEA__server__START_SSH_SERVER": {
+          "value": "false"
+        },
+        "GITEA__service__DISABLE_REGISTRATION": {
+          "value": "true"
+        },
+        "GITEA__session__PROVIDER": {
+          "value": "db"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "gitea",
+      "preDeployCommand": "set -e\n/usr/local/bin/docker-setup.sh\ntries=0\nuntil gitea migrate >/dev/null; do tries=$((tries + 1)); [ \"$tries\" -lt 30 ] || exit 1; sleep 2; done\nif [ \"$(gitea admin user list --admin | wc -l)\" -gt 1 ]; then echo \"Gitea already has an admin\"; exit 0; fi\nexec gitea admin user create --admin --username=\"$GITEA_ADMIN_USERNAME\" --email=\"$GITEA_ADMIN_EMAIL\" --password=\"$GITEA_ADMIN_PASSWORD\" --must-change-password=false",
+      "preDeployTimeout": 300,
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "docker.gitea.com/gitea:28-rootless",
+        "kind": "image"
+      },
+      "template": {
+        "id": "gitea",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "gitea"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "gitea"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "gitea-data",
+      "mounts": [
+        {
+          "path": "/var/lib/gitea",
+          "service": "gitea"
+        }
+      ],
+      "sizeGb": 20
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

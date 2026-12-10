@@ -1,0 +1,69 @@
+{
+  "appVersion": "0.40",
+  "category": "ai",
+  "description": "Run open LLMs such as Llama, Gemma and Qwen behind a private API for your other services.",
+  "icon": "ollama",
+  "id": "ollama",
+  "inputs": [
+    {
+      "default": "gemma3:1b",
+      "hint": "Space-separated Ollama model names, such as gemma3:1b llama3.2:3b. Ollama downloads them when it starts.",
+      "key": "MODELS",
+      "kind": "string",
+      "label": "Models to download",
+      "required": false
+    }
+  ],
+  "name": "Ollama",
+  "services": [
+    {
+      "env": {
+        "OLLAMA_BASE_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:11434"
+        },
+        "OLLAMA_HOST": {
+          "value": "0.0.0.0:11434"
+        },
+        "PORT": {
+          "value": "11434"
+        },
+        "PULL_MODELS": {
+          "value": "${{ inputs.MODELS }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/version",
+        "timeoutSeconds": 60
+      },
+      "key": "ollama",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ollama/ollama:0.40.21",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "(until ollama list >/dev/null 2>&1; do sleep 1; done; for model in $PULL_MODELS; do ollama pull \"$model\"; done) & exec ollama serve"
+      ],
+      "template": {
+        "id": "ollama",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "ollama-data",
+      "mounts": [
+        {
+          "path": "/root/.ollama",
+          "service": "ollama"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

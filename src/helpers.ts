@@ -417,6 +417,36 @@ export function meilisearch(
   };
 }
 
+/**
+ * Ollama serving local models on the private network, with no auth. `models` is a space-separated list, such as an
+ * input reference, that Ollama downloads after it starts; an empty or dropped value downloads nothing.
+ */
+export function ollama(key = "ollama", opts?: { models?: string; sizeGb?: number; volumeKey?: string }): Bundle<"OLLAMA_BASE_URL"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "ollama/ollama:0.40.21",
+      template: { id: "ollama", version: 1 },
+      replaceEntrypoint: true,
+      startCommand: [
+        "sh",
+        "-c",
+        `(until ollama list >/dev/null 2>&1; do sleep 1; done; for model in $PULL_MODELS; do ollama pull "$model"; done) & exec ollama serve`,
+      ],
+      healthcheck: { path: "/api/version", timeoutSeconds: 60 },
+      env: {
+        PORT: "11434",
+        OLLAMA_HOST: "0.0.0.0:11434",
+        ...(opts?.models !== undefined ? { PULL_MODELS: opts.models } : {}),
+        ...exportedEnv({ OLLAMA_BASE_URL: `http://${PRIVATE_HOST}:11434` }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/root/.ollama" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, { OLLAMA_BASE_URL: "OLLAMA_BASE_URL" }),
+  };
+}
+
 /** SeaweedFS in single-process mode as an S3-compatible store with generated keys. The app creates its buckets. */
 export function seaweedfs(
   key = "s3",
@@ -427,7 +457,7 @@ export function seaweedfs(
     service: service(key, {
       image: "chrislusf/seaweedfs:4.57_large_disk",
       startCommand:
-        "weed mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+        "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
       healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8333/healthz", timeoutSeconds: 120 },
       env: exportedEnv({
         AWS_ACCESS_KEY_ID: secret(20, "A-Z0-9"),

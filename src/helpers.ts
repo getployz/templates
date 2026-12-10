@@ -204,14 +204,25 @@ function sized(sizeGb: number | undefined): { sizeGb?: number } | undefined {
   return sizeGb !== undefined ? { sizeGb } : undefined;
 }
 
-export function postgres(key = "postgres", opts?: { database?: string; user?: string; volumeKey?: string }): Bundle<"DATABASE_URL" | "PGHOST" | "PGPORT" | "PGUSER" | "PGPASSWORD" | "PGDATABASE"> {
+/** PostgreSQL 18 with a generated password. `settings` become `-c name=value` server flags, for an app that needs one raised. */
+export function postgres(
+  key = "postgres",
+  opts?: { database?: string; user?: string; volumeKey?: string; settings?: Record<string, string> },
+): Bundle<"DATABASE_URL" | "PGHOST" | "PGPORT" | "PGUSER" | "PGPASSWORD" | "PGDATABASE"> {
   const db = opts?.database ?? "ployz";
   const user = opts?.user ?? "postgres";
   const volKey = opts?.volumeKey ?? `${key}-data`;
+  const settings = Object.entries(opts?.settings ?? {});
   return {
     service: service(key, {
       image: "ghcr.io/railwayapp-templates/postgres-ssl:18",
       template: { id: "postgres", version: 2 },
+      ...(settings.length
+        ? {
+            startCommand: ["postgres", "-p", "5432", "-c", "listen_addresses=*", ...settings.flatMap(([k, v]) => ["-c", `${k}=${v}`])],
+            replaceEntrypoint: false,
+          }
+        : {}),
       healthcheck: { command: "pg_isready -h 127.0.0.1 -p 5432" },
       env: exportedEnv({
         POSTGRES_USER: user,

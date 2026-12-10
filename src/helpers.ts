@@ -356,7 +356,6 @@ export function kafka(key = "kafka", opts?: { sizeGb?: number; volumeKey?: strin
         timeoutSeconds: 120,
       },
       env: {
-        CLUSTER_ID: secret(22, "A-Za-z0-9_"),
         KAFKA_NODE_ID: "1001",
         KAFKA_PROCESS_ROLES: "broker,controller",
         KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER",
@@ -371,6 +370,7 @@ export function kafka(key = "kafka", opts?: { sizeGb?: number; volumeKey?: strin
         KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1",
         KAFKA_LOG_DIRS: "/var/lib/kafka/data/logs",
         ...opts?.env,
+        CLUSTER_ID: secret(22, "A-Za-z0-9_"),
         ...exportedEnv({ KAFKA_BROKERS: `${PRIVATE_HOST}:9092` }),
       },
     }),

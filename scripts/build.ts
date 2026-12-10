@@ -57,7 +57,8 @@ function checkHealthchecks(dirName: string, spec: TemplateSpec): void {
     const where = `templates/${dirName}/template.ts: service "${service.key}"`;
     const check = service.healthcheck as { path?: unknown; command?: unknown } | null | undefined;
     const set = (probe: unknown) => typeof probe === "string" && probe.trim() !== "";
-    if (!set(check?.path) && !set(check?.command)) {
+    const argv = (probe: unknown) => Array.isArray(probe) && set(probe[0]);
+    if (!set(check?.path) && !set(check?.command) && !argv(check?.command)) {
       throw new Error(`${where} has no healthcheck; set a path or a command`);
     }
     if (check?.path !== undefined && check.command !== undefined) {

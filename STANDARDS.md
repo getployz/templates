@@ -40,10 +40,10 @@ Every template follows these rules. **Checked** marks what `pnpm check` (or `tsc
     - **The Ployz login with the app's public paths left out:** `open` for an admin app with public endpoints (Umami's `/api/send`, n8n's `/webhook/*`), or `only` for a public site with an admin (Ghost's `/ghost/`). The app keeps its own login behind it.
     - **Only the app's own login**, when clients must reach the app with their own credentials, such as Vaultwarden's apps. Write why in `ownLogin`.
 
-    **Checked:** `tsc` refuses a `public` with neither `login` nor `ownLogin`. **Ployz checks** the paths and header.
+    **Checked:** `tsc` refuses a `service()` whose `public` has neither `login` nor `ownLogin`. **Ployz checks** the paths and header.
     *Why:* an admin UI on the open internet invites password guessing and unauthenticated exploits. Ployz strips a visitor's copy of the user header, but any service on your private network can still send it, so a header-SSO app trusts everything else in the project.
 
-13. **A start command doesn't run in a shell.** A string is split into arguments and replaces the image's entrypoint; `$VAR`, `&&`, pipes and redirects don't work, so wrap such a command in `sh -c '…'`, or keep the entrypoint with `replaceEntrypoint: false`. Pre-deploy and health-check strings run in `/bin/sh`, so on an image with no shell, write them as a list of arguments. **Checked** for start commands.
+13. **A start command doesn't run in a shell.** A string is split into arguments, never run by a shell, and replaces the image's entrypoint unless you set `replaceEntrypoint: false`. `$VAR`, `&`, `&&`, pipes and redirects don't work, so wrap such a command in `sh -c '…'`. Pre-deploy and health-check strings run in `/bin/sh`, so on an image with no shell, write them as a list of arguments. **Checked** for start commands.
     *Why:* a split command stops at the first `;`, `&` or `|` and drops the rest without an error.
 
 14. **`requires` lists exactly the features the template uses:** `login`, `limits`, `domains` and `repository`. **Checked** both ways, and **Ployz checks** that nothing used is missing.

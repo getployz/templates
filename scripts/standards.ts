@@ -49,13 +49,18 @@ const helperImages: Record<string, string> = {
   memcached: "memcached",
   "clickhouse-server": "clickhouse",
   kafka: "kafka",
-  "cp-kafka": "kafka",
   seaweedfs: "seaweedfs",
-  minio: "seaweedfs",
 };
-const portOnly = /\bnc\b[^|;&]*\s-z\b|\/dev\/tcp\//;
-const shellSyntax = /\$|&&|\|\||[|;<>`]/;
-const viaShell = /^\s*(?:\/bin\/)?(?:sh|bash|ash)\s+-c\s/;
+/** A single netcat `-z` probe or `/dev/tcp` open, with nothing after it that asks the app anything. */
+function portOnly(command: string): boolean {
+  const inner = command.replace(/^\s*(?:\S*\/)?(?:sh|bash|ash|dash)\s+-[a-z]*c[a-z]*\s+(['"])(.*)\1\s*$/s, "$2").trim();
+  if (/&&|\|\||[|;]/.test(inner)) {
+    return false;
+  }
+  return /^(?:\S*\/)?(?:nc|netcat)\s(?:.*\s)?-[a-z]*z/i.test(inner) || /[<>]\s*\/dev\/tcp\//.test(inner);
+}
+const shellSyntax = /\$|[&|;<>`]/;
+const viaShell = /^\s*(?:\S*\/)?(?:sh|bash|ash|dash)\s+-[a-z]*c[a-z]*\s/;
 const helperFor = (image: string) => helperImages[image.split("@")[0]!.split("/").pop()!.split(":")[0]!] ?? null;
 
 function imageName(image: string): string {
@@ -112,7 +117,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       }
     }
     const check = service.healthcheck;
-    if (check !== undefined && "command" in check && portOnly.test([check.command].flat().join(" "))) {
+    if (check !== undefined && "command" in check && portOnly([check.command].flat().join(" "))) {
       found.push(`rule 4: the health check on ${service.key} only tests that a port opens; use the app's own check`);
     }
     if (typeof service.startCommand === "string" && !viaShell.test(service.startCommand) && shellSyntax.test(service.startCommand)) {
@@ -158,7 +163,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
   }
 
   const steps = meta.firstSteps ?? [];
-  if (spec.services.some((service) => service.public !== undefined) && steps.length === 0) {
+  if (spec.services.some((service) => service.public !== undefined || (service.domains ?? []).length > 0) && steps.length === 0) {
     found.push("rule 15: a public service needs meta.firstSteps");
   }
   if (requires.has("login") && !steps.some((step) => step.includes("**Continue with Ployz**"))) {

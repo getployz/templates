@@ -69,7 +69,7 @@ const app = service("code-server", {
   image: "codercom/code-server:4.149.1",
   template: { id: "code-server", version: 1 },
   healthcheck: { path: "/healthz", timeoutSeconds: 60 },
-  public: { port: 8080, login: true },
+  public: { port: 8080, login: true, appAuthOff: "`--auth none` turns code-server's own password off." },
   startCommand: ["--auth", "none"],
   replaceEntrypoint: false,
   env: {

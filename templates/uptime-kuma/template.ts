@@ -80,10 +80,7 @@ const app = service("uptime-kuma", {
   image: "louislam/uptime-kuma:2",
   template: { id: "uptime-kuma", version: 1 },
   healthcheck: { path: "/api/entry-page", timeoutSeconds: 120 },
-  public: {
-    port: 3001,
-    ownLogin: "Uptime Kuma can't turn its own accounts off at install, and its status pages, badges and push URLs must stay public, so it keeps its own login and the first visitor creates the admin.",
-  },
+  public: { port: 3001 },
   env: {
     PORT: "3001",
     UPTIME_KUMA_DB_TYPE: "sqlite",

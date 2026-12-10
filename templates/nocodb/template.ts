@@ -13,7 +13,7 @@ export const meta: TemplateMeta = {
     "open source airtable alternative",
     "nocodb postgres",
   ],
-  title: "Self-host NocoDB, the open-source Airtable alternative",
+  title: "Self-host NocoDB, the source-available Airtable alternative",
   summary: "Run NocoDB with PostgreSQL on a server you rent: spreadsheet-style tables, shared views and forms, and a REST API, with no per-seat price.",
   about: "NocoDB turns a database into a spreadsheet you can work in together. You build projects of tables with typed fields, look at them as grids, galleries, kanbans, calendars and forms, and share any view or form with a public link.\n\nIt suits a team that outgrew spreadsheets but doesn't want to pay Airtable per seat. This template runs NocoDB with PostgreSQL for its data and an https address for its shared links and REST API.",
   replaces: [
@@ -40,7 +40,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted NocoDB free?",
-      a: "Yes. NocoDB's community edition is open source under the Sustainable Use License, so you pay only for the server. Some features, such as SSO and audit logs, need a NocoDB license.",
+      a: "Yes, for your own use. NocoDB is source-available under the Sustainable Use License, which lets you run it free for your own business or personal use; you pay only for the server. Read the [license](https://github.com/nocodb/nocodb/blob/develop/LICENSE.md) before you offer NocoDB to others as a paid service.",
     },
     {
       q: "Who can open my NocoDB?",
@@ -52,7 +52,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I connect NocoDB to an existing database?",
-      a: "Yes. Choose **Connect to DB** in a project and give it your database's connection details. NocoDB then shows its tables as sheets you can edit.",
+      a: "Yes. Choose **Connect to DB** on a project's home page and give it your database's connection details. NocoDB then shows its tables as sheets you can edit.",
     },
   ],
   verified: "2026-12-10",
@@ -89,7 +89,7 @@ export default template({
   requires: [],
   appVersion: "2026.11",
   name: "NocoDB",
-  description: "An open-source Airtable alternative: spreadsheet-style tables, shared views and forms, backed by PostgreSQL.",
+  description: "A source-available Airtable alternative: spreadsheet-style tables, shared views and forms, backed by PostgreSQL.",
   category: "database",
   icon: "nocodb",
   services: [app, db.service],

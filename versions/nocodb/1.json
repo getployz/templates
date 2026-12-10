@@ -1,7 +1,7 @@
 {
   "appVersion": "2026.11",
   "category": "database",
-  "description": "An open-source Airtable alternative: spreadsheet-style tables, shared views and forms, backed by PostgreSQL.",
+  "description": "A source-available Airtable alternative: spreadsheet-style tables, shared views and forms, backed by PostgreSQL.",
   "groups": [
     {
       "children": [],

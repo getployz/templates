@@ -40,7 +40,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Metabase free?",
-      a: "Yes. The open-source edition is licensed under the AGPL, so you pay only for the server. SSO, row-level permissions and white-labeling need a paid Metabase plan.",
+      a: "Yes. The open-source edition is licensed under the AGPL, so you pay only for the server. Google Sign-In and LDAP are included; JWT and SAML SSO, row-level permissions and white-labeling need a paid Metabase plan.",
     },
     {
       q: "Who can open my Metabase?",

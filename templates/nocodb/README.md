@@ -1,6 +1,6 @@
 # NocoDB
 
-NocoDB is an open-source Airtable alternative: spreadsheet-style tables on a real database, with grid, gallery, kanban, calendar and form views, public share links and a REST API. This template runs it with PostgreSQL.
+NocoDB is a source-available Airtable alternative: spreadsheet-style tables on a real database, with grid, gallery, kanban, calendar and form views, public share links and a REST API. This template runs it with PostgreSQL.
 
 ## What gets deployed
 

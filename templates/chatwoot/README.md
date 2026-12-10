@@ -24,7 +24,7 @@ Chatwoot keeps its own accounts, so there's no Ployz login in front of it. Your 
 
 The template doesn't set up email, so invites and password resets aren't sent. To send them, add `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD`, `SMTP_AUTHENTICATION=login`, `SMTP_ENABLE_STARTTLS_AUTO=true` and `MAILER_SENDER_EMAIL` on both the chatwoot and chatwoot-worker services, then deploy. Set it up before you invite agents: an invited agent sets their password from the email.
 
-When a mail job fails, Sidekiq logs the whole job, password-reset and invite links included. So the chatwoot-worker service sets `LOG_LEVEL=error`, and failed mail leaves no link in its logs. Once mail is set up and sending, you can set it back to `info` for more detail.
+When a mail job fails, with no SMTP or when your SMTP server rejects it, Sidekiq logs the whole job at warning level, password-reset and invite links included. So the chatwoot-worker service sets `LOG_LEVEL=error`, which drops that warning. Keep it that way.
 
 ## License
 

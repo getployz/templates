@@ -71,10 +71,7 @@ const app = service("nocodb", {
   image: "nocodb/nocodb:2026.11.0",
   template: { id: "nocodb", version: 1 },
   healthcheck: { path: "/api/v1/health", timeoutSeconds: 120 },
-  public: {
-    port: 8080,
-    ownLogin: "NocoDB keeps its own accounts: its free edition can't trust a user header, shared views and forms (/nc/view/, /nc/form/) must open without a login, and API clients sign in with their own NocoDB tokens.",
-  },
+  public: { port: 8080 },
   env: {
     PORT: "8080",
     DATABASE_URL: db.env.DATABASE_URL,

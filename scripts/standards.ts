@@ -61,7 +61,8 @@ const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
 /** Every build of each helper's service a template may run: one per line in src/tracks.ts for a data store. */
 const helpers: Record<string, (key: string) => Bundle<string>[]> = {
-  postgres: (key) => tracks.postgres.lines.map((line) => postgres(key, { version: line.version })),
+  postgres: (key) =>
+    tracks.postgres.lines.flatMap((line) => [false, true].map((vectorchord) => postgres(key, { version: line.version, vectorchord }))),
   redis: (key) => tracks.redis.lines.map((line) => redis(key, { version: line.version })),
   valkey: (key) => tracks.valkey.lines.map((line) => valkey(key, { version: line.version })),
   mysql: (key) => tracks.mysql.lines.map((line) => mysql(key, { version: line.version })),

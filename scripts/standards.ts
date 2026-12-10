@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, postgres, redis, seaweedfs, type Bundle } from "../src/helpers.ts";
+import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, redis, seaweedfs, type Bundle } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 
@@ -38,13 +38,14 @@ const onlyFullVersions: Record<string, string> = {
   "codercom/code-server": "Coder publishes no major or minor tags",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
+  "ollama/ollama": "Ollama publishes no major or minor tags",
 };
 const fullVersion = /^v?\d+\.\d+\.\d+$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
-const helpers: Record<string, (key: string) => Bundle<string>> = { postgres, redis, mysql, mongodb, memcached, clickhouse, kafka, seaweedfs, meilisearch };
+const helpers: Record<string, (key: string) => Bundle<string>> = { postgres, redis, mysql, mongodb, memcached, clickhouse, kafka, seaweedfs, meilisearch, ollama };
 const helperImages: Record<string, string> = {
   postgres: "postgres",
   "postgres-ssl": "postgres",
@@ -56,6 +57,7 @@ const helperImages: Record<string, string> = {
   kafka: "kafka",
   seaweedfs: "seaweedfs",
   meilisearch: "meilisearch",
+  ollama: "ollama",
 };
 /** A single netcat `-z` probe or `/dev/tcp` open, with nothing after it that asks the app anything. */
 function portOnly(command: string): boolean {

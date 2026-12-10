@@ -40,6 +40,7 @@ const onlyFullVersions: Record<string, string> = {
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "ollama/ollama": "Ollama publishes no major or minor tags",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
+  "ghcr.io/activepieces/activepieces": "Activepieces publishes only full release tags, hotfixes and latest",
 };
 const fullVersion = /^v?\d+\.\d+\.\d+$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;

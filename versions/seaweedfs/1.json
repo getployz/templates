@@ -17,7 +17,7 @@
   "inputs": [
     {
       "default": "files",
-      "hint": "Comma-separated bucket names to create, such as photos,backups. Add more later in the web admin or from any S3 client.",
+      "hint": "Comma-separated bucket names to create, such as photos,backups. Use 3 to 63 lowercase letters, digits, dots or hyphens; SeaweedFS skips any other name. Add more later in the web admin or from any S3 client.",
       "key": "BUCKETS",
       "kind": "string",
       "label": "Buckets",
@@ -74,9 +74,6 @@
     },
     {
       "env": {
-        "PORT": {
-          "value": "8080"
-        },
         "SEAWEEDFS_ADMIN": {
           "value": "${{ seaweedfs.PLOYZ_PRIVATE_DOMAIN }}:12535"
         }

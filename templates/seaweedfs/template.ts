@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "SeaweedFS: a self-hosted MinIO alternative for S3 storage",
   summary: "Run SeaweedFS, an open-source S3-compatible object store, on a server you rent. Buckets, access keys and a web admin, without MinIO.",
-  about: "SeaweedFS is an Apache-licensed object store that speaks the S3 API, so the AWS SDKs, the aws CLI, rclone, restic and any app with an S3 setting work with it unchanged. The MinIO repository on GitHub is archived, which leaves people who just want their own buckets looking for a replacement; SeaweedFS is actively developed and runs as a single process.\n\nThis template serves the S3 API on its own https address, guarded by S3 access keys, and gives other services in the project a private endpoint with generated admin keys. Its web admin, behind your Ployz login, is where you create buckets, browse and upload files, and make access keys you can copy into your tools.",
+  about: "SeaweedFS is an Apache-licensed object store that speaks the S3 API, so the AWS SDKs, the aws CLI, rclone, restic and any app with an S3 setting connect to it with an endpoint, keys and path-style addressing. The MinIO repository on GitHub is archived, which leaves people who just want their own buckets looking for a replacement; SeaweedFS is actively developed and runs as a single process.\n\nThis template serves the S3 API on its own https address, guarded by S3 access keys, and gives other services in the project a private endpoint with generated admin keys. Its web admin, behind your Ployz login, is where you create buckets, browse and upload files, and make access keys you can copy into your tools.",
   replaces: [
     {
       name: "Amazon S3 Standard",
@@ -36,7 +36,7 @@ export const meta: TemplateMeta = {
     "Your two addresses are in the dashboard: the S3 endpoint on the seaweedfs service, and the web admin on the seaweedfs-admin service.",
     "Open the web admin's address and choose **Continue with Ployz**. SeaweedFS Admin opens on its dashboard; your buckets are under **Object Store → Buckets**.",
     "Make your keys: **Object Store → Users → Create User**, pick **Admin (Full Access)** or narrower permissions, then the key button on the user and **View Secret** shows the access key and secret key.",
-    "Point any S3 client at the seaweedfs address with those keys, region `us-east-1` and path-style addressing, and upload your first file. Apps in the same project can use `${{ seaweedfs.S3_ENDPOINT }}`, `${{ seaweedfs.AWS_ACCESS_KEY_ID }}` and `${{ seaweedfs.AWS_SECRET_ACCESS_KEY }}` instead.",
+    "Point any S3 client at the seaweedfs address with those keys, region `us-east-1` and path-style addressing turned on, and upload your first file. Apps in the same project can use `${{ seaweedfs.S3_ENDPOINT }}`, `${{ seaweedfs.AWS_ACCESS_KEY_ID }}` and `${{ seaweedfs.AWS_SECRET_ACCESS_KEY }}` instead.",
   ],
   faqs: [
     {
@@ -45,7 +45,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can reach my buckets?",
-      a: "Anyone can reach the S3 address, but every request needs a valid access key and secret key; without them SeaweedFS answers Access Denied. The web admin is behind your Ployz login, so only members of your Ployz organization open it. On the private network, services you run on your Servers can reach SeaweedFS's admin and filer ports without a key, so run only services you trust beside it.",
+      a: "Anyone can reach the S3 address, but buckets are private by default: reading or writing needs a valid access key and secret key, and without them SeaweedFS answers Access Denied. A presigned URL or a bucket policy you add yourself can open a file or bucket to others. The web admin is behind your Ployz login, so only members of your Ployz organization open it. On the private network, services you run on your Servers can reach SeaweedFS's admin and filer ports without a key, so run only services you trust beside it.",
     },
     {
       q: "Where are the access keys?",
@@ -65,7 +65,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does it work with rclone, restic and the AWS SDKs?",
-      a: "Yes. Use the seaweedfs address as the endpoint, region `us-east-1`, and path-style addressing (`force_path_style` in the SDKs, `--s3-force-path-style` in rclone).",
+      a: "Yes. Use the seaweedfs address as the endpoint, region `us-east-1`, and turn on path-style addressing, which the template serves instead of bucket subdomains: `forcePathStyle: true` in the JavaScript SDK, `UsePathStyle` in Go, `addressing_style: path` in boto3 and `force_path_style = true` in rclone.",
     },
   ],
   license: "Apache-2.0",
@@ -91,7 +91,6 @@ const admin = service("admin", {
     appAuthOff: "SeaweedFS's admin asks for a password only when `-admin.password` is set. The template leaves it unset and serves the admin through this proxy, so the Ployz login is its only sign-in.",
   },
   env: {
-    PORT: "8080",
     SEAWEEDFS_ADMIN: `${ref("seaweedfs", "PLOYZ_PRIVATE_DOMAIN")}:12535`,
   },
 });
@@ -108,7 +107,7 @@ export default template({
   inputs: [
     input.string("BUCKETS", {
       label: "Buckets",
-      hint: "Comma-separated bucket names to create, such as photos,backups. Add more later in the web admin or from any S3 client.",
+      hint: "Comma-separated bucket names to create, such as photos,backups. Use 3 to 63 lowercase letters, digits, dots or hyphens; SeaweedFS skips any other name. Add more later in the web admin or from any S3 client.",
       default: "files",
     }),
   ],

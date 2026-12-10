@@ -1,0 +1,28 @@
+# AnythingLLM
+
+AnythingLLM is an all-in-one AI workspace: upload documents or websites and chat with them using any model, with answers that cite their sources. This template runs it on your own server with its built-in model engine turned on, so it works without an API key.
+
+## What gets deployed
+
+- **anythingllm** (`mintplexlabs/anythingllm:1.20`) exposed on port `3001` with `/api/ping` healthcheck. The built-in engine (llama.cpp through Lemonade) is on, so **Built-in** is the default provider in onboarding.
+- **anythingllm-data** persistent volume (20 GB) for documents, the LanceDB vector database, downloaded models, the SQLite database and the settings AnythingLLM saves from its UI.
+
+AnythingLLM keeps everything in its storage folder and has no S3 or shared-cache option, so it runs as a single replica.
+
+## Install
+
+In the Ployz dashboard, choose **Create**, pick AnythingLLM from the templates, then **Stage template** and **Deploy**.
+
+## First run
+
+Open your AnythingLLM address from the service in the Ployz dashboard right after the deploy and choose **Get started**.
+
+1. **LLM preference:** keep **Built-in** and download a small model from the table, such as Qwen3 1.7B, or pick a provider such as OpenAI, Anthropic or Ollama and enter its key or address.
+2. **Who uses it:** **My team** creates the admin account; **Just me** offers a password. Set one either way, because the address is public and, until setup is done, the first person to open it sets it up.
+3. Create a workspace, upload a document with the paperclip in the chat box, and ask about it.
+
+AnythingLLM keeps its own accounts, so the template puts no Ployz login in front of it. Its developer API and embeddable chat widget use keys you create in its settings.
+
+## Using Ollama instead
+
+The built-in engine covers most single-server setups. To use a separate Ollama, add the Ollama template to the same project, give the anythingllm service a variable `OLLAMA_BASE_PATH` with the value `${{ ollama.OLLAMA_BASE_URL }}`, and deploy. Then pick **Ollama** under **Settings → AI Providers → LLM**; the address is filled in and its models are listed.

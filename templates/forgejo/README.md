@@ -7,7 +7,7 @@ Forgejo is a self-hosted Git forge, a GitHub alternative you run yourself: repos
 - **forgejo** (`codeberg.org/forgejo/forgejo:15-rootless`) on port `3000`, public, with Forgejo's own `/api/healthz` check, which also checks the database. Its root URL is your HTTPS address, its secret key, internal token and JWT secrets are generated at install, and the web installer is locked. Git repositories, Git LFS files, attachments, avatars and packages are on the `forgejo-data` volume at `/var/lib/gitea`.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for users, issues, pull requests and settings, with a generated password.
 
-Forgejo 15 is an LTS release, supported until July 2027, and each deploy picks up its latest patch release.
+Forgejo 15 is an LTS release, supported until July 2027. When Forgejo ships a newer 15.x release, the forgejo service's panel in the dashboard shows it under **Latest**, with the way to deploy it.
 
 ## Install
 

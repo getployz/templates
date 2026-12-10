@@ -17,7 +17,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-hosted Forgejo: your own Git server and GitHub alternative",
   summary: "Run Forgejo, the community-run Git forge behind Codeberg, on PostgreSQL on a server you rent: repositories, pull requests and issues, ready to sign in.",
-  about: "Forgejo is a self-hosted Git forge: repositories, pull requests with code review, issues, wikis, releases, a package registry and built-in CI (Forgejo Actions), in one lightweight Go program. It looks and works much like GitHub, so your team already knows it.\n\nForgejo started in 2022 as a fork of Gitea, after Gitea's domain and trademark moved to a for-profit company, and became a separate project in 2024. It's developed in the open on Codeberg, decided on by its community and sheltered by Codeberg e.V., a German non-profit, which also runs the largest public Forgejo at codeberg.org. Choose it over Gitea if community governance and a copyleft (GPL) license matter to you; choose it over GitHub to keep your code, issues and users on your own server.\n\nThis template runs Forgejo's long-term-support release on PostgreSQL, with your repositories on a volume. The deploy creates your admin account from the username, email and password you choose at install, so the address opens straight on the sign-in page with no setup wizard. Git works over HTTPS on your Forgejo address.",
+  about: "Forgejo is a self-hosted Git forge: repositories, pull requests with code review, issues, wikis, releases, a package registry and built-in CI (Forgejo Actions), in one lightweight Go program. It looks and works much like GitHub, so your team already knows it.\n\nForgejo started in 2022 as a fork of Gitea, after Gitea's domain and trademark moved to a for-profit company, and became a separate project in 2024. It's developed in the open on Codeberg, decided on by its community and sheltered by Codeberg e.V., a German non-profit, which also runs the largest public Forgejo at codeberg.org. Choose it over Gitea if community governance and a copyleft (GPL) license matter to you; choose it over GitHub to keep your code, issues and users on your own server.\n\nThis template runs Forgejo's long-term-support release on PostgreSQL, with your repositories on a volume. The deploy creates your admin account from the username, email and password you choose at install, so there's no setup wizard: open the address and sign in. Git works over HTTPS on your Forgejo address.",
   replaces: [
     {
       name: "GitHub Team",
@@ -46,7 +46,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How is this different from running Forgejo with Docker Compose?",
-      a: "It runs the same official Forgejo container image and PostgreSQL that the usual `docker-compose.yml` from Forgejo's docs does, without the file. Ployz puts Forgejo on HTTPS at its own address, sets the root URL from it, generates the secret key, internal token and database password, locks the web installer, creates your admin account, and keeps Forgejo on its 15 LTS line with patch updates on each deploy.",
+      a: "It runs the official Forgejo container image with PostgreSQL, as Forgejo's own Docker Compose example does, without the file. Ployz puts Forgejo on HTTPS at its own address, sets the root URL from it, generates the secret key, internal token and database password, locks the web installer, creates your admin account, and keeps Forgejo on its 15 LTS line.",
     },
     {
       q: "Forgejo or Gitea: which should I pick?",
@@ -78,7 +78,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do updates work?",
-      a: "The forgejo service runs the `15-rootless` image, Forgejo's long-term-support line, supported until July 2027. Each deploy picks up the latest 15.x patch release. Moving to the next LTS line (19, due April 2027) is a change of image tag; Forgejo migrates its database on start, so back up first.",
+      a: "The forgejo service runs the `15-rootless` tag, Forgejo's long-term-support line, supported until July 2027. Each deploy pins the 15.x image the tag points to then. When Forgejo ships a newer 15.x release, the forgejo service's panel in the dashboard shows it under **Latest**, with the way to deploy it. Moving to the next LTS line (19, due April 2027) is a change of image tag; Forgejo migrates its database on start, so back up first.",
     },
   ],
   verified: "2026-12-10",
@@ -98,7 +98,8 @@ const createAdmin = [
   "set -e",
   "/usr/local/bin/docker-setup.sh",
   "forgejo migrate",
-  "if [ \"$(forgejo admin user list --admin | wc -l)\" -gt 1 ]; then echo \"Forgejo already has an admin account\"; exit 0; fi",
+  "admins=\"$(forgejo admin user list --admin)\"",
+  "if [ \"$(printf '%s\\n' \"$admins\" | wc -l)\" -gt 1 ]; then echo \"Forgejo already has an admin account\"; exit 0; fi",
   "exec forgejo admin user create --admin --username \"$FORGEJO_ADMIN_USERNAME\" --email \"$FORGEJO_ADMIN_EMAIL\" --password \"$FORGEJO_ADMIN_PASSWORD\" --must-change-password=false",
 ].join("\n");
 
@@ -147,7 +148,7 @@ export default template({
   inputs: [
     input.string("ADMIN_USERNAME", {
       label: "Admin username",
-      hint: "Your sign-in name for Forgejo's admin account. Letters, numbers, dashes and dots; Forgejo reserves `admin`.",
+      hint: "Your sign-in name for Forgejo's admin account. Letters, numbers, dashes and dots. Forgejo reserves the name admin.",
       required: true,
       default: "owner",
     }),

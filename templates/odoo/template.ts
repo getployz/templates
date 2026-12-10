@@ -22,7 +22,7 @@ export const meta: TemplateMeta = {
     {
       name: "Odoo Online Standard",
       url: "https://www.odoo.com/pricing",
-      price: "$31.10 per user a month billed yearly, or $38.90 monthly",
+      price: "$31.10 per user a month billed yearly, or $38.90 monthly (regular US rates, after the first-year discount)",
     },
   ],
   minServer: {
@@ -54,7 +54,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "I forgot the admin password. How do I get back in?",
-      a: "The password you chose at install is only used once, to create the admin account. If you changed it since, sign in with the new one. If nobody can sign in, set up email (below) and use **Reset password** on the sign-in page.",
+      a: "The password you chose at install is only used once, to create the admin account, so changing the install field later does nothing. If you changed the password in Odoo, sign in with the new one. **Reset Password** on the sign-in page only works once Odoo can send email, so set up email (below) while you can still sign in.",
     },
     {
       q: "Where does Odoo keep my data?",
@@ -90,10 +90,9 @@ const initDatabase = [
   "set -e",
   "wait-for-psql.py --timeout=60",
   "exists=$(psql -d postgres -tAc \"select count(*) from pg_database where datname = '$PGDATABASE'\")",
-  "ready=f",
-  "if [ \"$exists\" = 1 ]; then ready=$(psql -tAc \"select to_regclass('ir_module_module') is not null\"); fi",
-  "if [ \"$ready\" = t ]; then echo \"Odoo database $PGDATABASE is ready\"; exit 0; fi",
-  "exec odoo db init \"$PGDATABASE\" --force --username \"$ODOO_ADMIN_EMAIL\" --password \"$ODOO_ADMIN_PASSWORD\"",
+  "if [ \"$exists\" = 1 ]; then echo \"Odoo database $PGDATABASE is ready\"; exit 0; fi",
+  "odoo db init \"${PGDATABASE}_setup\" --force --username=\"$ODOO_ADMIN_EMAIL\" --password=\"$ODOO_ADMIN_PASSWORD\"",
+  "exec odoo db rename \"${PGDATABASE}_setup\" \"$PGDATABASE\"",
 ].join("\n");
 
 const writeConfig = [

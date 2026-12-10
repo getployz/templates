@@ -66,7 +66,7 @@
         "timeoutSeconds": 300
       },
       "key": "odoo",
-      "preDeployCommand": "set -e\nwait-for-psql.py --timeout=60\nexists=$(psql -d postgres -tAc \"select count(*) from pg_database where datname = '$PGDATABASE'\")\nready=f\nif [ \"$exists\" = 1 ]; then ready=$(psql -tAc \"select to_regclass('ir_module_module') is not null\"); fi\nif [ \"$ready\" = t ]; then echo \"Odoo database $PGDATABASE is ready\"; exit 0; fi\nexec odoo db init \"$PGDATABASE\" --force --username \"$ODOO_ADMIN_EMAIL\" --password \"$ODOO_ADMIN_PASSWORD\"",
+      "preDeployCommand": "set -e\nwait-for-psql.py --timeout=60\nexists=$(psql -d postgres -tAc \"select count(*) from pg_database where datname = '$PGDATABASE'\")\nif [ \"$exists\" = 1 ]; then echo \"Odoo database $PGDATABASE is ready\"; exit 0; fi\nodoo db init \"${PGDATABASE}_setup\" --force --username=\"$ODOO_ADMIN_EMAIL\" --password=\"$ODOO_ADMIN_PASSWORD\"\nexec odoo db rename \"${PGDATABASE}_setup\" \"$PGDATABASE\"",
       "preDeployTimeout": 900,
       "public": {
         "port": 8069

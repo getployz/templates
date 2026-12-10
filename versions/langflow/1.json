@@ -1,0 +1,156 @@
+{
+  "appVersion": "1.14",
+  "category": "ai",
+  "description": "Build AI agents and RAG flows on a visual canvas and serve them over an API, backed by PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "langflow",
+        "postgres"
+      ],
+      "name": "Langflow"
+    }
+  ],
+  "icon": "langflow",
+  "id": "langflow",
+  "name": "Langflow",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "LANGFLOW_AUTO_LOGIN": {
+          "value": "true"
+        },
+        "LANGFLOW_CONFIG_DIR": {
+          "value": "/app/data/.langflow"
+        },
+        "LANGFLOW_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "LANGFLOW_HOST": {
+          "value": "0.0.0.0"
+        },
+        "LANGFLOW_PORT": {
+          "value": "7860"
+        },
+        "LANGFLOW_SECRET_KEY": {
+          "value": "${{ secret(43, \"A-Za-z0-9_-\") }}"
+        },
+        "LANGFLOW_SKIP_AUTH_AUTO_LOGIN": {
+          "value": "false"
+        },
+        "PORT": {
+          "value": "7860"
+        }
+      },
+      "healthcheck": {
+        "path": "/health_check",
+        "timeoutSeconds": 300
+      },
+      "key": "langflow",
+      "public": {
+        "login": {
+          "open": [
+            "/api/v1/run/*",
+            "/api/v1/webhook/*",
+            "/api/v1/responses"
+          ]
+        },
+        "port": 7860
+      },
+      "source": {
+        "image": "langflowai/langflow:1.14.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "langflow",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "langflow"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "version": 2
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "langflow-data",
+      "mounts": [
+        {
+          "path": "/app/data",
+          "service": "langflow"
+        }
+      ],
+      "sizeGb": 2
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

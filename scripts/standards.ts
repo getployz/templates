@@ -39,6 +39,7 @@ const onlyFullVersions: Record<string, string> = {
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "ollama/ollama": "Ollama publishes no major or minor tags",
+  "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
 };
 const fullVersion = /^v?\d+\.\d+\.\d+$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;

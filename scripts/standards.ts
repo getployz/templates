@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, redis, seaweedfs, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 
@@ -49,11 +49,12 @@ const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
-const helpers: Record<string, (key: string) => Bundle<string>> = { postgres, redis, mysql, mongodb, memcached, clickhouse, kafka, seaweedfs, meilisearch, ollama };
+const helpers: Record<string, (key: string) => Bundle<string>> = { postgres, redis, valkey, mysql, mongodb, memcached, clickhouse, kafka, seaweedfs, meilisearch, ollama };
 const helperImages: Record<string, string> = {
   postgres: "postgres",
   "postgres-ssl": "postgres",
   redis: "redis",
+  valkey: "valkey",
   mysql: "mysql",
   mongo: "mongodb",
   memcached: "memcached",

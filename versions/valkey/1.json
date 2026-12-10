@@ -1,0 +1,63 @@
+{
+  "appVersion": "9",
+  "category": "database",
+  "description": "The open-source Redis fork: an in-memory store for caching, queues and sessions.",
+  "icon": "valkey",
+  "id": "valkey",
+  "name": "Valkey",
+  "services": [
+    {
+      "env": {
+        "VALKEYHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "VALKEYPASSWORD": {
+          "exported": true,
+          "value": "${{ VALKEY_PASSWORD }}"
+        },
+        "VALKEYPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "VALKEYUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "VALKEY_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "VALKEY_URL": {
+          "exported": true,
+          "value": "redis://${{ VALKEYUSER }}:${{ VALKEY_PASSWORD }}@${{ VALKEYHOST }}:${{ VALKEYPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "valkey-cli -h 127.0.0.1 -a \"$VALKEY_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "valkey",
+      "source": {
+        "image": "valkey/valkey:9",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh valkey-server --requirepass \"$VALKEY_PASSWORD\" --appendonly yes --save 60 1 --dir /data'",
+      "template": {
+        "id": "valkey",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "valkey-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "valkey"
+        }
+      ]
+    }
+  ]
+}

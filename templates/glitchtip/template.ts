@@ -49,11 +49,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my GlitchTip?",
-      a: "Anyone with the address reaches GlitchTip's own sign-in. GlitchTip keeps its own accounts, and your apps send events to the DSN with their own key, so there's no Ployz login in front of it. The first person to sign up owns it; after that the template closes sign-up.",
+      a: "Anyone with the address reaches GlitchTip's own sign-in. GlitchTip keeps its own accounts, and your apps send events to the DSN with their own key, so there's no Ployz login in front of it. Sign-up closes once the first account exists, and whoever creates an organization owns it, so sign up and create yours right after the deploy.",
     },
     {
       q: "How do I add teammates?",
-      a: "Sign-up is closed after the first account, and GlitchTip only invites people who already have one. On the glitchtip service, set `ENABLE_USER_REGISTRATION` to `true` and deploy. Then invite them under **Settings** → **Members**; with no email set up, GlitchTip shows an invite link to send yourself. Once they've signed up through it, set the variable back to `false` and deploy.",
+      a: "Invites go out by email, so set up email first (see below). Sign-up is closed after the first account, and GlitchTip only invites people who already have one, so on the glitchtip service set `ENABLE_USER_REGISTRATION` to `true` and deploy. Invite them under **Settings** → **Members**, and once they've signed up from the email, set the variable back to `false` and deploy.",
     },
     {
       q: "Where does GlitchTip keep my data?",
@@ -61,7 +61,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't alert and invite emails arrive?",
-      a: "The template doesn't set up email, so GlitchTip runs without it. Add a Sealed `EMAIL_URL` such as `smtp://user:password@smtp.example.com:587` and a `DEFAULT_FROM_EMAIL` on the glitchtip service, then deploy. Webhook alerts to Slack, Discord or Teams work without email.",
+      a: "The template doesn't set up email, so GlitchTip runs without it. Add a Sealed `EMAIL_URL` such as `smtp+tls://user:password@smtp.example.com:587` and a `DEFAULT_FROM_EMAIL` on the glitchtip service, then deploy. Webhook alerts to Slack, Discord or Teams work without email.",
     },
   ],
   verified: "2026-12-10",

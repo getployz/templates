@@ -15,11 +15,11 @@ In the Ployz dashboard, choose **Create**, pick GlitchTip from the templates, th
 
 ## First sign-in
 
-Open your GlitchTip address from the glitchtip service in the Ployz dashboard and choose **Sign up**. The first account owns GlitchTip, and sign-up closes once it exists, so do this right after the deploy. Create your organization and a project, then copy the project's DSN into your app's Sentry SDK.
+Open your GlitchTip address from the glitchtip service in the Ployz dashboard and choose **Sign up**. Sign-up closes once this first account exists, and whoever creates an organization owns it, so do this right after the deploy. Create your organization and a project, then copy the project's DSN into your app's Sentry SDK.
 
 GlitchTip keeps its own accounts, so there's no Ployz login in front of it. Your apps send events to the DSN with their own key.
 
-To add teammates, set `ENABLE_USER_REGISTRATION` to `true` on the glitchtip service and deploy, invite them under **Settings** → **Members** (with no email set up, GlitchTip shows the invite link), then set it back to `false` once they've signed up.
+Invites go out by email, so set up email (below) before you add teammates. Then set `ENABLE_USER_REGISTRATION` to `true` on the glitchtip service and deploy, invite them under **Settings** → **Members**, and set it back to `false` once they've signed up.
 
 ## Sourcemaps
 
@@ -27,7 +27,7 @@ Upload them with `sentry-cli` from your build, using an auth token from **Profil
 
 ## Email
 
-The template doesn't set up email, so alert and invite emails aren't sent. Add a Sealed `EMAIL_URL` (such as `smtp://user:password@smtp.example.com:587`) and `DEFAULT_FROM_EMAIL` on the glitchtip service, then deploy.
+The template doesn't set up email, so alert and invite emails aren't sent. Add a Sealed `EMAIL_URL` (such as `smtp+tls://user:password@smtp.example.com:587`) and `DEFAULT_FROM_EMAIL` on the glitchtip service, then deploy.
 
 ## Links
 

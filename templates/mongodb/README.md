@@ -16,7 +16,7 @@ Dates are from [MongoDB's lifecycle schedule](https://www.mongodb.com/legal/supp
 
 Don't move an existing database to another version by reinstalling over it. MongoDB upgrades data one major version at a time and can't move back once the new version's features are on. Dump the data, install the new version alongside, and restore it there.
 
-Earlier versions of this template ran `mongo:8`, which is the 8.3 minor release today. Such an install can move up to 9.0, but not back to 8.0.
+Earlier versions of this template ran `mongo:8`, which is the 8.3 minor release today. Never switch such an install to 8.0 or 7.0, and follow MongoDB's upgrade notes before moving it to 9.0.
 
 ## What gets deployed
 

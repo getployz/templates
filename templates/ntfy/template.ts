@@ -17,7 +17,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-hosted ntfy: push notifications to your phone with curl",
   summary: "Run your own ntfy server, the open-source Pushover and Gotify alternative: push notifications to your phone or desktop from any script with one HTTP request.",
-  about: "ntfy (pronounced \"notify\") sends push notifications to your phone or desktop from anything that can make an HTTP request. A script, a cron job, a backup tool, a CI pipeline or a home server posts a message to a topic with `curl`, and every phone and browser subscribed to that topic gets it instantly. There are official apps for Android and iOS and a web app, and many tools (Uptime Kuma, Home Assistant, Grafana, Healthchecks, Watchtower, Jellyseerr and more) can send to ntfy directly.\n\nHosting it yourself replaces Pushover or a paid ntfy.sh plan: your messages and attachments stay on your server, with no per-message limits you didn't set. This template runs the official ntfy image with its message cache, users and attachments on a volume and your https address as its base URL. A public ntfy is quickly abused, so this one is private from the start: anonymous visitors can't publish or subscribe, and the deploy creates your admin account from the username and password you choose at install. Your apps and scripts send with an access token.",
+  about: "ntfy (pronounced \"notify\") sends push notifications to your phone or desktop from anything that can make an HTTP request. A script, a cron job, a backup tool, a CI pipeline or a home server posts a message to a topic with `curl`, and every phone and browser subscribed to that topic gets it instantly. There are official apps for Android and iOS and a web app, and many tools (Uptime Kuma, Home Assistant, Grafana, Healthchecks, Watchtower, Jellyseerr and more) can send to ntfy directly.\n\nHosting it yourself replaces Pushover or a paid ntfy.sh plan: your messages and attachments stay on your server, with no paid plan or daily message quota. This template runs the official ntfy image with its message cache, users and attachments on a volume and your https address as its base URL. A public ntfy is quickly abused, so this one is private from the start: anonymous visitors can't publish or subscribe, and the deploy creates your admin account from the username and password you choose at install. Your apps and scripts send with an access token.",
   replaces: [
     {
       name: "ntfy Pro",
@@ -44,12 +44,12 @@ export const meta: TemplateMeta = {
     "Choose **Subscribe to topic**, enter a topic name such as `alerts`, and choose **Subscribe**.",
     "Open **Account** → **Access tokens** → **Create access token**, and copy the token. Apps and scripts publish with it.",
     "Send a test from any computer: `curl -H \"Authorization: Bearer <token>\" -d \"Hello from my server\" https://<your ntfy address>/alerts`. It appears in the web app at once.",
-    "Install the ntfy app on your phone, add your server under **Settings** → **Manage users** → **Add user** with your username and password, then subscribe to the same topic with **Use another server** and your address.",
+    "Install the ntfy app on your phone, add your server address with your username and password in the app's settings (**Manage users** on Android, **Users** on iOS), then subscribe to the same topic with **Use another server** and your address.",
   ],
   faqs: [
     {
       q: "Is ntfy free to self-host?",
-      a: "Yes. ntfy is open source (Apache 2.0 and GPLv2), and the Android, iOS and web apps are free. Self-hosted, there are no paid tiers or message quotas; you pay only for the server.",
+      a: "Yes. ntfy is open source (Apache 2.0 and GPLv2), and the Android, iOS and web apps are free. Self-hosted, there are no paid tiers or daily message quotas, only ntfy's own configurable defaults such as a 4 KB message size and per-visitor rate limits; you pay only for the server.",
     },
     {
       q: "How is this different from running ntfy with Docker Compose?",
@@ -65,7 +65,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Do instant notifications work on iPhone?",
-      a: "Yes. iOS only wakes apps through Apple's push service, which only ntfy.sh can reach. So this template sets `upstream-base-url` to `https://ntfy.sh`: for each message, your server sends ntfy.sh a wake-up containing only the message ID and a hash of the topic address, never the message itself, and the iOS app then fetches the message from your server. Without it, iOS delivers late, often after many minutes. To turn it off, delete `NTFY_UPSTREAM_BASE_URL` on the ntfy service and deploy.",
+      a: "Yes. iOS only wakes apps through Apple's push service, and the App Store ntfy app is woken through ntfy.sh. So this template sets `upstream-base-url` to `https://ntfy.sh`: for each message, your server sends ntfy.sh a wake-up containing only the message ID and a hash of the topic address, never the message itself, and the iOS app then fetches the message from your server. Without it, iOS delivers late, often after many minutes. To turn it off, delete `NTFY_UPSTREAM_BASE_URL` on the ntfy service and deploy.",
     },
     {
       q: "Do Android notifications go through Google?",
@@ -73,7 +73,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the admin password?",
-      a: "The admin account comes from the `NTFY_ADMIN_USER` and `NTFY_ADMIN_PASSWORD` variables on the ntfy service and is set again on every start, so ntfy's web app shows it as provisioned and can't change its password. Set a new `NTFY_ADMIN_PASSWORD` (at least 8 characters) in the dashboard and deploy. Access tokens you created keep working.",
+      a: "The admin account comes from the `NTFY_ADMIN_USER` and `NTFY_ADMIN_PASSWORD` variables on the ntfy service and is set again on every start, so ntfy's web app shows it as provisioned and can't change its password. Set a new `NTFY_ADMIN_PASSWORD` (8 to 72 characters) in the dashboard and deploy. Access tokens you created keep working.",
     },
     {
       q: "Can I add more users?",
@@ -81,7 +81,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I send attachments and images?",
-      a: "Yes. Attachments up to 15 MB each are kept on the `ntfy-data` volume for 3 hours. Send a file with `curl -T photo.jpg -H \"Filename: photo.jpg\"` and your token, or attach a URL with the `Attach` header.",
+      a: "Yes. Attachments up to 15 MB each are kept on the `ntfy-data` volume for 3 hours. Publishing one needs a token, but its download link works for anyone who has it, like a private share link, so send sensitive files only to topics you trust. Send a file with `curl -T photo.jpg -H \"Filename: photo.jpg\"` and your token, or attach a URL with the `Attach` header.",
     },
     {
       q: "Can I use my own domain?",
@@ -100,7 +100,8 @@ export const meta: TemplateMeta = {
 import { group, input, inputRef, service, template, volume } from "../../src/helpers.ts";
 
 const start = [
-  `[ "$(printf %s "$NTFY_ADMIN_PASSWORD" | wc -c)" -ge 8 ] || { echo "Your ntfy admin password must be at least 8 characters. Set NTFY_ADMIN_PASSWORD on the ntfy service to a longer one and deploy again." >&2; exit 1; }`,
+  `case "$NTFY_ADMIN_USER" in "" | *[!a-zA-Z0-9_.+@-]*) echo "Your ntfy admin username may only use letters, numbers and _ . + @ -. Change NTFY_ADMIN_USER on the ntfy service and deploy again." >&2; exit 1;; esac`,
+  `n=$(printf %s "$NTFY_ADMIN_PASSWORD" | wc -c); [ "$n" -ge 8 ] && [ "$n" -le 72 ] || { echo "Your ntfy admin password must be 8 to 72 characters long. Set NTFY_ADMIN_PASSWORD on the ntfy service and deploy again." >&2; exit 1; }`,
   `hash=$(printf "%s\\n%s\\n" "$NTFY_ADMIN_PASSWORD" "$NTFY_ADMIN_PASSWORD" | ntfy user hash 2>/dev/null) || { echo "ntfy couldn't hash the admin password." >&2; exit 1; }`,
   `unset NTFY_ADMIN_PASSWORD`,
   `export NTFY_AUTH_USERS="$NTFY_ADMIN_USER:$hash:admin"`,
@@ -143,13 +144,13 @@ export default template({
   inputs: [
     input.string("ADMIN_USER", {
       label: "Admin username",
-      hint: "Your ntfy sign-in name. Letters, numbers and - _ . + @ only.",
+      hint: "Your ntfy sign-in name. Letters, numbers and _ . + @ - only.",
       required: true,
       default: "admin",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "At least 8 characters. You sign in to the web app and the phone apps with it.",
+      hint: "8 to 72 characters (bytes). You sign in to the web app and the phone apps with it.",
     }),
   ],
   services: [app],

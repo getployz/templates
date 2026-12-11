@@ -7,7 +7,7 @@ ntfy (pronounced "notify") is a simple HTTP-based push notification service: a s
 - **ntfy** (`binwiederhier/ntfy:v2`, running `ntfy serve`) on port `80`, public, with ntfy's own `/v1/health` check. It's set up the way ntfy's docs recommend for a private server behind a reverse proxy:
   - `base-url` is your https address, so attachment links and the web app use it;
   - `behind-proxy` is on, so ntfy rate-limits each visitor by their own address instead of the proxy's;
-  - `auth-default-access` is `deny-all` and the web app asks for a sign-in, so nothing is readable or writable without an account or token;
+  - `auth-default-access` is `deny-all` and the web app asks for a sign-in, so no topic is readable or writable without an account or token;
   - `upstream-base-url` is `https://ntfy.sh`, for instant notifications on iPhone (see below).
 - **ntfy-data** volume (5 GB) at `/var/lib/ntfy` for the message cache (`cache.db`), users and access tokens (`user.db`) and attachments.
 
@@ -17,7 +17,7 @@ When ntfy ships a newer 2.x release, the ntfy service's panel in the dashboard s
 
 ## Install
 
-In the Ployz dashboard, choose **Create**, pick ntfy from the templates, fill in the **Admin username** (default `admin`) and **Admin password** (at least 8 characters), then **Stage template** and **Deploy**.
+In the Ployz dashboard, choose **Create**, pick ntfy from the templates, fill in the **Admin username** (default `admin`) and **Admin password** (8 to 72 characters), then **Stage template** and **Deploy**.
 
 The admin account comes from those fields, stored as `NTFY_ADMIN_USER` and `NTFY_ADMIN_PASSWORD` on the ntfy service. Each time ntfy starts, it hashes the password and provisions the admin from them, so a restart or redeploy never leaves the server open or without its admin. ntfy's web app shows this account as provisioned and can't change its password; to change it, set a new `NTFY_ADMIN_PASSWORD` in the dashboard and deploy. Your access tokens keep working.
 
@@ -34,12 +34,16 @@ The admin account comes from those fields, stored as `NTFY_ADMIN_USER` and `NTFY
 
    The message shows up in the web app straight away. Without a token, ntfy answers `403 Forbidden`.
 
+## Attachments
+
+Publishing an attachment needs a token, and topics stay private, but ntfy serves each attachment at an unguessable `/file/<id>` link that works without signing in, like a private share link, until it expires after 3 hours. With the iOS relay on, ntfy.sh sees message IDs, which are part of those links. Send sensitive files only where that is acceptable, or set `NTFY_ATTACHMENT_CACHE_DIR` to an empty value on the ntfy service to turn attachments off.
+
 There's no Ployz login in front of ntfy: phones, scripts and other apps have to reach it directly, and they sign in with ntfy's own accounts and tokens.
 
 ## Phone apps
 
 - **Android** (Google Play or F-Droid): under **Settings** → **Manage users** → **Add user**, enter your address, username and password. Then subscribe to a topic with **Use another server** and your address. The app keeps its own connection to your server, so messages don't go through Google.
-- **iOS**: add the same user and subscribe the same way. Apple only lets apps be woken by its own push service, which only ntfy.sh can reach. With `upstream-base-url` set, your server sends ntfy.sh a wake-up holding just the message ID and a hash of the topic address, never the message text, and the app then fetches the message from your server. To keep every request on your server, delete `NTFY_UPSTREAM_BASE_URL` on the ntfy service and deploy; iOS then delivers late.
+- **iOS**: add the same user under **Settings** → **Users** and subscribe the same way. Apple only lets apps be woken by its own push service, and the App Store ntfy app is woken through ntfy.sh. With `upstream-base-url` set, your server sends ntfy.sh a wake-up holding just the message ID and a hash of the topic address, never the message text, and the app then fetches the message from your server. To keep every request on your server, delete `NTFY_UPSTREAM_BASE_URL` on the ntfy service and deploy; iOS then delivers late.
 
 ## Sending from other apps
 
@@ -51,7 +55,7 @@ The template creates one admin, who can read and write every topic. One access t
 
 ## Configuration
 
-ntfy reads every `server.yml` option from a variable named `NTFY_<OPTION>`, such as `NTFY_CACHE_DURATION` set to `24h` or `NTFY_ATTACHMENT_FILE_SIZE_LIMIT` set to `50M`. Add it on the ntfy service in the dashboard and deploy. Email notifications and publishing by email need the `NTFY_SMTP_*` settings for your mail server. See ntfy's [configuration reference](https://docs.ntfy.sh/config/#config-options).
+ntfy reads every `server.yml` option from a variable named `NTFY_<OPTION>`, such as `NTFY_CACHE_DURATION` set to `24h` or `NTFY_ATTACHMENT_FILE_SIZE_LIMIT` set to `50M`. Add it on the ntfy service in the dashboard and deploy. Sending notifications as email needs the `NTFY_SMTP_SENDER_*` settings for your mail server; publishing by email is a separate inbound SMTP listener (`NTFY_SMTP_SERVER_*`), which Ployz doesn't expose. See ntfy's [configuration reference](https://docs.ntfy.sh/config/#config-options).
 
 ## Links
 

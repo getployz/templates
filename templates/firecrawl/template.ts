@@ -14,7 +14,7 @@ export const meta: TemplateMeta = {
     "firecrawl hosting",
     "deploy firecrawl",
   ],
-  title: "Self-hosted Firecrawl: a web scraping API for LLMs on your server",
+  title: "Self-host Firecrawl: a web scraping API for LLMs",
   summary: "Run Firecrawl on your own server: an API that scrapes and crawls websites into clean markdown for LLMs and RAG, with a headless browser, workers and an API key.",
   about: "Firecrawl is an open-source API that turns websites into LLM-ready data. Send it a URL and it returns the page as clean markdown, HTML, links or a screenshot, rendering JavaScript in a headless browser when the page needs it. Crawl a whole site, map its URLs, search the web, and, with an OpenAI-compatible model connected, extract structured JSON. Self-hosting it replaces paying per page on Firecrawl Cloud: you pay for the server and scrape as much as it can handle.\n\nThis template follows Firecrawl's own self-host setup: the API, a worker that runs crawls, scrape workers on a PostgreSQL job queue, the Playwright browser service and Redis. Self-hosted Firecrawl has no API keys of its own and answers anyone who can reach it, so the template puts a small key check in front: every request needs the API key you choose at install, and anything else gets a 401.",
   replaces: [

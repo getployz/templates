@@ -6,7 +6,7 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/NousResearch/hermes-agent",
   docs: "https://hermes-agent.nousresearch.com/docs/user-guide/docker",
   author: "getployz",
-  primaryKeyword: "hermes agent self hosted",
+  primaryKeyword: "hermes agent docker",
   secondaryKeywords: [
     "hermes agent docker",
     "hermes agent docker compose",
@@ -14,8 +14,8 @@ export const meta: TemplateMeta = {
     "deploy hermes agent",
     "self host hermes agent",
   ],
-  title: "Self-host Hermes Agent by Nous Research on your own server",
-  summary: "Run Hermes Agent, the open-source AI agent that learns your skills and remembers you, on a server you rent, with its web app and memory on a volume.",
+  title: "Self-host Hermes Agent with Docker on your own server",
+  summary: "Run Hermes Agent, Nous Research's open-source AI agent that learns your skills, from its official Docker image on a server you rent, with memory on a volume.",
   about: "Hermes Agent is an open-source personal AI agent from Nous Research. You give it tasks in a chat, and it works through them with tools: a terminal, files, web search and browsing, scheduled routines and the apps you connect. It writes what it learns into skills and memory, so it gets better at your recurring work over time.\n\nRunning it on your own server keeps it working while your laptop sleeps, and keeps your chats, memory and skills on a disk you own instead of a hosted agent's. You bring the model: OpenRouter, OpenAI, Anthropic, Nous Portal, or an open model on your own servers through the Ollama or LiteLLM templates.\n\nThis template runs the official `nousresearch/hermes-agent` image as a gateway that serves the Hermes web app on your address, signed in with a username and password. Its config, chats, memory and skills live on a volume.",
   minServer: {
     cpus: 2,
@@ -36,6 +36,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is self-hosted Hermes Agent free?",
       a: "Yes. Hermes Agent is open source under the MIT license, so you pay for the server and for the model calls your provider bills you. An open model on your own servers through the Ollama template costs nothing per message.",
+    },
+    {
+      q: "Hermes Agent or OpenClaw: which should I pick?",
+      a: "Both are open-source personal AI agents that work through tasks with a terminal, files, a browser and scheduled jobs, run on your own server and use the model you choose. Hermes Agent, from Nous Research, centres on learning: it writes what it works out into skills and memory and gets better at your recurring work, and you use it from its own web app with a username and password. [OpenClaw](/templates/openclaw) started as a chat-app assistant and reaches you on Telegram, WhatsApp, Discord and more, with a Control UI that Ployz keeps behind your Ployz login. You can run both side by side on the same Ollama or LiteLLM.",
     },
     {
       q: "How is this different from running the Hermes Agent Docker image or Docker Compose myself?",
@@ -63,6 +67,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
+  verified: "2026-12-10",
   pairsWith: [
     "ollama",
     "litellm",

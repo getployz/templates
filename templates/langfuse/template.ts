@@ -15,7 +15,7 @@ export const meta: TemplateMeta = {
     "deploy langfuse",
     "langsmith alternative",
   ],
-  title: "Self-hosted Langfuse: open-source LLM tracing, evals and prompt management",
+  title: "Self-host Langfuse: open-source LLM tracing and evals",
   summary: "Run Langfuse on PostgreSQL, ClickHouse, Redis and S3 storage on a server you rent: trace LLM calls, score outputs and manage prompts, ready to sign in.",
   about: "Langfuse is an open-source LLM engineering platform. Its SDKs for Python and JavaScript, and its OpenTelemetry endpoint, record every LLM call, tool call and agent step in your app as a trace, with inputs, outputs, latency, token usage and cost. On top of the traces you get dashboards, prompt management with versions, datasets and experiments, user feedback and LLM-as-a-judge evaluations.\n\nIt's the self-hosted alternative to LangSmith and to Langfuse's own cloud: your prompts and completions stay on your server, with no per-seat or per-trace bill. This template runs Langfuse v4 the way its Docker Compose file does, as a web app and a background worker on PostgreSQL, ClickHouse for traces, Redis for the queue and an S3 store for raw events and media. The deploy creates your account and organization from the email and password you choose at install and turns public sign-up off, so you open the address and sign in.",
   replaces: [
@@ -49,6 +49,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is self-hosted Langfuse free?",
       a: "Yes. Langfuse's core is open source under the MIT license, with no limit on users, projects, traces or retention, so you pay only for the server. A few enterprise features, such as SCIM, audit logs, data retention policies and project-level roles, need a license key from Langfuse; tracing, evals, prompt management, datasets, dashboards and the API work without one.",
+    },
+    {
+      q: "Langfuse or LangSmith: which should I pick?",
+      a: "Both trace LLM calls, run evaluations and manage prompts. Langfuse is open source under MIT, free to self-host with no usage limits, and works with any framework through its SDKs and OpenTelemetry. LangSmith comes from the LangChain team and fits best if you build on LangChain or LangGraph; it's closed source, and self-hosting it is an add-on to its Enterprise plan. Pick Langfuse to keep your traces on your own server for the price of the server.",
     },
     {
       q: "How is this different from Langfuse's Docker Compose file?",

@@ -14,7 +14,7 @@ export const meta: TemplateMeta = {
     "gitlab hosting",
     "deploy gitlab",
   ],
-  title: "Self-hosted GitLab: your own GitLab CE on your server",
+  title: "Self-host GitLab CE with Docker on your own server",
   summary: "Run GitLab Community Edition, the open-source GitHub alternative with merge requests, issues and CI/CD, on your own server with PostgreSQL and Redis.",
   about: "GitLab is a complete DevOps platform: Git repositories with a web IDE, merge requests with code review, issues and boards, wikis, a built-in CI/CD system, package and container registries, and fine-grained groups and permissions. GitLab Community Edition (CE) is the free, open-source edition you can run yourself, so your code, issues and pipelines stay on a server you control instead of GitLab.com or GitHub.\n\nThis template runs GitLab's official Omnibus Docker image, `gitlab/gitlab-ce`, with PostgreSQL and Redis as their own services and the memory-saving settings from GitLab's guide for small servers. The first deploy sets up the database and your `root` account with the password you choose at install, and closes sign-up so strangers can't register. Ployz serves it over HTTPS on your domain. You clone and push over HTTPS with an access token; SSH isn't available. GitLab is heavy: give it a server with at least 4 GB of memory, ideally 8 GB, to itself.",
   replaces: [
@@ -47,6 +47,10 @@ export const meta: TemplateMeta = {
     {
       q: "How much memory does GitLab need?",
       a: "GitLab recommends 8 GB for a single server; with the template's settings for small servers it runs in about 2.5 GB, so a 4 GB server is the floor and 8 GB is comfortable. The template runs Puma in single mode, lowers Sidekiq's concurrency to 10, turns off GitLab's bundled Prometheus monitoring and makes Rails and Gitaly return memory sooner, as GitLab's guide for memory-constrained environments describes. PostgreSQL and Redis run as their own services, so you can move them to another server.",
+    },
+    {
+      q: "GitLab or Gitea: which should I pick?",
+      a: "GitLab is a full DevOps suite: built-in CI/CD, a container registry, planning boards and security scanning in one app, and it needs 4 GB of memory or more. [Gitea](/templates/gitea) is one small Go program that runs on 1 GB and covers repositories, pull requests, issues, packages and GitHub-style Actions. Pick GitLab when you want its CI and DevOps tools in one place, and Gitea or [Forgejo](/templates/forgejo) for a fast, light Git server.",
     },
     {
       q: "How is this different from running GitLab with Docker Compose?",

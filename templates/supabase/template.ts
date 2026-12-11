@@ -35,6 +35,14 @@ export const meta: TemplateMeta = {
       a: "Yes. Supabase is open source under the Apache 2.0 license, and self-hosting has no project, user or row limits. You pay only for the server it runs on. Some Supabase Cloud features aren't in the self-hosted stack, such as multiple projects in one Studio, branching, the built-in log explorer and managed backups.",
     },
     {
+      q: "Are all Supabase features available when self-hosted?",
+      a: "Nearly all of them. Self-hosted Supabase runs the same open-source services as Supabase Cloud: Postgres, Auth, the REST and GraphQL APIs, Realtime, Storage, Edge Functions and Studio, and the same `supabase-js` client talks to it. Supabase says new features can reach self-hosting later than the cloud. What stays on Supabase Cloud is the platform around those services: Studio here manages one project, and features such as branching and Supabase's support plans are Cloud-only.",
+    },
+    {
+      q: "Supabase or Firebase: which should I pick?",
+      a: "Supabase is built on PostgreSQL, so your data is relational and you query it with SQL, joins and row-level security policies. Firebase keeps documents in Firestore, a NoSQL database, and runs only on Google Cloud. Supabase is open source, so you can run it on your own server, as this template does, and move between self-hosting and Supabase Cloud. Firebase still has more mobile-only services, such as Cloud Messaging push notifications, Crashlytics and Remote Config.",
+    },
+    {
       q: "What server do I need to self-host Supabase?",
       a: "2 vCPUs, 4 GB of memory and 40 GB of disk is enough to start. The twelve services use well under 1 GB of memory at rest, but the images take about 11 GB of disk, and Ployz reserves each volume's full size up front: 8 GB for the database, 8 GB for uploaded files and 1 GB for Studio's snippets. You can grow a volume later from the dashboard.",
     },

@@ -1,0 +1,225 @@
+{
+  "appVersion": "3",
+  "category": "media",
+  "description": "Self-hosted photo and video backup, a Google Photos alternative with smart search, faces and mobile apps.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "immich",
+        "machine-learning",
+        "postgres",
+        "valkey"
+      ],
+      "name": "Immich"
+    }
+  ],
+  "icon": "immich",
+  "id": "immich",
+  "name": "Immich",
+  "services": [
+    {
+      "env": {
+        "DB_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "IMMICH_MACHINE_LEARNING_ENABLED": {
+          "value": "true"
+        },
+        "IMMICH_MACHINE_LEARNING_URL": {
+          "value": "http://${{ machine-learning.PLOYZ_PRIVATE_DOMAIN }}:3003"
+        },
+        "IMMICH_PORT": {
+          "value": "2283"
+        },
+        "REDIS_HOSTNAME": {
+          "value": "${{ valkey.VALKEYHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ valkey.VALKEY_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ valkey.VALKEYPORT }}"
+        },
+        "REDIS_USERNAME": {
+          "value": "${{ valkey.VALKEYUSER }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/server/ping",
+        "timeoutSeconds": 120
+      },
+      "key": "immich",
+      "public": {
+        "port": 2283
+      },
+      "source": {
+        "image": "ghcr.io/immich-app/immich-server:v3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "immich",
+        "variant": "ml",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "IMMICH_PORT": {
+          "value": "3003"
+        },
+        "MACHINE_LEARNING_MODEL_REVISION": {
+          "value": "v2"
+        },
+        "PORT": {
+          "value": "3003"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "timeoutSeconds": 120
+      },
+      "key": "machine-learning",
+      "source": {
+        "image": "ghcr.io/immich-app/immich-machine-learning:v3",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "immich"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "VALKEYHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "VALKEYPASSWORD": {
+          "exported": true,
+          "value": "${{ VALKEY_PASSWORD }}"
+        },
+        "VALKEYPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "VALKEYUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "VALKEY_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "VALKEY_URL": {
+          "exported": true,
+          "value": "redis://${{ VALKEYUSER }}:${{ VALKEY_PASSWORD }}@${{ VALKEYHOST }}:${{ VALKEYPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "valkey-cli -h 127.0.0.1 -a \"$VALKEY_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "valkey",
+      "source": {
+        "image": "valkey/valkey:9.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh valkey-server --requirepass \"$VALKEY_PASSWORD\" --appendonly yes --save 60 1 --dir /data'",
+      "template": {
+        "id": "valkey",
+        "variant": "9-2",
+        "version": 2
+      }
+    }
+  ],
+  "variant": "ml",
+  "version": 1,
+  "volumes": [
+    {
+      "key": "upload",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "immich"
+        }
+      ],
+      "sizeGb": 50
+    },
+    {
+      "key": "model-cache",
+      "mounts": [
+        {
+          "path": "/cache",
+          "service": "machine-learning"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "valkey-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "valkey"
+        }
+      ]
+    }
+  ]
+}

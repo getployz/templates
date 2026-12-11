@@ -50,7 +50,7 @@ export const tracks = {
     lines: [
       { version: "9.0", endOfSupport: "2031-10-31" },
       { version: "8.0", endOfSupport: "2029-10-31" },
-      { version: "7.0", endOfSupport: "2027-08-31" },
+      { version: "7.0", endOfSupport: "2027-08-27" },
     ],
   },
   redis: {
@@ -76,8 +76,8 @@ export const tracks = {
     image: "clickhouse/clickhouse-server",
     source: "https://clickhouse.com/docs/faq/operations/production",
     lines: [
-      { version: "26.8", endOfSupport: "2027-08-31" },
-      { version: "26.3", endOfSupport: "2027-03-31" },
+      { version: "26.8", endOfSupport: "2027-08-27" },
+      { version: "26.3", endOfSupport: "2027-03-26" },
     ],
   },
 } as const satisfies Record<string, Engine>;
@@ -104,8 +104,10 @@ export interface Pin<E extends EngineId> {
   readonly upstream: readonly [string, ...string[]];
 }
 
-/** Every image a template holds at a `Pin`, with that pin, as `pinned()` recorded it. `pnpm check` reads this. */
-export const pins = new Map<string, Pin<EngineId>>();
+const registry = new Map<string, Pin<EngineId>>();
+
+/** Every image a template holds at a `Pin`, with that pin, as only `pinned()` records it. `pnpm check` reads this. */
+export const pins: ReadonlyMap<string, Pin<EngineId>> = registry;
 
 /** The image that runs `pin` of `engine`, after checking the pin is a release of a listed line with a reason and links. */
 export function pinned<E extends EngineId>(engine: E, pin: Pin<E>): string {
@@ -120,7 +122,7 @@ export function pinned<E extends EngineId>(engine: E, pin: Pin<E>): string {
     throw new Error(`${engine} pin ${pin.version} needs upstream https links`);
   }
   const full = `${image}:${pin.version}`;
-  pins.set(full, pin);
+  registry.set(full, pin);
   return full;
 }
 

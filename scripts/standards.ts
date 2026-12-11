@@ -54,8 +54,9 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/supavisor": "Supabase publishes only full release tags",
   "supabase/studio": "Supabase publishes Studio only as dated builds such as 2026.11.30-sha-2135b29, and latest",
   "searxng/searxng": "SearXNG publishes only dated builds such as 2026.12.6-410179429, and latest",
+  "ghcr.io/firecrawl/playwright-service": "Firecrawl publishes the Playwright service only as commit builds such as sha-8b950c45c8ca, and latest",
 };
-const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}|\d{4}\.\d{2}\.\d{2}-sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
+const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;

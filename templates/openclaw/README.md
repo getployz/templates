@@ -27,8 +27,9 @@ OpenClaw's Control UI can run commands, read files and change config on the serv
 
 This template uses OpenClaw's trusted-proxy sign-in instead. The Ployz login sits in front of the whole address and passes your Ployz email in the `X-OpenClaw-User` header; OpenClaw signs you in as that user and approves your browser with full admin rights on the spot. There is no OpenClaw password or token to keep.
 
-- Only people in your Ployz organization get past the Ployz login. Everyone who does is a full admin of the same agent, with the same chats, memory, tools and shell, so give each person their own install.
-- Ployz removes the header from visitors, but any other service on your servers can reach OpenClaw's private address and send it. OpenClaw trusts Ployz's private network (`10.210.0.0/16` and `fdcd::/16`) as its proxy, so it trusts everything you run on those servers.
+- Only people in your Ployz organization get past the Ployz login, and everyone who does is a full admin of the agent, with its chats, memory, tools and shell. A second install doesn't separate people: every member can sign in to every install. Only use it in an organization of people you'd hand a shell on the server.
+- Ployz removes the header from visitors, but any other service on your servers can reach OpenClaw's private address and send it. OpenClaw trusts Ployz's private network (`10.210.0.0/16` and `fdcd::/16`) as its proxy, so it trusts everything you run on those servers. A cluster enrolled on a private network other than the default `10.210.0.0/16` needs its range added to `gateway.trustedProxies` in OpenClaw's config.
+- OpenClaw accepts the Control UI from one address only, the service's first domain when it starts. Pick a custom domain under **Public domain** at install so it gets the Ployz login. A domain added later must also have the Ployz login with the user header `X-OpenClaw-User`, and after a deploy the old address stops connecting.
 - OpenClaw logs a `SECURITY WARNING` about auto-approving admin devices at each start. With the Ployz login in front, that's expected.
 
 ## Models on your own servers

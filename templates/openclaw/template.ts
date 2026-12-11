@@ -43,7 +43,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my OpenClaw?",
-      a: "Only people in your Ployz organization, after **Continue with Ployz**. Everyone else gets the Ployz sign-in page, never OpenClaw. OpenClaw has one owner: everyone who gets in has full admin rights over the same agent, chats, memory, tools and shell, so give each person their own install. OpenClaw trusts the signed-in email that Ployz passes it, and any other service on your servers could send that header to its private address, so only run it next to services you trust. Its logs show a security warning about this at start; it's expected.",
+      a: "Only people in your Ployz organization, after **Continue with Ployz**. Everyone else gets the Ployz sign-in page, never OpenClaw. Everyone who gets in is a full admin of the agent, with its chats, memory, tools and shell. A second install doesn't separate people: every member of your organization can sign in to every install, so only use it in an organization of people you'd hand a shell on the server. OpenClaw trusts the signed-in email that Ployz passes it, and any other service on your servers could send that header to its private address, so only run it next to services you trust. Its logs show a security warning about this at start; it's expected.",
     },
     {
       q: "How do I add or change my model provider key?",
@@ -56,6 +56,10 @@ export const meta: TemplateMeta = {
     {
       q: "How do I talk to OpenClaw from Telegram?",
       a: "Create a bot with **@BotFather** in Telegram and copy its token. In OpenClaw, open **Settings**, then **Channels**, choose **Set up Telegram**, paste the token and keep the DM policy at **Pairing**. Send your bot a message: it answers with a pairing code, and the request shows up under **Channels** for you to approve. After that the bot talks to you as your agent. WhatsApp links with a QR code from the same page, and Discord and Slack take a bot token. These connections go out from your server, so they work behind the Ployz login.",
+    },
+    {
+      q: "Can I use my own domain for OpenClaw?",
+      a: "Yes: pick it under **Public domain** when you install the template, so it gets the Ployz login from the start. OpenClaw accepts its Control UI from one address only, the service's first domain when it starts, so a domain added later must also have the Ployz login with the user header `X-OpenClaw-User`, and after a deploy the old address stops connecting.",
     },
     {
       q: "Where are my chats, memory and workspace kept?",

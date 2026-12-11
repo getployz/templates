@@ -1,0 +1,82 @@
+{
+  "appVersion": "2026.12",
+  "category": "search",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "use_default_settings: true\nui:\n  static_use_hash: true\nsearch:\n  formats:\n    - html\n    - json\nengines:\n  - name: brave\n    disabled: false\n",
+          "name": "settings.yml"
+        },
+        {
+          "content": "[botdetection]\ntrusted_proxies = [\n  '127.0.0.0/8',\n  '::1',\n  '10.0.0.0/8',\n  '172.16.0.0/12',\n  '192.168.0.0/16',\n  'fd00::/8',\n]\n",
+          "name": "limiter.toml"
+        }
+      ],
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/etc/searxng",
+          "service": "searxng"
+        }
+      ]
+    }
+  ],
+  "description": "A private metasearch engine that sends your searches to Google, Brave, DuckDuckGo, Wikipedia and more without tracking you.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "searxng"
+      ],
+      "name": "SearXNG"
+    }
+  ],
+  "icon": "searxng",
+  "id": "searxng",
+  "name": "SearXNG",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "SEARXNG_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "SEARXNG_CONTACT_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "SEARXNG_LIMITER": {
+          "value": "false"
+        },
+        "SEARXNG_PORT": {
+          "value": "8080"
+        },
+        "SEARXNG_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz"
+      },
+      "key": "searxng",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "source": {
+        "image": "searxng/searxng:2026.12.6-410179429",
+        "kind": "image"
+      },
+      "template": {
+        "id": "searxng",
+        "variant": "private",
+        "version": 1
+      }
+    }
+  ],
+  "variant": "private",
+  "version": 1,
+  "volumes": []
+}

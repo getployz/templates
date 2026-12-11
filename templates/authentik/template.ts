@@ -74,7 +74,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "authentik or Keycloak: which should I pick?",
-      a: "Both are open-source identity providers that give your apps single sign-on over OpenID Connect and SAML. authentik is the younger of the two, with a friendlier admin interface, visual login flows you edit in the browser, and a proxy that puts a login in front of apps that have none. [Keycloak](/templates/keycloak) is the long-established Java server, a CNCF project with roots at Red Hat, with deep standards support and LDAP and Active Directory federation, and it's the identity provider many apps document first. Pick authentik when you want SSO for self-hosted apps with the least setup.",
+      a: "Both are open-source identity providers that give your apps single sign-on over OpenID Connect and SAML. authentik is the younger of the two, with a friendlier admin interface, visual login flows you edit in the browser, and a proxy that puts a login in front of apps that have none. [Keycloak](/templates/keycloak) is the long-established Java server, a CNCF project with roots at Red Hat, with deep standards support and LDAP and Active Directory federation, and it's the identity provider many apps document first. Pick authentik when you also want to put a login in front of apps that have no SSO of their own, and Keycloak for standards-heavy or enterprise setups.",
     },
     {
       q: "authentik or Authelia: which should I pick?",

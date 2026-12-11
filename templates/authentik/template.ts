@@ -15,7 +15,7 @@ export const meta: TemplateMeta = {
     "deploy authentik",
     "self hosted okta alternative",
   ],
-  title: "Authentik on Docker: self-hosted SSO and identity provider, set up on first deploy",
+  title: "Self-host authentik with Docker: open-source SSO and identity",
   summary: "Self-host authentik, the open-source identity provider, on PostgreSQL and S3 storage behind HTTPS, with your admin account created on the first deploy.",
   about: "authentik is an open-source identity provider, a self-hosted alternative to Okta, Auth0 or Microsoft Entra ID. Your apps hand sign-in to it over OpenID Connect, OAuth 2.0 or SAML (LDAP and RADIUS need an extra outpost), and it gives them single sign-on, user accounts and groups, passkeys and two-factor login, social and enterprise logins, and a self-service page where each user sees their apps. Its proxy provider can also put a login in front of apps that have none.\n\nThis template follows authentik's own Docker Compose setup: a server and a worker on PostgreSQL, with no Redis, which authentik no longer needs. Uploaded icons and branding go to an S3 store (SeaweedFS) instead of a shared folder, so neither authentik service keeps anything on disk. Instead of leaving authentik's open initial-setup page waiting for whoever finds it first, the first deploy creates the `akadmin` account from the email and password you type at install.",
   replaces: [
@@ -71,6 +71,14 @@ export const meta: TemplateMeta = {
     {
       q: "Is self-hosted authentik free?",
       a: "Yes. authentik's open-source edition is MIT-licensed, with no limit on users or applications, so you pay only for the server. authentik Enterprise adds the features marked *Enterprise* in the admin interface, such as access requests, lifecycle reviews and the WS-Federation provider, plus paid support; you turn it on with a license key under **Enterprise** → **Licenses**.",
+    },
+    {
+      q: "authentik or Keycloak: which should I pick?",
+      a: "Both are open-source identity providers that give your apps single sign-on over OpenID Connect and SAML. authentik is the younger of the two, with a friendlier admin interface, visual login flows you edit in the browser, and a proxy that puts a login in front of apps that have none. [Keycloak](/templates/keycloak) is the long-established Java server, a CNCF project with roots at Red Hat, with deep standards support and LDAP and Active Directory federation, and it's the identity provider many apps document first. Pick authentik when you want SSO for self-hosted apps with the least setup.",
+    },
+    {
+      q: "authentik or Authelia: which should I pick?",
+      a: "Authelia is a lightweight login portal for your reverse proxy: it adds two-factor sign-in in front of your apps and can act as an OpenID Connect provider, configured in YAML, with users kept in a file or LDAP. authentik is a full identity provider with an admin interface, user and group management, self-service enrollment, SAML and LDAP as well as OpenID Connect, and it can proxy apps too. Pick Authelia for a small, config-file setup, and authentik when you want to manage users and apps in a web UI.",
     },
   ],
   verified: "2026-12-11",

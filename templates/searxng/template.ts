@@ -81,6 +81,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "AGPL-3.0",
+  verified: "2026-12-11",
   pairsWith: ["open-webui", "ollama", "valkey"],
 };
 

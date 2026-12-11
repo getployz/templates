@@ -1,6 +1,6 @@
 # Stirling PDF
 
-Stirling PDF is a self-hosted PDF toolkit you use in a browser, a private alternative to iLovePDF, Smallpdf and Adobe Acrobat online. Merge, split, rotate, compress, redact, sign and password-protect PDFs, OCR scanned pages into searchable text, and convert between PDF, Word, Excel, PowerPoint, images and HTML. Your files go to your own server and nowhere else. This template self-hosts the same image as Stirling's official Docker Compose file.
+Stirling PDF is a self-hosted PDF toolkit you use in a browser, a private alternative to iLovePDF, Smallpdf and Adobe Acrobat online. Merge, split, rotate, compress, redact, sign and password-protect PDFs, OCR scanned pages into searchable text, and convert between PDF, Word, Excel, PowerPoint, images and HTML. The tools run on your own server; Stirling only sends document content elsewhere if an admin turns on a cloud AI provider, which is off by default. This template self-hosts the same image as Stirling's official Docker Compose file.
 
 ## What gets deployed
 

@@ -16,9 +16,9 @@ export const meta: TemplateMeta = {
     "ilovepdf alternative self hosted",
   ],
   title: "Self-host Stirling PDF, a private iLovePDF and Acrobat alternative",
-  summary: "Run Stirling PDF on a server you rent: merge, split, compress, OCR, sign and convert PDFs and Office files in your browser, without uploading them to anyone.",
+  summary: "Run Stirling PDF on a server you rent: merge, split, compress, OCR, sign and convert PDFs and Office files in your browser, processed on your own server.",
   about:
-    "Stirling PDF is a PDF toolkit you open in a browser: merge, split, rotate, compress, redact, sign, add passwords, OCR scanned pages into searchable text, and convert between PDF, Word, Excel, PowerPoint, images and HTML. It does what you'd otherwise upload to iLovePDF, Smallpdf or Adobe Acrobat online, but your files only ever go to your own server.\n\nThis template runs the standard Stirling PDF image, the one upstream recommends, with LibreOffice, Tesseract and OCRmyPDF built in. It keeps Stirling's own login on, creates the admin account from the username and password you enter when you install, and keeps the settings, users, saved files and OCR languages on a volume.",
+    "Stirling PDF is a PDF toolkit you open in a browser: merge, split, rotate, compress, redact, sign, add passwords, OCR scanned pages into searchable text, and convert between PDF, Word, Excel, PowerPoint, images and HTML. It does what you'd otherwise upload to iLovePDF, Smallpdf or Adobe Acrobat online, but the tools run on your own server.\n\nThis template runs the standard Stirling PDF image, the one upstream recommends, with LibreOffice, Tesseract and OCRmyPDF built in. It keeps Stirling's own login on, creates the admin account from the username and password you enter when you install, and keeps the settings, users, saved files and OCR languages on a volume.",
   replaces: [
     {
       name: "iLovePDF Premium",
@@ -60,7 +60,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Are my files stored on the server?",
-      a: "Files you open are processed on your server and never sent to a third party. Files you save to **My Files** stay on the volume until you delete them, and only you and the people you share them with can open them.",
+      a: "Files you open are processed on your server. Stirling only sends document content elsewhere if an admin turns on a cloud AI provider, which is off by default. Files you save to **My Files** stay on the volume until you delete them, and only you and the people you share them with can open them.",
     },
     {
       q: "Can it convert Word, Excel and PowerPoint files?",
@@ -76,7 +76,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use my own domain?",
-      a: "Yes. Add a custom domain to the stirling-pdf service in the dashboard. Share links and invite emails use the address Ployz gave the service, so set **System** → **Frontend URL** in Stirling's settings to the new domain too.",
+      a: "Yes. Add a custom domain to the stirling-pdf service in the dashboard and deploy. The template sets Stirling's frontend URL from the service's address, so share links and invite emails switch to the new domain on that deploy.",
     },
   ],
   verified: "2026-12-11",
@@ -127,7 +127,7 @@ export default template({
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "You sign in to Stirling PDF with it. Use at least 12 characters; you can change it in Stirling PDF later.",
+      hint: "You sign in to Stirling PDF with it. Use 12 to 72 characters; Stirling won't start with a longer one. You can change it in Stirling PDF later.",
     }),
   ],
   services: [app],

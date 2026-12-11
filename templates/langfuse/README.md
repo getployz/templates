@@ -34,9 +34,9 @@ Langfuse keeps its own accounts, so there's no Ployz login in front of it. Your 
 Set these where your app runs:
 
 ```bash
-LANGFUSE_PUBLIC_KEY=pk-lf-...
-LANGFUSE_SECRET_KEY=sk-lf-...
-LANGFUSE_BASE_URL=https://<your langfuse address>
+export LANGFUSE_PUBLIC_KEY="your public key"
+export LANGFUSE_SECRET_KEY="sk-lf-..."
+export LANGFUSE_BASE_URL="https://langfuse.example.com"   # your Langfuse address
 ```
 
 With Python:
@@ -54,7 +54,9 @@ The trace appears under **Tracing** within a few seconds. Langfuse v4 accepts th
 
 ## Teammates
 
-Invite people under **Organization settings** → **Members**. Sign-up is off, so to let them create their accounts, set `AUTH_DISABLE_SIGNUP` to `false` on the langfuse service and deploy, have them sign up with the invited email, then set it back to `true` and deploy again.
+Set up [email](#email) first, then invite people under **Organization settings** → **Members**. Sign-up is off, so to let them create their accounts, set `AUTH_EMAIL_VERIFICATION_REQUIRED` to `true` and `AUTH_DISABLE_SIGNUP` to `false` on the langfuse service and deploy. They sign up with the invited email and confirm it with a code Langfuse emails them. Then set `AUTH_DISABLE_SIGNUP` back to `true` and deploy again. Don't open sign-up without email verification: anyone who signs up with an invited address gets that invite.
+
+Langfuse applies the `LANGFUSE_INIT_*` variables on every start, so your install account stays an owner of the first organization. To manage that account like any other, remove the `LANGFUSE_INIT_USER_EMAIL`, `LANGFUSE_INIT_USER_NAME` and `LANGFUSE_INIT_USER_PASSWORD` variables from the langfuse service and deploy.
 
 ## Email
 

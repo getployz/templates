@@ -193,7 +193,7 @@
         "timeoutSeconds": 300
       },
       "key": "langfuse",
-      "preDeployCommand": "if [ \"${#LANGFUSE_INIT_USER_PASSWORD}\" -lt 8 ]; then echo \"Your Langfuse password must be at least 8 characters. Set LANGFUSE_INIT_USER_PASSWORD on the langfuse service to a longer one and deploy again.\"; exit 1; fi",
+      "preDeployCommand": "if [ -n \"${LANGFUSE_INIT_USER_EMAIL}\" ] && [ \"${#LANGFUSE_INIT_USER_PASSWORD}\" -lt 8 ]; then echo \"Your Langfuse password must be at least 8 characters. Set LANGFUSE_INIT_USER_PASSWORD on the langfuse service to a longer one and deploy again.\"; exit 1; fi",
       "public": {
         "port": 3000
       },

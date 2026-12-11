@@ -64,7 +64,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I add teammates?",
-      a: "Invite them in Langfuse under **Organization settings** → **Members**. Because sign-up is off, they can't create their account yet: set `AUTH_DISABLE_SIGNUP` to `false` on the langfuse service in the dashboard and deploy, let them sign up with the invited email, then set it back to `true` and deploy again. Without email set up, tell them yourself that the invite is waiting.",
+      a: "Set up email first (see the password-reset question), then invite them under **Organization settings** → **Members**. Because sign-up is off, they can't create their account yet: on the langfuse service in the dashboard, set `AUTH_EMAIL_VERIFICATION_REQUIRED` to `true` and `AUTH_DISABLE_SIGNUP` to `false`, deploy, and let them sign up with the invited email, which Langfuse confirms with a code it emails them. Then set `AUTH_DISABLE_SIGNUP` back to `true` and deploy again. Don't open sign-up without email verification: anyone who signs up with an invited address gets that invite.",
     },
     {
       q: "How do I send traces from my app?",
@@ -131,7 +131,7 @@ const shared: Record<string, EnvInput> = {
   LANGFUSE_S3_BATCH_EXPORT_EXTERNAL_ENDPOINT: s3PublicUrl,
 };
 
-const checkPassword = `if [ "\${#LANGFUSE_INIT_USER_PASSWORD}" -lt 8 ]; then echo "Your Langfuse password must be at least 8 characters. Set LANGFUSE_INIT_USER_PASSWORD on the langfuse service to a longer one and deploy again."; exit 1; fi`;
+const checkPassword = `if [ -n "\${LANGFUSE_INIT_USER_EMAIL}" ] && [ "\${#LANGFUSE_INIT_USER_PASSWORD}" -lt 8 ]; then echo "Your Langfuse password must be at least 8 characters. Set LANGFUSE_INIT_USER_PASSWORD on the langfuse service to a longer one and deploy again."; exit 1; fi`;
 
 const app = service("langfuse", {
   image: "langfuse/langfuse:4",

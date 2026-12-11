@@ -1,5 +1,6 @@
--- NuQ, Firecrawl's job queue, from firecrawl/firecrawl apps/nuq-postgres/nuq.sql at c6f18a2, without its ALTER SYSTEM tuning
--- for large servers. Every statement is safe to run again, so each deploy applies it before the API starts.
+-- NuQ, Firecrawl's job queue, from firecrawl/firecrawl apps/nuq-postgres/nuq.sql at c6f18a2, licensed under the GNU
+-- AGPL-3.0 (see LICENSE). Modified by getployz on 2026-12-11: removed its ALTER SYSTEM tuning for large servers.
+-- Every statement is safe to run again, so each deploy applies it before the API starts.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS pg_cron;

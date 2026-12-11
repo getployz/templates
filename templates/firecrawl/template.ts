@@ -36,7 +36,7 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Once the deploy finishes, copy your Firecrawl address from the firecrawl service in the dashboard. Opening it in a browser shows `Unauthorized`, because every request needs your API key.",
     "Scrape your first page: send `POST /v2/scrape` with the header `Authorization: Bearer <your API key>` and the body `{\"url\": \"https://example.com\"}`, and the answer holds the page as markdown.",
-    "Point a Firecrawl SDK, the n8n Firecrawl node or the Firecrawl MCP server at your address as the API URL, with your API key, and crawl a site with `POST /v2/crawl`.",
+    "Point a Firecrawl SDK or the Firecrawl MCP server at your address as the API URL, with your API key, and crawl a site with `POST /v2/crawl`.",
   ],
   faqs: [
     {
@@ -49,7 +49,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How does the API key work?",
-      a: "Self-hosted Firecrawl has no API keys of its own: upstream's guide says the API is unauthenticated. The firecrawl service in front of it checks every request for `Authorization: Bearer <your API key>`, the same header Firecrawl Cloud uses, so SDKs and integrations work unchanged. A request without the key gets a 401. The other services have no public address. To change the key, set a new `FIRECRAWL_API_KEY` on the firecrawl service under Variables, at least 16 characters, and deploy.",
+      a: "Self-hosted Firecrawl has no API keys of its own: upstream's guide says the API is unauthenticated. The firecrawl service in front of it checks every request for `Authorization: Bearer <your API key>`, the same header Firecrawl Cloud uses, so the SDKs work with just your address and key. A request without the key gets a 401. The other services have no public address. To change the key, set a new `FIRECRAWL_API_KEY` on the firecrawl service under Variables, at least 16 characters, and deploy.",
     },
     {
       q: "Why isn't the Ployz login in front of it?",
@@ -57,7 +57,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I use it from the Firecrawl SDK, n8n or an AI agent?",
-      a: "Set the API URL to your Firecrawl address and the API key to the one you chose. In the Python SDK that's `Firecrawl(api_key=\"…\", api_url=\"https://your-address\")`, and in Node `new Firecrawl({ apiKey, apiUrl })`. The n8n Firecrawl credential and the Firecrawl MCP server (`FIRECRAWL_API_URL`) take the same two values.",
+      a: "Set the API URL to your Firecrawl address and the API key to the one you chose. In the Python SDK that's `Firecrawl(api_key=\"…\", api_url=\"https://your-address\")`, and in Node `new Firecrawl({ apiKey, apiUrl })`; follow a crawl by polling its status, since the Node SDK's live crawl watcher sends the key in a way the key check doesn't read. The Firecrawl MCP server takes `FIRECRAWL_API_KEY` and `FIRECRAWL_API_URL`. In n8n, use an HTTP Request node that posts to `https://your-address/v2/scrape` with the `Authorization: Bearer` header: n8n's Firecrawl node checks the key against Firecrawl Cloud's credit usage endpoint, which the self-hosted API doesn't have.",
     },
     {
       q: "How do I turn on extract and JSON output?",
@@ -99,6 +99,7 @@ const cache = redis("redis");
 const firecrawlEnv = {
   HOST: "0.0.0.0",
   ENV: "production",
+  EXPRESS_TRUST_PROXY: "1",
   NUQ_DATABASE_URL: db.env.DATABASE_URL,
   NUQ_DATABASE_URL_LISTEN: db.env.DATABASE_URL,
   REDIS_URL: cache.env.REDIS_URL,

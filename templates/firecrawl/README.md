@@ -18,7 +18,7 @@ Only PostgreSQL and Redis keep volumes, so the Firecrawl services can run on any
 
 ### Differences from upstream's Compose file
 
-- **An API key.** Self-hosted Firecrawl has no API keys of its own and its API is open to anyone who reaches it. The firecrawl service adds the key check, with the same header Firecrawl Cloud uses, so SDKs and integrations work unchanged.
+- **An API key.** Self-hosted Firecrawl has no API keys of its own and its API is open to anyone who reaches it. The firecrawl service adds the key check, with the same header Firecrawl Cloud uses, so the SDKs work with just your address and key.
 - **No RabbitMQ.** RabbitMQ only speeds up handing jobs to the scrape workers. Without it they take jobs from PostgreSQL directly, as in Firecrawl's Kubernetes example.
 - **No custom Postgres image.** Upstream's `nuq-postgres` image is PostgreSQL 17 with `pg_cron` and the schema baked in, published only as `latest`. The standard PostgreSQL template already ships `pg_cron`, so the template applies the same schema at deploy instead. It leaves out upstream's `ALTER SYSTEM` tuning for large servers, such as a 16 GB WAL.
 
@@ -50,8 +50,10 @@ Set the API URL to your Firecrawl address and the API key to yours:
 
 - Python SDK: `Firecrawl(api_key="…", api_url="https://your-address")`
 - Node SDK: `new Firecrawl({ apiKey: "…", apiUrl: "https://your-address" })`
-- n8n: a Firecrawl credential with your key and address as the base URL.
+- n8n: an HTTP Request node that posts to `https://your-address/v2/scrape` with the header `Authorization: Bearer <key>`. n8n's Firecrawl node checks its credential against Firecrawl Cloud's credit usage endpoint, which the self-hosted API doesn't have.
 - Firecrawl MCP server: `FIRECRAWL_API_KEY` and `FIRECRAWL_API_URL`.
+
+Follow a crawl by polling its status (`getCrawlStatus` in the Node SDK). The Node SDK's live crawl watcher sends the key as a WebSocket subprotocol, which the key check doesn't read.
 
 ## Settings
 

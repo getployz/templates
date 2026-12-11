@@ -198,6 +198,7 @@ export default template({
       [
         { name: "nuq.sql", content: file("nuq.sql") },
         { name: "nuq-schema.js", content: file("nuq-schema.js") },
+        { name: "LICENSE", content: file("LICENSE") },
       ],
       [{ service: "api", path: "/etc/firecrawl" }],
     ),

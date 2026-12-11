@@ -73,7 +73,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the admin password?",
-      a: "The admin account comes from the `NTFY_ADMIN_USER` and `NTFY_ADMIN_PASSWORD` variables on the ntfy service and is set again on every start, so ntfy's web app shows it as provisioned and can't change its password. Set a new `NTFY_ADMIN_PASSWORD` (8 to 72 characters) in the dashboard and deploy. Access tokens you created keep working.",
+      a: "The admin account comes from the `NTFY_ADMIN_USER` and `NTFY_ADMIN_PASSWORD` variables on the ntfy service and is set again on every start, so ntfy's web app shows it as provisioned and can't change its password. Set a new `NTFY_ADMIN_PASSWORD` (8 to 72 bytes) in the dashboard and deploy. Access tokens you created keep working.",
     },
     {
       q: "Can I add more users?",
@@ -81,7 +81,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I send attachments and images?",
-      a: "Yes. Attachments up to 15 MB each are kept on the `ntfy-data` volume for 3 hours. Publishing one needs a token, but its download link works for anyone who has it, like a private share link, so send sensitive files only to topics you trust. Send a file with `curl -T photo.jpg -H \"Filename: photo.jpg\"` and your token, or attach a URL with the `Attach` header.",
+      a: "Yes. Attachments up to 15 MB each are kept on the `ntfy-data` volume for 3 hours. Publishing one needs a token, but its download link works for anyone who has it, like a private share link, and with the iOS relay on ntfy.sh sees the message IDs those links contain. See the README's Attachments section, which also shows how to turn attachments off. Send a file with `curl -T photo.jpg -H \"Filename: photo.jpg\"` and your token, or attach a URL with the `Attach` header.",
     },
     {
       q: "Can I use my own domain?",
@@ -101,7 +101,7 @@ import { group, input, inputRef, service, template, volume } from "../../src/hel
 
 const start = [
   `case "$NTFY_ADMIN_USER" in "" | *[!a-zA-Z0-9_.+@-]*) echo "Your ntfy admin username may only use letters, numbers and _ . + @ -. Change NTFY_ADMIN_USER on the ntfy service and deploy again." >&2; exit 1;; esac`,
-  `n=$(printf %s "$NTFY_ADMIN_PASSWORD" | wc -c); [ "$n" -ge 8 ] && [ "$n" -le 72 ] || { echo "Your ntfy admin password must be 8 to 72 characters long. Set NTFY_ADMIN_PASSWORD on the ntfy service and deploy again." >&2; exit 1; }`,
+  `n=$(printf %s "$NTFY_ADMIN_PASSWORD" | wc -c); [ "$n" -ge 8 ] && [ "$n" -le 72 ] || { echo "Your ntfy admin password must be 8 to 72 bytes long. Set NTFY_ADMIN_PASSWORD on the ntfy service and deploy again." >&2; exit 1; }`,
   `hash=$(printf "%s\\n%s\\n" "$NTFY_ADMIN_PASSWORD" "$NTFY_ADMIN_PASSWORD" | ntfy user hash 2>/dev/null) || { echo "ntfy couldn't hash the admin password." >&2; exit 1; }`,
   `unset NTFY_ADMIN_PASSWORD`,
   `export NTFY_AUTH_USERS="$NTFY_ADMIN_USER:$hash:admin"`,
@@ -150,7 +150,7 @@ export default template({
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "8 to 72 characters (bytes). You sign in to the web app and the phone apps with it.",
+      hint: "8 to 72 bytes (accented letters and emoji count as more than one). You sign in to the web app and the phone apps with it.",
     }),
   ],
   services: [app],

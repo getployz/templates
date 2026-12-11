@@ -17,7 +17,7 @@ When ntfy ships a newer 2.x release, the ntfy service's panel in the dashboard s
 
 ## Install
 
-In the Ployz dashboard, choose **Create**, pick ntfy from the templates, fill in the **Admin username** (default `admin`) and **Admin password** (8 to 72 characters), then **Stage template** and **Deploy**.
+In the Ployz dashboard, choose **Create**, pick ntfy from the templates, fill in the **Admin username** (default `admin`) and **Admin password** (8 to 72 bytes; accented letters and emoji count as more than one), then **Stage template** and **Deploy**.
 
 The admin account comes from those fields, stored as `NTFY_ADMIN_USER` and `NTFY_ADMIN_PASSWORD` on the ntfy service. Each time ntfy starts, it hashes the password and provisions the admin from them, so a restart or redeploy never leaves the server open or without its admin. ntfy's web app shows this account as provisioned and can't change its password; to change it, set a new `NTFY_ADMIN_PASSWORD` in the dashboard and deploy. Your access tokens keep working.
 

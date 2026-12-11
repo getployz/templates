@@ -56,7 +56,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is this Langfuse v3 or v4?",
-      a: "Langfuse v4, the current major release, on ClickHouse 26.8 (v4 needs 25.12 or newer). New installs start on v4's data model, so use the current SDKs: Python SDK v3 or newer and JS/TS SDK v4 or newer. Older SDKs that send to the legacy ingestion API are rejected.",
+      a: "Langfuse v4, the current major release. ClickHouse is held at 26.3.62.3, the release Langfuse's own Docker Compose file runs, until Langfuse's migrations support newer ClickHouse patches: from 26.3.78 and 26.8.61 on, ClickHouse refuses a settings change one of them makes. New installs start on v4's data model, so use the current SDKs: Python SDK v3 or newer and JS/TS SDK v4 or newer. Older SDKs that send to the legacy ingestion API are rejected.",
     },
     {
       q: "Who can open my Langfuse?",
@@ -97,7 +97,17 @@ import type { EnvInput } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "langfuse" });
 const cache = redis("redis");
-const events = clickhouse("clickhouse", { sizeGb: 20 });
+const events = clickhouse("clickhouse", {
+  sizeGb: 20,
+  pin: {
+    version: "26.3.62.3",
+    reason: "Langfuse's ClickHouse migration 0048 alters enable_block_number_column on the scores table, which ClickHouse 26.8.61 and 26.3.78 refuse since ClickHouse#136629, so a fresh install fails; Langfuse's own compose file runs 26.3.62.3.",
+    upstream: [
+      "https://github.com/ClickHouse/ClickHouse/pull/136629",
+      "https://github.com/langfuse/langfuse/blob/main/docker-compose.yml",
+    ],
+  },
+});
 const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "langfuse", public: true });
 
 const publicUrl = `https://${ref("langfuse", "PLOYZ_PUBLIC_DOMAIN")}`;

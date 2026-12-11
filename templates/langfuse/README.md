@@ -7,7 +7,7 @@ Langfuse is an open-source LLM engineering platform and a self-hosted alternativ
 - **langfuse** (`langfuse/langfuse:4`) on port `3000`, public, with the `/api/public/health` check. It runs Langfuse's PostgreSQL and ClickHouse migrations when it starts, then serves the UI, the API and trace ingestion. It keeps no volume.
 - **worker** (`langfuse/langfuse-worker:4`) turns ingested events into traces in ClickHouse and runs evaluations, exports and other background jobs. Its check is the worker's `/api/health`. It starts after langfuse and keeps no volume.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for users, projects, prompts, API keys and settings.
-- **clickhouse** (`clickhouse/clickhouse-server:26.8`) for traces, observations and scores. Langfuse v4 needs ClickHouse 25.12 or newer.
+- **clickhouse** (`clickhouse/clickhouse-server:26.3.62.3`) for traces, observations and scores. It's held at the release Langfuse's own Docker Compose file runs until Langfuse's migrations support newer ClickHouse: from 26.3.78 and 26.8.61 on, ClickHouse refuses a settings change one of them makes ([ClickHouse#136629](https://github.com/ClickHouse/ClickHouse/pull/136629)).
 - **redis** (`redis:8.2`) for the ingestion queue and caches.
 - **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `langfuse` bucket for raw events, media attachments and batch exports. It's public because SDKs upload media and browsers download media and exports with short-lived signed links; every request needs the store's keys or a signed link.
 

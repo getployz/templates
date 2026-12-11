@@ -71,6 +71,15 @@ export const tracks = {
       { version: "8.1", endOfSupport: "2030-03-31" },
     ],
   },
+  clickhouse: {
+    name: "ClickHouse",
+    image: "clickhouse/clickhouse-server",
+    source: "https://clickhouse.com/docs/faq/operations/production",
+    lines: [
+      { version: "26.8", endOfSupport: "2027-08-31" },
+      { version: "26.3", endOfSupport: "2027-03-31" },
+    ],
+  },
 } as const satisfies Record<string, Engine>;
 
 export type EngineId = keyof typeof tracks;
@@ -79,6 +88,40 @@ export type Version<E extends EngineId> = (typeof tracks)[E]["lines"][number]["v
 /** A line's variant id: its version as one DNS label, such as "8-4", since Ployz refuses a dot there. */
 export function variantId(version: string): string {
   return version.replace(/\./g, "-");
+}
+
+/**
+ * An exact upstream release an app template holds a data store at, because the app breaks on a later patch of the line.
+ * It's the one way around rule 5's tracks, so it carries why and where upstream says so, and `pnpm check` fails it once
+ * its line leaves src/tracks.ts.
+ */
+export interface Pin<E extends EngineId> {
+  /** A full release of one of the engine's lines, such as "26.3.62.3" on line "26.3". */
+  readonly version: `${Version<E>}.${number}` | `${Version<E>}.${number}.${number}`;
+  /** Why the app can't run the line's newer patches, in a sentence. */
+  readonly reason: string;
+  /** Upstream issues, changes or files that show it, as https URLs. */
+  readonly upstream: readonly [string, ...string[]];
+}
+
+/** Every image a template holds at a `Pin`, with that pin, as `pinned()` recorded it. `pnpm check` reads this. */
+export const pins = new Map<string, Pin<EngineId>>();
+
+/** The image that runs `pin` of `engine`, after checking the pin is a release of a listed line with a reason and links. */
+export function pinned<E extends EngineId>(engine: E, pin: Pin<E>): string {
+  const { image, lines } = tracks[engine] as Engine;
+  if (!lines.some((each) => new RegExp(`^${each.version.replace(".", "\\.")}\\.\\d+(?:\\.\\d+)?$`).test(pin.version))) {
+    throw new Error(`${engine} pin ${pin.version} isn't a release of a line in src/tracks.ts`);
+  }
+  if (pin.reason.trim().length < 20) {
+    throw new Error(`${engine} pin ${pin.version} needs a reason`);
+  }
+  if (!pin.upstream.every((url) => /^https:\/\/\S+$/.test(url))) {
+    throw new Error(`${engine} pin ${pin.version} needs upstream https links`);
+  }
+  const full = `${image}:${pin.version}`;
+  pins.set(full, pin);
+  return full;
 }
 
 /** The line `version` names, or the engine's default, with the image that runs it. */

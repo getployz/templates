@@ -1,0 +1,92 @@
+{
+  "appVersion": "3.5",
+  "category": "productivity",
+  "description": "Private PDF toolkit in your browser: merge, split, OCR, sign and convert PDFs and Office files.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "stirling-pdf"
+      ],
+      "name": "Stirling PDF"
+    }
+  ],
+  "icon": "stirling-pdf",
+  "id": "stirling-pdf",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "The Stirling PDF account created on the first start, with full admin rights. An email address works too.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Admin username",
+      "required": true
+    },
+    {
+      "hint": "You sign in to Stirling PDF with it. Use at least 12 characters; you can change it in Stirling PDF later.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    }
+  ],
+  "name": "Stirling PDF",
+  "services": [
+    {
+      "env": {
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "SECURITY_ENABLELOGIN": {
+          "value": "true"
+        },
+        "SECURITY_INITIALLOGIN_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "STORAGE_LOCAL_BASEPATH": {
+          "value": "/configs/storage"
+        },
+        "SYSTEM_FRONTENDURL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/info/status",
+        "timeoutSeconds": 180
+      },
+      "key": "stirling-pdf",
+      "public": {
+        "port": 8080
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "stirlingtools/stirling-pdf:3.5.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "tini",
+        "--",
+        "sh",
+        "-c",
+        "mkdir -p /configs/tessdata && cp -r --update=none /usr/share/tesseract-ocr/5/tessdata/. /configs/tessdata/ && rm -rf /usr/share/tesseract-ocr/5/tessdata && ln -s /configs/tessdata /usr/share/tesseract-ocr/5/tessdata && export SECURITY_INITIALLOGIN_PASSWORD=\"$(printf \"%s\" \"$ADMIN_PASSWORD\" | sed \"s/\\${/\\\\\\\\\\${/g\")\" && exec /scripts/init.sh"
+      ],
+      "template": {
+        "id": "stirling-pdf",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "stirling-pdf-data",
+      "mounts": [
+        {
+          "path": "/configs",
+          "service": "stirling-pdf"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

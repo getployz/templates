@@ -47,6 +47,7 @@ const onlyFullVersions: Record<string, string> = {
   "nousresearch/hermes-agent": "Nous Research publishes only full release tags, canary and main builds, stable and latest",
   "supabase/postgres": "Supabase publishes only full builds such as 17.6.1.136",
   "supabase/gotrue": "Supabase publishes only full release tags and release candidates",
+  "stirlingtools/stirling-pdf": "Stirling publishes only full release tags, latest and alpha",
   "supabase/realtime": "Supabase publishes only full release tags and latest",
   "supabase/storage-api": "Supabase publishes only full release tags and latest",
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",

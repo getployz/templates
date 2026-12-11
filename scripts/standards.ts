@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
-import { pins, tracks, variantId, type Engine, type EngineId, type Pin } from "../src/tracks.ts";
+import { isPinned, pinsOf, tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
 
 /** Checks the rules in STANDARDS.md that a machine can check. Rule numbers match STANDARDS.md. */
 
@@ -73,7 +73,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   memcached: (key) => [memcached(key)],
   clickhouse: (key) => [
     ...tracks.clickhouse.lines.map((line) => clickhouse(key, { version: line.version })),
-    ...[...pins].filter(([image]) => image.startsWith(`${tracks.clickhouse.image}:`)).map(([, pin]) => clickhouse(key, { pin: pin as Pin<"clickhouse"> })),
+    ...pinsOf("clickhouse").map(([, pin]) => clickhouse(key, { pin })),
   ],
   kafka: (key) => [kafka(key)],
   seaweedfs: (key) => [seaweedfs(key)],
@@ -175,7 +175,7 @@ function checkTracks(): string[] {
 /** Rule 5: an image of an engine in src/tracks.ts runs one of its lines. */
 function untrackedLine(image: string): string | null {
   const engine = engines.find(([, each]) => each.image === imageName(image));
-  if (engine === undefined || pins.has(image) || engine[1].lines.some((line) => line.version === tag(image))) {
+  if (engine === undefined || isPinned(image) || engine[1].lines.some((line) => line.version === tag(image))) {
     return null;
   }
   return `rule 5: image ${image} isn't a line of ${engine[0]} in src/tracks.ts`;
@@ -204,7 +204,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
     const images = service.source.kind === "image" ? imageVariants(spec, service.source.image) : [];
     for (const image of images) {
       const imageTag = tag(image);
-      const pinnedFull = (imageTag !== null && fullVersion.test(imageTag) && imageName(image) in onlyFullVersions) || pins.has(image);
+      const pinnedFull = (imageTag !== null && fullVersion.test(imageTag) && imageName(image) in onlyFullVersions) || isPinned(image);
       if (image.includes("@") || imageTag === null || !(imageTrack.test(imageTag) || pinnedFull)) {
         found.push(`rule 5: image ${image} on ${service.key} isn't a major or minor track`);
       }

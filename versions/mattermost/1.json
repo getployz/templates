@@ -1,0 +1,201 @@
+{
+  "appVersion": "11.7",
+  "category": "communication",
+  "description": "Self-hosted Mattermost, the open-source Slack alternative for team chat, on PostgreSQL with file uploads in S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "mattermost",
+        "postgres",
+        "s3"
+      ],
+      "name": "Mattermost"
+    }
+  ],
+  "icon": "mattermost",
+  "id": "mattermost",
+  "name": "Mattermost",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "MM_CONFIG": {
+          "value": "postgres://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}?connect_timeout=10"
+        },
+        "MM_FILESETTINGS_AMAZONS3ACCESSKEYID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "MM_FILESETTINGS_AMAZONS3BUCKET": {
+          "value": "mattermost"
+        },
+        "MM_FILESETTINGS_AMAZONS3ENDPOINT": {
+          "value": "${{ s3.PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "MM_FILESETTINGS_AMAZONS3REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "MM_FILESETTINGS_AMAZONS3SECRETACCESSKEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "MM_FILESETTINGS_AMAZONS3SSL": {
+          "value": "false"
+        },
+        "MM_FILESETTINGS_DRIVERNAME": {
+          "value": "amazons3"
+        },
+        "MM_LOGSETTINGS_CONSOLELEVEL": {
+          "value": "INFO"
+        },
+        "MM_LOGSETTINGS_ENABLEFILE": {
+          "value": "false"
+        },
+        "MM_SERVICESETTINGS_SITEURL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "MM_SQLSETTINGS_DATASOURCE": {
+          "value": "postgres://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}?connect_timeout=10"
+        },
+        "MM_SQLSETTINGS_DRIVERNAME": {
+          "value": "postgres"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v4/system/ping",
+        "timeoutSeconds": 300
+      },
+      "key": "mattermost",
+      "public": {
+        "port": 8065
+      },
+      "source": {
+        "image": "mattermost/mattermost-team-edition:11.7",
+        "kind": "image"
+      },
+      "template": {
+        "id": "mattermost",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "mattermost"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "mattermost"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "mattermost"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

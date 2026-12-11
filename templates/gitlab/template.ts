@@ -36,8 +36,8 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Open your GitLab address, shown on the gitlab service in the dashboard, once the deploy finishes. The first deploy takes several minutes while GitLab sets up its database.",
     "Sign in with the username **root** and the root password you chose at install.",
-    "Create a project with **+** → **New project/repository** → **Create blank project**.",
-    "Make a personal access token under your avatar → **Edit profile** → **Access tokens** with the **write_repository** scope, then push to the project's HTTPS address (under **Code**) with your username and the token as the password.",
+    "GitLab asks you to create your first project: enter a group name and a project name and choose **Continue**, then **Skip** the profile form.",
+    "Make a token under your avatar → **Edit profile** → **Access** → **Personal access tokens** → **Generate token** → **Legacy token** with the **write_repository** scope, then push to the project's HTTPS address with the username **root** and the token as the password.",
   ],
   faqs: [
     {
@@ -54,7 +54,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I clone and push over SSH?",
-      a: "No. Ployz gives a service an HTTPS address but no raw TCP port, so the template turns SSH off and project pages show only the HTTPS clone address. Clone and push over HTTPS: make a personal access token under your avatar → **Edit profile** → **Access tokens** with the **write_repository** scope, and use it as the password when Git asks, or store it with your Git credential helper. Git LFS works over HTTPS too.",
+      a: "No. Ployz gives a service an HTTPS address but no raw TCP port, so the template turns SSH off and project pages show only the HTTPS clone address. Clone and push over HTTPS: make a token under your avatar → **Edit profile** → **Access** → **Personal access tokens** → **Generate token** → **Legacy token** with the **write_repository** scope, and use it as the password when Git asks, or store it with your Git credential helper. Git LFS works over HTTPS too.",
     },
     {
       q: "Who can open my GitLab?",
@@ -66,7 +66,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does GitLab CI/CD work?",
-      a: "Yes, pipelines are on, but jobs run on a GitLab Runner, which this template doesn't include. Install a runner on any machine with Docker, create it under **Admin** → **CI/CD** → **Runners** → **New instance runner**, and register it with the token and your GitLab address. Runners connect to GitLab over HTTPS, so they work from anywhere.",
+      a: "Yes, pipelines are on, but jobs run on a GitLab Runner, which this template doesn't include. Install a runner on any machine with Docker, create it under **Admin** → **CI/CD** → **Runners** → **Create instance runner**, and register it with the token and your GitLab address. Runners connect to GitLab over HTTPS, so they work from anywhere.",
+    },
+    {
+      q: "Why did my first deploy fail with a password error?",
+      a: "GitLab refuses a root password that is common or contains \"gitlab\", \"root\" or part of the root email, and the gitlab service's log says \"Password must not contain commonly used combinations of words and letters\". Open the gitlab service's **Variables**, delete `GITLAB_ROOT_PASSWORD`, add it again with a stronger password and **Sealed** ticked, and deploy. The setup picks up where it stopped.",
     },
     {
       q: "I forgot the root password. How do I get back in?",
@@ -82,7 +86,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I update GitLab?",
-      a: "GitLab publishes only full version tags, so the template pins one release, `19.6.3-ce.0`. To update, change the gitlab service's image to a newer tag and deploy; GitLab migrates its database as it starts. Follow GitLab's upgrade path: stay within a major version, or step through each required stop when crossing one, and back up first.",
+      a: "GitLab publishes only full version tags, so the template pins one release, `19.6.3-ce.0`. To update, back up, check GitLab's upgrade path tool for the required stops between your version and the target (there are stops inside a major version too), then change the gitlab service's image to the next tag on that path and deploy. GitLab migrates its database as it starts; let its background migrations finish under **Admin** → **Monitoring** → **Background migrations** before the next step.",
     },
   ],
   license: "MIT",
@@ -104,7 +108,6 @@ const omnibusConfig = [
   "letsencrypt['enable'] = false",
   "gitlab_rails['nginx']['listen_port'] = 80",
   "gitlab_rails['nginx']['listen_https'] = false",
-  "gitlab_rails['nginx']['proxy_set_headers'] = { 'X-Forwarded-Proto' => 'https', 'X-Forwarded-Ssl' => 'on' }",
   "gitlab_sshd['enable'] = false",
   "postgresql['enable'] = false",
   "gitlab_rails['db_adapter'] = 'postgresql'",
@@ -118,7 +121,6 @@ const omnibusConfig = [
   "gitlab_rails['redis_host'] = ENV['GITLAB_REDIS_HOST']",
   "gitlab_rails['redis_port'] = ENV['GITLAB_REDIS_PORT'].to_i",
   "gitlab_rails['redis_password'] = ENV['GITLAB_REDIS_PASSWORD']",
-  "gitlab_rails['initial_root_password'] = ENV['GITLAB_ROOT_PASSWORD']",
   "puma['worker_processes'] = 0",
   "sidekiq['concurrency'] = 10",
   "gitlab_kas['enable'] = false",
@@ -194,7 +196,7 @@ export default template({
     }),
     input.secret("ROOT_PASSWORD", {
       label: "Root password",
-      hint: "At least 8 characters, not a common password and without the word gitlab. You sign in as root with it; change it later in GitLab.",
+      hint: "At least 8 characters. GitLab refuses common passwords and ones containing gitlab, root or part of the root email. You sign in as root with it.",
     }),
   ],
   services: [app, db.service, cache.service],

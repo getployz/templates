@@ -4,7 +4,7 @@ GitLab is a complete, self-hostable DevOps platform: Git repositories with a web
 
 ## What gets deployed
 
-- **gitlab** (`gitlab/gitlab-ce:19.6.3-ce.0`) on port `80`, public, checked with GitLab's own `gitlab-healthcheck`. GitLab's nginx listens on plain HTTP behind Ployz's HTTPS, with `external_url` set to your HTTPS address. Three volumes keep its state:
+- **gitlab** (`gitlab/gitlab-ce:19.6.3-ce.0`) on port `80`, public, checked with GitLab's own readiness endpoint, `/-/readiness?all=1`, which also checks the database, Redis and Gitaly. GitLab's nginx listens on plain HTTP behind Ployz's HTTPS. `external_url` is your HTTPS address, so GitLab builds https links and passes `X-Forwarded-Proto: https` to Rails. Three volumes keep its state:
   - `gitlab-config` (1 GB) at `/etc/gitlab`: `gitlab.rb` and `gitlab-secrets.json`, the keys that decrypt CI variables, tokens and two-factor settings.
   - `gitlab-data` (30 GB) at `/var/opt/gitlab`: Git repositories, uploads, LFS objects, CI artifacts and packages.
   - `gitlab-logs` (5 GB) at `/var/log/gitlab`, rotated by GitLab.
@@ -17,13 +17,13 @@ GitLab reads its settings from `GITLAB_OMNIBUS_CONFIG` on the gitlab service, th
 
 In the Ployz dashboard, choose **Create**, pick GitLab from the templates, fill in the **Root email** and **Root password**, then **Stage template** and **Deploy**.
 
-The root password needs at least 8 characters, and GitLab refuses common passwords and any that contain the word "gitlab". If it refuses yours, the deploy fails and its log says why; pick another password and deploy again.
+The root password needs at least 8 characters, and GitLab refuses common passwords and any that contain "gitlab", "root" or part of the root email. If it refuses yours, the deploy fails and the gitlab service's log says why ("Password must not contain commonly used combinations of words and letters"). Open the gitlab service's **Variables**, delete `GITLAB_ROOT_PASSWORD`, add it again with a new password and **Sealed** ticked, and deploy again.
 
 The first deploy takes several minutes: before GitLab starts serving, it sets up the database, creates the `root` account with your password, turns sign-up off and switches Git access to HTTPS only. Later deploys see that this happened and leave it alone, so changing the install fields afterwards changes nothing in GitLab. Change your password in GitLab instead.
 
 ## First sign-in
 
-Open your GitLab address from the gitlab service in the Ployz dashboard and sign in with the username **root** and your root password. Create a project with **+** → **New project/repository** → **Create blank project**.
+Open your GitLab address from the gitlab service in the Ployz dashboard and sign in with the username **root** and your root password. GitLab then asks for your first project: enter a group name and a project name, choose **Continue**, and **Skip** the profile form. Later projects come from **+** → **New project/repository**.
 
 Sign-up is off, so the sign-in page has no **Register** link. Add people from **Admin** → **Users** → **New user**. GitLab keeps its own accounts, so there's no Ployz login in front of it, and public projects stay readable by anyone with the address.
 
@@ -31,14 +31,14 @@ Sign-up is off, so the sign-in page has no **Register** link. Add people from **
 
 Ployz gives GitLab an HTTPS address but no raw TCP port, so **SSH isn't available**: the template turns GitLab's SSH off, and project pages show only the HTTPS clone address. To push:
 
-1. In GitLab, open your avatar → **Edit profile** → **Access tokens** → **Add new token**, give it the **write_repository** scope and create it. Copy the token; GitLab shows it once.
+1. In GitLab, open your avatar → **Edit profile** → **Access** → **Personal access tokens** → **Generate token** → **Legacy token**, name it, tick **write_repository** and choose **Generate token**. Copy the token; GitLab shows it once.
 2. Copy the HTTPS address under **Code** on the project page and push to it. When Git asks, give your GitLab username and the token as the password, or save it with your Git credential helper.
 
 Git LFS works over the same address.
 
 ## CI/CD
 
-Pipelines are on, but jobs run on a GitLab Runner, which this template doesn't include. Install a runner on any machine with Docker, create one under **Admin** → **CI/CD** → **Runners** → **New instance runner**, and register it with the token and your GitLab address.
+Pipelines are on, but jobs run on a GitLab Runner, which this template doesn't include. Install a runner on any machine with Docker, create one under **Admin** → **CI/CD** → **Runners** → **Create instance runner**, and register it with the token and your GitLab address.
 
 ## Email
 
@@ -46,7 +46,7 @@ The template doesn't set up email, so GitLab sends no notifications, confirmatio
 
 ## Updates
 
-GitLab publishes only full version tags, so the template pins one release. To update, change the gitlab service's image to a newer `gitlab/gitlab-ce` tag and deploy; GitLab migrates the database as it starts. Back up first, and follow GitLab's [upgrade path](https://docs.gitlab.com/update/upgrade_paths/) when crossing a major version.
+GitLab publishes only full version tags, so the template pins one release. To update, back up first and check GitLab's [upgrade path](https://docs.gitlab.com/update/upgrade_paths/) for the required stops between your version and the target; some fall inside a major version. Change the gitlab service's image to the next `gitlab/gitlab-ce` tag on that path and deploy. GitLab migrates the database as it starts. Wait for **Admin** → **Monitoring** → **Background migrations** to finish before the next stop.
 
 ## Why no S3 storage
 

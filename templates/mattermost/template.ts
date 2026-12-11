@@ -43,7 +43,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Mattermost free?",
-      a: "Yes. This template runs Mattermost Team Edition, Mattermost's free build, so you pay only for the server. Since version 11 it allows up to 250 registered users and has no SSO; bigger teams and SAML or OpenID sign-in need Mattermost's licensed editions, which use a different image. The source code is open under AGPLv3 and Apache 2.0.",
+      a: "Yes. This template runs Mattermost Team Edition, Mattermost's free build, so you pay only for the server. Since version 11 it allows up to 250 active accounts and has no SSO; bigger teams and SAML or OpenID sign-in need Mattermost's licensed editions, which use a different image. The source code is open under AGPLv3 and Apache 2.0.",
     },
     {
       q: "How is this different from Mattermost's Docker Compose setup?",
@@ -51,27 +51,27 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign up?",
-      a: "Only the first account is open: whoever signs up first on a new Mattermost becomes the system admin, so do it right after the deploy. After that Mattermost refuses sign-ups without an invite. Share an invite link from the team menu → **Invite People**, or create accounts under **System Console** → **User Management** → **Users**. To let anyone with the address sign up, turn on **System Console** → **Authentication** → **Signup** → **Enable Open Server**.",
+      a: "Only the first account is open: whoever signs up first on a new Mattermost becomes the system admin, so do it right after the deploy. After that Mattermost refuses sign-ups without an invite. Share an invite link from the team menu → **Invite People**. To let anyone with the address sign up, turn on **System Console** → **Authentication** → **Signup** → **Enable Open Server**.",
     },
     {
       q: "Do the desktop and mobile apps work?",
-      a: "Yes. Install Mattermost from mattermost.com/apps, the App Store or Google Play, enter your Mattermost address as the server URL, and sign in with your Mattermost account. Messages arrive live over the same https address. Phone push notifications go through Mattermost's free hosted push proxy, which is on by default. There's no Ployz login in front of Mattermost, because the apps sign in with Mattermost accounts.",
+      a: "Yes. Install Mattermost from mattermost.com/apps, the App Store or Google Play, enter your Mattermost address as the server URL, and sign in with your Mattermost account. Messages arrive live over the same https address while the app is open. Push notifications to a phone in the background start switched off: under **System Console** → **Environment** → **Push Notification Server**, set **Enable Push Notifications** to **Use TPNS connection to send notifications to iOS and Android apps**, Mattermost's free test push service, and save. There's no Ployz login in front of Mattermost, because the apps sign in with Mattermost accounts.",
     },
     {
       q: "Which Mattermost version does it run?",
-      a: "Mattermost 11.7, the current Extended Support Release, which gets security and bug fixes until May 2027. Deploying again picks up the newest 11.7 patch. Mattermost's monthly feature releases get fixes for only three months each, so the template follows the support release; a later template version moves to the next one.",
+      a: "Mattermost 11.7, the current Extended Support Release, which gets security and bug fixes until May 2027. Mattermost's monthly feature releases get fixes for only three months each, so the template follows the support release. When a newer 11.7 patch ships, the mattermost service in the dashboard shows **Newer image**; choose **Update** and deploy to move to it. A **Redeploy** keeps the image it ran.",
     },
     {
       q: "Where are my messages and files stored?",
-      a: "Messages, users, channels and Mattermost's settings are in the postgres service. Uploaded files, images, profile pictures and installed plugins are in the private s3 service. Mattermost serves every file through its own address and checks who may see it, so the S3 store has no public address. The mattermost service itself keeps nothing on disk.",
+      a: "Messages, users, channels and Mattermost's settings are in the mattermost-postgres service. Uploaded files, images, profile pictures and installed plugins are in the private mattermost-s3 service. Mattermost serves every file through its own address and checks who may see it, so the S3 store has no public address. The mattermost service itself keeps nothing on disk.",
     },
     {
       q: "Why don't emails arrive, and how do I reset a password?",
-      a: "The template doesn't set up email, so Mattermost sends no notification emails or email invites, and **Forgot password** fails. A system admin can reset anyone's password under **System Console** → **User Management** → **Users**. To send email, fill in **System Console** → **Environment** → **SMTP** and choose **Test Connection**; the settings are saved in the database.",
+      a: "The template doesn't set up email, so Mattermost sends no notification emails or email invites, and **Forgot password** fails. A system admin can reset anyone's password under **System Console** → **User Management** → **Users**, from the menu in the user's **Actions** column → **Reset password**. To send email, fill in **System Console** → **Environment** → **SMTP** and choose **Test Connection**; the settings are saved in the database.",
     },
     {
       q: "Do voice calls work?",
-      a: "No. Mattermost's Calls plugin sends audio over UDP port 8443, and a Ployz service only gets an https address, so calls don't connect. Chat, threads, file sharing, reactions and integrations all work over https.",
+      a: "No. Mattermost's Calls plugin sends audio over port 8443 (UDP, or TCP as a fallback), and this template exposes only the https address, so calls don't connect. Chat, threads, file sharing, reactions and integrations all work over https.",
     },
     {
       q: "Can I use my own domain?",

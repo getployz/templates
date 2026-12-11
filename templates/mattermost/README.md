@@ -5,14 +5,14 @@
 ## What gets deployed
 
 - **mattermost** (`mattermost/mattermost-team-edition:11.7`) on port `8065`, public, with Mattermost's own `/api/v4/system/ping` health check. It keeps no volume: messages and settings live in PostgreSQL and files in S3, so it can move between your servers.
-- **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) holds users, teams, channels, messages and Mattermost's configuration.
-- **s3** (`chrislusf/seaweedfs`) is a private S3-compatible store for file uploads, images, profile pictures and installed plugins, in the `mattermost` bucket.
+- **mattermost-postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) holds users, teams, channels, messages and Mattermost's configuration.
+- **mattermost-s3** (`chrislusf/seaweedfs`) is a private S3-compatible store for file uploads, images, profile pictures and installed plugins, in the `mattermost` bucket.
 
 Mattermost's address is your service's https address, and the live connection the web and mobile apps keep open (a WebSocket) goes through it too, so new messages show up without a refresh.
 
 ### Version
 
-The image follows Mattermost 11.7, the current [Extended Support Release](https://docs.mattermost.com/product-overview/release-policy.html), which gets security and bug fixes until May 2027. Each deploy picks up the newest 11.7 patch. Mattermost's monthly feature releases (12.x) get fixes for only three months each.
+The image follows Mattermost 11.7, the current [Extended Support Release](https://docs.mattermost.com/product-overview/release-policy.html), which gets security and bug fixes until May 2027. Mattermost's monthly feature releases (12.x) get fixes for only three months each. When Mattermost ships a newer 11.7 patch, the mattermost service in the dashboard shows **Newer image**; choose **Update** and deploy to move to it. A **Redeploy** keeps the image it ran.
 
 ### Differences from upstream's Docker Compose
 
@@ -33,17 +33,19 @@ Mattermost keeps its own accounts, and the desktop and mobile apps sign in with 
 
 ## Desktop and mobile apps
 
-Install the Mattermost app from [mattermost.com/apps](https://mattermost.com/apps), the App Store or Google Play, enter your Mattermost address as the server URL, and sign in with your Mattermost account. Push notifications to phones go through Mattermost's free hosted push proxy, which is on by default (**System Console** → **Environment** → **Push Notification Server**).
+Install the Mattermost app from [mattermost.com/apps](https://mattermost.com/apps), the App Store or Google Play, enter your Mattermost address as the server URL, and sign in with your Mattermost account. Messages arrive live while the app is open.
+
+Push notifications to a phone in the background start switched off. To turn them on, open **System Console** → **Environment** → **Push Notification Server**, set **Enable Push Notifications** to **Use TPNS connection to send notifications to iOS and Android apps** (Mattermost's free Test Push Notification Service, with no delivery guarantee), and save.
 
 ## Email
 
-The template doesn't set up email, so Mattermost sends no notification emails or email invites, and **Forgot password** fails. A system admin can reset anyone's password from **System Console** → **User Management** → **Users**. To send email, fill in **System Console** → **Environment** → **SMTP**, choose **Test Connection**, then set your notification sender under **Site Configuration** → **Notifications**. These settings are saved in the database.
+The template doesn't set up email, so Mattermost sends no notification emails or email invites, and **Forgot password** fails. A system admin can reset anyone's password from **System Console** → **User Management** → **Users**, from the menu in the user's **Actions** column → **Reset password**. To send email, fill in **System Console** → **Environment** → **SMTP**, choose **Test Connection**, then set your notification sender under **Site Configuration** → **Notifications**. These settings are saved in the database.
 
 ## Limits of Team Edition
 
-Mattermost Team Edition is the free build of Mattermost. Since version 11 it allows up to 250 registered users (deactivated ones don't count) and has no SSO; Mattermost's Enterprise and Entry editions need a different image and a license.
+Mattermost Team Edition is the free build of Mattermost. Since version 11 it allows up to 250 active accounts (deactivated ones don't count) and has no SSO; Mattermost's Enterprise and Entry editions need a different image and a license.
 
-Voice calls (the built-in Calls plugin) need UDP port `8443` open to the server, which a Ployz service doesn't expose, so calls don't connect. Chat, threads, file sharing and integrations all work over https.
+Voice calls (the built-in Calls plugin) send audio over port `8443` (UDP, or TCP as a fallback), and this template exposes only the https address, so calls don't connect. Chat, threads, file sharing and integrations all work over https.
 
 ## Links
 

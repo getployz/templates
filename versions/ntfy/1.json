@@ -1,0 +1,115 @@
+{
+  "appVersion": "2",
+  "category": "observability",
+  "description": "Self-hosted ntfy, the open-source Pushover and Gotify alternative: push notifications to your phone and desktop from any script with curl, private by default.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "ntfy"
+      ],
+      "name": "ntfy"
+    }
+  ],
+  "icon": "ntfy",
+  "id": "ntfy",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "Your ntfy sign-in name. Letters, numbers and _ . + @ - only.",
+      "key": "ADMIN_USER",
+      "kind": "string",
+      "label": "Admin username",
+      "required": true
+    },
+    {
+      "hint": "8 to 72 bytes (accented letters and emoji count as more than one). You sign in to the web app and the phone apps with it.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    }
+  ],
+  "name": "ntfy",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "NTFY_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "NTFY_ADMIN_USER": {
+          "value": "${{ inputs.ADMIN_USER }}"
+        },
+        "NTFY_ATTACHMENT_CACHE_DIR": {
+          "value": "/var/lib/ntfy/attachments"
+        },
+        "NTFY_ATTACHMENT_TOTAL_SIZE_LIMIT": {
+          "value": "2G"
+        },
+        "NTFY_AUTH_DEFAULT_ACCESS": {
+          "value": "deny-all"
+        },
+        "NTFY_AUTH_FILE": {
+          "value": "/var/lib/ntfy/user.db"
+        },
+        "NTFY_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "NTFY_BEHIND_PROXY": {
+          "value": "true"
+        },
+        "NTFY_CACHE_FILE": {
+          "value": "/var/lib/ntfy/cache.db"
+        },
+        "NTFY_ENABLE_LOGIN": {
+          "value": "true"
+        },
+        "NTFY_LISTEN_HTTP": {
+          "value": ":80"
+        },
+        "NTFY_REQUIRE_LOGIN": {
+          "value": "true"
+        },
+        "NTFY_UPSTREAM_BASE_URL": {
+          "value": "https://ntfy.sh"
+        }
+      },
+      "healthcheck": {
+        "path": "/v1/health",
+        "timeoutSeconds": 60
+      },
+      "key": "ntfy",
+      "public": {
+        "port": 80
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "binwiederhier/ntfy:v2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "case \"$NTFY_ADMIN_USER\" in \"\" | *[!a-zA-Z0-9_.+@-]*) echo \"Your ntfy admin username may only use letters, numbers and _ . + @ -. Change NTFY_ADMIN_USER on the ntfy service and deploy again.\" >&2; exit 1;; esac; n=$(printf %s \"$NTFY_ADMIN_PASSWORD\" | wc -c); [ \"$n\" -ge 8 ] && [ \"$n\" -le 72 ] || { echo \"Your ntfy admin password must be 8 to 72 bytes long. Set NTFY_ADMIN_PASSWORD on the ntfy service and deploy again.\" >&2; exit 1; }; hash=$(printf \"%s\\n%s\\n\" \"$NTFY_ADMIN_PASSWORD\" \"$NTFY_ADMIN_PASSWORD\" | ntfy user hash 2>/dev/null) || { echo \"ntfy couldn't hash the admin password.\" >&2; exit 1; }; unset NTFY_ADMIN_PASSWORD; export NTFY_AUTH_USERS=\"$NTFY_ADMIN_USER:$hash:admin\"; exec ntfy serve"
+      ],
+      "template": {
+        "id": "ntfy",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "ntfy-data",
+      "mounts": [
+        {
+          "path": "/var/lib/ntfy",
+          "service": "ntfy"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

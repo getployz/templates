@@ -6,7 +6,7 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/Stirling-Tools/Stirling-PDF",
   docs: "https://docs.stirlingpdf.com",
   author: "getployz",
-  primaryKeyword: "stirling pdf self hosted",
+  primaryKeyword: "stirling pdf docker",
   secondaryKeywords: [
     "stirling pdf docker",
     "stirling pdf docker compose",
@@ -15,7 +15,7 @@ export const meta: TemplateMeta = {
     "deploy stirling pdf",
     "ilovepdf alternative self hosted",
   ],
-  title: "Self-host Stirling PDF, a private iLovePDF and Acrobat alternative",
+  title: "Self-host Stirling PDF with Docker: a private PDF toolkit",
   summary: "Run Stirling PDF on a server you rent: merge, split, compress, OCR, sign and convert PDFs and Office files in your browser, processed on your own server.",
   about:
     "Stirling PDF is a PDF toolkit you open in a browser: merge, split, rotate, compress, redact, sign, add passwords, OCR scanned pages into searchable text, and convert between PDF, Word, Excel, PowerPoint, images and HTML. It does what you'd otherwise upload to iLovePDF, Smallpdf or Adobe Acrobat online, but the tools run on your own server.\n\nThis template runs the standard Stirling PDF image, the one upstream recommends, with LibreOffice, Tesseract and OCRmyPDF built in. It keeps Stirling's own login on, creates the admin account from the username and password you enter when you install, and keeps the settings, users, saved files and OCR languages on a volume.",
@@ -49,6 +49,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is Stirling PDF free to self-host?",
       a: "Yes, for up to 5 user accounts. Stirling PDF is open-core: the PDF tools are MIT-licensed, and Stirling sells Team and Enterprise plans for more seats and features such as SAML single sign-on and auditing. Your hosting provider bills you for the server.",
+    },
+    {
+      q: "Is Stirling PDF safe to use?",
+      a: "Self-hosted, your files don't leave your server: they're processed there, and Stirling only sends document content elsewhere if an admin turns on a cloud AI provider, which is off by default. Stirling PDF's core PDF tools are open source, and this template keeps its login on, so only people with an account can use it.",
     },
     {
       q: "Do I need Docker Compose?",

@@ -14,7 +14,7 @@ export const meta: TemplateMeta = {
     "deploy keycloak",
     "self hosted auth0 alternative",
   ],
-  title: "Keycloak on Docker: self-hosted SSO and identity in production mode",
+  title: "Self-host Keycloak with Docker in production mode",
   summary: "Self-host Keycloak, the open-source single sign-on server, in production mode on PostgreSQL behind HTTPS, on a server you rent.",
   about: "Keycloak is an open-source identity and access management server, a self-hosted alternative to Auth0, Okta or Microsoft Entra ID. Your apps hand sign-in to it over OpenID Connect, OAuth 2.0 or SAML, and it gives them single sign-on, user accounts, passkeys and two-factor login, social and enterprise logins (Google, GitHub, LDAP, Active Directory, other SAML or OIDC providers), roles and groups, and a self-service account page for each user.\n\nMost Keycloak Docker guides run `start-dev`, which keeps data in a local file database and serves plain HTTP. This template runs `start`, Keycloak's production mode, on PostgreSQL behind your Server's HTTPS, with the hostname set from your address and health checks on Keycloak's private management port. The Keycloak service keeps nothing on disk, so it can move between Servers.",
   replaces: [
@@ -66,6 +66,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is self-hosted Keycloak free?",
       a: "Yes. Keycloak is open source under the Apache 2.0 license and a Cloud Native Computing Foundation project, with no limit on users, realms or clients, so you pay only for the server. Plan on about 1 GB of memory for Keycloak and more for PostgreSQL as users grow.",
+    },
+    {
+      q: "Keycloak or authentik: which should I pick?",
+      a: "Both are open-source identity providers that give your apps single sign-on over OpenID Connect and SAML. Keycloak is the long-established Java server, a CNCF project with roots at Red Hat, with deep standards support, fine-grained admin and LDAP and Active Directory federation, and it's the identity provider many apps document first. authentik is younger and written in Python, with a friendlier admin UI, visual login flows and a proxy that puts a login in front of apps that have none. Pick Keycloak for standards-heavy or enterprise setups.",
     },
   ],
   verified: "2026-12-10",

@@ -60,6 +60,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
+  verified: "2026-12-10",
   pairsWith: [
     "postgres",
     "mysql",

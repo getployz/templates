@@ -6,7 +6,7 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/binwiederhier/ntfy",
   docs: "https://docs.ntfy.sh",
   author: "getployz",
-  primaryKeyword: "ntfy self hosted",
+  primaryKeyword: "ntfy docker",
   secondaryKeywords: [
     "self host ntfy",
     "ntfy docker",
@@ -15,7 +15,7 @@ export const meta: TemplateMeta = {
     "deploy ntfy",
     "self-hosted push notifications",
   ],
-  title: "Self-hosted ntfy: push notifications to your phone with curl",
+  title: "Self-host ntfy with Docker: push notifications from curl",
   summary: "Run your own ntfy server, the open-source Pushover and Gotify alternative: push notifications to your phone or desktop from any script with one HTTP request.",
   about: "ntfy (pronounced \"notify\") sends push notifications to your phone or desktop from anything that can make an HTTP request. A script, a cron job, a backup tool, a CI pipeline or a home server posts a message to a topic with `curl`, and every phone and browser subscribed to that topic gets it instantly. There are official apps for Android and iOS and a web app, and many tools (Uptime Kuma, Home Assistant, Grafana, Healthchecks, Watchtower, Jellyseerr and more) can send to ntfy directly.\n\nHosting it yourself replaces Pushover or a paid ntfy.sh plan: your messages and attachments stay on your server, with no paid plan or daily message quota. This template runs the official ntfy image with its message cache, users and attachments on a volume and your https address as its base URL. A public ntfy is quickly abused, so this one is private from the start: anonymous visitors can't publish or subscribe, and the deploy creates your admin account from the username and password you choose at install. Your apps and scripts send with an access token.",
   replaces: [
@@ -50,6 +50,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is ntfy free to self-host?",
       a: "Yes. ntfy is open source (Apache 2.0 and GPLv2), and the Android, iOS and web apps are free. Self-hosted, there are no paid tiers or daily message quotas, only ntfy's own configurable defaults such as a 4 KB message size and per-visitor rate limits; you pay only for the server.",
+    },
+    {
+      q: "ntfy or Gotify: which should I pick?",
+      a: "Both are open-source push notification servers you send to over HTTP. Gotify has an official Android app but no official iPhone app (third-party iOS clients need an extra companion service), and each sender needs an app token. ntfy has official Android, iPhone and web apps, topics you can publish to with a plain `curl`, attachments, and UnifiedPush support. Pick ntfy if anyone on your team uses an iPhone.",
     },
     {
       q: "How is this different from running ntfy with Docker Compose?",

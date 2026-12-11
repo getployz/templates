@@ -15,8 +15,8 @@ export const meta: TemplateMeta = {
     "deploy mattermost",
     "self-hosted slack alternative",
   ],
-  title: "Self-hosted Mattermost: open-source team chat on your own server",
-  summary: "Run Mattermost Team Edition, the open-source Slack alternative, on PostgreSQL and S3 storage on your own server, with desktop and mobile apps.",
+  title: "Self-hosted Mattermost: an open-source Slack alternative",
+  summary: "Run Mattermost Team Edition, the open-source Slack alternative, from its official Docker image with PostgreSQL and S3 storage on your own server.",
   about: "Mattermost is open-source team chat in the spirit of Slack: teams, public and private channels, direct and group messages, threads, file sharing, search, emoji reactions, integrations and webhooks, with desktop apps for Windows, macOS and Linux and mobile apps for iOS and Android. Teams pick it when chat history should stay on their own server.\n\nThis template runs Mattermost Team Edition, the free build, on its 11.7 Extended Support Release line, with PostgreSQL for messages and settings and a private S3 store for uploaded files. Mattermost keeps its configuration in the database, so the app service has no volume. The first account you create becomes the system admin; after that, people join with an invite.",
   replaces: [
     {
@@ -44,6 +44,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is self-hosted Mattermost free?",
       a: "Yes. This template runs Mattermost Team Edition, Mattermost's free build, so you pay only for the server. Since version 11 it allows up to 250 active accounts and has no SSO; bigger teams and SAML or OpenID sign-in need Mattermost's licensed editions, which use a different image. The source code is open under AGPLv3 and Apache 2.0.",
+    },
+    {
+      q: "Mattermost or Slack: which should I pick?",
+      a: "Mattermost works much like Slack: channels, threads, direct messages, desktop and mobile apps, webhooks and bots. Slack is hosted only, its paid plans charge per user, keeps your messages on its servers and has the biggest app directory. Mattermost runs on your server, so your messages stay on disks you own and Team Edition costs nothing per user. Pick Mattermost when owning your team's chat matters more than Slack's integrations.",
     },
     {
       q: "How is this different from Mattermost's Docker Compose setup?",

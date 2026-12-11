@@ -8,7 +8,7 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/nextcloud/server",
   docs: "https://docs.nextcloud.com/server/latest/admin_manual/",
   author: "getployz",
-  primaryKeyword: "nextcloud self hosted",
+  primaryKeyword: "nextcloud docker",
   secondaryKeywords: [
     "self host nextcloud",
     "nextcloud docker",
@@ -18,8 +18,8 @@ export const meta: TemplateMeta = {
     "google drive alternative",
     "dropbox alternative",
   ],
-  title: "Self-host Nextcloud, the open-source Google Drive and Dropbox alternative",
-  summary: "Run Nextcloud on your own server with PostgreSQL, Redis and background jobs set up, behind https: file sync, sharing, calendars and contacts.",
+  title: "Self-host Nextcloud with Docker: a Google Drive alternative",
+  summary: "Run Nextcloud from its official Docker image with PostgreSQL, Redis and background jobs on your server: a Google Drive and Dropbox alternative you own.",
   about: "Nextcloud is an open-source file sync and sharing platform. You keep your files on a server you control and reach them from the web, the desktop sync client for Windows, macOS and Linux, the Android and iOS apps, or any WebDAV client. It shares files and folders with links or other users, keeps old versions and a trash bin, and adds calendars, contacts, notes, office documents and video calls through apps.\n\nIt suits a person, family or team that wants Google Drive or Dropbox without paying per user or handing files to a third party. This template runs the official Nextcloud image (Apache) on PostgreSQL, with Redis for file locking and caching, background jobs on cron, and the https and reverse-proxy settings Nextcloud's admin overview checks for. Pick the **S3 primary storage** variant when you add it to keep files in an S3 store instead of on the Nextcloud volume.",
   replaces: [
     {
@@ -51,6 +51,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is self-hosted Nextcloud free?",
       a: "Yes. Nextcloud Server is open source under the AGPL-3.0, with no limit on users or storage. You pay your hosting provider for the server. Nextcloud sells an optional Enterprise subscription for support and enterprise features.",
+    },
+    {
+      q: "How much memory does Nextcloud need?",
+      a: "Nextcloud's own requirements are at least 128 MB of memory per PHP process, with 512 MB recommended. With PostgreSQL and Redis beside it, a 2 vCPU, 4 GB server is a good start for a family or a small team. Disk matters more than memory: pick a server with room for your files, or use the S3 primary storage variant.",
     },
     {
       q: "Do I need Docker Compose to run Nextcloud?",
@@ -85,6 +89,7 @@ export const meta: TemplateMeta = {
       a: "The template follows Nextcloud 35, so each deploy picks up its latest 35.x release, and Nextcloud migrates itself on start. Nextcloud upgrades one major version at a time, so move to 36 when this template does.",
     },
   ],
+  verified: "2026-12-10",
   pairsWith: ["seaweedfs", "vaultwarden", "uptime-kuma"],
 };
 

@@ -6,7 +6,7 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/go-gitea/gitea",
   docs: "https://docs.gitea.com/installation/install-with-docker-rootless",
   author: "getployz",
-  primaryKeyword: "gitea self hosted",
+  primaryKeyword: "gitea docker",
   secondaryKeywords: [
     "gitea docker",
     "gitea docker compose",
@@ -15,8 +15,8 @@ export const meta: TemplateMeta = {
     "deploy gitea",
     "self-hosted github alternative",
   ],
-  title: "Self-hosted Gitea: your own lightweight GitHub on your server",
-  summary: "Run Gitea, the lightweight open-source GitHub alternative with pull requests, issues and Actions, on PostgreSQL on your own server, ready to sign in.",
+  title: "Self-host Gitea with Docker: a lightweight GitHub alternative",
+  summary: "Run Gitea, the lightweight open-source GitHub alternative with pull requests, issues and Actions, from its Docker image with PostgreSQL on your own server.",
   about: "Gitea is a self-hosted Git service in the spirit of GitHub: repositories with a web code browser, pull requests with reviews, issues, wikis, releases, a package registry, organizations and teams, and Gitea Actions, a CI system that reads GitHub Actions-style workflows. It's a single Go program that runs comfortably on a small server, which is why people pick it over GitLab when they want their own GitHub without the memory bill.\n\nThis template runs Gitea's official rootless Docker image on PostgreSQL. The installer is locked and its settings come from the template, so a public address never shows Gitea's setup page. The deploy creates your admin account from the username, email and password you choose at install, and sign-up is closed: you add everyone else from Site Administration. You clone and push over HTTPS with an access token; SSH isn't available.",
   replaces: [
     {
@@ -43,6 +43,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is self-hosted Gitea free?",
       a: "Yes. Gitea is open source under the MIT license, with no limit on users, repositories or organizations, so you pay only for the server. Gitea Enterprise and Gitea Cloud are paid offerings from the company behind Gitea and aren't part of this template.",
+    },
+    {
+      q: "Gitea or GitLab: which should I pick?",
+      a: "Gitea is one small Go program that runs well on 1 GB of memory and covers repositories, pull requests, issues, packages and GitHub-style Actions. [GitLab](/templates/gitlab) is a much bigger suite with built-in CI/CD, a container registry, planning boards and security scanning, and it wants 4 GB or more. Pick Gitea for a fast, light Git server for you or a small team, and GitLab when you want its DevOps tools in one place. [Forgejo](/templates/forgejo) is a community-run fork of Gitea.",
     },
     {
       q: "How is this different from running Gitea with Docker Compose?",

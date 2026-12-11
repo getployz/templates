@@ -81,10 +81,10 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/immich-app/immich",
   docs: "https://docs.immich.app",
   author: "getployz",
-  primaryKeyword: "immich self hosted",
+  primaryKeyword: "immich docker",
   secondaryKeywords: ["immich docker", "immich docker compose", "immich hosting", "self host immich", "deploy immich", "google photos alternative"],
-  title: "Self-hosted Immich: a Google Photos alternative on your own server",
-  summary: "Back up your phone's photos and videos to Immich on a server you rent: a Google Photos alternative with smart search, faces, albums and sharing.",
+  title: "Self-host Immich with Docker: a Google Photos alternative",
+  summary: "Back up your phone's photos and videos to Immich, run from its official Docker images on a server you rent: a Google Photos alternative with search and faces.",
   about:
     "Immich backs up the photos and videos on your phone to your own server and shows them in a timeline, much like Google Photos. It has iOS and Android apps with background backup, albums, shared links, a map, memories, face recognition and smart search, which finds a photo from words like \"dog on a beach\".\n\nThis template runs the same four services as Immich's official Docker Compose file: the Immich server, its machine-learning service, Valkey for the job queue, and Immich's PostgreSQL build with the VectorChord extension. Your originals, thumbnails and transcoded videos stay on a volume on your server.",
   replaces: [
@@ -120,6 +120,14 @@ export const meta: TemplateMeta = {
       a: "Yes. Immich is open source under the AGPL-3.0 license and has no paid features. The Immich team sells an optional [supporter license](https://buy.immich.app) that unlocks nothing. You pay your hosting provider for the server and its disk.",
     },
     {
+      q: "How much memory does Immich need?",
+      a: "Immich asks for at least 6 GB of memory and 2 CPU cores, and recommends 8 GB and 4 cores. The Lite variant, without machine learning, needs about 4 GB. Thumbnails and video transcoding keep the CPU busy while a big library imports, then settle down.",
+    },
+    {
+      q: "Can I open Immich away from home?",
+      a: "Yes. Your Immich gets its own HTTPS address on the internet, so the mobile app backs up and the web app opens from anywhere, with no VPN or port forwarding. People sign in with their Immich accounts.",
+    },
+    {
       q: "How is this different from Immich's Docker Compose?",
       a: "It runs the same four services from the same publishers: `immich-server`, `immich-machine-learning`, Valkey and Immich's PostgreSQL with VectorChord, on PostgreSQL 18 and Valkey 9.2 lines that get patch updates. The Lite variant leaves machine learning out. Ployz adds the https address, a generated database password, health checks and deploys from the dashboard, so there's no `.env` file to edit or reverse proxy to set up.",
     },
@@ -152,5 +160,6 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the immich service in the dashboard and point its DNS at your server. Enter that address in the mobile app, and set it as **External domain** under **Administration** → **Settings** → **Server Settings** so shared links use it.",
     },
   ],
+  pairsWith: ["nextcloud", "paperless-ngx", "vaultwarden"],
   verified: "2026-12-10",
 };

@@ -6,7 +6,7 @@ export const meta: TemplateMeta = {
   repository: "https://codeberg.org/forgejo/forgejo",
   docs: "https://forgejo.org/docs/latest/",
   author: "getployz",
-  primaryKeyword: "forgejo self hosted",
+  primaryKeyword: "forgejo docker",
   secondaryKeywords: [
     "forgejo docker",
     "forgejo docker compose",
@@ -15,7 +15,7 @@ export const meta: TemplateMeta = {
     "deploy forgejo",
     "self-hosted github alternative",
   ],
-  title: "Self-hosted Forgejo: your own Git server and GitHub alternative",
+  title: "Self-host Forgejo with Docker, a GitHub alternative",
   summary: "Run Forgejo, the community-run Git forge behind Codeberg, on PostgreSQL on a server you rent: repositories, pull requests and issues, ready to sign in.",
   about: "Forgejo is a self-hosted Git forge: repositories, pull requests with code review, issues, wikis, releases, a package registry and built-in CI (Forgejo Actions), in one lightweight Go program. It looks and works much like GitHub, so your team already knows it.\n\nForgejo started in 2022 as a fork of Gitea, after Gitea's domain and trademark moved to a for-profit company, and became a separate project in 2024. It's developed in the open on Codeberg, decided on by its community and sheltered by Codeberg e.V., a German non-profit, which also runs the largest public Forgejo at codeberg.org. Choose it over Gitea if community governance and a copyleft (GPL) license matter to you; choose it over GitHub to keep your code, issues and users on your own server.\n\nThis template runs Forgejo's long-term-support release on PostgreSQL, with your repositories on a volume. The deploy creates your admin account from the username, email and password you choose at install, so there's no setup wizard: open the address and sign in. Git works over HTTPS on your Forgejo address.",
   replaces: [
@@ -51,6 +51,10 @@ export const meta: TemplateMeta = {
     {
       q: "Forgejo or Gitea: which should I pick?",
       a: "They share most of their code and feel almost the same to use. Forgejo is run by its community under the umbrella of the non-profit Codeberg e.V., is licensed GPL, ships long-term-support releases, and focuses on security fixes and federation. Gitea is MIT licensed and backed by Gitea Ltd, a company that also sells a hosted and enterprise version. Pick Forgejo if you want a forge with community governance and a non-profit home; it's what Codeberg runs.",
+    },
+    {
+      q: "How much memory does Forgejo need?",
+      a: "Little. Forgejo is a single Go program, and a small team's instance uses well under 1 GB of memory. With PostgreSQL beside it, a 2 vCPU, 4 GB server leaves room for other apps. Forgejo Actions runners, which build and test your code, are what need more CPU and memory.",
     },
     {
       q: "Can I clone and push over SSH?",

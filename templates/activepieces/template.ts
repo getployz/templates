@@ -41,6 +41,10 @@ export const meta: TemplateMeta = {
       a: "Yes. The community edition is open source under the MIT license, with no limit on flows, runs or steps, so you pay only for the server and for any paid APIs your flows call.",
     },
     {
+      q: "Activepieces or n8n: which should I pick?",
+      a: "Both are automation tools you can self-host. Activepieces aims at the whole team, with a simpler builder, ready-made pieces and an open-source, MIT-licensed core. [n8n](/templates/n8n) gives developers more control, with code nodes, branching and a big library of integrations; it's source-available under its Sustainable Use License rather than open source. Pick Activepieces when non-developers build the flows, and n8n when developers do.",
+    },
+    {
       q: "Who can sign in?",
       a: "Only Activepieces accounts. The first person to sign up owns the instance, so open the address and sign up right after your first deploy. Everyone else needs an invitation: open **Platform Admin** → **Users** → **Invite**. Without email set up, Activepieces shows the invite link for you to send yourself.",
     },

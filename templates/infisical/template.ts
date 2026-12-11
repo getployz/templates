@@ -104,6 +104,10 @@ export const meta: TemplateMeta = {
       q: "Is self-hosted Infisical free?",
       a: "The core is open source under the MIT license: projects, environments, secret versions, the CLI, SDKs, integrations and machine identities, with no limit on users or secrets. Audit logs, SAML SSO, SCIM, secret rotation, approval workflows and MFA enforcement are paid features, which need an Infisical Enterprise license key on a self-hosted instance.",
     },
+    {
+      q: "Infisical or HashiCorp Vault: which should I pick?",
+      a: "Vault is a broad secrets engine for infrastructure teams, with dynamic credentials, encryption as a service and its own policy language, run and unsealed by operators, and it has been under the Business Source License since 2023. Infisical is built for app developers: a dashboard of secrets per project and environment, a CLI that injects them when you run your app, CI integrations and SDKs, with secret rotation and dynamic secrets too, and its core is MIT licensed. Pick Infisical when your team wants one simple place for its environment variables.",
+    },
   ],
   verified: "2026-12-11",
   license: "MIT",

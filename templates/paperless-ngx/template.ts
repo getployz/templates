@@ -25,7 +25,7 @@ export const meta: TemplateMeta = {
   docs: "https://docs.paperless-ngx.com",
   author: "getployz",
   license: "GPL-3.0",
-  primaryKeyword: "paperless-ngx self hosted",
+  primaryKeyword: "paperless-ngx docker",
   secondaryKeywords: [
     "paperless-ngx docker compose",
     "paperless-ngx docker",
@@ -34,7 +34,7 @@ export const meta: TemplateMeta = {
     "deploy paperless-ngx",
     "paperless-ngx tika",
   ],
-  title: "Self-host Paperless-ngx: a searchable archive for your paper documents",
+  title: "Self-host Paperless-ngx with Docker: a searchable archive",
   summary: "Run Paperless-ngx with PostgreSQL on a server you rent. Upload scans and PDFs; OCR reads the text, so you find any letter, bill or receipt by searching.",
   about:
     "Paperless-ngx turns paper into a searchable archive. You upload a scan, a photo of a letter or a PDF, and it reads the text with OCR, makes a searchable PDF copy when the original has no text layer, and suggests tags, a correspondent and a document type that it learns from how you file things. Then you find any bill, contract or receipt by typing a word from it.\n\nThis template runs the same services as Paperless-ngx's official Docker Compose file with Tika: the Paperless-ngx web server and its document workers, PostgreSQL, Valkey as the task broker, and, by default, Apache Tika and Gotenberg so Word, Excel and email files work too. Your documents stay on a volume on your server, and the address is https from the first deploy, which the Paperless mobile apps need.",
@@ -56,6 +56,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is Paperless-ngx free?",
       a: "Yes. Paperless-ngx is open source under the GPL-3.0 license, with no paid tier and no limit on documents or users. Your hosting provider bills you for the server, and Ployz is free on your own servers.",
+    },
+    {
+      q: "Paperless-ngx or Paperless: what's the difference?",
+      a: "Paperless-ngx is the maintained successor. The original Paperless was continued as Paperless-ng, and in 2022 a team of maintainers carried that work on as Paperless-ngx; the older two are no longer developed. Guides that say \"Paperless\" today usually mean Paperless-ngx, and this template runs its official image.",
     },
     {
       q: "How is this different from Paperless-ngx's Docker Compose file?",

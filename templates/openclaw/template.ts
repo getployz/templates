@@ -6,7 +6,7 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/openclaw/openclaw",
   docs: "https://docs.openclaw.ai/install/docker",
   author: "getployz",
-  primaryKeyword: "openclaw self hosted",
+  primaryKeyword: "openclaw docker",
   secondaryKeywords: [
     "openclaw docker",
     "openclaw docker compose",
@@ -14,8 +14,8 @@ export const meta: TemplateMeta = {
     "deploy openclaw",
     "self host openclaw",
   ],
-  title: "Self-host OpenClaw on your own server",
-  summary: "Run OpenClaw, the open-source personal AI agent (formerly Clawdbot and Moltbot), on your own server with its Control UI behind the Ployz login.",
+  title: "Self-host OpenClaw with Docker on your own server",
+  summary: "Run OpenClaw, the open-source AI agent once called Clawdbot and Moltbot, from its official Docker image on your server, with its Control UI behind a login.",
   about: "OpenClaw is an open-source personal AI agent, formerly called Clawdbot and then Moltbot. You chat with it in its web Control UI or from Telegram, WhatsApp, Discord and other apps, and it does the work with tools: a shell, files, a browser, scheduled jobs and the services you connect. It keeps its memory and workspace as files, so it remembers you between chats.\n\nRunning it on a server you rent keeps it answering while your laptop is closed, and keeps your chats, memory and keys on a disk you own instead of a hosted agent's. You bring the model: OpenAI, Anthropic, OpenRouter, Google and others, or an open model on your own servers through the Ollama or LiteLLM templates.\n\nThis template runs the official `ghcr.io/openclaw/openclaw` image as a gateway on your address. Its Control UI is an admin surface that runs commands on the server, so nobody reaches it without the Ployz login: OpenClaw signs you in from your Ployz account and approves your browser itself, with no token to paste and no pairing command to run. Its config, workspace and memory live on a volume.",
   minServer: {
     cpus: 2,
@@ -36,6 +36,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is self-hosted OpenClaw free?",
       a: "Yes. OpenClaw is open source under the MIT license, so you pay for the server and for the model calls your provider bills you. An open model on your own servers through the Ollama template costs nothing per message.",
+    },
+    {
+      q: "OpenClaw or Hermes Agent: which should I pick?",
+      a: "Both are open-source personal AI agents that work through tasks with a shell, files, a browser and scheduled jobs, run on your own server and use the model you choose. OpenClaw started as a chat-app assistant and reaches you on Telegram, WhatsApp, Discord and other apps as well as its Control UI. [Hermes Agent](/templates/hermes-agent), from Nous Research, centres on learning: it writes what it works out into skills and memory, and you use it from its own web app. You can run both side by side on the same Ollama or LiteLLM.",
     },
     {
       q: "How is this different from the OpenClaw Docker or Docker Compose setup?",
@@ -66,8 +70,8 @@ export const meta: TemplateMeta = {
       a: "On the service's volume, mounted at `/home/node/.openclaw`: `openclaw.json`, saved provider keys, chats and sessions, the agent's workspace and memory files, and logs. They survive restarts, redeploys and image updates, and Ployz snapshots the volume every hour.",
     },
     {
-      q: "Why put OpenClaw behind a login at all?",
-      a: "The Control UI runs commands, reads files and changes config on your server, and exposed gateways were found and hijacked in bulk in early 2026. OpenClaw's own docs say never to expose it publicly. The Ployz login keeps the whole address private to your organization, while OpenClaw's outbound connections to Telegram, WhatsApp and model providers work as usual.",
+      q: "Is it safe to self-host OpenClaw?",
+      a: "Only when strangers can't reach it, which is why this template keeps it behind a login. The Control UI runs commands, reads files and changes config on your server, and exposed gateways were found and hijacked in bulk in early 2026. OpenClaw's own docs say never to expose it publicly. The Ployz login keeps the whole address private to your organization, while OpenClaw's outbound connections to Telegram, WhatsApp and model providers work as usual.",
     },
   ],
   license: "MIT",

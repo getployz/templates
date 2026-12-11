@@ -6,7 +6,7 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/odoo/odoo",
   docs: "https://www.odoo.com/documentation/master/administration/on_premise.html",
   author: "getployz",
-  primaryKeyword: "odoo self hosted",
+  primaryKeyword: "odoo docker",
   secondaryKeywords: [
     "odoo docker",
     "odoo docker compose",
@@ -15,8 +15,8 @@ export const meta: TemplateMeta = {
     "deploy odoo",
     "open source erp",
   ],
-  title: "Self-hosted Odoo: open-source ERP and CRM on your own server",
-  summary: "Run Odoo Community, the open-source ERP with CRM, Sales, Invoicing and Inventory apps, on PostgreSQL on a server you rent, ready to sign in.",
+  title: "Self-host Odoo with Docker: open-source ERP and CRM",
+  summary: "Run Odoo Community from its official Docker image with PostgreSQL on a server you rent: the open-source ERP with CRM, Sales, Invoicing and Inventory apps.",
   about: "Odoo is a suite of business apps that share one database: CRM, Sales, Invoicing, Inventory, Purchase, Project, Website, eCommerce, Point of Sale, Manufacturing and dozens more. You install only the apps you need from inside Odoo and add others as the business grows, instead of paying for and connecting a separate tool for each.\n\nThis template runs **Odoo Community**, the free, open-source (LGPL) edition, from Odoo's official Docker image. Enterprise-only apps and features such as Studio, full Accounting and the mobile apps aren't part of it. The deploy creates your database and your admin account from the email and password you choose at install, so the address opens straight on Odoo's sign-in page.",
   replaces: [
     {
@@ -41,7 +41,7 @@ export const meta: TemplateMeta = {
   ],
   faqs: [
     {
-      q: "Is self-hosted Odoo free?",
+      q: "Is self-hosted Odoo free, and how is Community different from Enterprise?",
       a: "Odoo Community is open source under the LGPL, with no limit on users or apps, so you pay only for the server. Odoo Enterprise, with Studio, full Accounting and the mobile apps, needs a paid Odoo subscription and isn't part of this template.",
     },
     {

@@ -8,7 +8,7 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/searxng/searxng",
   docs: "https://docs.searxng.org/admin/settings/index.html",
   author: "getployz",
-  primaryKeyword: "searxng self hosted",
+  primaryKeyword: "searxng docker",
   secondaryKeywords: [
     "self host searxng",
     "searxng docker",
@@ -17,7 +17,7 @@ export const meta: TemplateMeta = {
     "deploy searxng",
     "private search engine",
   ],
-  title: "Self-host SearXNG, the private metasearch engine",
+  title: "Self-host SearXNG with Docker, the private metasearch engine",
   summary: "Run your own SearXNG on your server: search Google, Brave, DuckDuckGo and Wikipedia at once, with no tracking, behind your login or as a public instance.",
   about: "SearXNG is a free, open-source metasearch engine. When you search, your SearXNG server asks Google, Brave, DuckDuckGo, Wikipedia and many other engines for you and merges what they return into one page. The engines see your server, not you: no cookies, no search history, no profile and no ads.\n\nIt suits anyone who wants Google-quality results without being tracked, or a search API for their own tools. You can make it your browser's default search engine, and AI tools such as Open WebUI can use it for web search.\n\nThis template runs the official SearXNG image with its settings in a mounted `settings.yml`, on your domain with https. Pick a variant when you add it. **Private** (the default) keeps the instance for you and your team behind the Ployz login. **Public instance** opens it to everyone and turns on SearXNG's limiter and bot detection, backed by Valkey, as SearXNG's docs ask of public instances.",
   replaces: [
@@ -46,6 +46,10 @@ export const meta: TemplateMeta = {
     {
       q: "Is self-hosted SearXNG free?",
       a: "Yes. SearXNG is open source under the AGPL-3.0 and has no paid tier. You pay your hosting provider for the server, and a small one is enough.",
+    },
+    {
+      q: "SearXNG or searx: what's the difference?",
+      a: "SearXNG began in 2021 as a fork of searx and is the more actively developed of the two, with more engines and frequent updates. Both send your query to other search engines without tracking you; most current guides and public instances use SearXNG, and this template runs its official image.",
     },
     {
       q: "Do I need Docker Compose to run SearXNG?",

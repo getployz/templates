@@ -130,6 +130,10 @@ export const meta: TemplateMeta = {
   ],
   faqs: [
     {
+      q: "Is self-hosted Postiz free?",
+      a: "Yes. Postiz is open source under the AGPL-3.0, with no limit on channels, posts or team members, so Postiz itself costs only the server. Some networks ask you to register a developer app before you can connect them, and a few, such as X, charge for API access on their side, as the answers below explain.",
+    },
+    {
       q: "Who can sign in to my Postiz?",
       a: "Only people with a Postiz account. The template sets `DISABLE_REGISTRATION=true`, which is Postiz's own switch: it lets exactly one account sign up on a new install and then refuses everyone else. To add a teammate, set `DISABLE_REGISTRATION` to `false` on the postiz service and deploy, because Postiz checks it for invited people too. Invite them under **Settings** → **Teams** → **Add another member** (until email is set up, untick **Send invitation via email?** and Postiz copies an invite link for you to send). Once they've signed up through the link, set it back to `true` and deploy. While sign-up is open, a stranger could create a separate company of their own, but never sees yours. Postiz keeps its own accounts, so there's no Ployz login in front of it.",
     },
@@ -166,6 +170,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add the domain to the postiz service in the dashboard and point its DNS at your server. Postiz reads its address at start, so deploy again after adding it, then update the redirect URL in each network's developer app to the new domain and reconnect those channels.",
     },
   ],
+  pairsWith: ["n8n", "wordpress", "umami"],
   verified: "2026-12-11",
 };
 

@@ -36,11 +36,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Are all Supabase features available when self-hosted?",
-      a: "Nearly all of them. Self-hosted Supabase runs the same open-source services as Supabase Cloud: Postgres, Auth, the REST and GraphQL APIs, Realtime, Storage, Edge Functions and Studio, and the same `supabase-js` client talks to it. Supabase says new features can reach self-hosting later than the cloud. What stays on Supabase Cloud is the platform around those services: Studio here manages one project, and features such as branching and Supabase's support plans are Cloud-only.",
+      a: "The core ones are. Self-hosted Supabase runs the same open-source services as Supabase Cloud: Postgres, Auth, the REST and GraphQL APIs, Realtime, Storage, Edge Functions and Studio, and the same `supabase-js` client talks to it. It isn't full parity: Supabase says new features can reach self-hosting later than the cloud, Studio here manages one project, and platform features such as branching and Supabase's support plans are Cloud-only. Supabase's features page marks what each one supports.",
     },
     {
       q: "Supabase or Firebase: which should I pick?",
-      a: "Supabase is built on PostgreSQL, so your data is relational and you query it with SQL, joins and row-level security policies. Firebase keeps documents in Firestore, a NoSQL database, and runs only on Google Cloud. Supabase is open source, so you can run it on your own server, as this template does, and move between self-hosting and Supabase Cloud. Firebase still has more mobile-only services, such as Cloud Messaging push notifications, Crashlytics and Remote Config.",
+      a: "Supabase is built on PostgreSQL, so your data is relational and you query it with SQL, joins and row-level security policies. Firebase's main database is Firestore, a document database, and Firebase runs only on Google's cloud. Supabase is open source, so you can run it on your own server, as this template does, and move between self-hosting and Supabase Cloud. Firebase still has more built-in app services, such as Cloud Messaging push notifications, Crashlytics and Remote Config.",
     },
     {
       q: "What server do I need to self-host Supabase?",

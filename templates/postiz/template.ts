@@ -131,7 +131,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Postiz free?",
-      a: "Yes. Postiz is open source under the AGPL-3.0, with no limit on channels, posts or team members, so you pay only for the server. Some networks ask you to register a free developer app before you can connect them, as the answers below explain.",
+      a: "Yes. Postiz is open source under the AGPL-3.0, with no limit on channels, posts or team members, so Postiz itself costs only the server. Some networks ask you to register a developer app before you can connect them, and a few, such as X, charge for API access on their side, as the answers below explain.",
     },
     {
       q: "Who can sign in to my Postiz?",

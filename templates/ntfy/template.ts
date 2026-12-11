@@ -53,7 +53,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "ntfy or Gotify: which should I pick?",
-      a: "Both are open-source push notification servers you send to over HTTP. Gotify has an Android app but no iPhone app, and each sender needs an app token. ntfy has Android, iPhone and web apps, topics you can publish to with a plain `curl`, attachments, and UnifiedPush support. Pick ntfy if anyone on your team uses an iPhone.",
+      a: "Both are open-source push notification servers you send to over HTTP. Gotify has an official Android app but no official iPhone app (third-party iOS clients need an extra companion service), and each sender needs an app token. ntfy has official Android, iPhone and web apps, topics you can publish to with a plain `curl`, attachments, and UnifiedPush support. Pick ntfy if anyone on your team uses an iPhone.",
     },
     {
       q: "How is this different from running ntfy with Docker Compose?",

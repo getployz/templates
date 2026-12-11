@@ -47,7 +47,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Mattermost or Slack: which should I pick?",
-      a: "Mattermost works much like Slack: channels, threads, direct messages, desktop and mobile apps, webhooks and bots. Slack is hosted only, charges per user, keeps your messages on its servers and has the biggest app directory. Mattermost runs on your server, so your messages stay on disks you own and Team Edition costs nothing per user. Pick Mattermost when owning your team's chat matters more than Slack's integrations.",
+      a: "Mattermost works much like Slack: channels, threads, direct messages, desktop and mobile apps, webhooks and bots. Slack is hosted only, its paid plans charge per user, keeps your messages on its servers and has the biggest app directory. Mattermost runs on your server, so your messages stay on disks you own and Team Edition costs nothing per user. Pick Mattermost when owning your team's chat matters more than Slack's integrations.",
     },
     {
       q: "How is this different from Mattermost's Docker Compose setup?",

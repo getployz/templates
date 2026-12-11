@@ -42,7 +42,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Activepieces or n8n: which should I pick?",
-      a: "Both are open-source automation tools you can self-host. Activepieces aims at the whole team, with a simpler builder, ready-made pieces and an MIT-licensed core. [n8n](/templates/n8n) gives developers more control, with code nodes, branching and a big library of integrations, under its fair-code Sustainable Use License. Pick Activepieces when non-developers build the flows, and n8n when developers do.",
+      a: "Both are automation tools you can self-host. Activepieces aims at the whole team, with a simpler builder, ready-made pieces and an open-source, MIT-licensed core. [n8n](/templates/n8n) gives developers more control, with code nodes, branching and a big library of integrations; it's source-available under its Sustainable Use License rather than open source. Pick Activepieces when non-developers build the flows, and n8n when developers do.",
     },
     {
       q: "Who can sign in?",

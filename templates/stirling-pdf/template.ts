@@ -52,7 +52,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is Stirling PDF safe to use?",
-      a: "Self-hosted, your files don't leave your server: they're processed there, and Stirling only sends document content elsewhere if an admin turns on a cloud AI provider, which is off by default. Stirling PDF is open source, and this template keeps its login on, so only people with an account can use it.",
+      a: "Self-hosted, your files don't leave your server: they're processed there, and Stirling only sends document content elsewhere if an admin turns on a cloud AI provider, which is off by default. Stirling PDF's core PDF tools are open source, and this template keeps its login on, so only people with an account can use it.",
     },
     {
       q: "Do I need Docker Compose?",

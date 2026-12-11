@@ -1,0 +1,323 @@
+{
+  "appVersion": "2026.11",
+  "category": "security",
+  "description": "Open-source identity provider and single sign-on, a self-hosted Okta alternative, on PostgreSQL with S3 file storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "authentik",
+        "worker",
+        "postgres",
+        "s3"
+      ],
+      "name": "authentik"
+    }
+  ],
+  "icon": "authentik",
+  "id": "authentik",
+  "inputs": [
+    {
+      "default": "admin@example.com",
+      "hint": "The email address on the akadmin account. Use your own, as a valid address: authentik won't finish setting up with an invalid one.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "You sign in to authentik as akadmin with this password. Use at least 12 characters.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    }
+  ],
+  "name": "authentik",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "AUTHENTIK_BOOTSTRAP_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "AUTHENTIK_BOOTSTRAP_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        },
+        "AUTHENTIK_POSTGRESQL__HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "AUTHENTIK_POSTGRESQL__NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "AUTHENTIK_POSTGRESQL__PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "AUTHENTIK_POSTGRESQL__PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "AUTHENTIK_POSTGRESQL__USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "AUTHENTIK_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(60, \"a-zA-Z0-9\") }}"
+        },
+        "AUTHENTIK_STORAGE__BACKEND": {
+          "value": "s3"
+        },
+        "AUTHENTIK_STORAGE__S3__ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AUTHENTIK_STORAGE__S3__ADDRESSING_STYLE": {
+          "value": "path"
+        },
+        "AUTHENTIK_STORAGE__S3__BUCKET_NAME": {
+          "value": "authentik"
+        },
+        "AUTHENTIK_STORAGE__S3__CUSTOM_DOMAIN": {
+          "value": "${{ s3.PLOYZ_PUBLIC_DOMAIN }}/authentik"
+        },
+        "AUTHENTIK_STORAGE__S3__ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "AUTHENTIK_STORAGE__S3__REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AUTHENTIK_STORAGE__S3__SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "AUTHENTIK_WEB__BASE_URL": {
+          "value": "https://${{ authentik.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PORT": {
+          "value": "9000"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import http.client as h\ndef get(p):\n    c = h.HTTPConnection('localhost', 9000, timeout=4)\n    c.request('GET', p)\n    return c.getresponse()\nassert get('/-/health/ready/').status == 200\nr = get('/setup')\nassert r.status == 302 and r.getheader('Location') == '/', 'akadmin was not created; check AUTHENTIK_BOOTSTRAP_EMAIL'"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "authentik",
+      "public": {
+        "port": 9000
+      },
+      "source": {
+        "image": "ghcr.io/goauthentik/server:2026.11",
+        "kind": "image"
+      },
+      "startCommand": [
+        "server"
+      ],
+      "template": {
+        "id": "authentik",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "AUTHENTIK_BOOTSTRAP_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "AUTHENTIK_BOOTSTRAP_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        },
+        "AUTHENTIK_POSTGRESQL__HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "AUTHENTIK_POSTGRESQL__NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "AUTHENTIK_POSTGRESQL__PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "AUTHENTIK_POSTGRESQL__PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "AUTHENTIK_POSTGRESQL__USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "AUTHENTIK_SECRET_KEY": {
+          "value": "${{ authentik.AUTHENTIK_SECRET_KEY }}"
+        },
+        "AUTHENTIK_STORAGE__BACKEND": {
+          "value": "s3"
+        },
+        "AUTHENTIK_STORAGE__S3__ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AUTHENTIK_STORAGE__S3__ADDRESSING_STYLE": {
+          "value": "path"
+        },
+        "AUTHENTIK_STORAGE__S3__BUCKET_NAME": {
+          "value": "authentik"
+        },
+        "AUTHENTIK_STORAGE__S3__CUSTOM_DOMAIN": {
+          "value": "${{ s3.PLOYZ_PUBLIC_DOMAIN }}/authentik"
+        },
+        "AUTHENTIK_STORAGE__S3__ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "AUTHENTIK_STORAGE__S3__REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AUTHENTIK_STORAGE__S3__SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "AUTHENTIK_WEB__BASE_URL": {
+          "value": "https://${{ authentik.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PORT": {
+          "value": "9000"
+        }
+      },
+      "healthcheck": {
+        "path": "/-/health/ready/",
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "ghcr.io/goauthentik/server:2026.11",
+        "kind": "image"
+      },
+      "startCommand": [
+        "worker"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "authentik"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "authentik"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

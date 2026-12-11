@@ -36,7 +36,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Infisical, the open-source secrets manager",
   summary: "Self-host Infisical, the open-source Doppler and Vault alternative, with PostgreSQL and Redis, so your team, CI and apps read secrets from your own server.",
-  about: "Infisical is an open-source secrets manager. It keeps your API keys, database passwords and other environment variables in one place, per project and environment (development, staging, production), with version history, access control and audit logs. Developers pull secrets with the Infisical CLI (`infisical run -- npm start`), apps and CI read them with SDKs or machine identities, and Kubernetes, GitHub Actions, Vercel, AWS and others can receive them through native integrations and secret syncs. It's the self-hosted alternative to Doppler, HashiCorp Vault and AWS Secrets Manager.\n\nThis template runs Infisical the way its Docker Compose guide does, with PostgreSQL and Redis, behind your Server's HTTPS. The Infisical service keeps nothing on disk, so it can move between Servers. The keys that encrypt your secrets are generated at install and stay the same on every deploy.",
+  about: "Infisical is an open-source secrets manager. It keeps your API keys, database passwords and other environment variables in one place, per project and environment (development, staging, production), with version history and access control. Developers pull secrets with the Infisical CLI (`infisical run -- npm start`), apps and CI read them with SDKs or machine identities, and Kubernetes, GitHub Actions, Vercel, AWS and others can receive them through native integrations and secret syncs. It's the self-hosted alternative to Doppler, HashiCorp Vault and AWS Secrets Manager.\n\nThis template runs Infisical the way its Docker Compose guide does, with PostgreSQL and Redis, behind your Server's HTTPS. The Infisical service keeps nothing on disk, so it can move between Servers. The keys that encrypt your secrets are generated at install and stay the same on every deploy.",
   replaces: [
     {
       name: "Doppler Team",
@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What happens if I lose ENCRYPTION_KEY?",
-      a: "Every secret you stored becomes unreadable, and a database backup can't bring them back without the same key. The template generates `ENCRYPTION_KEY` and `AUTH_SECRET` once at install and keeps them Sealed on the infisical service; deploys and updates never change them. Don't delete or edit those two variables, and don't remove the infisical service to reinstall it, because a new install generates new keys. Keep Ployz backups of the postgres volume so you can restore your secrets on the same install. Infisical refuses to start with a different key, so a wrong key shows up at once rather than as corrupted data.",
+      a: "Every secret you stored becomes unreadable, and a database backup can't bring them back without the same key. The template generates `ENCRYPTION_KEY` once at install and keeps it Sealed on the infisical service; deploys and updates never change it. Don't delete or edit it, and don't remove the infisical service to reinstall it, because a new install generates a new key. Keep Ployz backups of the postgres volume so you can restore on the same install. The dashboard can't show a Sealed value, so if you want your own copy of the key, rotate it once: in **Server Console** → **Encryption**, choose **Generate New Key**, store the key Infisical shows, set it as `ENCRYPTION_KEY` on the infisical service, and deploy, following Infisical's key rotation guide. `AUTH_SECRET` only signs sign-in tokens; changing it signs everyone out but loses no data.",
     },
     {
       q: "Who can sign up to my Infisical?",
@@ -78,11 +78,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why is there no Ployz login in front of Infisical?",
-      a: "Infisical has its own accounts, and its CLI, SDKs, Kubernetes operator and CI integrations have to reach the API at your public address with machine identities or tokens. A Ployz login would stop them. Use a long password, keep sign-up invite-only, and turn on two-factor login with an authenticator app under **Personal Settings** → **Security**.",
+      a: "Infisical has its own accounts, and its CLI, SDKs, Kubernetes operator and CI integrations have to reach the API at your public address with machine identities or tokens. A Ployz login would stop them. Use a long password, keep sign-up invite-only, and turn on two-factor login with an authenticator app under **Personal Settings** → **Authentication**.",
     },
     {
       q: "How do I read secrets from the CLI, CI or an app?",
-      a: "Point the Infisical CLI at your address with `infisical login --domain https://<your Infisical address>` (or set `INFISICAL_API_URL=https://<your Infisical address>/api`), then `infisical run -- <your command>` injects a project's secrets as environment variables. For CI and apps, create a machine identity under **Access Control** → **Machine Identities** → **Create**. It comes with **Universal Auth**: open it, copy the client ID and choose **Add Client Secret**. Then in your project, open **Access Control** → **Machine Identities** → **Add Machine Identity to Project** with a role such as **Viewer**, and log in with `infisical login --method=universal-auth --client-id=<id> --client-secret=<secret>`.",
+      a: "On your laptop, run `infisical login --domain https://<your Infisical address>`, then `infisical init` in your project folder to link it to a project, and `infisical run -- <your command>` injects that project's secrets as environment variables. For CI and apps, create a machine identity under **Access Control** → **Machine Identities** → **Create**. It comes with **Universal Auth**: open it, copy the client ID and choose **Add Client Secret**. In your project, open **Access Control** → **Machine Identities** → **Add Machine Identity to Project** with a role such as **Viewer**. In CI, set `INFISICAL_API_URL=https://<your Infisical address>/api`, get a token with `infisical login --method=universal-auth --client-id=<id> --client-secret=<secret> --plain --silent`, then run `infisical run --token <token> --projectId <project id> --env dev -- <your command>`. The project ID is under the project's **Settings**.",
     },
     {
       q: "How do I invite people without email?",
@@ -102,7 +102,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is self-hosted Infisical free?",
-      a: "The core is open source under the MIT license: projects, environments, secret versions, the CLI, SDKs, integrations and machine identities, with no limit on users or secrets. Features such as SAML SSO, SCIM, secret rotation, approval workflows and longer audit log retention are in Infisical Enterprise and need a license key on self-hosted instances.",
+      a: "The core is open source under the MIT license: projects, environments, secret versions, the CLI, SDKs, integrations and machine identities, with no limit on users or secrets. Audit logs, SAML SSO, SCIM, secret rotation, approval workflows and MFA enforcement are paid features, which need an Infisical Enterprise license key on a self-hosted instance.",
     },
   ],
   verified: "2026-12-11",

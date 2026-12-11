@@ -1,6 +1,6 @@
 # Infisical
 
-Infisical is an open-source secrets manager, a self-hosted alternative to Doppler, HashiCorp Vault and AWS Secrets Manager. It keeps your API keys, database passwords and environment variables in one place, per project and environment, with version history, access control and audit logs. Developers pull secrets with the Infisical CLI, and apps, CI pipelines and Kubernetes read them with machine identities and SDKs. This template runs Infisical the way its Docker Compose guide does, with PostgreSQL and Redis, behind your Server's HTTPS.
+Infisical is an open-source secrets manager, a self-hosted alternative to Doppler, HashiCorp Vault and AWS Secrets Manager. It keeps your API keys, database passwords and environment variables in one place, per project and environment, with version history and access control. Developers pull secrets with the Infisical CLI, and apps, CI pipelines and Kubernetes read them with machine identities and SDKs. This template runs Infisical the way its Docker Compose guide does, with PostgreSQL and Redis, behind your Server's HTTPS.
 
 ## What gets deployed
 
@@ -12,12 +12,13 @@ Infisical is an open-source secrets manager, a self-hosted alternative to Dopple
 
 ## Keep your encryption key
 
-The template generates `ENCRYPTION_KEY` and `AUTH_SECRET` at install and keeps them Sealed on the infisical service. Infisical encrypts every secret you store with `ENCRYPTION_KEY`. **If that key is lost or changed, every stored secret becomes unreadable, and a database backup alone can't bring them back.**
+The template generates `ENCRYPTION_KEY` and `AUTH_SECRET` at install and keeps them Sealed on the infisical service. Infisical encrypts every secret you store with `ENCRYPTION_KEY`. **If that key is lost or changed, every stored secret becomes unreadable, and a database backup alone can't bring them back.** `AUTH_SECRET` only signs sign-in tokens; changing it signs everyone out but loses no data.
 
-- Deploys and updates never change either key; Ployz generates them once per install.
-- Don't delete or edit `ENCRYPTION_KEY` or `AUTH_SECRET`. Infisical refuses to start with a different key. To change it, rotate it from inside Infisical under **Server Console** → **Encryption**.
-- Don't remove the infisical service to reinstall it: a new install generates new keys, and your old database can't be read with them.
+- Deploys and updates never change either value; Ployz generates them once per install.
+- Don't delete or edit `ENCRYPTION_KEY`. Infisical won't start with a different key unless you rotate it properly.
+- Don't remove the infisical service to reinstall it: a new install generates a new key, and your old database can't be read with it.
 - Keep Ployz backups of the postgres volume, so you can restore your secrets on this install.
+- The dashboard can't show a Sealed value. To hold your own copy of the key, rotate it once: in **Server Console** → **Encryption**, choose **Generate New Key** and store the key Infisical shows, then set it as `ENCRYPTION_KEY` on the infisical service and deploy, as [Infisical's key rotation guide](https://infisical.com/docs/self-hosting/guides/rotating-the-encryption-key) describes.
 
 ## Install
 
@@ -27,12 +28,12 @@ In the Ployz dashboard, choose **Create**, pick Infisical from the templates, th
 
 Open your Infisical address from the infisical service in the dashboard. Infisical opens on **Create your Super Admin account**: the first account created there becomes the instance admin, so do it right after the deploy. Then name your organization. Setup asks **Who can create accounts?**; keep **Invite-only**, so only people you invite can join, then **Finish setup**. To change it later, choose **Server Console** at the top of Infisical, then **General** → **Allow User Signups**.
 
-Infisical keeps its own accounts, and its CLI, SDKs and integrations must reach the API at your public address, so there's no Ployz login in front of it. Turn on two-factor login with an authenticator app under **Personal Settings** → **Security**.
+Infisical keeps its own accounts, and its CLI, SDKs and integrations must reach the API at your public address, so there's no Ployz login in front of it. Turn on two-factor login with an authenticator app under **Personal Settings** → **Authentication**.
 
 ## Reading secrets
 
 - **CLI:** `infisical login --domain https://<your Infisical address>`, then `infisical init` in your project folder and `infisical run -- <your command>`.
-- **CI and apps:** create a machine identity under **Access Control** → **Machine Identities** → **Create**; it comes with **Universal Auth**, where you copy the client ID and choose **Add Client Secret**. Add it to your project under the project's **Access Control** → **Machine Identities**, then log in with `infisical login --method=universal-auth --client-id=<id> --client-secret=<secret>`. Point the CLI or SDK at your address, for example with `INFISICAL_API_URL=https://<your Infisical address>/api`.
+- **CI and apps:** create a machine identity under **Access Control** → **Machine Identities** → **Create**; it comes with **Universal Auth**, where you copy the client ID and choose **Add Client Secret**. Add it to your project under the project's **Access Control** → **Machine Identities**, then in CI set `INFISICAL_API_URL=https://<your Infisical address>/api`, get a token with `infisical login --method=universal-auth --client-id=<id> --client-secret=<secret> --plain --silent`, and run `infisical run --token <token> --projectId <project id> --env dev -- <your command>`. SDKs take the same address, client ID and secret.
 
 ## Email
 

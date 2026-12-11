@@ -45,6 +45,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/berriai/litellm": "LiteLLM publishes only full release tags, branch builds and latest",
   "chatwoot/chatwoot": "Chatwoot publishes only full release tags, -ce builds, develop and latest",
   "nousresearch/hermes-agent": "Nous Research publishes only full release tags, canary and main builds, stable and latest",
+  "ghcr.io/openclaw/openclaw": "OpenClaw publishes only date-versioned release tags (2026.12.7), betas, main and latest",
   "supabase/postgres": "Supabase publishes only full builds such as 17.6.1.136",
   "supabase/gotrue": "Supabase publishes only full release tags and release candidates",
   "supabase/realtime": "Supabase publishes only full release tags and latest",

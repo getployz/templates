@@ -11,7 +11,7 @@ import type {
   TemplateSpec,
   TemplateVolume,
 } from "./ployz.ts";
-import { line, tracks, variantId, type EngineId, type Line, type Version } from "./tracks.ts";
+import { line, pinned, tracks, variantId, type EngineId, type Line, type Pin, type Version } from "./tracks.ts";
 
 export type * from "./ployz.ts";
 
@@ -473,12 +473,20 @@ export function memcached(key = "memcached", opts?: { itemSizeMb?: number }): Bu
 /** ClickHouse on its LTS track. `configFile` lands in `config.d/server.xml`; `env` adds the app's own variables. */
 export function clickhouse(
   key = "clickhouse",
-  opts?: { sizeGb?: number; configFile?: string; volumeKey?: string; env?: Record<string, string> },
+  opts?: {
+    version?: Version<"clickhouse">;
+    /** Holds ClickHouse at one exact release instead of a line, for an app that breaks on newer patches (STANDARDS.md rule 5). */
+    pin?: Pin<"clickhouse">;
+    sizeGb?: number;
+    configFile?: string;
+    volumeKey?: string;
+    env?: Record<string, string>;
+  },
 ): Bundle<"CLICKHOUSE_HOST" | "CLICKHOUSE_PORT" | "CLICKHOUSE_HTTP_PORT" | "CLICKHOUSE_USER" | "CLICKHOUSE_PASSWORD"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "clickhouse/clickhouse-server:26.8",
+      image: opts?.pin !== undefined ? pinned("clickhouse", opts.pin) : line("clickhouse", opts?.version).image,
       healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8123/ping", timeoutSeconds: 120 },
       env: {
         ...opts?.env,

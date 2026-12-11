@@ -1,0 +1,327 @@
+{
+  "appVersion": "2",
+  "category": "marketing",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "limit.maxIDLength:\n  - value: 255\n    constraints: {}\n",
+          "name": "postiz.yaml"
+        }
+      ],
+      "key": "temporal-dynamic-config",
+      "mounts": [
+        {
+          "path": "/etc/temporal/dynamicconfig",
+          "service": "temporal"
+        }
+      ]
+    }
+  ],
+  "description": "An open-source social media scheduler, the self-hosted Buffer and Hootsuite alternative, with Temporal, PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "postiz",
+        "temporal",
+        "temporal-admin",
+        "postgres",
+        "redis"
+      ],
+      "name": "Postiz"
+    }
+  ],
+  "icon": "postiz",
+  "id": "postiz",
+  "name": "Postiz",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "BACKEND_INTERNAL_URL": {
+          "value": "http://localhost:3000"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DISABLE_REGISTRATION": {
+          "value": "true"
+        },
+        "ENCRYPTION_KEY": {
+          "value": "${{ secret(43, \"A-Za-z0-9+/\") }}"
+        },
+        "ENCRYPTION_PROVIDER": {
+          "value": "local"
+        },
+        "FRONTEND_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "IS_GENERAL": {
+          "value": "true"
+        },
+        "JWT_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "MAIN_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "NEXT_PUBLIC_BACKEND_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/api"
+        },
+        "NEXT_PUBLIC_UPLOAD_DIRECTORY": {
+          "value": "/uploads"
+        },
+        "PORT": {
+          "value": "3000"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "RUN_CRON": {
+          "value": "true"
+        },
+        "STORAGE_PROVIDER": {
+          "value": "local"
+        },
+        "TEMPORAL_ADDRESS": {
+          "value": "${{ temporal.PLOYZ_PRIVATE_DOMAIN }}:7233"
+        },
+        "UPLOAD_DIRECTORY": {
+          "value": "/uploads"
+        }
+      },
+      "healthcheck": {
+        "path": "/auth",
+        "timeoutSeconds": 300
+      },
+      "key": "postiz",
+      "public": {
+        "port": 5000
+      },
+      "source": {
+        "image": "ghcr.io/gitroomhq/postiz-app:v2.26.3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postiz",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "temporal-admin"
+      ],
+      "env": {
+        "BIND_ON_IP": {
+          "value": "0.0.0.0"
+        },
+        "DB": {
+          "value": "postgres12"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DYNAMIC_CONFIG_FILE_PATH": {
+          "value": "/etc/temporal/dynamicconfig/postiz.yaml"
+        },
+        "POSTGRES_PWD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_SEEDS": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRES_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -qO /dev/null http://127.0.0.1:7243/api/v1/namespaces/default",
+        "timeoutSeconds": 120
+      },
+      "key": "temporal",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "temporalio/server:1.32",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "/etc/temporal/entrypoint.sh & server=$!\ntrap 'kill -TERM $server; wait $server' TERM INT\nuntil wget -qO /dev/null http://127.0.0.1:7243/api/v1/namespaces/default || wget -qO /dev/null --header 'Content-Type: application/json' --post-data '{\"namespace\":\"default\",\"workflowExecutionRetentionPeriod\":\"86400s\"}' http://127.0.0.1:7243/api/v1/namespaces; do kill -0 $server || exit 1; sleep 2; done\nwait $server"
+      ]
+    },
+    {
+      "env": {
+        "DB": {
+          "value": "postgres12"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRES_PWD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_SEEDS": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRES_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "test",
+          "-f",
+          "/tmp/schema-ready"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "temporal-admin",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "temporalio/admin-tools:1.32",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\nexport SQL_PLUGIN=postgres12 SQL_HOST=$POSTGRES_SEEDS SQL_PORT=$DB_PORT SQL_USER=$POSTGRES_USER SQL_PASSWORD=$POSTGRES_PWD\nfor db in temporal temporal_visibility; do temporal-sql-tool --db $db create || true; temporal-sql-tool --db $db setup-schema -v 0.0; done\ntemporal-sql-tool --db temporal update-schema -d /etc/temporal/schema/postgresql/v12/temporal/versioned\ntemporal-sql-tool --db temporal_visibility update-schema -d /etc/temporal/schema/postgresql/v12/visibility/versioned\ntouch /tmp/schema-ready\nexec sleep infinity"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "postiz"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "uploads",
+      "mounts": [
+        {
+          "path": "/uploads",
+          "service": "postiz"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "appVersion": "3.5",
+  "category": "productivity",
+  "description": "Scan, OCR and search your paper documents: a self-hosted document archive backed by PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "paperless-ngx",
+        "postgres",
+        "valkey"
+      ],
+      "name": "Paperless-ngx"
+    }
+  ],
+  "icon": "paperless-ngx",
+  "id": "paperless-ngx",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "The Paperless-ngx account created on the first deploy, with full admin rights.",
+      "key": "ADMIN_USER",
+      "kind": "string",
+      "label": "Admin username",
+      "required": true
+    },
+    {
+      "hint": "You sign in to Paperless-ngx with it. Pick a long one you keep in your password manager; you can change it in Paperless-ngx later.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    },
+    {
+      "default": "eng",
+      "hint": "The language OCR reads, as a Tesseract code: eng, deu, fra, ita or spa. Join several with +, as in deu+eng.",
+      "key": "OCR_LANGUAGE",
+      "kind": "string",
+      "label": "Document language",
+      "required": true
+    }
+  ],
+  "name": "Paperless-ngx",
+  "services": [
+    {
+      "env": {
+        "PAPERLESS_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "PAPERLESS_ADMIN_USER": {
+          "value": "${{ inputs.ADMIN_USER }}"
+        },
+        "PAPERLESS_ALLAUTH_TRUSTED_PROXY_COUNT": {
+          "value": "1"
+        },
+        "PAPERLESS_DBENGINE": {
+          "value": "postgresql"
+        },
+        "PAPERLESS_DBHOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "PAPERLESS_DBNAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "PAPERLESS_DBPASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PAPERLESS_DBPORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "PAPERLESS_DBUSER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "PAPERLESS_OCR_LANGUAGE": {
+          "value": "${{ inputs.OCR_LANGUAGE }}"
+        },
+        "PAPERLESS_PORT": {
+          "value": "8000"
+        },
+        "PAPERLESS_PROXY_SSL_HEADER": {
+          "value": "[\"HTTP_X_FORWARDED_PROTO\", \"https\"]"
+        },
+        "PAPERLESS_REDIS": {
+          "value": "${{ valkey.VALKEY_URL }}"
+        },
+        "PAPERLESS_SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "PAPERLESS_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS --max-time 5 -o /dev/null http://localhost:8000/accounts/login/",
+        "timeoutSeconds": 300
+      },
+      "key": "paperless-ngx",
+      "public": {
+        "port": 8000
+      },
+      "source": {
+        "image": "ghcr.io/paperless-ngx/paperless-ngx:3.5",
+        "kind": "image"
+      },
+      "template": {
+        "id": "paperless-ngx",
+        "variant": "basic",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "paperless"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "VALKEYHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "VALKEYPASSWORD": {
+          "exported": true,
+          "value": "${{ VALKEY_PASSWORD }}"
+        },
+        "VALKEYPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "VALKEYUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "VALKEY_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "VALKEY_URL": {
+          "exported": true,
+          "value": "redis://${{ VALKEYUSER }}:${{ VALKEY_PASSWORD }}@${{ VALKEYHOST }}:${{ VALKEYPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "valkey-cli -h 127.0.0.1 -a \"$VALKEY_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "valkey",
+      "source": {
+        "image": "valkey/valkey:9.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh valkey-server --requirepass \"$VALKEY_PASSWORD\" --appendonly yes --save 60 1 --dir /data'",
+      "template": {
+        "id": "valkey",
+        "variant": "9-2",
+        "version": 2
+      }
+    }
+  ],
+  "variant": "basic",
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/usr/src/paperless/data",
+          "service": "paperless-ngx"
+        }
+      ],
+      "sizeGb": 2
+    },
+    {
+      "key": "media",
+      "mounts": [
+        {
+          "path": "/usr/src/paperless/media",
+          "service": "paperless-ngx"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "consume",
+      "mounts": [
+        {
+          "path": "/usr/src/paperless/consume",
+          "service": "paperless-ngx"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "valkey-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "valkey"
+        }
+      ]
+    }
+  ]
+}

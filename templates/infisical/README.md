@@ -18,7 +18,7 @@ The template generates `ENCRYPTION_KEY` and `AUTH_SECRET` at install and keeps t
 - Don't delete or edit `ENCRYPTION_KEY`. Infisical won't start with a different key unless you rotate it properly.
 - Don't remove the infisical service to reinstall it: a new install generates a new key, and your old database can't be read with it.
 - Keep Ployz backups of the postgres volume, so you can restore your secrets on this install.
-- The dashboard can't show a Sealed value. To hold your own copy of the key, rotate it once: in **Server Console** → **Encryption**, choose **Generate New Key** and store the key Infisical shows, then set it as `ENCRYPTION_KEY` on the infisical service and deploy, as [Infisical's key rotation guide](https://infisical.com/docs/self-hosting/guides/rotating-the-encryption-key) describes.
+- The dashboard can't show a Sealed value. To hold your own copy of the key, rotate it once: in **Server Console** → **Encryption**, choose **Generate New Key** and store the key Infisical shows, then set it as `ENCRYPTION_KEY` on the infisical service and deploy, as [Infisical's key rotation guide](https://infisical.com/docs/self-hosting/guides/rotating-the-encryption-key) describes. Once the new key shows as **Active**, take a fresh backup of the postgres volume and keep it with that key: backups from before the rotation still need the old one.
 
 ## Install
 

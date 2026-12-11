@@ -40,7 +40,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Supabase or Firebase: which should I pick?",
-      a: "Supabase is built on PostgreSQL, so your data is relational and you query it with SQL, joins and row-level security policies. Firebase's main database is Firestore, a document database, and Firebase runs only on Google's cloud. Supabase is open source, so you can run it on your own server, as this template does, and move between self-hosting and Supabase Cloud. Firebase still has more built-in app services, such as Cloud Messaging push notifications, Crashlytics and Remote Config.",
+      a: "Supabase is built on PostgreSQL, so your data is relational and you query it with SQL, joins and row-level security policies. Firebase's main database is Firestore, a document database; it also offers managed PostgreSQL through SQL Connect, and all of Firebase runs only on Google's cloud. Supabase is open source, so you can run it on your own server, as this template does, and move between self-hosting and Supabase Cloud. Firebase still has more built-in app services, such as Cloud Messaging push notifications, Crashlytics and Remote Config.",
     },
     {
       q: "What server do I need to self-host Supabase?",

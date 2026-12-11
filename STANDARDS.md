@@ -2,8 +2,8 @@
 
 Every template follows these rules. **Checked** marks what `pnpm check` (or `tsc`, which it runs) enforces, and **Ployz checks** marks what `pnpm install-check` gets from ployz's own validator and planner. The rest are on you and your reviewer. [CONTRIBUTING.md](CONTRIBUTING.md) walks through writing one.
 
-1. **Judge a template by the app's real first run.** Install it from the dashboard, deploy it, and open the app as a new user before you ship it.
-   *Why:* Ghost's failing health check and Grafana's unreadable admin password both looked fine in the config and only showed up on a real deploy.
+1. **Judge a template by the app's real first run.** Install it from the dashboard, deploy it, and open the app as a new user before you ship it, then set `meta.verified` to that day. **Checked:** every template has `meta.verified`.
+   *Why:* Ghost's failing health check and Grafana's unreadable admin password both looked fine in the config and only showed up on a real deploy. ployz.dev hides a template page without a `verified` date from search, and eleven pages sat hidden before this was checked.
 
 2. **Let the app onboard itself.** An app that opens on its own owner-setup form (n8n, Ghost) is fine. So is a default login that the app makes you change on first sign-in (Umami). Never generate an admin login the user can't see. **Checked:** an env var named like `ADMIN…PASS…` can't be a generated `secret()`.
    *Why:* Grafana's generated admin password was Sealed, so the dashboard couldn't show it, and newcomers were locked out of their own Grafana.

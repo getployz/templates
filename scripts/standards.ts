@@ -205,6 +205,10 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
   const found: string[] = [];
   const keys = spec.services.map((service) => service.key);
 
+  if (meta.verified === undefined) {
+    found.push("rule 1: meta.verified is missing; deploy the template and set the day you checked it");
+  }
+
   for (const service of spec.services) {
     const images = service.source.kind === "image" ? imageVariants(spec, service.source.image) : [];
     for (const image of images) {

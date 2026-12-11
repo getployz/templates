@@ -70,6 +70,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "AGPL-3.0-only",
+  verified: "2026-12-11",
   pairsWith: [
     "uptime-kuma",
     "code-server",

@@ -49,13 +49,13 @@ Umami ([templates/umami/template.ts](templates/umami/template.ts)) is the worked
    ```
 
 6. **Write `meta`** with the first run in `firstSteps` (rules 3 and 15): open the address, the app's own sign-in, then adding the first website.
-7. **Check it:** `pnpm build`, `pnpm check` and `pnpm install-check` (below), then install it from the dashboard on a real Server, deploy, and go through `firstSteps` as a new user (rule 1).
+7. **Check it:** `pnpm build` and `pnpm install-check` (below), then install it from the dashboard on a real Server, deploy, and go through `firstSteps` as a new user. Set `meta.verified` to that day (rule 1), then run `pnpm check`, which fails until it's set.
 
 ## Required files
 
 1. **`templates/<id>/template.ts`**
    - Default export: `template({ ... })` using helpers from `../../src/helpers.ts`.
-   - Optional named export: `meta` (`TemplateMeta` from `../../src/meta.ts`) with `tags`, `website`, `repository`, `docs`, `author`, and the directory page fields (keywords, title, summary, FAQs, screenshots and the rest; see `src/meta.ts`). A screenshot `src` is a URL or a file name in the template folder, which the build publishes next to the icons.
+   - Named export: `meta` (`TemplateMeta` from `../../src/meta.ts`) with `tags`, `website`, `repository`, `docs`, `author`, and the directory page fields (keywords, title, summary, FAQs, screenshots and the rest; see `src/meta.ts`). A screenshot `src` is a URL or a file name in the template folder, which the build publishes next to the icons.
    - `id` must match the folder name (`<id>`), and `version` starts at 1. A Service whose key is the template's id carries `template: { id, version }` with the same values.
 2. **`templates/<id>/icon.svg`**
    - Clean `24x24` SVG mark.

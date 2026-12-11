@@ -230,25 +230,51 @@ function sized(sizeGb: number | undefined): { sizeGb?: number } | undefined {
 }
 
 /**
+ * Immich's build of PostgreSQL with the VectorChord and pgvector extensions, VectorChord preloaded. Its tags name the
+ * extension versions after the Postgres major and are rebuilt for Postgres patch releases; there is no floating tag, so
+ * a new extension release is a change here.
+ */
+const VECTORCHORD_IMAGE = "ghcr.io/immich-app/postgres";
+const VECTORCHORD_TAG = "vectorchord1.5.0-pgvector0.8.7";
+
+/**
  * PostgreSQL on `version`, a line in src/tracks.ts (its default when unset), with a generated password. `settings`
- * become `-c name=value` server flags, for an app that needs one raised.
+ * become `-c name=value` server flags, for an app that needs one raised. `vectorchord` runs the same line with the
+ * VectorChord and pgvector extensions (Immich needs them); that build isn't the postgres template, so it carries no stamp.
  */
 export function postgres(
   key = "postgres",
-  opts?: { version?: Version<"postgres">; database?: string; user?: string; volumeKey?: string; settings?: Record<string, string> },
+  opts?: {
+    version?: Version<"postgres">;
+    database?: string;
+    user?: string;
+    volumeKey?: string;
+    settings?: Record<string, string>;
+    vectorchord?: boolean;
+  },
 ): Bundle<"DATABASE_URL" | "PGHOST" | "PGPORT" | "PGUSER" | "PGPASSWORD" | "PGDATABASE"> {
   const track = line("postgres", opts?.version);
+  const vectorchord = opts?.vectorchord === true;
   const db = opts?.database ?? "ployz";
   const user = opts?.user ?? "postgres";
   const volKey = opts?.volumeKey ?? `${key}-data`;
   const settings = Object.entries(opts?.settings ?? {});
+  const configFile = vectorchord ? ["-c", "config_file=/etc/postgresql/postgresql.conf"] : [];
   return {
     service: service(key, {
-      image: track.image,
-      template: { id: "postgres", version: 3, variant: track.id },
+      image: vectorchord ? `${VECTORCHORD_IMAGE}:${track.version}-${VECTORCHORD_TAG}` : track.image,
+      ...(vectorchord ? {} : { template: { id: "postgres", version: 3, variant: track.id } }),
       ...(settings.length
         ? {
-            startCommand: ["postgres", "-p", "5432", "-c", "listen_addresses=*", ...settings.flatMap(([k, v]) => ["-c", `${k}=${v}`])],
+            startCommand: [
+              "postgres",
+              ...configFile,
+              "-p",
+              "5432",
+              "-c",
+              "listen_addresses=*",
+              ...settings.flatMap(([k, v]) => ["-c", `${k}=${v}`]),
+            ],
             replaceEntrypoint: false,
           }
         : {}),
@@ -258,7 +284,7 @@ export function postgres(
         POSTGRES_PASSWORD: DATABASE_PASSWORD,
         POSTGRES_DB: db,
         PGDATA: "/var/lib/postgresql/data/pgdata",
-        SSL_CERT_DAYS: "820",
+        ...(vectorchord ? {} : { SSL_CERT_DAYS: "820" }),
         PGUSER: "${{ POSTGRES_USER }}",
         PGPASSWORD: "${{ POSTGRES_PASSWORD }}",
         PGDATABASE: "${{ POSTGRES_DB }}",

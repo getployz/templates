@@ -1,0 +1,134 @@
+{
+  "appVersion": "2026.12",
+  "category": "search",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "use_default_settings: true\nserver:\n  public_instance: true\nui:\n  static_use_hash: true\nsearch:\n  formats:\n    - html\nengines:\n  - name: brave\n    disabled: false\n",
+          "name": "settings.yml"
+        },
+        {
+          "content": "[botdetection]\ntrusted_proxies = [\n  '127.0.0.0/8',\n  '::1',\n  '10.0.0.0/8',\n  '172.16.0.0/12',\n  '192.168.0.0/16',\n  'fd00::/8',\n]\n",
+          "name": "limiter.toml"
+        }
+      ],
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/etc/searxng",
+          "service": "searxng"
+        }
+      ]
+    }
+  ],
+  "description": "A private metasearch engine that sends your searches to Google, Brave, DuckDuckGo, Wikipedia and more without tracking you.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "searxng",
+        "valkey"
+      ],
+      "name": "SearXNG"
+    }
+  ],
+  "icon": "searxng",
+  "id": "searxng",
+  "name": "SearXNG",
+  "services": [
+    {
+      "env": {
+        "SEARXNG_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "SEARXNG_CONTACT_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "SEARXNG_LIMITER": {
+          "value": "true"
+        },
+        "SEARXNG_PORT": {
+          "value": "8080"
+        },
+        "SEARXNG_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SEARXNG_VALKEY_URL": {
+          "value": "${{ valkey.VALKEY_URL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz"
+      },
+      "key": "searxng",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "searxng/searxng:2026.12.6-410179429",
+        "kind": "image"
+      },
+      "template": {
+        "id": "searxng",
+        "variant": "public",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "VALKEYHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "VALKEYPASSWORD": {
+          "exported": true,
+          "value": "${{ VALKEY_PASSWORD }}"
+        },
+        "VALKEYPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "VALKEYUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "VALKEY_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "VALKEY_URL": {
+          "exported": true,
+          "value": "redis://${{ VALKEYUSER }}:${{ VALKEY_PASSWORD }}@${{ VALKEYHOST }}:${{ VALKEYPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "valkey-cli -h 127.0.0.1 -a \"$VALKEY_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "valkey",
+      "source": {
+        "image": "valkey/valkey:9.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh valkey-server --requirepass \"$VALKEY_PASSWORD\" --appendonly yes --save 60 1 --dir /data'",
+      "template": {
+        "id": "valkey",
+        "variant": "9-2",
+        "version": 2
+      }
+    }
+  ],
+  "variant": "public",
+  "version": 1,
+  "volumes": [
+    {
+      "key": "valkey-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "valkey"
+        }
+      ]
+    }
+  ]
+}

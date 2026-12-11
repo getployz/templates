@@ -53,16 +53,18 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/edge-runtime": "Supabase publishes only full release tags",
   "supabase/supavisor": "Supabase publishes only full release tags",
   "supabase/studio": "Supabase publishes Studio only as dated builds such as 2026.11.30-sha-2135b29, and latest",
+  "searxng/searxng": "SearXNG publishes only dated builds such as 2026.12.6-410179429, and latest",
   "ghcr.io/firecrawl/playwright-service": "Firecrawl publishes the Playwright service only as commit builds such as sha-8b950c45c8ca, and latest",
 };
-const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+)$/;
+const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
 /** Every build of each helper's service a template may run: one per line in src/tracks.ts for a data store. */
 const helpers: Record<string, (key: string) => Bundle<string>[]> = {
-  postgres: (key) => tracks.postgres.lines.map((line) => postgres(key, { version: line.version })),
+  postgres: (key) =>
+    tracks.postgres.lines.flatMap((line) => [false, true].map((vectorchord) => postgres(key, { version: line.version, vectorchord }))),
   redis: (key) => tracks.redis.lines.map((line) => redis(key, { version: line.version })),
   valkey: (key) => tracks.valkey.lines.map((line) => valkey(key, { version: line.version })),
   mysql: (key) => tracks.mysql.lines.map((line) => mysql(key, { version: line.version })),
@@ -79,6 +81,7 @@ const today = new Date().toISOString().slice(0, 10);
 const helperImages: Record<string, string> = {
   postgres: "postgres",
   "ghcr.io/railwayapp-templates/postgres-ssl": "postgres",
+  "ghcr.io/immich-app/postgres": "postgres",
   redis: "redis",
   valkey: "valkey",
   mysql: "mysql",

@@ -90,6 +90,10 @@ const s3 = seaweedfs("s3", { buckets: "authentik", public: true });
 
 const image = "ghcr.io/goauthentik/server:2026.11";
 
+function prefixed(prefix: string, env: Record<string, EnvInput>): Record<string, EnvInput> {
+  return Object.fromEntries(Object.entries(env).map(([key, value]) => [prefix + key, value]));
+}
+
 const shared: Record<string, EnvInput> = {
   PORT: "9000",
   AUTHENTIK_POSTGRESQL__HOST: db.env.PGHOST,
@@ -102,13 +106,15 @@ const shared: Record<string, EnvInput> = {
   AUTHENTIK_BOOTSTRAP_EMAIL: inputRef("ADMIN_EMAIL"),
   AUTHENTIK_BOOTSTRAP_PASSWORD: inputRef("ADMIN_PASSWORD"),
   AUTHENTIK_STORAGE__BACKEND: "s3",
-  AUTHENTIK_STORAGE__S3__ENDPOINT: s3.env.S3_ENDPOINT,
-  AUTHENTIK_STORAGE__S3__REGION: s3.env.S3_REGION,
-  AUTHENTIK_STORAGE__S3__ACCESS_KEY: s3.env.S3_ACCESS_KEY_ID,
-  AUTHENTIK_STORAGE__S3__SECRET_KEY: s3.env.S3_SECRET_ACCESS_KEY,
-  AUTHENTIK_STORAGE__S3__BUCKET_NAME: "authentik",
-  AUTHENTIK_STORAGE__S3__ADDRESSING_STYLE: "path",
-  AUTHENTIK_STORAGE__S3__CUSTOM_DOMAIN: `${ref("s3", "PLOYZ_PUBLIC_DOMAIN")}/authentik`,
+  ...prefixed("AUTHENTIK_STORAGE__S3__", {
+    ENDPOINT: s3.env.S3_ENDPOINT,
+    REGION: s3.env.S3_REGION,
+    ACCESS_KEY: s3.env.S3_ACCESS_KEY_ID,
+    SECRET_KEY: s3.env.S3_SECRET_ACCESS_KEY,
+    BUCKET_NAME: "authentik",
+    ADDRESSING_STYLE: "path",
+    CUSTOM_DOMAIN: `${ref("s3", "PLOYZ_PUBLIC_DOMAIN")}/authentik`,
+  }),
 };
 
 const app = service("authentik", {

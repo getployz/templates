@@ -53,15 +53,15 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Private or public instance: which should I pick?",
-      a: "**Private** (the default) puts the Ployz login in front of SearXNG, so only members of your Ployz organization can search. SearXNG has no accounts of its own, so this is how a personal instance stays personal. **Public instance** lets anyone search without signing in, which is how instances on searx.space run. It adds Valkey and turns on SearXNG's limiter, bot detection and link token, so scripts and scrapers get blocked before they get your server's address banned by Google or Brave.",
+      a: "**Private** (the default) puts the Ployz login in front of SearXNG's public address, so only members of your Ployz organization can search there. Services in the same environment can still call it on its private address without a login. SearXNG has no accounts of its own, so this is how a personal instance stays personal. **Public instance** lets anyone search without signing in, which is how instances on searx.space run. It adds Valkey and turns on SearXNG's limiter, bot detection and link token, so scripts and scrapers get blocked before they get your server's address banned by Google or Brave.",
     },
     {
       q: "Why do I get \"Too Many Requests\" on the public instance?",
-      a: "That's the limiter. It blocks clients that send too many searches in a short time or don't look like a browser, such as `curl` or scripts. Searching from a browser works. If you want to call SearXNG from a script or another app, use the Private variant and call it on its private address from a service in the same project.",
+      a: "That's the limiter. It blocks clients that send too many searches in a short time or don't look like a browser, such as `curl` or scripts. Searching from a browser works. If you want to call SearXNG from a script or another app, use the Private variant and call it on its private address from a service in the same environment.",
     },
     {
       q: "Can Open WebUI or another app use SearXNG for web search?",
-      a: "Yes, on the Private variant. It answers JSON on its private address, which apps in the same project reach without the Ployz login. In Open WebUI, open **Admin Panel** → **Settings** → **Web Search**, pick **searxng** and set the query URL to `http://<searxng private address>:8080/search?q=<query>`, with the private address shown on the searxng service. The Public instance doesn't serve JSON, so scrapers can't use it as a free API.",
+      a: "Yes, on the Private variant. It answers JSON on its private address, which other services in the same environment reach without the Ployz login. In Open WebUI, open **Admin Panel** → **Settings** → **Web Search**, pick **searxng** and set the query URL to `http://<searxng private address>:8080/search?q=<query>`, with the private address shown on the searxng service. The Public instance doesn't serve JSON, so scrapers can't use it as a free API.",
     },
     {
       q: "Why do some engines show a timeout or an error?",
@@ -73,7 +73,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use my own domain?",
-      a: "Yes. Add it to the searxng service in the dashboard and deploy. SearXNG reads its base URL from the service's domain on every start, so search links and the browser search engine follow the new domain.",
+      a: "Yes. Add it to the searxng service in the dashboard and deploy. On the Private variant, turn on **Require Ployz login** on the new domain before you deploy: the login is set per domain, so a new domain is open until you do. SearXNG's base URL follows the service's main public domain, so the browser search engine points at it.",
     },
     {
       q: "How do I update SearXNG?",
@@ -89,7 +89,7 @@ export default variants({
   variants: {
     private: {
       name: "Private (Ployz login)",
-      description: "Only members of your Ployz organization can search, after Continue with Ployz. Serves JSON to apps in the project.",
+      description: "Only members of your Ployz organization can search its public address. Serves JSON to apps in the same environment.",
       spec: searxng({ access: "private" }),
     },
     public: {

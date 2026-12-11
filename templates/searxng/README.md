@@ -6,7 +6,7 @@ SearXNG is a free, open-source metasearch engine you host yourself. It sends eac
 
 Pick one when you add the template:
 
-- **Private (Ployz login)**, the default: only members of your Ployz organization can search, after **Continue with Ployz**. SearXNG has no accounts of its own, so the Ployz login is what keeps the instance yours. It answers HTML and JSON, so apps in the same project can use it for web search on its private address, which has no login.
+- **Private (Ployz login)**, the default: only members of your Ployz organization can search its public address, after **Continue with Ployz**. SearXNG has no accounts of its own, so the Ployz login is what keeps the instance yours. It answers HTML and JSON, and other services in the same environment can use it for web search on its private address, which has no login, so run only services you trust beside it. The login is set per domain: if you add a custom domain, turn on **Require Ployz login** on it before you deploy.
 - **Public instance**: anyone can search without signing in. It adds Valkey and turns on SearXNG's limiter, bot detection and link token (`server.public_instance`), which block scripts and floods of searches before search engines ban your server. It answers HTML only.
 
 ## What gets deployed
@@ -15,7 +15,7 @@ Pick one when you add the template:
 - **searxng-config**: `settings.yml`, which starts with `use_default_settings: true` and adds Brave to SearXNG's default engines, and `limiter.toml`, which trusts the Ployz proxy's forwarded client address so the limiter sees each visitor.
 - **valkey** (Public instance only): Valkey for the limiter's counters, with a generated password.
 
-The template generates `server.secret_key` (`SEARXNG_SECRET`) and sets `base_url` to the service's public domain, so the browser search engine and result links follow your domain.
+The template generates `server.secret_key` (`SEARXNG_SECRET`) and sets `base_url` to the service's public domain, so the browser search engine (OpenSearch) follows your domain.
 
 ## First search
 

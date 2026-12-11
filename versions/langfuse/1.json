@@ -1,0 +1,555 @@
+{
+  "appVersion": "4",
+  "category": "ai",
+  "description": "Self-hosted Langfuse, the open-source LLM observability platform and LangSmith alternative: tracing, evals and prompt management on PostgreSQL, ClickHouse, Redis and S3.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "langfuse",
+        "worker",
+        "postgres",
+        "redis",
+        "clickhouse",
+        "s3"
+      ],
+      "name": "Langfuse"
+    }
+  ],
+  "icon": "langfuse",
+  "id": "langfuse",
+  "inputs": [
+    {
+      "default": "owner@example.com",
+      "hint": "You sign in to Langfuse with this email. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Your email",
+      "required": true
+    },
+    {
+      "default": "Owner",
+      "hint": "Shown on your Langfuse account.",
+      "key": "ADMIN_NAME",
+      "kind": "string",
+      "label": "Your name",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. Only used to create your account; change it later in Langfuse.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Your password",
+      "required": true
+    },
+    {
+      "default": "My organization",
+      "hint": "Your first Langfuse organization. Projects live inside it.",
+      "key": "ORGANIZATION",
+      "kind": "string",
+      "label": "Organization name",
+      "required": true
+    }
+  ],
+  "name": "Langfuse",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "AUTH_DISABLE_SIGNUP": {
+          "value": "true"
+        },
+        "CLICKHOUSE_CLUSTER_ENABLED": {
+          "value": "false"
+        },
+        "CLICKHOUSE_MIGRATION_URL": {
+          "value": "clickhouse://${{ clickhouse.CLICKHOUSE_HOST }}:${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_URL": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_HOST }}:${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "ENCRYPTION_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "HOSTNAME": {
+          "value": "0.0.0.0"
+        },
+        "LANGFUSE_INIT_ORG_ID": {
+          "value": "default"
+        },
+        "LANGFUSE_INIT_ORG_NAME": {
+          "value": "${{ inputs.ORGANIZATION }}"
+        },
+        "LANGFUSE_INIT_USER_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "LANGFUSE_INIT_USER_NAME": {
+          "value": "${{ inputs.ADMIN_NAME }}"
+        },
+        "LANGFUSE_INIT_USER_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_BUCKET": {
+          "value": "langfuse"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_ENABLED": {
+          "value": "true"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_EXTERNAL_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_PREFIX": {
+          "value": "exports/"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_BUCKET": {
+          "value": "langfuse"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_PREFIX": {
+          "value": "events/"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_BUCKET": {
+          "value": "langfuse"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_INTERNAL_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_PREFIX": {
+          "value": "media/"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "NEXTAUTH_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "NEXTAUTH_URL": {
+          "value": "https://${{ langfuse.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PORT": {
+          "value": "3000"
+        },
+        "REDIS_CONNECTION_STRING": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SALT": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/public/health",
+        "timeoutSeconds": 300
+      },
+      "key": "langfuse",
+      "preDeployCommand": "if [ \"${#LANGFUSE_INIT_USER_PASSWORD}\" -lt 8 ]; then echo \"Your Langfuse password must be at least 8 characters. Set LANGFUSE_INIT_USER_PASSWORD on the langfuse service to a longer one and deploy again.\"; exit 1; fi",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "langfuse/langfuse:4",
+        "kind": "image"
+      },
+      "template": {
+        "id": "langfuse",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "langfuse"
+      ],
+      "env": {
+        "CLICKHOUSE_CLUSTER_ENABLED": {
+          "value": "false"
+        },
+        "CLICKHOUSE_MIGRATION_URL": {
+          "value": "clickhouse://${{ clickhouse.CLICKHOUSE_HOST }}:${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_URL": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_HOST }}:${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "ENCRYPTION_KEY": {
+          "value": "${{ langfuse.ENCRYPTION_KEY }}"
+        },
+        "HOSTNAME": {
+          "value": "0.0.0.0"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_BUCKET": {
+          "value": "langfuse"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_ENABLED": {
+          "value": "true"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_EXTERNAL_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_PREFIX": {
+          "value": "exports/"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LANGFUSE_S3_BATCH_EXPORT_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_BUCKET": {
+          "value": "langfuse"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_PREFIX": {
+          "value": "events/"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_BUCKET": {
+          "value": "langfuse"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_PREFIX": {
+          "value": "media/"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "NEXTAUTH_URL": {
+          "value": "https://${{ langfuse.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PORT": {
+          "value": "3030"
+        },
+        "REDIS_CONNECTION_STRING": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SALT": {
+          "value": "${{ langfuse.SALT }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "langfuse/langfuse-worker:4",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "langfuse"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": {
+          "exported": true,
+          "value": "1"
+        },
+        "CLICKHOUSE_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "exported": true,
+          "value": "8123"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "exported": true,
+          "value": "9000"
+        },
+        "CLICKHOUSE_USER": {
+          "exported": true,
+          "value": "default"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8123/ping",
+        "timeoutSeconds": 120
+      },
+      "key": "clickhouse",
+      "source": {
+        "image": "clickhouse/clickhouse-server:26.8",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "langfuse"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "clickhouse-data",
+      "mounts": [
+        {
+          "path": "/var/lib/clickhouse",
+          "service": "clickhouse"
+        }
+      ],
+      "sizeGb": 20
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

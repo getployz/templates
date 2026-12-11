@@ -75,6 +75,7 @@ export const meta: TemplateMeta = {
       a: "n8n sets none when you host it yourself. How many workflows you can run at once depends on your server's CPU and memory.",
     },
   ],
+  verified: "2026-12-11",
   pairsWith: [
     "umami",
     "ghost",

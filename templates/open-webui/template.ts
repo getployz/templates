@@ -62,6 +62,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "Open WebUI License",
+  verified: "2026-12-11",
   pairsWith: [
     "ollama",
     "n8n",
@@ -77,7 +78,7 @@ const llm = ollama("ollama", { models: inputRef("MODELS"), sizeGb: 10 });
 
 const app = service("open-webui", {
   image: "ghcr.io/open-webui/open-webui:0.14",
-  template: { id: "open-webui", version: 3 },
+  template: { id: "open-webui", version: 4 },
   healthcheck: { path: "/health/db", timeoutSeconds: 300 },
   public: { port: 8080, login: { userHeader: "X-Webauth-Email" } },
   env: {
@@ -101,12 +102,13 @@ const app = service("open-webui", {
     S3_BUCKET_NAME: "open-webui",
     S3_ADDRESSING_STYLE: "path",
     OLLAMA_BASE_URL: llm.env.OLLAMA_BASE_URL,
+    DEFAULT_MODEL_PARAMS: JSON.stringify({ function_calling: "legacy" }),
   },
 });
 
 export default template({
   id: "open-webui",
-  version: 3,
+  version: 4,
   requires: ["login"],
   appVersion: "0.14",
   name: "Open WebUI",

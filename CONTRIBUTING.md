@@ -49,7 +49,7 @@ Umami ([templates/umami/template.ts](templates/umami/template.ts)) is the worked
    ```
 
 6. **Write `meta`** with the first run in `firstSteps` (rules 3 and 15): open the address, the app's own sign-in, then adding the first website.
-7. **Check it:** `pnpm build`, `pnpm check` and `pnpm install-check` (below), then install it from the dashboard on a real Server, deploy, and go through `firstSteps` as a new user (rule 1).
+7. **Check it:** `pnpm build`, `pnpm check` and `pnpm install-check` (below), then install it from the dashboard on a real Server, deploy, and go through `firstSteps` as a new user. Set `meta.verified` to that day (rule 1).
 
 ## Required files
 

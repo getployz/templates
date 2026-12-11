@@ -69,6 +69,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "BSD-3-Clause",
+  verified: "2026-12-11",
   pairsWith: [
     "postgres",
     "mysql",

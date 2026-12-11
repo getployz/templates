@@ -19,7 +19,7 @@
   "inputs": [
     {
       "default": "admin@example.com",
-      "hint": "The email address on the akadmin account. Use your own.",
+      "hint": "The email address on the akadmin account. Use your own, as a valid address: authentik won't finish setting up with an invalid one.",
       "key": "ADMIN_EMAIL",
       "kind": "string",
       "label": "Admin email",
@@ -98,7 +98,11 @@
         }
       },
       "healthcheck": {
-        "path": "/-/health/ready/",
+        "command": [
+          "python3",
+          "-c",
+          "import http.client as h\ndef get(p):\n    c = h.HTTPConnection('localhost', 9000, timeout=4)\n    c.request('GET', p)\n    return c.getresponse()\nassert get('/-/health/ready/').status == 200\nr = get('/setup')\nassert r.status == 302 and r.getheader('Location') == '/', 'akadmin was not created; check AUTHENTIK_BOOTSTRAP_EMAIL'"
+        ],
         "timeoutSeconds": 300
       },
       "key": "authentik",

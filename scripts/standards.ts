@@ -79,6 +79,7 @@ const today = new Date().toISOString().slice(0, 10);
 const helperImages: Record<string, string> = {
   postgres: "postgres",
   "ghcr.io/railwayapp-templates/postgres-ssl": "postgres",
+  "ghcr.io/immich-app/postgres": "postgres",
   redis: "redis",
   valkey: "valkey",
   mysql: "mysql",

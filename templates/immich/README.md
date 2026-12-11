@@ -1,6 +1,6 @@
 # Immich
 
-Immich is a self-hosted photo and video backup app, an open-source alternative to Google Photos. Its iOS and Android apps back up your camera roll to your own server, and the web app shows everything in a timeline with albums, shared links, a map, memories, face recognition and smart search. This template self-hosts Immich with the same services and images as Immich's official Docker Compose file.
+Immich is a self-hosted photo and video backup app, an open-source alternative to Google Photos. Its iOS and Android apps back up your camera roll to your own server, and the web app shows everything in a timeline with albums, shared links, a map, memories, face recognition and smart search. This template self-hosts Immich with the same four services as Immich's official Docker Compose file.
 
 ## What gets deployed
 
@@ -13,13 +13,13 @@ Immich is a self-hosted photo and video backup app, an open-source alternative t
 
 Pick one under **Customize** when you install:
 
-- **With smart search (ML)**, the default, runs all four services. Give it a server with 4 GB of memory or more.
-- **Lite, no ML** leaves the machine-learning service out and starts with machine learning switched off in Immich. Backup, albums, sharing, the map and search by file name, date, place and camera all work. It fits in 2 GB of memory.
+- **With smart search (ML)**, the default, runs all four services. Immich asks for 6 GB of memory, 8 GB recommended.
+- **Lite, no ML** leaves the machine-learning service out and starts with machine learning switched off in Immich. Backup, albums, sharing, the map and search by file name, date, place and camera all work. It runs in 4 GB of memory.
 
 ## First run
 
 1. Open your Immich address, shown on the immich service in the Ployz dashboard, and choose **Getting Started**.
-2. Create the admin account with your email, a password and your name. The first person to open the address gets this form, so do it right after the deploy.
+2. Create the admin account with your email, a password and your name. Whoever finishes this form first becomes the admin, so do it right after the deploy.
 3. Sign in and go through Immich's short setup. Then drag photos onto the page or choose **Upload**.
 4. Install the Immich app on your phone, enter your Immich address as the server URL, sign in and turn on backup.
 

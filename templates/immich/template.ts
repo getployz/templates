@@ -64,12 +64,12 @@ export default variants({
   variants: {
     ml: {
       name: "With smart search (ML)",
-      description: "Adds Immich's machine-learning service for smart search, face recognition and text in photos. Wants 4 GB of memory or more.",
+      description: "Adds Immich's machine-learning service for smart search, face recognition and text in photos. Immich asks for 6 GB of memory, 8 GB recommended.",
       spec: immich({ ml: true }),
     },
     lite: {
       name: "Lite, no ML",
-      description: "Backup, albums, sharing, maps and the timeline without machine learning. Search by file name, date, place and camera only.",
+      description: "Backup, albums, sharing, maps and the timeline without machine learning, for a server with 4 GB of memory. Search by file name, date, place and camera only.",
       spec: immich({ ml: false }),
     },
   },
@@ -86,7 +86,7 @@ export const meta: TemplateMeta = {
   title: "Self-hosted Immich: a Google Photos alternative on your own server",
   summary: "Back up your phone's photos and videos to Immich on a server you rent: a Google Photos alternative with smart search, faces, albums and sharing.",
   about:
-    "Immich backs up the photos and videos on your phone to your own server and shows them in a timeline, much like Google Photos. It has iOS and Android apps with background backup, albums, shared links, a map, memories, face recognition and smart search, which finds a photo from words like \"dog on a beach\".\n\nThis template runs the same services as Immich's official Docker Compose file: the Immich server, its machine-learning service, Valkey for the job queue, and Immich's PostgreSQL build with the VectorChord extension. Your originals, thumbnails and transcoded videos stay on a volume on your server. Nothing leaves it unless you share it.",
+    "Immich backs up the photos and videos on your phone to your own server and shows them in a timeline, much like Google Photos. It has iOS and Android apps with background backup, albums, shared links, a map, memories, face recognition and smart search, which finds a photo from words like \"dog on a beach\".\n\nThis template runs the same four services as Immich's official Docker Compose file: the Immich server, its machine-learning service, Valkey for the job queue, and Immich's PostgreSQL build with the VectorChord extension. Your originals, thumbnails and transcoded videos stay on a volume on your server.",
   replaces: [
     {
       name: "Google One Basic",
@@ -101,15 +101,15 @@ export const meta: TemplateMeta = {
   ],
   minServer: {
     cpus: 2,
-    memoryGb: 4,
+    memoryGb: 6,
     diskGb: 80,
   },
   monthlyCost: {
     usd: 10,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. Pick a server with more disk for a big library; the Lite variant fits in 2 GB of memory.",
+    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. Immich asks for 6 GB of memory with machine learning and 4 GB without (the Lite variant). Pick a server with more disk for a big library.",
   },
   firstSteps: [
-    "Open your Immich address, shown on the immich service in the dashboard, choose **Getting Started** and create the admin account. The first person to open it becomes the admin, so do this right after the deploy.",
+    "Open your Immich address, shown on the immich service in the dashboard, choose **Getting Started** and create the admin account. Whoever finishes this form first becomes the admin, so do it right after the deploy.",
     "Sign in, go through Immich's short setup (theme, privacy and storage template), then drag photos or videos onto the page or choose **Upload**. Thumbnails appear in the timeline as each upload finishes.",
     "Install the Immich app on your phone, enter your Immich address as the server URL, sign in, and turn on backup for your camera roll.",
     "Add family or friends under **Administration** → **Users**. Immich has no public sign-up, so only the people you add can sign in.",
@@ -121,7 +121,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How is this different from Immich's Docker Compose?",
-      a: "It runs the same four services with the same images: `immich-server`, `immich-machine-learning`, Valkey and Immich's PostgreSQL with VectorChord. Ployz adds the https address, a generated database password, health checks and deploys from the dashboard, so there's no `.env` file to edit or reverse proxy to set up.",
+      a: "It runs the same four services from the same publishers: `immich-server`, `immich-machine-learning`, Valkey and Immich's PostgreSQL with VectorChord, on PostgreSQL 18 and Valkey 9.2 lines that get patch updates. The Lite variant leaves machine learning out. Ployz adds the https address, a generated database password, health checks and deploys from the dashboard, so there's no `.env` file to edit or reverse proxy to set up.",
     },
     {
       q: "How do I connect the Immich mobile app?",
@@ -129,7 +129,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign in?",
-      a: "Only people with an Immich account. The first visitor creates the admin account; after that Immich refuses another admin sign-up, and it has no public registration. The admin adds each user under **Administration** → **Users**. There's no Ployz login in front of Immich, because the mobile apps sign in with Immich accounts and shared links must open for people without one.",
+      a: "Only people with an Immich account. Whoever completes the admin sign-up first becomes the admin; after that Immich refuses another admin sign-up, and it has no public registration. The admin adds each user under **Administration** → **Users**. There's no Ployz login in front of Immich, because the mobile apps sign in with Immich accounts and shared links must open for people without one.",
     },
     {
       q: "Where are my photos stored? Can I use S3?",
@@ -137,7 +137,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What does the machine-learning service do, and can I run without it?",
-      a: "It powers smart search (find photos by describing them), face recognition, duplicate detection and text search in photos (OCR). It downloads its models into the `model-cache` volume the first time each one runs and needs about 2 GB of extra memory. Pick the **Lite, no ML** variant when you install to leave it out; machine learning starts switched off there, and you can still search by file name, date, place and camera.",
+      a: "It powers smart search (find photos by describing them), face recognition, duplicate detection and text search in photos (OCR). It downloads its models into the `model-cache` volume the first time each one runs and is why Immich asks for 6 GB of memory instead of 4. Pick the **Lite, no ML** variant when you install to leave it out; machine learning starts switched off there, and you can still search by file name, date, place and camera.",
     },
     {
       q: "Can I import my Google Photos library?",
@@ -145,7 +145,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I back up Immich?",
-      a: "Back up both the postgres service and the `upload` volume. Immich also writes a nightly database dump into `upload/backups` (under **Administration** → **Settings** → **Backup Settings**), so a copy of the `upload` volume holds the database too. Ployz takes automatic snapshots of volumes, but they stay on the same server; keep another copy somewhere else.",
+      a: "Back up both the postgres service and the `upload` volume. Immich also writes a nightly database dump to `/data/backups` on the `upload` volume (under **Administration** → **Settings** → **Database Dump Settings**), so a copy of the `upload` volume holds the database too. Ployz takes automatic snapshots of volumes, but they stay on the same server; keep another copy somewhere else.",
     },
     {
       q: "Can I use my own domain?",

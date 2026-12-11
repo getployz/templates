@@ -69,7 +69,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Keycloak or authentik: which should I pick?",
-      a: "Both are open-source identity providers that give your apps single sign-on over OpenID Connect and SAML. Keycloak is the long-established Java server, a CNCF project with roots at Red Hat, with deep standards support, fine-grained admin and LDAP and Active Directory federation, and it's the identity provider many apps document first. authentik is younger and written in Python, with a friendlier admin UI, visual login flows and a proxy that puts a login in front of apps that have none. Pick Keycloak for standards-heavy or enterprise setups.",
+      a: "Both are open-source identity providers that give your apps single sign-on over OpenID Connect and SAML. Keycloak is the long-established Java server, a CNCF project with roots at Red Hat, with deep standards support, fine-grained admin and LDAP and Active Directory federation, and it's the identity provider many apps document first. [authentik](/templates/authentik) is younger and written in Python, with a friendlier admin UI, visual login flows and a proxy that puts a login in front of apps that have none. Pick Keycloak for standards-heavy or enterprise setups.",
     },
   ],
   verified: "2026-12-10",

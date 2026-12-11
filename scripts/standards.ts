@@ -52,6 +52,7 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
   "supabase/edge-runtime": "Supabase publishes only full release tags",
   "supabase/supavisor": "Supabase publishes only full release tags",
+  "ghcr.io/gitroomhq/postiz-app": "Postiz publishes only full release tags, per-architecture builds and latest",
   "supabase/studio": "Supabase publishes Studio only as dated builds such as 2026.11.30-sha-2135b29, and latest",
 };
 const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}|\d{4}\.\d{2}\.\d{2}-sha-[0-9a-f]+)$/;

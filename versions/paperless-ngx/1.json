@@ -45,10 +45,6 @@
   "name": "Paperless-ngx",
   "services": [
     {
-      "after": [
-        "tika",
-        "gotenberg"
-      ],
       "env": {
         "PAPERLESS_ADMIN_PASSWORD": {
           "value": "${{ inputs.ADMIN_PASSWORD }}"
@@ -275,7 +271,7 @@
           "service": "paperless-ngx"
         }
       ],
-      "sizeGb": 5
+      "sizeGb": 2
     },
     {
       "key": "media",
@@ -285,7 +281,7 @@
           "service": "paperless-ngx"
         }
       ],
-      "sizeGb": 20
+      "sizeGb": 10
     },
     {
       "key": "consume",
@@ -295,7 +291,7 @@
           "service": "paperless-ngx"
         }
       ],
-      "sizeGb": 5
+      "sizeGb": 1
     },
     {
       "key": "postgres-data",

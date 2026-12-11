@@ -12,7 +12,7 @@ export default variants({
     },
     basic: {
       name: "Basic",
-      description: "PDFs, scans, photos of paper (PNG, JPEG, TIFF, WebP) and plain text with OCR, for a server with 2 GB of memory. Office and email files are refused.",
+      description: "PDFs, scans, photos of paper (PNG, JPEG, TIFF, WebP) and plain text with OCR, for a server with 2 GB of memory. No Office documents or emails.",
       spec: paperless({ office: false }),
     },
   },
@@ -37,7 +37,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Paperless-ngx: a searchable archive for your paper documents",
   summary: "Run Paperless-ngx with PostgreSQL on a server you rent. Upload scans and PDFs; OCR reads the text, so you find any letter, bill or receipt by searching.",
   about:
-    "Paperless-ngx turns paper into a searchable archive. You upload a scan, a photo of a letter or a PDF, and it reads the text with OCR, stores a searchable PDF next to your original, and suggests tags, a correspondent and a document type that it learns from how you file things. Then you find any bill, contract or receipt by typing a word from it.\n\nThis template runs the same services as Paperless-ngx's official Docker Compose file with Tika: the Paperless-ngx web server and its document workers, PostgreSQL, Valkey as the task broker, and, by default, Apache Tika and Gotenberg so Word, Excel and email files work too. Your documents stay on a volume on your server, and the address is https from the first deploy, which the Paperless mobile apps need.",
+    "Paperless-ngx turns paper into a searchable archive. You upload a scan, a photo of a letter or a PDF, and it reads the text with OCR, makes a searchable PDF copy when the original has no text layer, and suggests tags, a correspondent and a document type that it learns from how you file things. Then you find any bill, contract or receipt by typing a word from it.\n\nThis template runs the same services as Paperless-ngx's official Docker Compose file with Tika: the Paperless-ngx web server and its document workers, PostgreSQL, Valkey as the task broker, and, by default, Apache Tika and Gotenberg so Word, Excel and email files work too. Your documents stay on a volume on your server, and the address is https from the first deploy, which the Paperless mobile apps need.",
   minServer: {
     cpus: 2,
     memoryGb: 4,
@@ -45,7 +45,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. The Basic variant runs in 2 GB of memory. Pick a server with more disk for a big archive.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. The Basic variant runs in 2 GB of memory. The `media` volume starts at 10 GB; pick a server with more disk for a big archive and grow it.",
   },
   firstSteps: [
     "Open your Paperless-ngx address, shown on the paperless-ngx service in the dashboard, and sign in with the admin username and password you chose when you installed.",
@@ -63,7 +63,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Should I pick Basic or With Office documents?",
-      a: "Pick **With Office documents**, the default, if you'll ever upload Word, Excel, PowerPoint, LibreOffice or `.eml` email files. Apache Tika reads their text and Gotenberg turns them into PDFs for the archive. Pick **Basic** for a server with 2 GB of memory if you only upload PDFs, scans and photos of paper; Paperless-ngx then refuses Office and email files. You pick the variant under **Customize** when you add the template.",
+      a: "Pick **With Office documents**, the default, if you'll ever upload Word, Excel, PowerPoint, LibreOffice or `.eml` email files. Apache Tika reads their text and Gotenberg turns them into PDFs for the archive. Pick **Basic** for a server with 2 GB of memory if you only upload PDFs, scans and photos of paper. Paperless-ngx refuses Office files there, and `.eml` emails fail to import, so pick the Office variant for mail. You pick the variant under **Customize** when you add the template.",
     },
     {
       q: "Which languages can OCR read?",
@@ -79,7 +79,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can Paperless-ngx fetch documents from my email?",
-      a: "Yes. Add a mail account and a rule under **Mail** in Paperless-ngx, and it checks the mailbox over IMAP every 10 minutes and imports the attachments, or the whole email as a PDF in the Office variant.",
+      a: "Yes. Add a mail account and a rule under **Mail** in Paperless-ngx, and it checks the mailbox over IMAP every 10 minutes and imports the attachments. Importing the whole email as a PDF needs the Office variant.",
     },
     {
       q: "Where are my documents stored? Can I use S3?",

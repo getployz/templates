@@ -13,8 +13,8 @@ export function paperless(opts: { office: boolean }): TemplateSpec {
   const app = service("paperless-ngx", {
     image: "ghcr.io/paperless-ngx/paperless-ngx:3.5",
     template: { id: "paperless-ngx", version },
-    // Django answers only the PAPERLESS_URL host and loopback, so the probe from the bridge address gets a 400. This is
-    // the image's own HEALTHCHECK, against the login page so it needs no redirect.
+    // Django answers only the PAPERLESS_URL host and loopback, so an HTTP probe from the bridge address gets a 400. Like the
+    // image's own HEALTHCHECK, this curls localhost, but the login page, which answers 200 without a redirect.
     healthcheck: { command: "curl -fsS --max-time 5 -o /dev/null http://localhost:8000/accounts/login/", timeoutSeconds: 300 },
     public: { port: 8000 },
     env: {
@@ -41,7 +41,6 @@ export function paperless(opts: { office: boolean }): TemplateSpec {
           }
         : {}),
     },
-    ...(opts.office ? { after: ["tika", "gotenberg"] } : {}),
   });
 
   const gotenberg = service("gotenberg", {
@@ -86,9 +85,9 @@ export function paperless(opts: { office: boolean }): TemplateSpec {
     ],
     services: opts.office ? [app, gotenberg, tika, db.service, broker.service] : [app, db.service, broker.service],
     volumes: [
-      volume("data", [{ service: "paperless-ngx", path: "/usr/src/paperless/data" }], { sizeGb: 5 }),
-      volume("media", [{ service: "paperless-ngx", path: "/usr/src/paperless/media" }], { sizeGb: 20 }),
-      volume("consume", [{ service: "paperless-ngx", path: "/usr/src/paperless/consume" }], { sizeGb: 5 }),
+      volume("data", [{ service: "paperless-ngx", path: "/usr/src/paperless/data" }], { sizeGb: 2 }),
+      volume("media", [{ service: "paperless-ngx", path: "/usr/src/paperless/media" }], { sizeGb: 10 }),
+      volume("consume", [{ service: "paperless-ngx", path: "/usr/src/paperless/consume" }], { sizeGb: 1 }),
       ...db.volumes,
       ...broker.volumes,
     ],

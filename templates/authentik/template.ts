@@ -46,7 +46,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What is the admin login?",
-      a: "`akadmin`, with the email and password you typed when you installed the template. authentik creates it on the first start only, so changing the variables later doesn't change the account: change your password under **Settings** in the user interface. The `/if/flow/initial-setup/` page used in other installs is closed from the first deploy, so nobody else can claim your authentik: the authentik service only passes its health check once `akadmin` exists. If the first deploy fails that check, the logs say `Blueprint invalid`; fix `AUTHENTIK_BOOTSTRAP_EMAIL` on the authentik and worker services and deploy again.",
+      a: "`akadmin`, with the email and password you typed when you installed the template. authentik creates it on the first start only, so changing the variables later doesn't change the account: change your password under **Settings** in the user interface. The `/if/flow/initial-setup/` page used in other installs is closed from the first deploy, so nobody else can claim your authentik: the authentik service only passes its health check once `akadmin` exists. If the first deploy fails that check and the logs say `Blueprint invalid`, fix `AUTHENTIK_BOOTSTRAP_EMAIL` on the authentik and worker services and deploy again.",
     },
     {
       q: "How do I connect my app to authentik with OpenID Connect?",

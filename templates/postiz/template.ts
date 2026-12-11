@@ -131,15 +131,15 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Who can sign in to my Postiz?",
-      a: "Only people with a Postiz account. The template sets `DISABLE_REGISTRATION=true`, which is Postiz's own switch: it lets exactly one account sign up on a new install and then refuses everyone else. Add teammates under **Settings** → **Teams** → **Add another member**; until email is set up, untick **Send invitation via email?** and Postiz copies an invite link for you to send. Postiz keeps its own accounts, so there's no Ployz login in front of it.",
+      a: "Only people with a Postiz account. The template sets `DISABLE_REGISTRATION=true`, which is Postiz's own switch: it lets exactly one account sign up on a new install and then refuses everyone else. To add a teammate, set `DISABLE_REGISTRATION` to `false` on the postiz service and deploy, because Postiz checks it for invited people too. Invite them under **Settings** → **Teams** → **Add another member** (until email is set up, untick **Send invitation via email?** and Postiz copies an invite link for you to send). Once they've signed up through the link, set it back to `true` and deploy. While sign-up is open, a stranger could create a separate company of their own, but never sees yours. Postiz keeps its own accounts, so there's no Ployz login in front of it.",
     },
     {
       q: "How do I connect X, LinkedIn or another network?",
-      a: "Each network wants its own developer app, and you paste its keys into Postiz's variables. For LinkedIn: create an app at [linkedin.com/developers](https://www.linkedin.com/developers/apps), add the **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect** products, and set its redirect URL to `https://<your Postiz address>/integrations/social/linkedin`. Then add `LINKEDIN_CLIENT_ID` and a Sealed `LINKEDIN_CLIENT_SECRET` to the postiz service in the dashboard and deploy. **Add Channel** → **LinkedIn** now signs you in. Every network follows the same pattern with its own variable names and a redirect URL of `https://<your Postiz address>/integrations/social/<network>`, for example `/integrations/social/x` with `X_API_KEY` and `X_API_SECRET`. The [Postiz provider docs](https://docs.postiz.com/providers/x) list each one.",
+      a: "Each network wants its own developer app, and you paste its keys into Postiz's variables. For LinkedIn: create an app at [linkedin.com/developers](https://www.linkedin.com/developers/apps), add the **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect** products, and set its redirect URL to `https://<your Postiz address>/integrations/social/linkedin`. Then add `LINKEDIN_CLIENT_ID` and a Sealed `LINKEDIN_CLIENT_SECRET` to the postiz service in the dashboard and deploy. **Add Channel** → **LinkedIn** now signs you in. Every network that signs in through its own site follows the same pattern with its own variable names and a redirect URL of `https://<your Postiz address>/integrations/social/<network>`, for example `/integrations/social/x` with `X_API_KEY` and `X_API_SECRET`. The [Postiz provider docs](https://docs.postiz.com/providers/x) list each one.",
     },
     {
       q: "Which channels work without a developer app?",
-      a: "Bluesky (your handle and an app password from Bluesky's settings), Nostr, Lemmy, and the blogging channels Dev.to, Hashnode, Medium, WordPress and Listmonk ask only for details you type into the **Add Channel** dialog. X, LinkedIn, Facebook, Instagram, Threads, YouTube, TikTok, Pinterest, Reddit, Mastodon, Discord, Slack and Telegram need your own app or bot on that network and its keys on the postiz service.",
+      a: "Bluesky (your handle and an app password from Bluesky's settings), Nostr, Lemmy, and the blogging channels Dev.to, Hashnode, Medium, WordPress and Listmonk ask only for details you type into the **Add Channel** dialog. X, LinkedIn, Facebook, Instagram, Threads, YouTube, TikTok, Pinterest, Reddit, Mastodon, Discord and Slack need your own app on that network and its keys on the postiz service. Telegram needs a bot instead: set `TELEGRAM_TOKEN` and `TELEGRAM_BOT_NAME` from @BotFather, deploy, then follow the **Add Channel** → **Telegram** steps.",
     },
     {
       q: "Why does this template run Temporal?",
@@ -159,7 +159,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I update Postiz?",
-      a: "The template pins a Postiz release, because Postiz publishes only full version tags and `latest`. To move to a newer release, change the postiz service's container image under **Settings** → **Container image** to the new `ghcr.io/gitroomhq/postiz-app:vX.Y.Z` and deploy. Postiz updates its database on start. Temporal follows the 1.32 line on its own.",
+      a: "The template pins a Postiz release, because Postiz publishes only full version tags and `latest`. To move to a newer release, change the postiz service's container image under **Settings** → **Container image** to the new `ghcr.io/gitroomhq/postiz-app:vX.Y.Z` and deploy. Postiz updates its database on start. Temporal is on the 1.32 line; to move to a newer Temporal line, change the image of both the temporal and temporal-admin services to the same new version and deploy.",
     },
     {
       q: "Can I use my own domain?",

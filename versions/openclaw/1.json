@@ -1,0 +1,107 @@
+{
+  "appVersion": "2026.12",
+  "category": "ai",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "{\n  \"gateway\": {\n    \"mode\": \"local\",\n    \"publicOrigin\": \"${OPENCLAW_PUBLIC_ORIGIN}\",\n    \"trustedProxies\": [\n      \"10.210.0.0/16\",\n      \"fdcd::/16\"\n    ],\n    \"auth\": {\n      \"mode\": \"trusted-proxy\",\n      \"trustedProxy\": {\n        \"userHeader\": \"x-openclaw-user\",\n        \"deviceAutoApprove\": {\n          \"enabled\": true,\n          \"scopes\": [\n            \"operator.admin\",\n            \"operator.read\",\n            \"operator.write\",\n            \"operator.approvals\",\n            \"operator.questions\",\n            \"operator.pairing\"\n          ]\n        }\n      }\n    }\n  }\n}\n",
+          "name": "openclaw.json"
+        }
+      ],
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/etc/openclaw",
+          "service": "openclaw"
+        }
+      ]
+    }
+  ],
+  "description": "The open-source personal AI agent, formerly Clawdbot and Moltbot, with its Control UI behind the Ployz login.",
+  "icon": "openclaw",
+  "id": "openclaw",
+  "inputs": [
+    {
+      "hint": "Optional. You can connect a provider in OpenClaw instead.",
+      "key": "OPENAI_API_KEY",
+      "kind": "secret",
+      "label": "OpenAI API key",
+      "required": false
+    },
+    {
+      "hint": "Optional. You can connect a provider in OpenClaw instead.",
+      "key": "ANTHROPIC_API_KEY",
+      "kind": "secret",
+      "label": "Anthropic API key",
+      "required": false
+    },
+    {
+      "hint": "Optional. You can connect a provider in OpenClaw instead.",
+      "key": "OPENROUTER_API_KEY",
+      "kind": "secret",
+      "label": "OpenRouter API key",
+      "required": false
+    }
+  ],
+  "name": "OpenClaw",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "ANTHROPIC_API_KEY": {
+          "value": "${{ inputs.ANTHROPIC_API_KEY }}"
+        },
+        "OPENAI_API_KEY": {
+          "value": "${{ inputs.OPENAI_API_KEY }}"
+        },
+        "OPENCLAW_PUBLIC_ORIGIN": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENROUTER_API_KEY": {
+          "value": "${{ inputs.OPENROUTER_API_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "timeoutSeconds": 300
+      },
+      "key": "openclaw",
+      "public": {
+        "login": {
+          "userHeader": "X-OpenClaw-User"
+        },
+        "port": 18789
+      },
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "ghcr.io/openclaw/openclaw:2026.12.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "[ -f /home/node/.openclaw/openclaw.json ] || cp /etc/openclaw/openclaw.json /home/node/.openclaw/openclaw.json; exec node openclaw.mjs gateway --bind lan --port 18789"
+      ],
+      "template": {
+        "id": "openclaw",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "openclaw-data",
+      "mounts": [
+        {
+          "path": "/home/node/.openclaw",
+          "service": "openclaw"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

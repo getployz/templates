@@ -52,6 +52,7 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/realtime": "Supabase publishes only full release tags and latest",
   "supabase/storage-api": "Supabase publishes only full release tags and latest",
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
+  "gitlab/gitlab-ce": "GitLab publishes only full release tags such as 19.6.3-ce.0, plus latest, rc and nightly",
   "supabase/edge-runtime": "Supabase publishes only full release tags",
   "supabase/supavisor": "Supabase publishes only full release tags",
   "ghcr.io/gitroomhq/postiz-app": "Postiz publishes only full release tags, per-architecture builds and latest",
@@ -61,7 +62,7 @@ const onlyFullVersions: Record<string, string> = {
   "infisical/infisical": "Infisical publishes only full release tags such as v0.167.23, commit builds and latest",
   "apache/tika": "Apache publishes only full release tags such as 3.4.0.0, snapshots and latest",
 };
-const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
+const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;

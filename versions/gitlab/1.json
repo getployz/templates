@@ -1,0 +1,267 @@
+{
+  "appVersion": "19.6",
+  "category": "development",
+  "description": "Self-hosted GitLab Community Edition, the open-source GitHub and GitLab.com alternative with merge requests, issues and CI/CD, on PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "gitlab",
+        "postgres",
+        "redis"
+      ],
+      "name": "GitLab"
+    }
+  ],
+  "icon": "gitlab",
+  "id": "gitlab",
+  "inputs": [
+    {
+      "default": "admin@example.com",
+      "hint": "The email address on the root account. Use your own; commits made with it link to your profile.",
+      "key": "ROOT_EMAIL",
+      "kind": "string",
+      "label": "Root email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. GitLab refuses common passwords and predictable ones, such as any containing gitlab, root or part of the root email. You sign in as root with it.",
+      "key": "ROOT_PASSWORD",
+      "kind": "secret",
+      "label": "Root password",
+      "required": true
+    }
+  ],
+  "name": "GitLab",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "GITLAB_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "GITLAB_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "GITLAB_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "GITLAB_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "GITLAB_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "GITLAB_DISABLE_OPENSSH": {
+          "value": "true"
+        },
+        "GITLAB_OMNIBUS_CONFIG": {
+          "value": "external_url 'https://${{ PLOYZ_PUBLIC_DOMAIN }}'\nletsencrypt['enable'] = false\ngitlab_rails['nginx']['listen_port'] = 80\ngitlab_rails['nginx']['listen_https'] = false\ngitlab_sshd['enable'] = false\npostgresql['enable'] = false\ngitlab_rails['db_adapter'] = 'postgresql'\ngitlab_rails['db_encoding'] = 'unicode'\ngitlab_rails['db_host'] = ENV['GITLAB_DB_HOST']\ngitlab_rails['db_port'] = ENV['GITLAB_DB_PORT'].to_i\ngitlab_rails['db_database'] = ENV['GITLAB_DB_NAME']\ngitlab_rails['db_username'] = ENV['GITLAB_DB_USER']\ngitlab_rails['db_password'] = ENV['GITLAB_DB_PASSWORD']\nredis['enable'] = false\ngitlab_rails['redis_host'] = ENV['GITLAB_REDIS_HOST']\ngitlab_rails['redis_port'] = ENV['GITLAB_REDIS_PORT'].to_i\ngitlab_rails['redis_password'] = ENV['GITLAB_REDIS_PASSWORD']\npuma['worker_processes'] = 0\nsidekiq['concurrency'] = 10\ngitlab_kas['enable'] = false\nprometheus_monitoring['enable'] = false\ngitlab_rails['env'] = { 'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000' }\ngitaly['env'] = { 'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000', 'GITALY_COMMAND_SPAWN_MAX_PARALLEL' => '2' }"
+        },
+        "GITLAB_POST_RECONFIGURE_SCRIPT": {
+          "value": "if [ ! -f /etc/gitlab/ployz-first-run ]; then\n  if gitlab-rails runner 'exit(User.admins.exists? ? 0 : 1)' || gitlab-rake db:seed_fu; then\n    gitlab-rails runner 'ApplicationSetting.current.update!(signup_enabled: false, enabled_git_access_protocol: \"http\"); root = User.admins.order(:id).first; unless root.valid_password?(ENV[\"GITLAB_ROOT_PASSWORD\"]); root.password = root.password_confirmation = ENV[\"GITLAB_ROOT_PASSWORD\"]; root.save!; end' && touch /etc/gitlab/ployz-first-run\n  fi\n  [ -f /etc/gitlab/ployz-first-run ] || touch /tmp/ployz-first-run-failed\nfi"
+        },
+        "GITLAB_PROMETHEUS_METRICS_ENABLED": {
+          "value": "false"
+        },
+        "GITLAB_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "GITLAB_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "GITLAB_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "GITLAB_ROOT_EMAIL": {
+          "value": "${{ inputs.ROOT_EMAIL }}"
+        },
+        "GITLAB_ROOT_PASSWORD": {
+          "value": "${{ inputs.ROOT_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "command": "/opt/gitlab/embedded/bin/curl --fail --silent --max-time 10 'http://localhost/-/readiness?all=1'",
+        "timeoutSeconds": 300
+      },
+      "key": "gitlab",
+      "preDeployCommand": "if [ -f /etc/gitlab/ployz-first-run ]; then echo \"GitLab is already set up\"; exit 0; fi\nif [ \"${#GITLAB_ROOT_PASSWORD}\" -lt 8 ]; then echo \"The root password must be at least 8 characters\"; exit 1; fi\nGITLAB_SKIP_TAIL_LOGS=true /assets/init-container &\ninit=$!\nwhile [ ! -f /etc/gitlab/ployz-first-run ]; do\n  if [ -f /tmp/ployz-first-run-failed ] || ! kill -0 \"$init\" 2>/dev/null; then echo \"GitLab's first setup failed; see the log above\"; exit 1; fi\n  sleep 5\ndone\ngitlab-ctl stop\necho \"GitLab is set up\"",
+      "preDeployTimeout": 3600,
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "gitlab/gitlab-ce:19.6.3-ce.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "gitlab",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "gitlab"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "gitlab"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "startCommand": [
+        "postgres",
+        "-p",
+        "5432",
+        "-c",
+        "listen_addresses=*",
+        "-c",
+        "max_locks_per_transaction=128"
+      ],
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "gitlab-config",
+      "mounts": [
+        {
+          "path": "/etc/gitlab",
+          "service": "gitlab"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "gitlab-data",
+      "mounts": [
+        {
+          "path": "/var/opt/gitlab",
+          "service": "gitlab"
+        }
+      ],
+      "sizeGb": 30
+    },
+    {
+      "key": "gitlab-logs",
+      "mounts": [
+        {
+          "path": "/var/log/gitlab",
+          "service": "gitlab"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

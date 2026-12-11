@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why did my first deploy fail with a password error?",
-      a: "GitLab refuses a root password that is common or contains \"gitlab\", \"root\" or part of the root email, and the gitlab service's log says \"Password must not contain commonly used combinations of words and letters\". Open the gitlab service's **Variables**, delete `GITLAB_ROOT_PASSWORD`, add it again with a stronger password and **Sealed** ticked, and deploy. The setup picks up where it stopped.",
+      a: "GitLab refuses a root password that is common or predictable, such as one containing \"gitlab\", \"root\" or part of the root email, and the gitlab service's log says \"Password must not contain commonly used combinations of words and letters\". Open the gitlab service's **Variables**, delete `GITLAB_ROOT_PASSWORD`, add it again with a stronger password and **Sealed** ticked, and deploy. The setup picks up where it stopped.",
     },
     {
       q: "I forgot the root password. How do I get back in?",
@@ -89,6 +89,7 @@ export const meta: TemplateMeta = {
       a: "GitLab publishes only full version tags, so the template pins one release, `19.6.3-ce.0`. To update, back up, check GitLab's upgrade path tool for the required stops between your version and the target (there are stops inside a major version too), then change the gitlab service's image to the next tag on that path and deploy. GitLab migrates its database as it starts; let its background migrations finish under **Admin** → **Monitoring** → **Background migrations** before the next step.",
     },
   ],
+  verified: "2026-12-11",
   license: "MIT",
   pairsWith: [
     "postgres",
@@ -196,7 +197,7 @@ export default template({
     }),
     input.secret("ROOT_PASSWORD", {
       label: "Root password",
-      hint: "At least 8 characters. GitLab refuses common passwords and ones containing gitlab, root or part of the root email. You sign in as root with it.",
+      hint: "At least 8 characters. GitLab refuses common passwords and predictable ones, such as any containing gitlab, root or part of the root email. You sign in as root with it.",
     }),
   ],
   services: [app, db.service, cache.service],

@@ -17,7 +17,7 @@ GitLab reads its settings from `GITLAB_OMNIBUS_CONFIG` on the gitlab service, th
 
 In the Ployz dashboard, choose **Create**, pick GitLab from the templates, fill in the **Root email** and **Root password**, then **Stage template** and **Deploy**.
 
-The root password needs at least 8 characters, and GitLab refuses common passwords and any that contain "gitlab", "root" or part of the root email. If it refuses yours, the deploy fails and the gitlab service's log says why ("Password must not contain commonly used combinations of words and letters"). Open the gitlab service's **Variables**, delete `GITLAB_ROOT_PASSWORD`, add it again with a new password and **Sealed** ticked, and deploy again.
+The root password needs at least 8 characters, and GitLab refuses common and predictable passwords, such as any that contain "gitlab", "root" or part of the root email. If it refuses yours, the deploy fails and the gitlab service's log says why ("Password must not contain commonly used combinations of words and letters"). Open the gitlab service's **Variables**, delete `GITLAB_ROOT_PASSWORD`, add it again with a new password and **Sealed** ticked, and deploy again.
 
 The first deploy takes several minutes: before GitLab starts serving, it sets up the database, creates the `root` account with your password, turns sign-up off and switches Git access to HTTPS only. Later deploys see that this happened and leave it alone, so changing the install fields afterwards changes nothing in GitLab. Change your password in GitLab instead.
 

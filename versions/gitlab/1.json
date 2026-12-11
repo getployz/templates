@@ -25,7 +25,7 @@
       "required": true
     },
     {
-      "hint": "At least 8 characters. GitLab refuses common passwords and ones containing gitlab, root or part of the root email. You sign in as root with it.",
+      "hint": "At least 8 characters. GitLab refuses common passwords and predictable ones, such as any containing gitlab, root or part of the root email. You sign in as root with it.",
       "key": "ROOT_PASSWORD",
       "kind": "secret",
       "label": "Root password",

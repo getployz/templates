@@ -90,49 +90,6 @@ export function variantId(version: string): string {
   return version.replace(/\./g, "-");
 }
 
-/**
- * An exact upstream release an app template holds a data store at, because the app breaks on a later patch of the line.
- * It's the one way around rule 5's tracks, so it carries why and where upstream says so, and `pnpm check` fails it once
- * its line leaves src/tracks.ts.
- */
-export interface Pin<E extends EngineId> {
-  /** A full release of one of the engine's lines, such as "26.3.62.3" on line "26.3". */
-  readonly version: `${Version<E>}.${number}` | `${Version<E>}.${number}.${number}`;
-  /** Why the app can't run the line's newer patches, in a sentence. */
-  readonly reason: string;
-  /** Upstream issues, changes or files that show it, as https URLs. */
-  readonly upstream: readonly [string, ...string[]];
-}
-
-const registry = new Map<string, Pin<EngineId>>();
-
-/** Whether a template holds `image` at a `Pin`, as only `pinned()` records it. `pnpm check` reads this. */
-export function isPinned(image: string): boolean {
-  return registry.has(image);
-}
-
-/** Every pinned image of `engine` with its pin. */
-export function pinsOf<E extends EngineId>(engine: E): [string, Pin<E>][] {
-  return [...registry].filter(([image]) => image.startsWith(`${tracks[engine].image}:`)) as [string, Pin<E>][];
-}
-
-/** The image that runs `pin` of `engine`, after checking the pin is a release of a listed line with a reason and links. */
-export function pinned<E extends EngineId>(engine: E, pin: Pin<E>): string {
-  const { image, lines } = tracks[engine] as Engine;
-  if (!lines.some((each) => new RegExp(`^${each.version.replace(".", "\\.")}\\.\\d+(?:\\.\\d+)?$`).test(pin.version))) {
-    throw new Error(`${engine} pin ${pin.version} isn't a release of a line in src/tracks.ts`);
-  }
-  if (pin.reason.trim().length < 20) {
-    throw new Error(`${engine} pin ${pin.version} needs a reason`);
-  }
-  if (!pin.upstream.every((url) => /^https:\/\/\S+$/.test(url))) {
-    throw new Error(`${engine} pin ${pin.version} needs upstream https links`);
-  }
-  const full = `${image}:${pin.version}`;
-  registry.set(full, pin);
-  return full;
-}
-
 /** The line `version` names, or the engine's default, with the image that runs it. */
 export function line<E extends EngineId>(engine: E, version?: Version<E>): Line & { id: string; image: string } {
   const { image, lines } = tracks[engine] as Engine;

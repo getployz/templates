@@ -87,7 +87,7 @@ export const meta: TemplateMeta = {
       a: "Users, projects, prompts, API keys and settings are in PostgreSQL. Traces, observations and scores are in ClickHouse. Raw ingested events, media and exports are in the S3 store. Each has its own volume on your Server, and the langfuse and worker services keep none, so you can add replicas of either from the dashboard.",
     },
   ],
-  verified: "2026-12-11",
+  verified: "2026-12-14",
   license: "MIT",
   pairsWith: [
     "litellm",

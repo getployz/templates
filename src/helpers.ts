@@ -11,7 +11,7 @@ import type {
   TemplateSpec,
   TemplateVolume,
 } from "./ployz.ts";
-import { line, pinned, tracks, variantId, type EngineId, type Line, type Pin, type Version } from "./tracks.ts";
+import { line, tracks, variantId, type EngineId, type Line, type Version } from "./tracks.ts";
 
 export type * from "./ployz.ts";
 
@@ -475,8 +475,6 @@ export function clickhouse(
   key = "clickhouse",
   opts?: {
     version?: Version<"clickhouse">;
-    /** Holds ClickHouse at one exact release instead of a line, for an app that breaks on newer patches (STANDARDS.md rule 5). */
-    pin?: Pin<"clickhouse">;
     sizeGb?: number;
     configFile?: string;
     volumeKey?: string;
@@ -486,7 +484,7 @@ export function clickhouse(
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: opts?.pin !== undefined ? pinned("clickhouse", opts.pin) : line("clickhouse", opts?.version).image,
+      image: line("clickhouse", opts?.version).image,
       healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8123/ping", timeoutSeconds: 120 },
       env: {
         ...opts?.env,

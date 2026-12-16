@@ -75,7 +75,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why does the S3 store have a public address?",
-      a: "Images and videos you upload into a bot are linked straight from the S3 store, so visitors' browsers load them from it. Only files under `public/` in the `typebot` bucket can be read without a key. Files your visitors upload through a bot are kept under `private/` and open only through short-lived signed links from the builder, and nobody can list the bucket or write to it without the store's generated keys.",
+      a: "Images and videos you upload into a bot are linked straight from the S3 store, so visitors' browsers load them from it. Only files under `public/` in the `typebot` bucket can be read without a key, and nobody can list the bucket or write to it without the store's generated keys. Files your visitors upload through a **File** input land under `public/` too, so anyone with a file's link can open it. To keep them private, set the input's visibility to **Private**: those files open only through short-lived signed links from the builder.",
     },
     {
       q: "Can Typebot use AI like OpenAI or Anthropic?",
@@ -153,7 +153,7 @@ export default template({
   inputs: [
     input.string("ADMIN_EMAIL", {
       label: "Your email",
-      hint: "Typebot signs you in with a code sent to this address. Put your own: it's the only email that can sign in until you invite others.",
+      hint: "Typebot signs you in with a code sent to this address. Put your own, in lowercase: it's the only email that can sign in until you invite others.",
       required: true,
       default: "owner@example.com",
     }),

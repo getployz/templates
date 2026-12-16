@@ -16,7 +16,7 @@ Neither typebot nor viewer keeps a volume, so both can move between servers. The
 
 Typebot has no passwords: it signs people in with a 6-digit code sent by email. So it can't sign anyone in without a mail server, and the install asks for one:
 
-- **Your email**: the address you sign in with. It's also Typebot's `ADMIN_EMAIL`, which gives your workspace the Unlimited plan.
+- **Your email**: the address you sign in with, in lowercase. It's also Typebot's `ADMIN_EMAIL`, which gives your workspace the Unlimited plan.
 - **SMTP server**, **SMTP port** (587 for STARTTLS), **SMTP username** and **SMTP password** from your mail provider, such as Resend, Brevo, Postmark, Mailgun or Amazon SES.
 - **Sender address**: a From address your provider accepts, such as `Typebot <bots@yourdomain.com>`.
 
@@ -34,7 +34,7 @@ Choose **Create a typebot**, start from scratch or from a template, and connect 
 
 ## Storage
 
-Bot images you upload are stored under `public/` in the `typebot` bucket, and anyone can read those files from the S3 address, as Typebot expects. Everything else in the bucket, including files your visitors upload through a bot (under `private/`), needs the store's generated keys or a short-lived signed link from the builder. The typebot and viewer services reach the store on its public address, as browsers do, so signed links work for both.
+Bot images you upload are stored under `public/` in the `typebot` bucket, and anyone can read those files from the S3 address, as Typebot expects. Files your visitors upload through a **File** input also go under `public/` unless you set the input's visibility to **Private**; private files go under `private/` and open only with the store's generated keys or a short-lived signed link from the builder. Nobody can list the bucket or write to it without the keys. The typebot and viewer services reach the store on its public address, as browsers do, so signed links work for both.
 
 ## Links
 

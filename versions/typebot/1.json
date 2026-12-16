@@ -37,7 +37,7 @@
   "inputs": [
     {
       "default": "owner@example.com",
-      "hint": "Typebot signs you in with a code sent to this address. Put your own: it's the only email that can sign in until you invite others.",
+      "hint": "Typebot signs you in with a code sent to this address. Put your own, in lowercase: it's the only email that can sign in until you invite others.",
       "key": "ADMIN_EMAIL",
       "kind": "string",
       "label": "Your email",

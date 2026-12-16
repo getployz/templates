@@ -73,7 +73,7 @@ export const meta: TemplateMeta = {
       a: "Cal.com gives the admin account its admin pages, such as **Settings → Admin**, only once it has a password of at least 15 characters and two-factor authentication. Turn on two-factor authentication under **Settings → Security**, sign out and sign back in. Your event types and bookings work without it.",
     },
   ],
-  license: "MIT",
+  license: "AGPL-3.0-only",
   verified: "2026-12-16",
   pairsWith: [
     "n8n",

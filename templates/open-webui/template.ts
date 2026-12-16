@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "LicenseRef-Open-WebUI-License",
-  licenseNote: "Open WebUI's license is BSD-3-Clause with a branding clause, so it isn't OSI open source: past 50 users in 30 days you must keep the Open WebUI branding or buy a license.",
+  licenseNote: "Open WebUI's license is BSD-3-Clause with a branding clause, so it isn't OSI open source: past 50 users in any 30 days you must keep the Open WebUI branding unless Open WebUI agrees otherwise in writing.",
   verified: "2026-12-11",
   pairsWith: [
     "ollama",

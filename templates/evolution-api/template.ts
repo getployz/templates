@@ -74,7 +74,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "LicenseRef-Evolution-API-License",
-  licenseNote: "Evolution API's license is Apache 2.0 with extra conditions, so it isn't OSI open source: you must keep its logo and tell your users the system uses Evolution API.",
+  licenseNote: "Evolution API's license is Apache 2.0 with extra conditions, so it isn't OSI open source: you must keep its logo in its frontend and tell your admins, in your docs or settings, that the system uses Evolution API.",
   verified: "2026-12-16",
   pairsWith: [
     "n8n",

@@ -57,7 +57,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "LicenseRef-MSCL-1.0-GPL",
-  licenseNote: "Directus's license is source-available, not OSI open source: free for your own use, but not to offer Directus as a competing service. Each release turns GPL 3.0 after four years.",
+  licenseNote: "Directus's license is source-available, not OSI open source: free for your own use, but not to offer Directus as a competing service, and each release turns GPL 3.0 after four years.",
   verified: "2026-12-10",
   pairsWith: [
     "n8n",

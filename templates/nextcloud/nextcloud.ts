@@ -1,6 +1,6 @@
 import { config, group, input, inputRef, postgres, redis, seaweedfs, service, template, volume, type EnvInput, type TemplateSpec } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const image = "nextcloud:35-apache";
 
 const repair = `#!/bin/sh

@@ -78,7 +78,7 @@ const llm = ollama("ollama", { models: inputRef("MODELS"), sizeGb: 10 });
 
 const app = service("open-webui", {
   image: "ghcr.io/open-webui/open-webui:0.14",
-  template: { id: "open-webui", version: 4 },
+  template: { id: "open-webui", version: 5 },
   healthcheck: { path: "/health/db", timeoutSeconds: 300 },
   public: { port: 8080, login: { userHeader: "X-Webauth-Email" } },
   env: {
@@ -108,7 +108,7 @@ const app = service("open-webui", {
 
 export default template({
   id: "open-webui",
-  version: 4,
+  version: 5,
   requires: ["login"],
   appVersion: "0.14",
   name: "Open WebUI",

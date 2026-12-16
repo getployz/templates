@@ -90,7 +90,7 @@ const cache = redis("redis");
 
 const app = service("evolution-api", {
   image: "evoapicloud/evolution-api:v2.3.8",
-  template: { id: "evolution-api", version: 1 },
+  template: { id: "evolution-api", version: 2 },
   healthcheck: { path: "/manager/", timeoutSeconds: 180 },
   public: { port: 8080 },
   env: {
@@ -130,10 +130,10 @@ const app = service("evolution-api", {
 
 export default template({
   id: "evolution-api",
-  version: 1,
+  version: 2,
   appVersion: "2.3",
   name: "Evolution API",
-  description: "An open-source WhatsApp API: link numbers by QR code and send and receive messages over REST, with PostgreSQL and Redis.",
+  description: "A source-available WhatsApp API: link numbers by QR code and send and receive messages over REST, with PostgreSQL and Redis.",
   category: "communication",
   icon: "evolution-api",
   inputs: [

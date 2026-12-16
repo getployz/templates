@@ -120,7 +120,7 @@ const shared: Record<string, EnvInput> = {
 
 const builder = service("typebot", {
   image: builderImage,
-  template: { id: "typebot", version: 1 },
+  template: { id: "typebot", version: 2 },
   healthcheck: { path: "/api/auth/providers", timeoutSeconds: 180 },
   public: { port: 3000 },
   env: {
@@ -145,11 +145,11 @@ const viewer = service("viewer", {
 
 export default template({
   id: "typebot",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "3.19",
   name: "Typebot",
-  description: "Open-source chatbot builder: design bots and conversational forms, publish them on their own viewer, with PostgreSQL and S3 storage.",
+  description: "Source-available chatbot builder: design bots and conversational forms, publish them on their own viewer, with PostgreSQL and S3 storage.",
   category: "marketing",
   icon: "typebot",
   inputs: [

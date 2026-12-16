@@ -81,7 +81,7 @@ export default template({
     }),
     input.secret("ROOT_PASSWORD", {
       label: "Root password",
-      hint: "At least 6 characters. You sign in to PeerTube as root with it; change it later in PeerTube.",
+      hint: "8 to 50 characters. You sign in to PeerTube as root with it; change it later in PeerTube.",
     }),
     input.string("SMTP_HOST", {
       label: "SMTP server",
@@ -169,11 +169,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What's the root password, and why do I set it at install?",
-      a: "PeerTube's first admin is the user `root`. Left alone, PeerTube makes up a password on its first start and prints it in its logs. This template sets it from the root password you type at install instead, which your browser seals before it leaves it, and Ployz shows `[secret PT_INITIAL_ROOT_PASSWORD]` in place of it in the logs. Change it any time under **My account** → **Settings** → **Password**. The template only uses it on the first start, so changing it in PeerTube is what counts afterwards.",
+      a: "PeerTube's first admin is the user `root`. Left alone, PeerTube makes up a password on its first start and prints it in its logs. This template sets it from the root password you type at install instead, which your browser seals before it leaves it. PeerTube still writes it to its log on its first start, but the dashboard's logs show `[secret PT_INITIAL_ROOT_PASSWORD]` in its place, and the log file PeerTube keeps on the `peertube-data` volume stays on your server. Change it any time under **My account** → **Settings** → **Password**. The template only uses it on the first start, so changing it in PeerTube is what counts afterwards.",
     },
     {
       q: "Where are my videos stored?",
-      a: "In the S3 store that runs next to PeerTube, on the `peertube-s3-data` volume, which starts at 10 GB. Browsers stream public videos straight from the S3 store's own https address, so PeerTube's server isn't in the way of every view, and PeerTube streams private and unlisted ones itself. Grow the volume any time under its **Settings** → **Storage limit** → **Grow** in the dashboard. The `peertube-data` volume holds plugins, logs and temporary files while a video converts, and `peertube-config` the settings you change in **Administration**.",
+      a: "In the S3 store that runs next to PeerTube, on the `peertube-s3-data` volume, which starts at 10 GB. Browsers stream public and unlisted videos straight from the S3 store's own https address, so PeerTube's server isn't in the way of every view. PeerTube streams private, internal and password-protected videos itself, and the store refuses direct requests for them. Grow the volume any time under its **Settings** → **Storage limit** → **Grow** in the dashboard. The `peertube-data` volume holds plugins, logs and temporary files while a video converts, and `peertube-config` the settings you change in **Administration**.",
     },
     {
       q: "How long does a video take to process?",
@@ -181,7 +181,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does federation work?",
-      a: "Yes. Federation runs over your PeerTube's https address, so following other PeerTube sites, being followed, and Mastodon users following and commenting on your channels all work with no extra ports. Pick which sites to follow under **Administration** → **Settings** → **Federation**. Choose the domain you want to keep before you federate: a PeerTube site's address is part of every video's identity on other sites, so moving it later breaks those links.",
+      a: "Yes. Federation runs over your PeerTube's https address, so following other PeerTube sites, being followed, and Mastodon users following and commenting on your channels all work with no extra ports. Pick which sites to follow under **Administration** → **Settings** → **Federation**. Pick the address you want to keep before the first deploy: PeerTube records its address on its first start, and its identity on other sites is built on it, so changing it later breaks federation.",
     },
     {
       q: "Can I stream live?",
@@ -193,7 +193,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign in and upload?",
-      a: "Only the accounts you allow. Registration is off until you turn it on, and root creates users under **Administration** → **Overview** → **Users**, each with an upload quota. Anyone can watch public videos on your address without an account. There's no Ployz login in front of PeerTube, because viewers, other PeerTube sites and fediverse apps must reach it.",
+      a: "Only the accounts you allow. Registration stays off unless you pick **Community-based** in the setup wizard (sign-ups then need a moderator's approval) or turn it on later, and root creates users under **Administration** → **Overview** → **Users**, each with an upload quota. Anyone can watch public videos on your address without an account. There's no Ployz login in front of PeerTube, because viewers, other PeerTube sites and fediverse apps must reach it.",
     },
     {
       q: "How is this different from PeerTube's Docker Compose?",
@@ -201,7 +201,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use my own domain?",
-      a: "Yes, but decide before you publish or federate. Add a domain to the peertube service in the dashboard, point its DNS at your server and deploy; PeerTube reads its address on every start. Videos and accounts already known to other PeerTube sites keep pointing at the old address.",
+      a: "Yes, but choose it when you install, before the first deploy: pick your own domain for the peertube service under **Public domain** and point its DNS at your server. PeerTube records its address on its first start; moving an existing PeerTube to a new domain needs PeerTube's `update-host` script, and other sites keep the old links, so federation breaks.",
     },
     {
       q: "How do I back up PeerTube?",

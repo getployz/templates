@@ -27,7 +27,7 @@
       "required": true
     },
     {
-      "hint": "At least 6 characters. You sign in to PeerTube as root with it; change it later in PeerTube.",
+      "hint": "8 to 50 characters. You sign in to PeerTube as root with it; change it later in PeerTube.",
       "key": "ROOT_PASSWORD",
       "kind": "secret",
       "label": "Root password",

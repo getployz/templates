@@ -60,7 +60,10 @@ const onlyFullVersions: Record<string, string> = {
   "searxng/searxng": "SearXNG publishes only dated builds such as 2026.12.6-410179429, and latest",
   "ghcr.io/firecrawl/playwright-service": "Firecrawl publishes the Playwright service only as commit builds such as sha-8b950c45c8ca, and latest",
   "infisical/infisical": "Infisical publishes only full release tags such as v0.167.23, commit builds and latest",
+  "listmonk/listmonk": "listmonk publishes only full release tags such as v6.2.0, betas, nightly builds and latest",
   "apache/tika": "Apache publishes only full release tags such as 3.4.0.0, snapshots and latest",
+  "calcom/cal.com": "Cal.com publishes only full release tags such as v6.2.0, -arm builds and latest",
+  "docuseal/docuseal": "DocuSeal publishes only full release tags such as 3.4.3, and latest",
 };
 const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;

@@ -93,7 +93,7 @@ export const meta: TemplateMeta = {
       a: "GitLab publishes only full version tags, so the template pins one release, `19.6.3-ce.0`. To update, back up, check GitLab's upgrade path tool for the required stops between your version and the target (there are stops inside a major version too), then change the gitlab service's image to the next tag on that path and deploy. GitLab migrates its database as it starts; let its background migrations finish under **Admin** → **Monitoring** → **Background migrations** before the next step.",
     },
   ],
-  verified: "2026-12-11",
+  verified: "2026-12-16",
   license: "MIT",
   pairsWith: [
     "postgres",
@@ -160,10 +160,10 @@ const firstRun = [
 
 const app = service("gitlab", {
   image: "gitlab/gitlab-ce:19.6.3-ce.0",
-  template: { id: "gitlab", version: 1 },
+  template: { id: "gitlab", version: 2 },
   preDeployCommand: firstRun,
   preDeployTimeout: 3600,
-  healthcheck: { command: "/opt/gitlab/embedded/bin/curl --fail --silent --max-time 10 'http://localhost/-/readiness?all=1'", timeoutSeconds: 300 },
+  healthcheck: { command: ["/opt/gitlab/embedded/bin/curl", "--fail", "--silent", "--max-time", "10", "http://localhost/-/readiness?all=1"], timeoutSeconds: 300 },
   public: { port: 80 },
   env: {
     GITLAB_OMNIBUS_CONFIG: omnibusConfig,
@@ -185,7 +185,7 @@ const app = service("gitlab", {
 
 export default template({
   id: "gitlab",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "19.6",
   name: "GitLab",

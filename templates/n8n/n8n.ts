@@ -1,6 +1,6 @@
 import { group, hex, input, inputRef, postgres, redis, ref, service, template, volume, type EnvInput, type TemplateSpec } from "../../src/helpers.ts";
 
-const version = 7;
+const version = 8;
 
 /**
  * n8n, alone or in queue mode with `workers` worker replicas. Queue mode only adds services and env, so every member the
@@ -31,7 +31,6 @@ export function n8n(opts: { workers: number }): TemplateSpec {
         QUEUE_BULL_REDIS_PORT: cache.env.REDISPORT,
         QUEUE_BULL_REDIS_USERNAME: cache.env.REDISUSER,
         QUEUE_BULL_REDIS_PASSWORD: cache.env.REDISPASSWORD,
-        QUEUE_BULL_REDIS_DUALSTACK: "true",
       }
     : {};
 

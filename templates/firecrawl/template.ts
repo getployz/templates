@@ -112,7 +112,7 @@ const firecrawlEnv = {
 
 const gate = service("firecrawl", {
   image: "caddy:2",
-  template: { id: "firecrawl", version: 1 },
+  template: { id: "firecrawl", version: 2 },
   startCommand: [
     "sh",
     "-c",
@@ -164,7 +164,7 @@ const playwright = service("playwright", {
 
 export default template({
   id: "firecrawl",
-  version: 1,
+  version: 2,
   appVersion: "2.11",
   name: "Firecrawl",
   description: "An API that scrapes and crawls websites into clean markdown for LLMs, with a headless browser, workers and an API key in front.",

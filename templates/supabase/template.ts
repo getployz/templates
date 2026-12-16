@@ -268,7 +268,7 @@ const functions = service("functions", {
 
 const api = service("supabase", {
   image: "kong/kong:3.9",
-  template: { id: "supabase", version: 1 },
+  template: { id: "supabase", version: 2 },
   replaceEntrypoint: true,
   startCommand: withKeys("sh /home/kong/supabase/kong-entrypoint.sh"),
   healthcheck: { command: ["kong", "health"], timeoutSeconds: 120 },
@@ -367,7 +367,7 @@ const functionFiles = [
 
 export default template({
   id: "supabase",
-  version: 1,
+  version: 2,
   requires: ["login"],
   appVersion: "2026.11",
   name: "Supabase",

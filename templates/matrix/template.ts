@@ -24,6 +24,11 @@ export const meta: TemplateMeta = {
       url: "https://slack.com/pricing",
       price: "$8.75 per user a month",
     },
+    {
+      name: "Discord",
+      url: "https://discord.com/nitro",
+      price: "Free, or $9.99 a month for Nitro",
+    },
   ],
   minServer: {
     memoryGb: 2,

@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "GPL-2.0-or-later",
-  verified: "2026-12-10",
+  verified: "2026-12-16",
   pairsWith: ["umami", "mysql", "n8n"],
 };
 

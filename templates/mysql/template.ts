@@ -59,7 +59,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "GPL-2.0-only",
-  verified: "2026-12-11",
+  verified: "2026-12-16",
   pairsWith: [
     "ghost",
     "grafana",

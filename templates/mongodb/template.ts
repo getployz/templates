@@ -69,7 +69,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "SSPL-1.0",
-  verified: "2026-12-11",
+  verified: "2026-12-16",
   pairsWith: [
     "redis",
     "postgres",

@@ -76,7 +76,7 @@ const version = 1;
 
 const db = postgres("postgres", { database: "baserow" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 20, buckets: "baserow", public: true, publicRead: ["baserow/*"] });
+const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "baserow", public: true, publicRead: ["baserow/*"] });
 
 const app = service("baserow", {
   image: "baserow/baserow:3.0.1",

@@ -301,7 +301,7 @@
           "service": "s3"
         }
       ],
-      "sizeGb": 20
+      "sizeGb": 10
     }
   ]
 }

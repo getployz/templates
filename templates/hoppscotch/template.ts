@@ -62,11 +62,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't my requests reach some APIs from the browser?",
-      a: "The web app sends requests from your browser, so an API that doesn't allow cross-origin requests blocks them, and so does an address only your own network can reach. Pick another interceptor in **Settings** → **Interceptor**: the **Hoppscotch Browser Extension** sends requests from the extension, the **Hoppscotch Agent** sends them from a small app on your computer, and **Proxy** sends them through `proxy.hoppscotch.io`, Hoppscotch's public proxy, which sees the requests it relays.",
+      a: "The web app sends requests from your browser, so an API that doesn't allow cross-origin requests blocks them. Pick another interceptor in **Settings** → **Interceptor**: the **Hoppscotch Browser Extension** sends requests from the extension, the **Hoppscotch Agent** sends them from a small app on your computer, and **Proxy** sends them through `proxy.hoppscotch.io`, Hoppscotch's public proxy, which sees the requests it relays and can't reach APIs on your private network. For a private API, use the agent.",
     },
     {
       q: "Can I use the Hoppscotch desktop app?",
-      a: "Yes. In the desktop app, add a self-hosted instance with your Hoppscotch address. The template runs Hoppscotch with subpath access on, which the desktop app needs, and allows its origins.",
+      a: "Yes, after one change. The template runs Hoppscotch with subpath access on, which the desktop app needs, but the app's origin is built from your address, so add it yourself: on the hoppscotch service in the dashboard, append `,app://<host>,http://app.<host>` to `WHITELISTED_ORIGINS`, where `<host>` is your address with dots and hyphens turned into underscores (`app://hoppscotch_example_com` for `hoppscotch.example.com`), and deploy. Then choose **Add an instance** in the desktop app and enter your address.",
     },
     {
       q: "Where is my data stored?",
@@ -101,7 +101,7 @@ const app = service("hoppscotch", {
     DATA_ENCRYPTION_KEY: secret(32),
     ENABLE_SUBPATH_BASED_ACCESS: "true",
     TRUST_PROXY: "true",
-    WHITELISTED_ORIGINS: `${url},app://localhost_3200,app://hoppscotch`,
+    WHITELISTED_ORIGINS: `${url},${url}/admin,app://localhost_3200,app://hoppscotch`,
     VITE_BASE_URL: url,
     VITE_SHORTCODE_BASE_URL: url,
     VITE_ADMIN_URL: `${url}/admin`,

@@ -49,7 +49,7 @@
           "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
         },
         "WHITELISTED_ORIGINS": {
-          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }},app://localhost_3200,app://hoppscotch"
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }},https://${{ PLOYZ_PUBLIC_DOMAIN }}/admin,app://localhost_3200,app://hoppscotch"
         }
       },
       "healthcheck": {

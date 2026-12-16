@@ -71,6 +71,9 @@
         "DATABASE_URL": {
           "value": "${{ postgres.DATABASE_URL }}"
         },
+        "DISABLE_VOLUME_CHECK": {
+          "value": "yes"
+        },
         "EMAIL_SMTP": {
           "value": "true"
         },

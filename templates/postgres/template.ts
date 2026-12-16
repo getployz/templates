@@ -65,7 +65,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "PostgreSQL",
-  verified: "2026-12-11",
+  verified: "2026-12-16",
   pairsWith: [
     "redis",
     "grafana",

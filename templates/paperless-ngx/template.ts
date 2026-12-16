@@ -99,5 +99,5 @@ export const meta: TemplateMeta = {
     },
   ],
   pairsWith: ["nextcloud", "immich", "vaultwarden"],
-  verified: "2026-12-11",
+  verified: "2026-12-16",
 };

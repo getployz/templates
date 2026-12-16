@@ -171,7 +171,7 @@ export const meta: TemplateMeta = {
     },
   ],
   pairsWith: ["n8n", "wordpress", "umami"],
-  verified: "2026-12-11",
+  verified: "2026-12-16",
 };
 
 export default template({

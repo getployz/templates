@@ -65,7 +65,7 @@ export const meta: TemplateMeta = {
       a: "Yes, once you register an OAuth app with Google or Microsoft. Follow Twenty's [self-hosting setup](https://docs.twenty.com/developers/self-hosting/setup) and add the variables it lists to both the twenty and worker services, with your Twenty address as the callback URL.",
     },
   ],
-  verified: "2026-12-10",
+  verified: "2026-12-16",
   pairsWith: [
     "n8n",
     "metabase",

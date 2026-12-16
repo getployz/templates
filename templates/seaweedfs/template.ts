@@ -69,7 +69,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "Apache-2.0",
-  verified: "2026-12-10",
+  verified: "2026-12-16",
   pairsWith: [
     "directus",
     "open-webui",

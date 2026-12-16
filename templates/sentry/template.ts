@@ -109,7 +109,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How is this different from Sentry's Docker Compose release?",
-      a: "It runs the same Sentry release, images and commands as getsentry/self-hosted's docker-compose.yml, with event payloads and profiles in SeaweedFS as upstream does, but without its install script. Ployz generates the secret key, Relay's keypair and every password, runs Sentry's and Snuba's migrations as pre-deploy steps on each deploy, creates your admin, and puts Sentry on HTTPS at its own address. It leaves out upstream's PgBouncer and SMTP relay, and uses Redis where upstream uses Valkey.",
+      a: "It runs the same Sentry release, images and commands as getsentry/self-hosted's docker-compose.yml, with event payloads and profiles in SeaweedFS as upstream does, but without its install script. Ployz generates the secret key, Relay's keypair and every database password, runs Sentry's and Snuba's migrations as pre-deploy steps on each deploy, creates your admin, and puts Sentry on HTTPS at its own address. It leaves out upstream's PgBouncer and SMTP relay, and uses Redis where upstream uses Valkey.",
     },
   ],
   verified: "2026-12-16",

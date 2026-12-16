@@ -84,7 +84,7 @@ const db = postgres("postgres", { database: "listmonk" });
 
 const app = service("listmonk", {
   image: "listmonk/listmonk:v6.2.0",
-  template: { id: "listmonk", version: 1 },
+  template: { id: "listmonk", version: 2 },
   startCommand: [
     "sh",
     "-c",
@@ -107,7 +107,7 @@ const app = service("listmonk", {
 
 export default template({
   id: "listmonk",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "6.2",
   name: "listmonk",

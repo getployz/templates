@@ -78,6 +78,7 @@ export const meta: TemplateMeta = {
       a: "Plane's instance setup form has a box, ticked by default, that lets Plane collect anonymous usage data. Untick it when you create the admin, or turn off **Let Plane collect anonymous usage data** later under **General** in the instance admin at `/god-mode/`.",
     },
   ],
+  license: "AGPL-3.0-only",
   verified: "2026-12-16",
   pairsWith: ["outline", "gitea", "mattermost"],
 };

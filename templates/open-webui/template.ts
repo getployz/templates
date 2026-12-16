@@ -61,7 +61,8 @@ export const meta: TemplateMeta = {
       a: "Chats, users, settings and document search live in PostgreSQL. Uploaded files go to the S3 store in the template, and Ollama keeps its models on its own volume. Nothing leaves your servers unless you connect an outside API.",
     },
   ],
-  license: "Open WebUI License",
+  license: "LicenseRef-Open-WebUI-License",
+  licenseNote: "Open WebUI's license is BSD-3-Clause with a branding clause, so it isn't OSI open source: past 50 users in 30 days you must keep the Open WebUI branding or buy a license.",
   verified: "2026-12-11",
   pairsWith: [
     "ollama",

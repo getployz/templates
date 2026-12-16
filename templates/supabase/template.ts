@@ -79,6 +79,7 @@ export const meta: TemplateMeta = {
       a: "Each service follows the image versions of Supabase's official self-hosting setup. New template versions bring newer images; back up your database before a major Postgres change, as Supabase's own update guide says.",
     },
   ],
+  license: "Apache-2.0",
   verified: "2026-12-10",
   pairsWith: ["n8n", "metabase", "postgres"],
 };

@@ -74,6 +74,11 @@ export const meta: TemplateMeta = {
       url: "https://affine.pro/pricing",
       price: "$10 per seat a month billed yearly",
     },
+    {
+      name: "Miro Starter",
+      url: "https://miro.com/pricing/",
+      price: "$8 per member a month billed yearly",
+    },
   ],
   minServer: {
     cpus: 2,
@@ -137,5 +142,7 @@ export const meta: TemplateMeta = {
     },
   ],
   pairsWith: ["excalidraw", "nextcloud", "n8n"],
+  license: "MIT AND MPL-2.0",
+  licenseNote: "The editor is MIT and the Community Edition server MPL 2.0; enterprise server features are under AFFiNE's own source-available EE license.",
   verified: "2026-12-16",
 };

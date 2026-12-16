@@ -80,6 +80,7 @@ export const meta: TemplateMeta = {
     },
   ],
   pairsWith: ["n8n", "vaultwarden", "gitea"],
+  license: "MIT",
   verified: "2026-12-16",
 };
 

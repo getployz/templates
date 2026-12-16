@@ -76,7 +76,7 @@ export const meta: TemplateMeta = {
       a: "Jobs and crawl results wait in PostgreSQL until you fetch them, and Firecrawl clears finished ones on a schedule: a single scrape after an hour, a crawl once it expires. Redis keeps crawl state and rate limits. Nothing you scrape is sent to Firecrawl's cloud.",
     },
   ],
-  license: "AGPL-3.0",
+  license: "AGPL-3.0-only",
   verified: "2026-12-11",
   pairsWith: [
     "n8n",

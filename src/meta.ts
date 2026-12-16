@@ -31,8 +31,10 @@ export interface TemplateMeta {
   readonly firstSteps?: readonly string[];
   readonly faqs?: readonly TemplateFaq[];
   readonly screenshots?: readonly TemplateScreenshot[];
-  /** SPDX id; defaults to the repository's license from GitHub. */
+  /** SPDX expression read from the upstream LICENSE file, e.g. "MIT" or "AGPL-3.0-only"; `LicenseRef-<Name>` for a license SPDX doesn't list. */
   readonly license?: string;
+  /** One plain sentence when the license isn't OSI open source (fair-code, source-available), saying what it allows. */
+  readonly licenseNote?: string;
   /** YYYY-MM-DD the template was last deployed and checked. */
   readonly verified?: string;
   /** Other template ids, shown as "Pairs well with". */

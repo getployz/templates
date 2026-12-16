@@ -79,6 +79,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "LicenseRef-Dify-Open-Source-License",
+  licenseNote: "Dify's license is Apache 2.0 with extra conditions, so it isn't OSI open source: running Dify as a multi-tenant service or removing its logo needs a commercial license.",
   verified: "2026-12-16",
   pairsWith: [
     "ollama",

@@ -32,6 +32,11 @@ export const meta: TemplateMeta = {
       url: "https://usefathom.com/pricing",
       price: "$15 a month for 100,000 page views",
     },
+    {
+      name: "Google Analytics",
+      url: "https://marketingplatform.google.com/about/analytics/",
+      price: "Free",
+    },
   ],
   minServer: {
     memoryGb: 2,

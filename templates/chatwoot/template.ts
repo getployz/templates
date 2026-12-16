@@ -28,6 +28,11 @@ export const meta: TemplateMeta = {
       url: "https://www.intercom.com/pricing",
       price: "$39 per seat a month, or $29 billed yearly",
     },
+    {
+      name: "Zendesk Suite Team",
+      url: "https://www.zendesk.com/pricing/",
+      price: "$55 per agent a month billed yearly",
+    },
   ],
   minServer: {
     memoryGb: 4,
@@ -70,6 +75,7 @@ export const meta: TemplateMeta = {
       a: "Background work, such as sending replies to channels, webhooks and email, runs on the chatwoot-worker service. Neither Chatwoot service keeps a volume, so you can add replicas of either one from the dashboard.",
     },
   ],
+  license: "MIT",
   verified: "2026-12-10",
   pairsWith: [
     "n8n",

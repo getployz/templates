@@ -55,6 +55,8 @@ export const meta: TemplateMeta = {
       a: "Yes. Choose **Connect to DB** on a project's home page and give it your database's connection details. NocoDB then shows its tables as sheets you can edit.",
     },
   ],
+  license: "SUL-1.0",
+  licenseNote: "NocoDB is fair-code under the Sustainable Use License: its source is public and free for your own internal use, but it isn't OSI open source.",
   verified: "2026-12-10",
   pairsWith: [
     "n8n",

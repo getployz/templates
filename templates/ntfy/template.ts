@@ -96,7 +96,7 @@ export const meta: TemplateMeta = {
       a: "On the `ntfy-data` volume: the message cache (`cache.db`, messages kept 12 hours so offline phones catch up), the users and tokens (`user.db`) and attachments. Ployz takes volume snapshots, so a redeploy or restart keeps them.",
     },
   ],
-  license: "Apache-2.0 OR GPL-2.0",
+  license: "Apache-2.0 OR GPL-2.0-only",
   verified: "2026-12-11",
   pairsWith: ["uptime-kuma", "n8n", "grafana"],
 };

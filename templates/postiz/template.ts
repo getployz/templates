@@ -171,6 +171,7 @@ export const meta: TemplateMeta = {
     },
   ],
   pairsWith: ["n8n", "wordpress", "umami"],
+  license: "AGPL-3.0-only",
   verified: "2026-12-16",
 };
 

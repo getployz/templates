@@ -28,6 +28,11 @@ export const meta: TemplateMeta = {
       url: "https://www.hubspot.com/pricing/sales",
       price: "$20 per seat a month billed yearly",
     },
+    {
+      name: "Salesforce Starter Suite",
+      url: "https://www.salesforce.com/sales/pricing/",
+      price: "$25 per user a month",
+    },
   ],
   minServer: {
     memoryGb: 4,
@@ -65,6 +70,7 @@ export const meta: TemplateMeta = {
       a: "Yes, once you register an OAuth app with Google or Microsoft. Follow Twenty's [self-hosting setup](https://docs.twenty.com/developers/self-hosting/setup) and add the variables it lists to both the twenty and worker services, with your Twenty address as the callback URL.",
     },
   ],
+  license: "AGPL-3.0-only",
   verified: "2026-12-16",
   pairsWith: [
     "n8n",

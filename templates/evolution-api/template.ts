@@ -73,7 +73,8 @@ export const meta: TemplateMeta = {
       a: "Baileys instances link a number the way WhatsApp Web does, which WhatsApp's terms don't cover for automation, and WhatsApp can ban numbers that send spam or bulk messages. For sending at scale, create the instance with the **WhatsApp Cloud API** channel instead, which uses Meta's official Business Platform and its own approval and pricing.",
     },
   ],
-  license: "Apache-2.0",
+  license: "LicenseRef-Evolution-API-License",
+  licenseNote: "Evolution API's license is Apache 2.0 with extra conditions, so it isn't OSI open source: you must keep its logo and tell your users the system uses Evolution API.",
   verified: "2026-12-16",
   pairsWith: [
     "n8n",

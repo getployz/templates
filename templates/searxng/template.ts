@@ -84,7 +84,7 @@ export const meta: TemplateMeta = {
       a: "SearXNG has no version numbers, only dated builds, so this template pins one build. Updates arrive as new versions of the template.",
     },
   ],
-  license: "AGPL-3.0",
+  license: "AGPL-3.0-or-later",
   verified: "2026-12-11",
   pairsWith: ["open-webui", "ollama", "valkey"],
 };

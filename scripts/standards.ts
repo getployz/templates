@@ -67,6 +67,12 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/danny-avila/librechat-rag-api-dev-lite": "LibreChat publishes the RAG API only as full release tags such as v0.9.2, commit builds and latest",
   "calcom/cal.com": "Cal.com publishes only full release tags such as v6.2.0, -arm builds and latest",
   "docuseal/docuseal": "DocuSeal publishes only full release tags such as 3.4.3, and latest",
+  "makeplane/plane-proxy": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-frontend": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-space": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-admin": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-live": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-backend": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
 };
 const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;

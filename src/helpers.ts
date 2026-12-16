@@ -263,7 +263,7 @@ export function postgres(
   return {
     service: service(key, {
       image: vectorchord ? `${VECTORCHORD_IMAGE}:${track.version}-${VECTORCHORD_TAG}` : track.image,
-      ...(vectorchord ? {} : { template: { id: "postgres", version: 3, variant: track.id } }),
+      ...(vectorchord ? {} : { template: { id: "postgres", version: 4, variant: track.id } }),
       ...(settings.length
         ? {
             startCommand: [
@@ -278,7 +278,7 @@ export function postgres(
             replaceEntrypoint: false,
           }
         : {}),
-      healthcheck: { command: "pg_isready -h 127.0.0.1 -p 5432" },
+      healthcheck: { command: ["pg_isready", "-h", "127.0.0.1", "-p", "5432"] },
       env: exportedEnv({
         POSTGRES_USER: user,
         POSTGRES_PASSWORD: DATABASE_PASSWORD,
@@ -389,8 +389,8 @@ export function mongodb(
   return {
     service: service(key, {
       image: track.image,
-      template: { id: "mongodb", version: 4, variant: track.id },
-      startCommand: "docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false",
+      template: { id: "mongodb", version: 5, variant: track.id },
+      startCommand: "mongod --setParameter diagnosticDataCollectionEnabled=false",
       healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
       env: exportedEnv({
         MONGO_INITDB_ROOT_USERNAME: user,
@@ -428,8 +428,8 @@ export function mysql(
   return {
     service: service(key, {
       image: track.image,
-      template: { id: "mysql", version: 4, variant: track.id },
-      startCommand: "docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
+      template: { id: "mysql", version: 5, variant: track.id },
+      startCommand: "mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
       healthcheck: { command: `mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent` },
       env: exportedEnv({
         MYSQL_ROOT_PASSWORD: DATABASE_PASSWORD,
@@ -485,7 +485,7 @@ export function clickhouse(
   return {
     service: service(key, {
       image: line("clickhouse", opts?.version).image,
-      healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8123/ping", timeoutSeconds: 120 },
+      healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"], timeoutSeconds: 120 },
       env: {
         ...opts?.env,
         ...exportedEnv({
@@ -662,10 +662,10 @@ export function seaweedfs(
   return {
     service: service(key, {
       image: "chrislusf/seaweedfs:4.57_large_disk",
-      template: { id: "seaweedfs", version: 1 },
+      template: { id: "seaweedfs", version: 2 },
       startCommand:
-        "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
-      healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8333/healthz", timeoutSeconds: 120 },
+        "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"], timeoutSeconds: 120 },
       ...(opts?.public === true ? { public: { port: 8333 } } : {}),
       env: {
         ...(opts?.buckets !== undefined ? { S3_BUCKET: opts.buckets } : {}),

@@ -6,7 +6,7 @@ const cache = redis();
 
 const app = service("infisical", {
   image: "infisical/infisical:v0.167.23",
-  template: { id: "infisical", version: 1 },
+  template: { id: "infisical", version: 2 },
   healthcheck: { path: "/api/status", timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
@@ -120,7 +120,7 @@ export const meta: TemplateMeta = {
 
 export default template({
   id: "infisical",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "0.167",
   name: "Infisical",

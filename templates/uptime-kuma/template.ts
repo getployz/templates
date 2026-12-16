@@ -79,7 +79,7 @@ import { group, service, template, volume } from "../../src/helpers.ts";
 const app = service("uptime-kuma", {
   image: "louislam/uptime-kuma:2",
   template: { id: "uptime-kuma", version: 2 },
-  healthcheck: { path: "/api/entry-page", timeoutSeconds: 120 },
+  healthcheck: { path: "/api/entry-page", port: 3001, timeoutSeconds: 120 },
   public: { port: 3001 },
   env: {
     UPTIME_KUMA_DB_TYPE: "sqlite",
@@ -89,6 +89,7 @@ const app = service("uptime-kuma", {
 export default template({
   id: "uptime-kuma",
   version: 2,
+  requires: ["healthcheck_port"],
   appVersion: "2",
   name: "Uptime Kuma",
   description: "Uptime monitoring with alerts and public status pages.",

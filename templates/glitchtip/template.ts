@@ -82,7 +82,7 @@ const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "glitchtip" });
 const app = service("glitchtip", {
   image: "glitchtip/glitchtip:7",
   template: { id: "glitchtip", version: 4 },
-  healthcheck: { path: "/_health/", timeoutSeconds: 180 },
+  healthcheck: { path: "/_health/", port: 8000, timeoutSeconds: 180 },
   preDeployCommand: ["./bin/run-migrate.sh"],
   preDeployTimeout: 900,
   public: { port: 8000 },
@@ -104,7 +104,7 @@ const app = service("glitchtip", {
 export default template({
   id: "glitchtip",
   version: 4,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "7",
   name: "GlitchTip",
   description: "A self-hosted Sentry alternative: open-source error tracking that takes events from the Sentry SDKs, on PostgreSQL, Redis and S3 storage.",

@@ -117,7 +117,7 @@ const frontend = service("penpot", {
     "-c",
     `sed -i 's|proxy_set_header Authorization "";|& proxy_set_header X-Forwarded-Host "";|' /etc/nginx/nginx.conf && exec nginx -g "daemon off;"`,
   ],
-  healthcheck: { path: "/", timeoutSeconds: 120 },
+  healthcheck: { path: "/", port: 8080, timeoutSeconds: 120 },
   public: { port: 8080 },
   env: {
     PENPOT_FLAGS: ref("backend", "PENPOT_FLAGS"),
@@ -162,7 +162,7 @@ const exporter = service("exporter", {
 export default template({
   id: "penpot",
   version,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: image,
   name: "Penpot",
   description: "Open-source design and prototyping for teams, a Figma alternative, on PostgreSQL, Valkey and S3 storage.",

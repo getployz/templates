@@ -16,7 +16,9 @@
   "icon": "mattermost",
   "id": "mattermost",
   "name": "Mattermost",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

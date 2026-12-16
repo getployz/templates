@@ -17,7 +17,9 @@
   "icon": "docuseal",
   "id": "docuseal",
   "name": "DocuSeal",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -48,6 +50,7 @@
       },
       "healthcheck": {
         "path": "/up",
+        "port": 3000,
         "timeoutSeconds": 300
       },
       "key": "docuseal",

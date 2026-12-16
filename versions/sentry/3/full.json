@@ -278,6 +278,10 @@
     }
   ],
   "name": "Sentry",
+  "requires": [
+    "uuid",
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -293,6 +297,7 @@
       },
       "healthcheck": {
         "path": "/_health/",
+        "port": 80,
         "timeoutSeconds": 300
       },
       "key": "sentry",

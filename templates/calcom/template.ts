@@ -90,7 +90,7 @@ const webappUrl = "https://${{ PLOYZ_PUBLIC_DOMAIN }}";
 const app = service("calcom", {
   image: "calcom/cal.com:v6.2.0",
   template: { id: "calcom", version: 3 },
-  healthcheck: { path: "/api/version", timeoutSeconds: 300 },
+  healthcheck: { path: "/api/version", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
     DATABASE_URL: db.env.DATABASE_URL,
@@ -108,7 +108,7 @@ const app = service("calcom", {
 export default template({
   id: "calcom",
   version: 3,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "6.2",
   name: "Cal.com",
   description: "Open-source scheduling with booking pages, event types and calendar sync, on PostgreSQL.",

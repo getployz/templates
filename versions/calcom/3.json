@@ -15,7 +15,9 @@
   "icon": "calcom",
   "id": "calcom",
   "name": "Cal.com",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -49,6 +51,7 @@
       },
       "healthcheck": {
         "path": "/api/version",
+        "port": 3000,
         "timeoutSeconds": 300
       },
       "key": "calcom",

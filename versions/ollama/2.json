@@ -15,6 +15,9 @@
     }
   ],
   "name": "Ollama",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

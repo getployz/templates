@@ -11,7 +11,7 @@ const app = service("excalidraw", {
     "-c",
     'cd /usr/share/nginx/html && grep -rl https://oss-collab.excalidraw.com assets | xargs -r sed -i "s#https://oss-collab.excalidraw.com#$COLLAB_URL#g" && sed -i "s#https://scripts.simpleanalyticscdn.com/latest.js#data:text/javascript,#" index.html && exec nginx -g "daemon off;"',
   ],
-  healthcheck: { path: "/", timeoutSeconds: 60 },
+  healthcheck: { path: "/", port: 80, timeoutSeconds: 60 },
   public: { port: 80 },
   env: {
     COLLAB_URL: `https://${ref("room", "PLOYZ_PUBLIC_DOMAIN")}`,
@@ -30,7 +30,7 @@ const room = service("room", {
 export default template({
   id: "excalidraw",
   version: 2,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "latest",
   name: "Excalidraw",
   description: "A hand-drawn style whiteboard for sketches and diagrams, with live collaboration through your own room server.",

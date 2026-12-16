@@ -15,7 +15,9 @@
   "icon": "excalidraw",
   "id": "excalidraw",
   "name": "Excalidraw",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -25,6 +27,7 @@
       },
       "healthcheck": {
         "path": "/",
+        "port": 80,
         "timeoutSeconds": 60
       },
       "key": "excalidraw",

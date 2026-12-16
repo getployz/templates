@@ -37,7 +37,7 @@ export function n8n(opts: { workers: number }): TemplateSpec {
   const app = service("n8n", {
     image: "docker.io/n8nio/n8n:2",
     template: { id: "n8n", version },
-    healthcheck: { path: "/healthz", timeoutSeconds: 60 },
+    healthcheck: { path: "/healthz", port: 5678, timeoutSeconds: 60 },
     public: { port: 5678 },
     env: {
       N8N_HOST: "${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -66,6 +66,7 @@ export function n8n(opts: { workers: number }): TemplateSpec {
   return template({
     id: "n8n",
     version,
+    requires: ["healthcheck_port"],
     appVersion: "2",
     name: "n8n",
     description: "Automate workflows across your apps, APIs and AI models, backed by PostgreSQL.",

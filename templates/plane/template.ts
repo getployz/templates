@@ -150,7 +150,7 @@ const shared: Record<string, EnvInput> = {
 const proxy = service("plane", {
   image: `makeplane/plane-proxy:${release}`,
   template: { id: "plane", version: 2 },
-  healthcheck: { path: "/api/instances/", timeoutSeconds: 300 },
+  healthcheck: { path: "/api/instances/", port: 80, timeoutSeconds: 300 },
   public: { port: 80 },
   env: {
     FILE_SIZE_LIMIT: fileSizeLimit,
@@ -226,7 +226,7 @@ const beat = service("beat", {
 export default template({
   id: "plane",
   version: 2,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "1.5",
   name: "Plane",
   description: "Open-source project management, a self-hosted Jira and Linear alternative, on PostgreSQL, Redis and S3 storage.",

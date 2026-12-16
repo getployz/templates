@@ -27,7 +27,8 @@
   ],
   "name": "SeaweedFS",
   "requires": [
-    "login"
+    "login",
+    "healthcheck_port"
   ],
   "services": [
     {

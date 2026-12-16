@@ -34,7 +34,9 @@
   "icon": "affine",
   "id": "affine",
   "name": "AFFiNE",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -80,6 +82,7 @@
       },
       "healthcheck": {
         "path": "/info",
+        "port": 3010,
         "timeoutSeconds": 300
       },
       "key": "affine",

@@ -138,7 +138,7 @@ const shared: Record<string, EnvInput> = {
 const app = service("langfuse", {
   image: "langfuse/langfuse:4",
   template: { id: "langfuse", version: 6 },
-  healthcheck: { path: "/api/public/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/api/public/health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
     HOSTNAME: "0.0.0.0",
@@ -172,7 +172,7 @@ const worker = service("worker", {
 export default template({
   id: "langfuse",
   version: 6,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "4",
   name: "Langfuse",
   description: "Self-hosted Langfuse, the open-source LLM observability platform and LangSmith alternative: tracing, evals and prompt management on PostgreSQL, ClickHouse, Redis and S3.",

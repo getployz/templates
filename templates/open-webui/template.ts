@@ -80,7 +80,7 @@ const llm = ollama("ollama", { models: inputRef("MODELS"), sizeGb: 10 });
 const app = service("open-webui", {
   image: "ghcr.io/open-webui/open-webui:0.14",
   template: { id: "open-webui", version: 6 },
-  healthcheck: { path: "/health/db", timeoutSeconds: 300 },
+  healthcheck: { path: "/health/db", port: 8080, timeoutSeconds: 300 },
   public: { port: 8080, login: { userHeader: "X-Webauth-Email" } },
   env: {
     WEBUI_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -109,7 +109,7 @@ const app = service("open-webui", {
 export default template({
   id: "open-webui",
   version: 6,
-  requires: ["login"],
+  requires: ["login", "healthcheck_port"],
   appVersion: "0.14",
   name: "Open WebUI",
   description: "A private ChatGPT-style chat app with Ollama models, behind your Ployz login.",

@@ -166,7 +166,7 @@ const synapse = service("matrix", {
   template: { id: "matrix", version },
   startCommand: ["sh", "-c", start],
   replaceEntrypoint: true,
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/health", port: 8008, timeoutSeconds: 300 },
   public: { port: 8008 },
   env: {
     SYNAPSE_SERVER_NAME: "${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -206,7 +206,7 @@ const element = service("element", {
     "/docker-entrypoint.sh nginx -t && cp /etc/element/config.json /tmp/element-web-config/config.json && exec nginx -g 'daemon off;'",
   ],
   replaceEntrypoint: true,
-  healthcheck: { path: "/config.json", timeoutSeconds: 60 },
+  healthcheck: { path: "/config.json", port: 8080, timeoutSeconds: 60 },
   public: { port: 8080 },
   env: {
     ELEMENT_WEB_PORT: "8080",
@@ -216,7 +216,7 @@ const element = service("element", {
 const admin = service("admin", {
   image: "ghcr.io/etkecc/ketesa:v1",
   startCommand: ["sh", "-c", "cp /etc/ketesa/config.json /var/public/config.json && exec static-web-server"],
-  healthcheck: { path: "/health", timeoutSeconds: 60 },
+  healthcheck: { path: "/health", port: 8080, timeoutSeconds: 60 },
   public: { port: 8080 },
   env: {
   },
@@ -225,7 +225,7 @@ const admin = service("admin", {
 export default template({
   id: "matrix",
   version,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "1.167",
   name: "Matrix",
   description: "A self-hosted Matrix homeserver: Synapse on PostgreSQL, with the Element web app and an admin console.",

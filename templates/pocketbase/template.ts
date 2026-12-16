@@ -95,7 +95,7 @@ const app = service("pocketbase", {
   template: { id: "pocketbase", version: 3 },
   startCommand: ["sh", "-c", createSuperuser],
   replaceEntrypoint: true,
-  healthcheck: { path: "/api/health", timeoutSeconds: 60 },
+  healthcheck: { path: "/api/health", port: 8090, timeoutSeconds: 60 },
   public: { port: 8090 },
   env: {
     PB_ENCRYPTION_KEY: hex(16),
@@ -107,7 +107,7 @@ const app = service("pocketbase", {
 export default template({
   id: "pocketbase",
   version: 3,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "0.40",
   name: "PocketBase",
   description: "Self-hosted PocketBase, an open-source backend in one file: a database, auth, file storage, realtime and an admin dashboard.",

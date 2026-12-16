@@ -120,7 +120,7 @@ const shared: Record<string, EnvInput> = {
 const builder = service("typebot", {
   image: builderImage,
   template: { id: "typebot", version: 4 },
-  healthcheck: { path: "/api/auth/providers", timeoutSeconds: 180 },
+  healthcheck: { path: "/api/auth/providers", port: 3000, timeoutSeconds: 180 },
   public: { port: 3000 },
   env: {
     NEXTAUTH_URL: { value: "https://${{ PLOYZ_PUBLIC_DOMAIN }}", exported: true },
@@ -132,7 +132,7 @@ const builder = service("typebot", {
 
 const viewer = service("viewer", {
   image: viewerImage,
-  healthcheck: { path: "/api/healthz", timeoutSeconds: 120 },
+  healthcheck: { path: "/api/healthz", port: 3000, timeoutSeconds: 120 },
   public: { port: 3000 },
   env: {
     NEXTAUTH_URL: ref("typebot", "NEXTAUTH_URL"),
@@ -145,7 +145,7 @@ const viewer = service("viewer", {
 export default template({
   id: "typebot",
   version: 4,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "3.19",
   name: "Typebot",
   description: "Source-available chatbot builder: design bots and conversational forms, publish them on their own viewer, with PostgreSQL and S3 storage.",

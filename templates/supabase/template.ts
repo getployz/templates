@@ -289,7 +289,7 @@ const studio = service("studio", {
   image: "supabase/studio:2026.11.30-sha-2135b29",
   replaceEntrypoint: true,
   startCommand: withKeys("docker-entrypoint.sh node apps/studio/server.js"),
-  healthcheck: { path: "/api/platform/profile", timeoutSeconds: 180 },
+  healthcheck: { path: "/api/platform/profile", port: 3000, timeoutSeconds: 180 },
   public: {
     port: 3000,
     login: true,
@@ -361,7 +361,7 @@ const functionFiles = [
 export default template({
   id: "supabase",
   version: 3,
-  requires: ["login"],
+  requires: ["login", "healthcheck_port"],
   appVersion: "2026.11",
   name: "Supabase",
   description: "Self-hosted Supabase, the open-source Firebase alternative: Postgres with Auth, a REST API, Realtime, Storage on S3, Edge Functions and Studio.",

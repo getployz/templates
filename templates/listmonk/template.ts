@@ -91,7 +91,7 @@ const app = service("listmonk", {
     "-c",
     "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && exec ./listmonk --config ''",
   ],
-  healthcheck: { path: "/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/health", port: 9000, timeoutSeconds: 120 },
   public: { port: 9000 },
   env: {
     TZ: "Etc/UTC",
@@ -108,7 +108,7 @@ const app = service("listmonk", {
 export default template({
   id: "listmonk",
   version: 3,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "6.2",
   name: "listmonk",
   description: "Self-hosted newsletter and mailing list manager: lists, campaigns, templates and analytics on PostgreSQL, sent through your SMTP.",

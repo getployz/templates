@@ -43,6 +43,9 @@
     }
   ],
   "name": "LiteLLM",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -79,6 +82,7 @@
       },
       "healthcheck": {
         "path": "/health/readiness",
+        "port": 4000,
         "timeoutSeconds": 300
       },
       "key": "litellm",

@@ -26,6 +26,9 @@
     }
   ],
   "name": "n8n",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -88,6 +91,7 @@
       },
       "healthcheck": {
         "path": "/healthz",
+        "port": 5678,
         "timeoutSeconds": 60
       },
       "key": "n8n",

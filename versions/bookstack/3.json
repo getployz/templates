@@ -51,7 +51,9 @@
     }
   ],
   "name": "BookStack",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -115,6 +117,7 @@
       },
       "healthcheck": {
         "path": "/status",
+        "port": 8080,
         "timeoutSeconds": 180
       },
       "key": "bookstack",

@@ -165,7 +165,7 @@ const gateway = service("dify", {
   image: "caddy:2",
   template: { id: "dify", version: 2 },
   startCommand: ["caddy", "run", "--config", "/etc/dify/Caddyfile", "--adapter", "caddyfile"],
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/health", port: 8080, timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
     DIFY_API: "${{ api.PLOYZ_PRIVATE_DOMAIN }}:5001",
@@ -292,6 +292,7 @@ const ssrfProxy = service("ssrf-proxy", {
 export default template({
   id: "dify",
   version: 2,
+  requires: ["healthcheck_port"],
   appVersion: VERSION,
   name: "Dify",
   description: "Build LLM apps, agents and RAG workflows on a visual canvas, with Qdrant for knowledge bases and S3 storage for files.",

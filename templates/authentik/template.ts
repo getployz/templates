@@ -164,7 +164,7 @@ const worker = service("worker", {
 export default template({
   id: "authentik",
   version: 4,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "2026.11",
   name: "authentik",
   description: "Open-source identity provider and single sign-on, a self-hosted Okta alternative, on PostgreSQL with S3 file storage.",

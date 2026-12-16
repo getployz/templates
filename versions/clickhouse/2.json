@@ -32,7 +32,9 @@
     }
   ],
   "name": "ClickHouse",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

@@ -33,7 +33,8 @@
   "id": "jellyfin",
   "name": "Jellyfin",
   "requires": [
-    "login"
+    "login",
+    "healthcheck_port"
   ],
   "services": [
     {
@@ -44,6 +45,7 @@
       },
       "healthcheck": {
         "path": "/health",
+        "port": 8096,
         "timeoutSeconds": 120
       },
       "key": "jellyfin",
@@ -76,6 +78,7 @@
       },
       "healthcheck": {
         "path": "/health",
+        "port": 80,
         "timeoutSeconds": 60
       },
       "key": "files",

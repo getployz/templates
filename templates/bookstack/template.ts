@@ -102,7 +102,7 @@ const app = service("bookstack", {
   template: { id: "bookstack", version },
   preDeployCommand: setAdmin,
   preDeployTimeout: 300,
-  healthcheck: { path: "/status", timeoutSeconds: 180 },
+  healthcheck: { path: "/status", port: 8080, timeoutSeconds: 180 },
   public: { port: 8080 },
   env: {
     APP_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -130,7 +130,7 @@ const app = service("bookstack", {
 export default template({
   id: "bookstack",
   version,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "26.12",
   name: "BookStack",
   description: "A simple wiki for team documentation, organised into shelves, books, chapters and pages, on MySQL and S3 storage.",

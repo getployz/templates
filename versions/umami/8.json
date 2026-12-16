@@ -15,6 +15,9 @@
   "icon": "umami",
   "id": "umami",
   "name": "Umami",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -30,6 +33,7 @@
       },
       "healthcheck": {
         "path": "/api/heartbeat",
+        "port": 3000,
         "timeoutSeconds": 60
       },
       "key": "umami",

@@ -44,6 +44,9 @@
     }
   ],
   "name": "Paperless-ngx",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

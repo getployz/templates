@@ -18,7 +18,9 @@
   "icon": "twenty",
   "id": "twenty",
   "name": "Twenty",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

@@ -7,7 +7,7 @@ const cache = redis();
 const app = service("infisical", {
   image: "infisical/infisical:v0.167.23",
   template: { id: "infisical", version: 3 },
-  healthcheck: { path: "/api/status", timeoutSeconds: 300 },
+  healthcheck: { path: "/api/status", port: 8080, timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
     SITE_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -120,7 +120,7 @@ export const meta: TemplateMeta = {
 export default template({
   id: "infisical",
   version: 3,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "0.167",
   name: "Infisical",
   description: "An open-source secrets manager, the self-hosted Doppler and HashiCorp Vault alternative, with PostgreSQL and Redis.",

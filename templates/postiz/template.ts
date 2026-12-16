@@ -57,7 +57,7 @@ const temporal = service("temporal", {
 const app = service("postiz", {
   image: "ghcr.io/gitroomhq/postiz-app:v2.26.3",
   template: { id: "postiz", version: 3 },
-  healthcheck: { path: "/auth", timeoutSeconds: 300 },
+  healthcheck: { path: "/auth", port: 5000, timeoutSeconds: 300 },
   public: { port: 5000 },
   env: {
     MAIN_URL: publicUrl,
@@ -177,7 +177,7 @@ export const meta: TemplateMeta = {
 export default template({
   id: "postiz",
   version: 3,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "2",
   name: "Postiz",
   description: "An open-source social media scheduler, the self-hosted Buffer and Hootsuite alternative, with Temporal, PostgreSQL and Redis.",

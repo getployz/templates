@@ -78,7 +78,7 @@ const db = mysql("mysql", { database: "ghost", version: "8.4" });
 const app = service("ghost", {
   image: "ghost:6-alpine",
   template: { id: "ghost", version: 9 },
-  healthcheck: { path: "/ghost/api/admin/authentication/setup/", timeoutSeconds: 60 },
+  healthcheck: { path: "/ghost/api/admin/authentication/setup/", port: 2368, timeoutSeconds: 60 },
   public: { port: 2368 },
   env: {
     NODE_ENV: "production",
@@ -95,6 +95,7 @@ const app = service("ghost", {
 export default template({
   id: "ghost",
   version: 9,
+  requires: ["healthcheck_port"],
   appVersion: "6",
   name: "Ghost",
   description: "Publish a blog, newsletter or membership site, backed by MySQL.",

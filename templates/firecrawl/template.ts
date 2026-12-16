@@ -118,7 +118,7 @@ const gate = service("firecrawl", {
     "-c",
     '[ "${#FIRECRAWL_API_KEY}" -ge 16 ] || { echo "FIRECRAWL_API_KEY must be at least 16 characters." >&2; exit 1; }; exec caddy run --config /etc/firecrawl/Caddyfile --adapter caddyfile',
   ],
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/health", port: 8080, timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
     FIRECRAWL_API: "${{ api.PLOYZ_PRIVATE_DOMAIN }}:3002",
@@ -163,6 +163,7 @@ const playwright = service("playwright", {
 export default template({
   id: "firecrawl",
   version: 4,
+  requires: ["healthcheck_port"],
   appVersion: "2.11",
   name: "Firecrawl",
   description: "An API that scrapes and crawls websites into clean markdown for LLMs, with a headless browser, workers and an API key in front.",

@@ -64,7 +64,7 @@ const db = postgres("postgres", { database: "langflow" });
 const app = service("langflow", {
   image: "langflowai/langflow:1.14.0",
   template: { id: "langflow", version: 4 },
-  healthcheck: { path: "/health_check", timeoutSeconds: 300 },
+  healthcheck: { path: "/health_check", port: 7860, timeoutSeconds: 300 },
   public: {
     port: 7860,
     login: { open: ["/api/v1/run/*", "/api/v1/webhook/*", "/api/v1/responses"] },
@@ -84,7 +84,7 @@ const app = service("langflow", {
 export default template({
   id: "langflow",
   version: 4,
-  requires: ["login"],
+  requires: ["login", "healthcheck_port"],
   appVersion: "1.14",
   name: "Langflow",
   description: "Build AI agents and RAG flows on a visual canvas and serve them over an API, backed by PostgreSQL.",

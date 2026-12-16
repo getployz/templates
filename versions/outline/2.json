@@ -17,7 +17,9 @@
   "icon": "outline",
   "id": "outline",
   "name": "Outline",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -72,6 +74,7 @@
       },
       "healthcheck": {
         "path": "/_health",
+        "port": 3000,
         "timeoutSeconds": 300
       },
       "key": "outline",

@@ -17,7 +17,9 @@
   "icon": "directus",
   "id": "directus",
   "name": "Directus",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -75,6 +77,7 @@
       },
       "healthcheck": {
         "path": "/server/ping",
+        "port": 8055,
         "timeoutSeconds": 180
       },
       "key": "directus",

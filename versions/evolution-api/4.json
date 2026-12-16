@@ -26,6 +26,9 @@
     }
   ],
   "name": "Evolution API",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -122,6 +125,7 @@
       },
       "healthcheck": {
         "path": "/manager/",
+        "port": 8080,
         "timeoutSeconds": 180
       },
       "key": "evolution-api",

@@ -27,7 +27,7 @@ const s3PublicUrl = `https://${ref("s3", "PLOYZ_PUBLIC_DOMAIN")}/peertube`;
 const peertube = service("peertube", {
   image: "chocobozzz/peertube:v9.0.1",
   template: { id: "peertube", version },
-  healthcheck: { path: "/api/v1/ping", timeoutSeconds: 300 },
+  healthcheck: { path: "/api/v1/ping", port: 9000, timeoutSeconds: 300 },
   public: { port: 9000 },
   env: {
     PEERTUBE_WEBSERVER_HOSTNAME: "${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -66,6 +66,7 @@ const peertube = service("peertube", {
 export default template({
   id: "peertube",
   version,
+  requires: ["healthcheck_port"],
   appVersion: "9",
   name: "PeerTube",
   description: "Your own video platform, a YouTube alternative that federates with other PeerTube sites, with videos in S3 storage.",

@@ -134,7 +134,7 @@ const librechatConfig = config(
 const app = service("librechat", {
   image: "librechat/librechat:v0.8.9",
   template: { id: "librechat", version: 2 },
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/health", port: 3080, timeoutSeconds: 300 },
   public: { port: 3080 },
   env: {
     HOST: "0.0.0.0",
@@ -162,6 +162,7 @@ const app = service("librechat", {
 export default template({
   id: "librechat",
   version: 2,
+  requires: ["healthcheck_port"],
   appVersion: "0.8",
   name: "LibreChat",
   description: "An open-source ChatGPT-style app for every model provider, with Ollama, conversation search and file search.",

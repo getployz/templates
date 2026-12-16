@@ -15,13 +15,15 @@
   "id": "code-server",
   "name": "code-server",
   "requires": [
-    "login"
+    "login",
+    "healthcheck_port"
   ],
   "services": [
     {
       "env": {},
       "healthcheck": {
         "path": "/healthz",
+        "port": 8080,
         "timeoutSeconds": 60
       },
       "key": "code-server",

@@ -42,6 +42,7 @@
     }
   ],
   "name": "Paperless-ngx",
+  "requires": [],
   "services": [
     {
       "env": {

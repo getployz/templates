@@ -27,7 +27,7 @@ auth:
 const navidrome = service("navidrome", {
   image: "deluan/navidrome:0.65.0",
   template: { id: "navidrome", version },
-  healthcheck: { path: "/ping", timeoutSeconds: 60 },
+  healthcheck: { path: "/ping", port: 4533, timeoutSeconds: 60 },
   public: { port: 4533 },
   startCommand: ["sh", "-c", "touch /music/.ployz && chown 1000:1000 /music /music/.ployz && exec /app/navidrome"],
   replaceEntrypoint: true,
@@ -38,7 +38,7 @@ const navidrome = service("navidrome", {
 
 const files = service("files", {
   image: "ghcr.io/gtsteffaniak/filebrowser:2-stable",
-  healthcheck: { path: "/health", timeoutSeconds: 60 },
+  healthcheck: { path: "/health", port: 80, timeoutSeconds: 60 },
   public: { port: 80, login: true, appAuthOff: "`auth.methods.noauth: true` in its config.yaml turns FileBrowser's own login off." },
   after: ["navidrome"],
   env: {
@@ -49,7 +49,7 @@ const files = service("files", {
 export default template({
   id: "navidrome",
   version,
-  requires: ["login"],
+  requires: ["login", "healthcheck_port"],
   appVersion: "0.65",
   name: "Navidrome",
   description: "Your own music streaming server, a Spotify alternative for your own library, with a file manager to upload it.",

@@ -16,7 +16,8 @@
   "id": "langflow",
   "name": "Langflow",
   "requires": [
-    "login"
+    "login",
+    "healthcheck_port"
   ],
   "services": [
     {
@@ -45,6 +46,7 @@
       },
       "healthcheck": {
         "path": "/health_check",
+        "port": 7860,
         "timeoutSeconds": 300
       },
       "key": "langflow",

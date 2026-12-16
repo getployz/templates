@@ -32,7 +32,9 @@
   "icon": "wordpress",
   "id": "wordpress",
   "name": "WordPress",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -84,6 +86,7 @@
       },
       "healthcheck": {
         "path": "/wp-admin/install.php",
+        "port": 80,
         "timeoutSeconds": 120
       },
       "key": "wordpress",

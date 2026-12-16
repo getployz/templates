@@ -98,7 +98,7 @@ const admin = service("admin", {
 export default template({
   id: "seaweedfs",
   version: 3,
-  requires: ["login"],
+  requires: ["login", "healthcheck_port"],
   appVersion: "4.57",
   name: "SeaweedFS",
   description: "An S3-compatible object store, a MinIO alternative, with a web admin behind your Ployz login.",

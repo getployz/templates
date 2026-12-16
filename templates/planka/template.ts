@@ -107,7 +107,7 @@ const app = service("planka", {
 export default template({
   id: "planka",
   version,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "2.3",
   name: "PLANKA",
   description: "Real-time kanban boards for teams, a self-hosted Trello alternative, on PostgreSQL and S3 storage.",

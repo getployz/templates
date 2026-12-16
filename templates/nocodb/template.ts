@@ -10,7 +10,7 @@ export const meta: TemplateMeta = {
   secondaryKeywords: [
     "self host nocodb",
     "nocodb docker",
-    "open source airtable alternative",
+    "self hosted airtable alternative",
     "nocodb postgres",
   ],
   title: "Self-host NocoDB, the source-available Airtable alternative",

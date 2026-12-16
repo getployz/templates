@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Dify: build LLM apps, agents and RAG on your server",
   summary: "Run Dify on your own server: build chatbots, agents and AI workflows on a visual canvas, with knowledge bases in Qdrant and files in S3 storage.",
-  about: "Dify is an open-source platform for building apps on large language models. You design a chatbot, an agent or a workflow on a visual canvas, connect it to models from OpenAI, Anthropic, Ollama or any other provider through plugins, give it knowledge bases of your own documents, and publish it as a web app or an API.\n\nSelf-hosting it replaces Dify Cloud's per-workspace plans and message credits: you bring your own model keys and pay only for the server. This template runs Dify's own services the way its Docker Compose file does: the API, a Celery worker and scheduler, the web console, the code sandbox, the plugin daemon and the SSRF proxy. It adds PostgreSQL, Redis, Qdrant for knowledge-base vectors and SeaweedFS for uploaded files, behind one https address.",
+  about: "Dify is a source-available platform for building apps on large language models. You design a chatbot, an agent or a workflow on a visual canvas, connect it to models from OpenAI, Anthropic, Ollama or any other provider through plugins, give it knowledge bases of your own documents, and publish it as a web app or an API.\n\nSelf-hosting it replaces Dify Cloud's per-workspace plans and message credits: you bring your own model keys and pay only for the server. This template runs Dify's own services the way its Docker Compose file does: the API, a Celery worker and scheduler, the web console, the code sandbox, the plugin daemon and the SSRF proxy. It adds PostgreSQL, Redis, Qdrant for knowledge-base vectors and SeaweedFS for uploaded files, behind one https address.",
   replaces: [
     {
       name: "Dify Cloud Professional",
@@ -47,7 +47,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Dify free?",
-      a: "Yes. Dify's community edition is open source under the Dify Open Source License, based on Apache 2.0, and has no message credits or app limits when you host it, so you pay only for the server and your model provider. The license doesn't let you run it as a multi-tenant service for others or remove Dify's logo from the console; read it before you build a product on it.",
+      a: "Yes. Dify's community edition is source-available under the Dify Open Source License, which is Apache 2.0 with extra conditions, and has no message credits or app limits when you host it, so you pay only for the server and your model provider. The license doesn't let you run it as a multi-tenant service for others or remove Dify's logo from the console; read it before you build a product on it.",
     },
     {
       q: "How is this different from Dify's Docker Compose file?",

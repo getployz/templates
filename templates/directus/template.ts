@@ -10,7 +10,7 @@ export const meta: TemplateMeta = {
   secondaryKeywords: [
     "self host directus",
     "directus docker",
-    "open source headless cms",
+    "self hosted headless cms",
     "directus postgres",
     "directus s3",
   ],

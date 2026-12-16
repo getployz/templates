@@ -180,7 +180,8 @@
   ],
   "name": "Supabase",
   "requires": [
-    "login"
+    "login",
+    "healthcheck_port"
   ],
   "services": [
     {
@@ -313,6 +314,7 @@
       },
       "healthcheck": {
         "path": "/api/platform/profile",
+        "port": 3000,
         "timeoutSeconds": 180
       },
       "key": "studio",

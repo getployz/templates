@@ -94,7 +94,7 @@ export default trackVariants("clickhouse", (version) => {
   return template({
     id: "clickhouse",
     version: 2,
-    requires: [],
+    requires: ["healthcheck_port"],
     appVersion: version,
     name: "ClickHouse",
     description: "A fast open-source columnar database for analytics, with SQL over HTTP and a built-in SQL console.",

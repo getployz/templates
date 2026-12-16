@@ -16,7 +16,7 @@ const app = service("affine", {
   startCommand: ["sh", "-c", "node /etc/affine/ployz-setup.mjs && exec node ./dist/main.js"],
   preDeployCommand: ["sh", "-c", "node /etc/affine/ployz-setup.mjs && node ./scripts/self-host-predeploy.js"],
   preDeployTimeout: 600,
-  healthcheck: { path: "/info", timeoutSeconds: 300 },
+  healthcheck: { path: "/info", port: 3010, timeoutSeconds: 300 },
   public: { port: 3010 },
   env: {
     AFFINE_SERVER_PORT: "3010",
@@ -38,7 +38,7 @@ const app = service("affine", {
 export default template({
   id: "affine",
   version: 2,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "0.27",
   name: "AFFiNE",
   description: "Open-source docs, whiteboards and databases in one workspace, a Notion and Miro alternative, on PostgreSQL, Redis and S3 storage.",

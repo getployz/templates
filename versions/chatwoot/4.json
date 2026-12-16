@@ -18,7 +18,9 @@
   "icon": "chatwoot",
   "id": "chatwoot",
   "name": "Chatwoot",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -95,6 +97,7 @@
       },
       "healthcheck": {
         "path": "/health",
+        "port": 3000,
         "timeoutSeconds": 300
       },
       "key": "chatwoot",

@@ -84,7 +84,7 @@ export const meta: TemplateMeta = {
 const app = service("languagetool", {
   image: "meyay/languagetool:6.8",
   template: { id: "languagetool", version: 2 },
-  healthcheck: { path: "/v2/healthcheck", timeoutSeconds: 120 },
+  healthcheck: { path: "/v2/healthcheck", port: 8081, timeoutSeconds: 120 },
   public: { port: 8081 },
   env: {
     LISTEN_PORT: "8081",
@@ -94,6 +94,7 @@ const app = service("languagetool", {
 export default template({
   id: "languagetool",
   version: 2,
+  requires: ["healthcheck_port"],
   appVersion: "6.8",
   name: "LanguageTool",
   description: "Open-source grammar, style and spell checker for 30+ languages: your own server for the LanguageTool browser extension and add-ins.",

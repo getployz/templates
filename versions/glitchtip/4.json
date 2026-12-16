@@ -17,7 +17,9 @@
   "icon": "glitchtip",
   "id": "glitchtip",
   "name": "GlitchTip",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -57,6 +59,7 @@
       },
       "healthcheck": {
         "path": "/_health/",
+        "port": 8000,
         "timeoutSeconds": 180
       },
       "key": "glitchtip",

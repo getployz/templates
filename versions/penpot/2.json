@@ -36,7 +36,9 @@
   "icon": "penpot",
   "id": "penpot",
   "name": "Penpot",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -55,6 +57,7 @@
       },
       "healthcheck": {
         "path": "/",
+        "port": 8080,
         "timeoutSeconds": 120
       },
       "key": "penpot",

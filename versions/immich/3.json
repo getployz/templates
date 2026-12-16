@@ -17,6 +17,9 @@
   "icon": "immich",
   "id": "immich",
   "name": "Immich",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

@@ -53,6 +53,9 @@
     }
   ],
   "name": "Hermes Agent",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -80,6 +83,7 @@
       },
       "healthcheck": {
         "path": "/api/status",
+        "port": 9120,
         "timeoutSeconds": 300
       },
       "key": "hermes-agent",

@@ -86,7 +86,9 @@
     }
   ],
   "name": "Typebot",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -149,6 +151,7 @@
       },
       "healthcheck": {
         "path": "/api/auth/providers",
+        "port": 3000,
         "timeoutSeconds": 180
       },
       "key": "typebot",
@@ -223,6 +226,7 @@
       },
       "healthcheck": {
         "path": "/api/healthz",
+        "port": 3000,
         "timeoutSeconds": 120
       },
       "key": "viewer",

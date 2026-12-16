@@ -42,6 +42,7 @@ function immich(opts: { ml: boolean }): TemplateSpec {
   return template({
     id: "immich",
     version,
+    requires: opts.ml ? ["healthcheck_port"] : [],
     appVersion: "3",
     name: "Immich",
     description: "Self-hosted photo and video backup, a Google Photos alternative with smart search, faces and mobile apps.",

@@ -120,7 +120,7 @@ const app = service("chatwoot", {
   startCommand: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"],
   preDeployCommand: ["bundle", "exec", "rails", "db:chatwoot_prepare"],
   preDeployTimeout: 600,
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
     SECRET_KEY_BASE: { value: hex(64), exported: true },
@@ -148,7 +148,7 @@ const worker = service("worker", {
 export default template({
   id: "chatwoot",
   version: 4,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "4",
   name: "Chatwoot",
   description: "An open-source customer support inbox for live chat, email and social channels, on PostgreSQL, Redis and S3 storage.",

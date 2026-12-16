@@ -87,7 +87,7 @@ const phpSettings = config(
 const app = service("wordpress", {
   image: "wordpress:7-apache",
   template: { id: "wordpress", version: 4 },
-  healthcheck: { path: "/wp-admin/install.php", timeoutSeconds: 120 },
+  healthcheck: { path: "/wp-admin/install.php", port: 80, timeoutSeconds: 120 },
   public: { port: 80 },
   env: {
     WORDPRESS_DB_HOST: `${db.env.MYSQLHOST}:${db.env.MYSQLPORT}`,
@@ -111,7 +111,7 @@ const app = service("wordpress", {
 export default template({
   id: "wordpress",
   version: 4,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "7",
   name: "WordPress",
   description: "The official WordPress image with MySQL, served over HTTPS, with uploads, themes and plugins kept on a volume.",

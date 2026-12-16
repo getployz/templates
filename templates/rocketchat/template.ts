@@ -90,7 +90,7 @@ const db = mongodb("mongodb", { replicaSet: true });
 const app = service("rocketchat", {
   image: "rocketchat/rocket.chat:9.1.0",
   template: { id: "rocketchat", version: 2 },
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
     ROOT_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -103,7 +103,7 @@ const app = service("rocketchat", {
 export default template({
   id: "rocketchat",
   version: 2,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "9.1",
   name: "Rocket.Chat",
   description: "Self-hosted Rocket.Chat, the open-source Slack alternative for team chat, on a MongoDB replica set.",

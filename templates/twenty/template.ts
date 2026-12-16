@@ -140,7 +140,7 @@ const worker = service("worker", {
 export default template({
   id: "twenty",
   version: 4,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "2",
   name: "Twenty",
   description: "An open-source CRM with a background worker, on PostgreSQL, Redis and S3 storage.",

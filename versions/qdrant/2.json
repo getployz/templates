@@ -24,6 +24,9 @@
     }
   ],
   "name": "Qdrant",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

@@ -15,7 +15,9 @@
   "icon": "rocketchat",
   "id": "rocketchat",
   "name": "Rocket.Chat",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -34,6 +36,7 @@
       },
       "healthcheck": {
         "path": "/health",
+        "port": 3000,
         "timeoutSeconds": 300
       },
       "key": "rocketchat",

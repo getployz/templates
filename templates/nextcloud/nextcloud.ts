@@ -120,6 +120,7 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
   return template({
     id: "nextcloud",
     version,
+    requires: opts.storage === "s3" ? ["healthcheck_port"] : [],
     appVersion: "35",
     name: "Nextcloud",
     description: "Self-hosted file sync and sharing, a Google Drive and Dropbox alternative, on PostgreSQL and Redis.",

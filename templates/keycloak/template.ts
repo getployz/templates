@@ -111,7 +111,7 @@ const app = service("keycloak", {
 export default template({
   id: "keycloak",
   version: 4,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "26.8",
   name: "Keycloak",
   description: "Open-source single sign-on and identity management, a self-hosted Auth0 alternative, in production mode on PostgreSQL.",

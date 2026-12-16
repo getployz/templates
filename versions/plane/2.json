@@ -41,7 +41,9 @@
   "icon": "plane",
   "id": "plane",
   "name": "Plane",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -69,6 +71,7 @@
       },
       "healthcheck": {
         "path": "/api/instances/",
+        "port": 80,
         "timeoutSeconds": 300
       },
       "key": "plane",

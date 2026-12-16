@@ -33,7 +33,8 @@
   "id": "navidrome",
   "name": "Navidrome",
   "requires": [
-    "login"
+    "login",
+    "healthcheck_port"
   ],
   "services": [
     {
@@ -44,6 +45,7 @@
       },
       "healthcheck": {
         "path": "/ping",
+        "port": 4533,
         "timeoutSeconds": 60
       },
       "key": "navidrome",
@@ -76,6 +78,7 @@
       },
       "healthcheck": {
         "path": "/health",
+        "port": 80,
         "timeoutSeconds": 60
       },
       "key": "files",

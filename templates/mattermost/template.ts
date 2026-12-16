@@ -119,7 +119,7 @@ const app = service("mattermost", {
 export default template({
   id: "mattermost",
   version: 3,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "11.7",
   name: "Mattermost",
   description: "Self-hosted Mattermost, the open-source Slack alternative for team chat, on PostgreSQL with file uploads in S3 storage.",

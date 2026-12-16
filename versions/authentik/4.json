@@ -35,7 +35,9 @@
     }
   ],
   "name": "authentik",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

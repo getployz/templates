@@ -15,7 +15,9 @@
   "icon": "listmonk",
   "id": "listmonk",
   "name": "listmonk",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -46,6 +48,7 @@
       },
       "healthcheck": {
         "path": "/health",
+        "port": 9000,
         "timeoutSeconds": 120
       },
       "key": "listmonk",

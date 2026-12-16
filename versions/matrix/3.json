@@ -82,7 +82,9 @@
     }
   ],
   "name": "Matrix",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -125,6 +127,7 @@
       },
       "healthcheck": {
         "path": "/health",
+        "port": 8008,
         "timeoutSeconds": 300
       },
       "key": "matrix",
@@ -154,6 +157,7 @@
       },
       "healthcheck": {
         "path": "/config.json",
+        "port": 8080,
         "timeoutSeconds": 60
       },
       "key": "element",
@@ -175,6 +179,7 @@
       "env": {},
       "healthcheck": {
         "path": "/health",
+        "port": 8080,
         "timeoutSeconds": 60
       },
       "key": "admin",

@@ -15,6 +15,9 @@
   "icon": "ghost",
   "id": "ghost",
   "name": "Ghost",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -45,6 +48,7 @@
       },
       "healthcheck": {
         "path": "/ghost/api/admin/authentication/setup/",
+        "port": 2368,
         "timeoutSeconds": 60
       },
       "key": "ghost",

@@ -15,7 +15,9 @@
   "icon": "nocodb",
   "id": "nocodb",
   "name": "NocoDB",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -31,6 +33,7 @@
       },
       "healthcheck": {
         "path": "/api/v1/health",
+        "port": 8080,
         "timeoutSeconds": 120
       },
       "key": "nocodb",

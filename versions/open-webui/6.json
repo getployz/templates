@@ -29,7 +29,8 @@
   ],
   "name": "Open WebUI",
   "requires": [
-    "login"
+    "login",
+    "healthcheck_port"
   ],
   "services": [
     {
@@ -97,6 +98,7 @@
       },
       "healthcheck": {
         "path": "/health/db",
+        "port": 8080,
         "timeoutSeconds": 300
       },
       "key": "open-webui",

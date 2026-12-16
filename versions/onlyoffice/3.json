@@ -68,6 +68,9 @@
     }
   ],
   "name": "OnlyOffice Docs",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -87,6 +90,7 @@
       },
       "healthcheck": {
         "path": "/healthcheck",
+        "port": 80,
         "timeoutSeconds": 300
       },
       "key": "onlyoffice",

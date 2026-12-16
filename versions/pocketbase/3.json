@@ -32,7 +32,9 @@
     }
   ],
   "name": "PocketBase",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -48,6 +50,7 @@
       },
       "healthcheck": {
         "path": "/api/health",
+        "port": 8090,
         "timeoutSeconds": 60
       },
       "key": "pocketbase",

@@ -25,7 +25,9 @@
     }
   ],
   "name": "Keycloak",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

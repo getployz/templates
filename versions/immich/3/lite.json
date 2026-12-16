@@ -16,6 +16,7 @@
   "icon": "immich",
   "id": "immich",
   "name": "Immich",
+  "requires": [],
   "services": [
     {
       "env": {

@@ -47,6 +47,9 @@
     }
   ],
   "name": "LibreChat",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -110,6 +113,7 @@
       },
       "healthcheck": {
         "path": "/health",
+        "port": 3080,
         "timeoutSeconds": 300
       },
       "key": "librechat",

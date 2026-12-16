@@ -90,7 +90,7 @@ const app = service("hermes-agent", {
   image: "nousresearch/hermes-agent:v1.0.0",
   template: { id: "hermes-agent", version: 3 },
   startCommand: ["gateway", "run"],
-  healthcheck: { path: "/api/status", timeoutSeconds: 300 },
+  healthcheck: { path: "/api/status", port: 9120, timeoutSeconds: 300 },
   public: { port: 9120 },
   env: {
     HERMES_PUBLIC_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -106,6 +106,7 @@ const app = service("hermes-agent", {
 export default template({
   id: "hermes-agent",
   version: 3,
+  requires: ["healthcheck_port"],
   appVersion: "1.0",
   name: "Hermes Agent",
   description: "Nous Research's open-source AI agent that learns skills and remembers you, with its web app on your own server.",

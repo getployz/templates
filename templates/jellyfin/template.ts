@@ -27,7 +27,7 @@ auth:
 const jellyfin = service("jellyfin", {
   image: "jellyfin/jellyfin:12",
   template: { id: "jellyfin", version },
-  healthcheck: { path: "/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/health", port: 8096, timeoutSeconds: 120 },
   public: { port: 8096 },
   startCommand: ["sh", "-c", `mkdir -p ${folders.join(" ")} && chown 1000:1000 /media ${folders.join(" ")} && exec /jellyfin/jellyfin`],
   replaceEntrypoint: true,
@@ -38,7 +38,7 @@ const jellyfin = service("jellyfin", {
 
 const files = service("files", {
   image: "ghcr.io/gtsteffaniak/filebrowser:2-stable",
-  healthcheck: { path: "/health", timeoutSeconds: 60 },
+  healthcheck: { path: "/health", port: 80, timeoutSeconds: 60 },
   public: { port: 80, login: true, appAuthOff: "`auth.methods.noauth: true` in its config.yaml turns FileBrowser's own login off." },
   after: ["jellyfin"],
   env: {
@@ -49,7 +49,7 @@ const files = service("files", {
 export default template({
   id: "jellyfin",
   version,
-  requires: ["login"],
+  requires: ["login", "healthcheck_port"],
   appVersion: "12",
   name: "Jellyfin",
   description: "Your own media server for movies, shows and music, with a file manager to upload them.",

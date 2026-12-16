@@ -57,6 +57,9 @@
   "icon": "dify",
   "id": "dify",
   "name": "Dify",
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -76,6 +79,7 @@
       },
       "healthcheck": {
         "path": "/health",
+        "port": 8080,
         "timeoutSeconds": 300
       },
       "key": "dify",

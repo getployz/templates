@@ -53,7 +53,9 @@
     }
   ],
   "name": "Langfuse",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -188,6 +190,7 @@
       },
       "healthcheck": {
         "path": "/api/public/health",
+        "port": 3000,
         "timeoutSeconds": 300
       },
       "key": "langfuse",

@@ -35,7 +35,9 @@
   "icon": "postiz",
   "id": "postiz",
   "name": "Postiz",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -90,6 +92,7 @@
       },
       "healthcheck": {
         "path": "/auth",
+        "port": 5000,
         "timeoutSeconds": 300
       },
       "key": "postiz",

@@ -298,6 +298,9 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
     if (service.source.kind === "repository") used.add("repository");
     if ((service.domains ?? []).length > 0) used.add("domains");
     if (service.cpuLimit !== undefined || service.memLimit !== undefined) used.add("limits");
+    if (Object.values(service.env ?? {}).some((entry) => /^\$\{\{\s*uuid\(\s*\)\s*\}\}$/.test(entry.value.trim()))) used.add("uuid");
+    if (service.healthcheck !== undefined && "path" in service.healthcheck && service.healthcheck.port !== undefined) used.add("healthcheck_port");
+    if ((service.healthcheck?.timeoutSeconds ?? 0) > 300) used.add("long_healthcheck");
   }
   const requires = new Set(spec.requires ?? []);
   for (const feature of requires) {

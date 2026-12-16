@@ -106,7 +106,7 @@ occ config:app:set onlyoffice jwt_header --value=Authorization
 const office = service("onlyoffice", {
   image: "onlyoffice/documentserver:10.0",
   template: { id: "onlyoffice", version },
-  healthcheck: { path: "/healthcheck", timeoutSeconds: 300 },
+  healthcheck: { path: "/healthcheck", port: 80, timeoutSeconds: 300 },
   public: { port: 80 },
   env: {
     JWT_ENABLED: "true",
@@ -130,6 +130,7 @@ const stack = nextcloudStack({
 export default template({
   id: "onlyoffice",
   version,
+  requires: ["healthcheck_port"],
   appVersion: "10.0",
   name: "OnlyOffice Docs",
   description: "Edit Word, Excel and PowerPoint files together in the browser, a Google Docs alternative, with Nextcloud for files and sharing.",

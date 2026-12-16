@@ -16,7 +16,9 @@
   "icon": "infisical",
   "id": "infisical",
   "name": "Infisical",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {
@@ -41,6 +43,7 @@
       },
       "healthcheck": {
         "path": "/api/status",
+        "port": 8080,
         "timeoutSeconds": 300
       },
       "key": "infisical",

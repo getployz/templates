@@ -58,6 +58,7 @@ export function paperless(opts: { office: boolean }): TemplateSpec {
   return template({
     id: "paperless-ngx",
     version,
+    requires: opts.office ? ["healthcheck_port"] : [],
     appVersion: "3.5",
     name: "Paperless-ngx",
     description: "Scan, OCR and search your paper documents: a self-hosted document archive backed by PostgreSQL.",

@@ -89,6 +89,7 @@ const db = qdrant("qdrant", { apiKey: inputRef("API_KEY"), public: true, sizeGb:
 export default template({
   id: "qdrant",
   version: 2,
+  requires: ["healthcheck_port"],
   appVersion: "1.20",
   name: "Qdrant",
   description: "A vector database for RAG and semantic search, with an HTTP API, a web dashboard and an API key.",

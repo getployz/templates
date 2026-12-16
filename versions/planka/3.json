@@ -41,7 +41,9 @@
     }
   ],
   "name": "PLANKA",
-  "requires": [],
+  "requires": [
+    "healthcheck_port"
+  ],
   "services": [
     {
       "env": {

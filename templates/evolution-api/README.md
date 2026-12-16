@@ -1,6 +1,6 @@
 # Evolution API
 
-[Evolution API](https://evolution-api.com) is an open-source REST API for WhatsApp. Create an instance, link a WhatsApp number to it by scanning a QR code, and your apps send and receive messages, media and group updates for that number over HTTP, with webhooks or a websocket for incoming events. It also runs the official WhatsApp Business Cloud API and connects to Chatwoot, Typebot, n8n, Dify and OpenAI bots.
+[Evolution API](https://evolution-api.com) is a source-available REST API for WhatsApp. Create an instance, link a WhatsApp number to it by scanning a QR code, and your apps send and receive messages, media and group updates for that number over HTTP, with webhooks or a websocket for incoming events. It also runs the official WhatsApp Business Cloud API and connects to Chatwoot, Typebot, n8n, Dify and OpenAI bots.
 
 ## What it deploys
 

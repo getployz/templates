@@ -1,6 +1,6 @@
 # Dify
 
-Dify is an open-source platform for building LLM apps: chatbots, agents and workflows on a visual canvas, with knowledge bases from your own documents. This template runs Dify's own services the way its Docker Compose file does, with PostgreSQL, Redis, Qdrant for knowledge-base vectors and SeaweedFS for files, behind one https address.
+Dify is a source-available platform for building LLM apps: chatbots, agents and workflows on a visual canvas, with knowledge bases from your own documents. This template runs Dify's own services the way its Docker Compose file does, with PostgreSQL, Redis, Qdrant for knowledge-base vectors and SeaweedFS for files, behind one https address.
 
 ## What gets deployed
 

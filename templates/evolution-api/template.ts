@@ -10,13 +10,13 @@ export const meta: TemplateMeta = {
   secondaryKeywords: [
     "evolution api docker",
     "self hosted whatsapp api",
-    "whatsapp api open source",
+    "whatsapp rest api",
     "evolution api n8n",
     "evolution api chatwoot",
   ],
-  title: "Self-host Evolution API, the open-source WhatsApp API",
+  title: "Self-host Evolution API, the source-available WhatsApp API",
   summary: "Run Evolution API on PostgreSQL and Redis on a server you rent: connect WhatsApp numbers by QR code and send and receive messages over a REST API.",
-  about: "Evolution API is an open-source REST API for WhatsApp. You create an instance, scan its QR code with the WhatsApp app on a phone, and your programs can then send and receive messages, media, reactions and group updates for that number over HTTP, with webhooks or a websocket for incoming events. It also speaks the official WhatsApp Business Cloud API, and connects straight to Chatwoot, Typebot, n8n, Dify and OpenAI bots.\n\nIt suits developers and agencies building WhatsApp bots, notifications and support inboxes without paying a per-message gateway. This template runs Evolution API with its Manager web UI on PostgreSQL for instances, messages and contacts, and Redis for the session cache, behind your Server's HTTPS. Managing instances and sending messages needs the API key you choose at install, or an instance's own token.",
+  about: "Evolution API is a source-available REST API for WhatsApp. You create an instance, scan its QR code with the WhatsApp app on a phone, and your programs can then send and receive messages, media, reactions and group updates for that number over HTTP, with webhooks or a websocket for incoming events. It also speaks the official WhatsApp Business Cloud API, and connects straight to Chatwoot, Typebot, n8n, Dify and OpenAI bots.\n\nIt suits developers and agencies building WhatsApp bots, notifications and support inboxes without paying a per-message gateway. This template runs Evolution API with its Manager web UI on PostgreSQL for instances, messages and contacts, and Redis for the session cache, behind your Server's HTTPS. Managing instances and sending messages needs the API key you choose at install, or an instance's own token.",
   replaces: [
     {
       name: "Z-API",
@@ -46,7 +46,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Evolution API free?",
-      a: "Yes. Evolution API is open source under the Apache 2.0 license with a few extra terms on its branding, so you pay only for the server. Messages sent through a linked WhatsApp number cost nothing extra; the official WhatsApp Business Cloud API, if you use it, bills you through Meta.",
+      a: "Yes. Evolution API is source-available under the Apache 2.0 license with extra terms on its branding, so you pay only for the server. Messages sent through a linked WhatsApp number cost nothing extra; the official WhatsApp Business Cloud API, if you use it, bills you through Meta.",
     },
     {
       q: "Who can reach my Evolution API?",
@@ -90,7 +90,7 @@ const cache = redis("redis");
 
 const app = service("evolution-api", {
   image: "evoapicloud/evolution-api:v2.3.8",
-  template: { id: "evolution-api", version: 1 },
+  template: { id: "evolution-api", version: 2 },
   healthcheck: { path: "/manager/", timeoutSeconds: 180 },
   public: { port: 8080 },
   env: {
@@ -130,10 +130,10 @@ const app = service("evolution-api", {
 
 export default template({
   id: "evolution-api",
-  version: 1,
+  version: 2,
   appVersion: "2.3",
   name: "Evolution API",
-  description: "An open-source WhatsApp API: link numbers by QR code and send and receive messages over REST, with PostgreSQL and Redis.",
+  description: "A source-available WhatsApp API: link numbers by QR code and send and receive messages over REST, with PostgreSQL and Redis.",
   category: "communication",
   icon: "evolution-api",
   inputs: [

@@ -736,12 +736,14 @@ export function ollama(key = "ollama", opts?: { models?: string; sizeGb?: number
  * an input reference, are created at startup for an app that expects its bucket to exist; otherwise the app creates its
  * own. `public` serves the S3 API on the service's public domain. `publicRead` lists `bucket/prefix*` patterns anyone
  * may read without a key: on the public domain, for an app that links browsers straight to its public files, or only on
- * the private address, for a proxy in the template that serves them. The admin UI listens on port 12535 of the private
- * address with no password.
+ * the private address, for a proxy in the template that serves them. With `public`, `privateSignatures` also accepts on
+ * the public domain a URL the app signed for the private address, for an app that signs download links against its
+ * private endpoint and swaps in the public host (PeerTube). The admin UI listens on port 12535 of the private address
+ * with no password.
  */
 export function seaweedfs(
   key = "s3",
-  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string; public?: boolean; publicRead?: string[] },
+  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string; public?: boolean; publicRead?: string[]; privateSignatures?: boolean },
 ): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
   const publicRead = opts?.publicRead ?? [];
@@ -755,7 +757,9 @@ export function seaweedfs(
       ...(opts?.public === true ? { public: { port: 8333 } } : {}),
       env: {
         ...(opts?.buckets !== undefined ? { S3_BUCKET: opts.buckets } : {}),
-        ...(opts?.public === true ? { S3_EXTERNAL_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}" } : {}),
+        ...(opts?.public === true
+          ? { S3_EXTERNAL_URL: opts.privateSignatures === true ? `http://${PRIVATE_HOST}:8333` : "https://${{ PLOYZ_PUBLIC_DOMAIN }}" }
+          : {}),
         ...exportedEnv({
           AWS_ACCESS_KEY_ID: secret(20, "A-Z0-9"),
           AWS_SECRET_ACCESS_KEY: secret(40, "a-zA-Z0-9"),

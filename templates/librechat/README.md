@@ -16,7 +16,7 @@ Every key LibreChat needs (`CREDS_KEY`, `CREDS_IV`, `JWT_SECRET`, `JWT_REFRESH_S
 
 ## Inputs
 
-- **Models to download**: Ollama models pulled at start, `qwen2.5:1.5b nomic-embed-text` by default. Keep `nomic-embed-text`: file search embeds documents with it. File search and agents need a model that supports tools, such as `qwen2.5` or `llama3.2`.
+- **Models to download**: Ollama models pulled at start, `nomic-embed-text qwen2.5:1.5b` by default. Keep `nomic-embed-text`: file search embeds documents with it. File search and agents need a model that supports tools, such as `qwen2.5` or `llama3.2`.
 
 ## First run
 
@@ -25,7 +25,7 @@ Every key LibreChat needs (`CREDS_KEY`, `CREDS_IV`, `JWT_SECRET`, `JWT_REFRESH_S
 3. Choose **+** in the message box, then **More upload options** and **Upload for File Search**, pick a document, and ask about it.
 4. When your team has signed up, set `ALLOW_REGISTRATION` to `false` on the librechat service and deploy.
 
-LibreChat keeps its own accounts, so there's no Ployz login in front of it. No email is set up, so password reset is off and LibreChat skips email verification; add `EMAIL_*` variables to turn them on.
+LibreChat keeps its own accounts, so there's no Ployz login in front of it. No email is set up, so password reset is off and LibreChat skips email verification; add `EMAIL_*` variables and set `ALLOW_PASSWORD_RESET` to `true` to turn them on.
 
 ## Adding providers
 

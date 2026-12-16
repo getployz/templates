@@ -173,7 +173,7 @@ export default template({
     input.string("MODELS", {
       label: "Models to download",
       hint: "Space-separated Ollama model names. Keep nomic-embed-text: file search embeds documents with it. Pull more later by editing PULL_MODELS on the ollama service.",
-      default: "qwen2.5:1.5b nomic-embed-text",
+      default: "nomic-embed-text qwen2.5:1.5b",
     }),
   ],
   services: [app, rag, db.service, search.service, cache.service, vectors.service, llm.service],

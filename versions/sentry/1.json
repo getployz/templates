@@ -370,7 +370,7 @@
       },
       "healthcheck": {
         "path": "/api/relay/healthcheck/ready/",
-        "timeoutSeconds": 120
+        "timeoutSeconds": 300
       },
       "key": "relay",
       "source": {
@@ -1354,7 +1354,7 @@
       },
       "healthcheck": {
         "command": "test -s /opt/sqlite/taskbroker-activations.sqlite",
-        "timeoutSeconds": 120
+        "timeoutSeconds": 300
       },
       "key": "taskbroker",
       "source": {
@@ -1411,7 +1411,13 @@
         }
       },
       "healthcheck": {
-        "command": "pg_isready -h 127.0.0.1 -p 5432"
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
       },
       "key": "postgres",
       "replaceEntrypoint": false,
@@ -1431,7 +1437,7 @@
       "template": {
         "id": "postgres",
         "variant": "18",
-        "version": 3
+        "version": 4
       }
     },
     {
@@ -1528,7 +1534,13 @@
         }
       },
       "healthcheck": {
-        "command": "wget -q -O /dev/null http://127.0.0.1:8123/ping",
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8123/ping"
+        ],
         "timeoutSeconds": 120
       },
       "key": "clickhouse",
@@ -1628,7 +1640,13 @@
         }
       },
       "healthcheck": {
-        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8333/healthz"
+        ],
         "timeoutSeconds": 120
       },
       "key": "s3",
@@ -1636,10 +1654,10 @@
         "image": "chrislusf/seaweedfs:4.57_large_disk",
         "kind": "image"
       },
-      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
       "template": {
         "id": "seaweedfs",
-        "version": 1
+        "version": 2
       }
     }
   ],

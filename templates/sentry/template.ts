@@ -81,7 +81,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How big a server does Sentry need?",
-      a: "More than most templates. Sentry's own docs ask for 4 CPUs and 16 GB of memory, and that's the floor for Errors only. The Full build used about 14 GB at idle on our test server, so give it 32 GB. Plan on at least 80 GB of disk: ClickHouse, Kafka and the S3 store hold your events.",
+      a: "More than most templates. Sentry's own docs ask for 4 CPUs and 16 GB of memory, and that's the floor for Errors only. On our test servers Errors only used about 8 GB at idle and Full about 15 GB, so give Full 32 GB. Plan on at least 80 GB of disk: ClickHouse, Kafka and the S3 store hold your events.",
     },
     {
       q: "Sentry, GlitchTip or Bugsink: which should I pick?",
@@ -315,7 +315,7 @@ function sentry(full: boolean): TemplateSpec {
   const taskbroker = service("taskbroker", {
     image: getsentry("taskbroker"),
     startCommand: "/opt/taskbroker -c /etc/taskbroker/config.yml",
-    healthcheck: { command: "test -s /opt/sqlite/taskbroker-activations.sqlite", timeoutSeconds: 120 },
+    healthcheck: { command: "test -s /opt/sqlite/taskbroker-activations.sqlite", timeoutSeconds: 300 },
     env: {
       TASKBROKER_DB_PATH: "/opt/sqlite/taskbroker-activations.sqlite",
       TASKBROKER_KAFKA_CLUSTERS__DEFAULT__ADDRESS: kf.env.KAFKA_BROKERS,
@@ -351,7 +351,7 @@ function sentry(full: boolean): TemplateSpec {
   const relay = service("relay", {
     image: getsentry("relay"),
     startCommand: "run --config /etc/relay",
-    healthcheck: { path: "/api/relay/healthcheck/ready/", timeoutSeconds: 120 },
+    healthcheck: { path: "/api/relay/healthcheck/ready/", timeoutSeconds: 300 },
     after: ["web"],
     env: {
       PORT: "3000",

@@ -37,6 +37,7 @@ const imageTrack = /^v?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
   "codercom/code-server": "Coder publishes no major or minor tags",
+  "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "ollama/ollama": "Ollama publishes no major or minor tags",
@@ -68,7 +69,12 @@ const onlyFullVersions: Record<string, string> = {
   "searxng/searxng": "SearXNG publishes only dated builds such as 2026.12.6-410179429, and latest",
   "ghcr.io/firecrawl/playwright-service": "Firecrawl publishes the Playwright service only as commit builds such as sha-8b950c45c8ca, and latest",
   "infisical/infisical": "Infisical publishes only full release tags such as v0.167.23, commit builds and latest",
+  "listmonk/listmonk": "listmonk publishes only full release tags such as v6.2.0, betas, nightly builds and latest",
   "apache/tika": "Apache publishes only full release tags such as 3.4.0.0, snapshots and latest",
+  "librechat/librechat": "LibreChat publishes only full release tags such as v0.8.9, release candidates and latest",
+  "ghcr.io/danny-avila/librechat-rag-api-dev-lite": "LibreChat publishes the RAG API only as full release tags such as v0.9.2, commit builds and latest",
+  "calcom/cal.com": "Cal.com publishes only full release tags such as v6.2.0, -arm builds and latest",
+  "docuseal/docuseal": "DocuSeal publishes only full release tags such as 3.4.3, and latest",
 };
 const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;

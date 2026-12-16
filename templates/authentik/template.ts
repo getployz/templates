@@ -121,7 +121,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("authentik", {
   image,
-  template: { id: "authentik", version: 1 },
+  template: { id: "authentik", version: 2 },
   startCommand: ["server"],
   healthcheck: {
     command: [
@@ -159,7 +159,7 @@ const worker = service("worker", {
 
 export default template({
   id: "authentik",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "2026.11",
   name: "authentik",

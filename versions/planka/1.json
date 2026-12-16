@@ -25,7 +25,7 @@
       "required": true
     },
     {
-      "hint": "You sign in to PLANKA with this password. Change it later on the planka service's variables.",
+      "hint": "You sign in to PLANKA with this password. To change it later, replace DEFAULT_ADMIN_PASSWORD on the planka service and deploy.",
       "key": "ADMIN_PASSWORD",
       "kind": "secret",
       "label": "Admin password",

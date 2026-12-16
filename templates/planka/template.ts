@@ -46,7 +46,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the admin password?",
-      a: "PLANKA keeps the install admin locked to the template's variables: its email, password and name can't be changed or deleted inside PLANKA, so you can't lock yourself out. To change the password, set a new value for `DEFAULT_ADMIN_PASSWORD` on the planka service in the Ployz dashboard and deploy; PLANKA applies it when it starts. Other users change their own password under **Settings** → **Account**.",
+      a: "PLANKA keeps the install admin locked to the template's variables: its email, password and name can't be changed or deleted inside PLANKA, so you can't lock yourself out. To change the password, open the planka service's **Variables** in the Ployz dashboard, delete `DEFAULT_ADMIN_PASSWORD` from its menu, add it again with **New Variable** and **Sealed** ticked, and deploy. PLANKA applies it when it starts, and the old password stops working. Other users change their own password under **Settings** → **Account**.",
     },
     {
       q: "What if a teammate forgets their password?",
@@ -123,7 +123,7 @@ export default template({
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "You sign in to PLANKA with this password. Change it later on the planka service's variables.",
+      hint: "You sign in to PLANKA with this password. To change it later, replace DEFAULT_ADMIN_PASSWORD on the planka service and deploy.",
     }),
     input.string("ADMIN_NAME", {
       label: "Admin name",

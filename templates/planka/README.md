@@ -18,7 +18,7 @@ In the Ployz dashboard, choose **Create**, pick PLANKA from the templates, fill 
 
 PLANKA has no sign-up page and no default login. The template creates the admin from the email, password and name you entered, so open the planka service's address once the deploy finishes and sign in with them. PLANKA keeps its own accounts, so there's no Ployz login in front of it.
 
-PLANKA keeps that admin locked to the template's variables: its email, password and name can't be changed or deleted inside PLANKA. To change its password, set a new `DEFAULT_ADMIN_PASSWORD` on the planka service in the dashboard and deploy. Add your team under **Administration** → **Users**; PLANKA has no self-service password reset, so the admin sets a new password for anyone who forgets theirs.
+PLANKA keeps that admin locked to the template's variables: its email, password and name can't be changed or deleted inside PLANKA. To change its password, open the planka service's **Variables**, delete `DEFAULT_ADMIN_PASSWORD` from its menu, add it again with **New Variable** and **Sealed** ticked, and deploy. Add your team under **Administration** → **Users**; PLANKA has no self-service password reset, so the admin sets a new password for anyone who forgets theirs.
 
 ## Email
 

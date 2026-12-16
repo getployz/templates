@@ -1,0 +1,12 @@
+relay:
+  upstream: "${RELAY_UPSTREAM}"
+  host: 0.0.0.0
+  port: 3000
+logging:
+  level: WARN
+processing:
+  enabled: true
+  kafka_config:
+    - {name: "bootstrap.servers", value: "${RELAY_KAFKA_BROKERS}"}
+    - {name: "message.max.bytes", value: 50000000}
+  redis: "${RELAY_REDIS_URL}"

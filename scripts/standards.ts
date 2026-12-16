@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -37,6 +37,7 @@ const imageTrack = /^v?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
   "codercom/code-server": "Coder publishes no major or minor tags",
+  "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "ollama/ollama": "Ollama publishes no major or minor tags",
@@ -55,7 +56,16 @@ const onlyFullVersions: Record<string, string> = {
   "gitlab/gitlab-ce": "GitLab publishes only full release tags such as 19.6.3-ce.0, plus latest, rc and nightly",
   "supabase/edge-runtime": "Supabase publishes only full release tags",
   "supabase/supavisor": "Supabase publishes only full release tags",
+  "ghcr.io/getsentry/sentry": "Sentry publishes only full release tags, and its components must run the same release",
+  "ghcr.io/getsentry/snuba": "Sentry publishes only full release tags, and its components must run the same release",
+  "ghcr.io/getsentry/relay": "Sentry publishes only full release tags, and its components must run the same release",
+  "ghcr.io/getsentry/symbolicator": "Sentry publishes only full release tags, and its components must run the same release",
+  "ghcr.io/getsentry/taskbroker": "Sentry publishes only full release tags, and its components must run the same release",
+  "ghcr.io/getsentry/vroom": "Sentry publishes only full release tags, and its components must run the same release",
+  "ghcr.io/getsentry/uptime-checker": "Sentry publishes only full release tags, and its components must run the same release",
+  "ghcr.io/getsentry/launchpad": "Sentry publishes only full release tags, and its components must run the same release",
   "ghcr.io/gitroomhq/postiz-app": "Postiz publishes only full release tags, per-architecture builds and latest",
+  "rocketchat/rocket.chat": "Rocket.Chat publishes only full release tags, release candidates, FIPS builds and latest",
   "supabase/studio": "Supabase publishes Studio only as dated builds such as 2026.11.30-sha-2135b29, and latest",
   "searxng/searxng": "SearXNG publishes only dated builds such as 2026.12.6-410179429, and latest",
   "langgenius/dify-api": "Dify publishes only full release tags, hotfix and branch builds, commit shas and main",
@@ -66,8 +76,22 @@ const onlyFullVersions: Record<string, string> = {
   "infisical/infisical": "Infisical publishes only full release tags such as v0.167.23, commit builds and latest",
   "listmonk/listmonk": "listmonk publishes only full release tags such as v6.2.0, betas, nightly builds and latest",
   "apache/tika": "Apache publishes only full release tags such as 3.4.0.0, snapshots and latest",
+  "librechat/librechat": "LibreChat publishes only full release tags such as v0.8.9, release candidates and latest",
+  "ghcr.io/danny-avila/librechat-rag-api-dev-lite": "LibreChat publishes the RAG API only as full release tags such as v0.9.2, commit builds and latest",
   "calcom/cal.com": "Cal.com publishes only full release tags such as v6.2.0, -arm builds and latest",
   "docuseal/docuseal": "DocuSeal publishes only full release tags such as 3.4.3, and latest",
+  "excalidraw/excalidraw-room": "Excalidraw publishes the collaboration server only as commit builds such as sha-03ff435, and latest",
+  "ghcr.io/toeverything/affine": "AFFiNE publishes only full release tags such as 0.27.4, stable, beta and canary",
+  "makeplane/plane-proxy": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-frontend": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-space": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-admin": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-live": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-backend": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+};
+/** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
+const onlyLatest: Record<string, string> = {
+  "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
 };
 const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
@@ -81,10 +105,11 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   redis: (key) => tracks.redis.lines.map((line) => redis(key, { version: line.version })),
   valkey: (key) => tracks.valkey.lines.map((line) => valkey(key, { version: line.version })),
   mysql: (key) => tracks.mysql.lines.map((line) => mysql(key, { version: line.version })),
-  mongodb: (key) => tracks.mongodb.lines.map((line) => mongodb(key, { version: line.version })),
+  mongodb: (key) => tracks.mongodb.lines.flatMap((line) => [false, true].map((replicaSet) => mongodb(key, { version: line.version, replicaSet }))),
   memcached: (key) => [memcached(key)],
   clickhouse: (key) => tracks.clickhouse.lines.map((line) => clickhouse(key, { version: line.version })),
   kafka: (key) => [kafka(key)],
+  rabbitmq: (key) => [rabbitmq(key)],
   seaweedfs: (key) => [seaweedfs(key)],
   meilisearch: (key) => [meilisearch(key)],
   qdrant: (key) => [qdrant(key)],
@@ -103,6 +128,7 @@ const helperImages: Record<string, string> = {
   memcached: "memcached",
   "clickhouse/clickhouse-server": "clickhouse",
   "apache/kafka": "kafka",
+  rabbitmq: "rabbitmq",
   "chrislusf/seaweedfs": "seaweedfs",
   "getmeili/meilisearch": "meilisearch",
   "qdrant/qdrant": "qdrant",
@@ -220,7 +246,8 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
     for (const image of images) {
       const imageTag = tag(image);
       const pinnedFull = imageTag !== null && fullVersion.test(imageTag) && imageName(image) in onlyFullVersions;
-      if (image.includes("@") || imageTag === null || !(imageTrack.test(imageTag) || pinnedFull)) {
+      const onlyBuild = imageTag === "latest" && imageName(image) in onlyLatest;
+      if (image.includes("@") || imageTag === null || !(imageTrack.test(imageTag) || pinnedFull || onlyBuild)) {
         found.push(`rule 5: image ${image} on ${service.key} isn't a major or minor track`);
       }
       const untracked = untrackedLine(image);

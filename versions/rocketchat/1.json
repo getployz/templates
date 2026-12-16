@@ -1,0 +1,118 @@
+{
+  "appVersion": "9.1",
+  "category": "communication",
+  "description": "Self-hosted Rocket.Chat, the open-source Slack alternative for team chat, on a MongoDB replica set.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "rocketchat",
+        "mongodb"
+      ],
+      "name": "Rocket.Chat"
+    }
+  ],
+  "icon": "rocketchat",
+  "id": "rocketchat",
+  "name": "Rocket.Chat",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "AUTO_ACCEPT_FINGERPRINT": {
+          "value": "true"
+        },
+        "DEPLOY_METHOD": {
+          "value": "docker"
+        },
+        "MONGO_URL": {
+          "value": "${{ mongodb.MONGO_URL }}/rocketchat?directConnection=true&authSource=admin"
+        },
+        "PORT": {
+          "value": "3000"
+        },
+        "ROOT_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "timeoutSeconds": 300
+      },
+      "key": "rocketchat",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "rocketchat/rocket.chat:9.1.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "rocketchat",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MONGOHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MONGOPASSWORD": {
+          "exported": true,
+          "value": "${{ MONGO_INITDB_ROOT_PASSWORD }}"
+        },
+        "MONGOPORT": {
+          "exported": true,
+          "value": "27017"
+        },
+        "MONGOUSER": {
+          "exported": true,
+          "value": "${{ MONGO_INITDB_ROOT_USERNAME }}"
+        },
+        "MONGO_INITDB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MONGO_INITDB_ROOT_USERNAME": {
+          "exported": true,
+          "value": "mongo"
+        },
+        "MONGO_REPLICA_KEY": {
+          "value": "${{ secret(256, \"a-zA-Z0-9\") }}"
+        },
+        "MONGO_URL": {
+          "exported": true,
+          "value": "mongodb://${{ MONGO_INITDB_ROOT_USERNAME }}:${{ MONGO_INITDB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:27017"
+        }
+      },
+      "healthcheck": {
+        "command": "mongosh --quiet --host 127.0.0.1 -u \"$MONGO_INITDB_ROOT_USERNAME\" -p \"$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval 'try { rs.status() } catch (e) { rs.initiate({ _id: \"rs0\", members: [{ _id: 0, host: \"127.0.0.1:27017\" }] }) } db.hello().isWritablePrimary' | grep -q true",
+        "timeoutSeconds": 120
+      },
+      "key": "mongodb",
+      "source": {
+        "image": "mongo:9.0",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'rm -f /tmp/mongo-keyfile && printf %s \"$MONGO_REPLICA_KEY\" > /tmp/mongo-keyfile && chown mongodb:mongodb /tmp/mongo-keyfile && chmod 400 /tmp/mongo-keyfile && exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /tmp/mongo-keyfile --setParameter diagnosticDataCollectionEnabled=false'",
+      "template": {
+        "id": "mongodb",
+        "variant": "9-0",
+        "version": 5
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "mongodb-data",
+      "mounts": [
+        {
+          "path": "/data/db",
+          "service": "mongodb"
+        }
+      ]
+    }
+  ]
+}

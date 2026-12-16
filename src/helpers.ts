@@ -378,29 +378,51 @@ export function valkey(
   };
 }
 
-/** MongoDB on `version`, a line in src/tracks.ts (its default when unset), with a generated root password. */
+/**
+ * MongoDB on `version`, a line in src/tracks.ts (its default when unset), with a generated root password.
+ * `replicaSet` runs it as a one-member replica set named `rs0`, for apps that need change streams or transactions
+ * (Rocket.Chat). The health check initiates the set on the first start and passes once this member is primary. The member
+ * is recorded as 127.0.0.1, because the private domain resolves only once the service is healthy, so clients connect
+ * with `directConnection=true` rather than `replicaSet=`. The key file that a replica set's auth needs is generated.
+ */
 export function mongodb(
   key = "mongodb",
-  opts?: { version?: Version<"mongodb">; user?: string; volumeKey?: string },
+  opts?: { version?: Version<"mongodb">; user?: string; volumeKey?: string; replicaSet?: boolean },
 ): Bundle<"MONGO_URL" | "MONGOHOST" | "MONGOPORT" | "MONGOUSER" | "MONGOPASSWORD"> {
   const track = line("mongodb", opts?.version);
   const user = opts?.user ?? "mongo";
   const volKey = opts?.volumeKey ?? `${key}-data`;
+  const replicaSet = opts?.replicaSet === true ? "rs0" : undefined;
+  const auth = `-u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin`;
+  const keyFile = "/tmp/mongo-keyfile";
   return {
     service: service(key, {
       image: track.image,
       template: { id: "mongodb", version: 5, variant: track.id },
-      startCommand: "mongod --setParameter diagnosticDataCollectionEnabled=false",
-      healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
-      env: exportedEnv({
-        MONGO_INITDB_ROOT_USERNAME: user,
-        MONGO_INITDB_ROOT_PASSWORD: DATABASE_PASSWORD,
-        MONGOUSER: "${{ MONGO_INITDB_ROOT_USERNAME }}",
-        MONGOPASSWORD: "${{ MONGO_INITDB_ROOT_PASSWORD }}",
-        MONGOHOST: PRIVATE_HOST,
-        MONGOPORT: "27017",
-        MONGO_URL: `mongodb://\${{ MONGO_INITDB_ROOT_USERNAME }}:\${{ MONGO_INITDB_ROOT_PASSWORD }}@${PRIVATE_HOST}:27017`,
-      }),
+      ...(replicaSet === undefined
+        ? {
+            startCommand: "mongod --setParameter diagnosticDataCollectionEnabled=false",
+            healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
+          }
+        : {
+            startCommand: `sh -c 'rm -f ${keyFile} && printf %s "$MONGO_REPLICA_KEY" > ${keyFile} && chown mongodb:mongodb ${keyFile} && chmod 400 ${keyFile} && exec docker-entrypoint.sh mongod --replSet ${replicaSet} --keyFile ${keyFile} --setParameter diagnosticDataCollectionEnabled=false'`,
+            healthcheck: {
+              command: `mongosh --quiet --host 127.0.0.1 ${auth} --eval 'try { rs.status() } catch (e) { rs.initiate({ _id: "${replicaSet}", members: [{ _id: 0, host: "127.0.0.1:27017" }] }) } db.hello().isWritablePrimary' | grep -q true`,
+              timeoutSeconds: 120,
+            },
+          }),
+      env: {
+        ...exportedEnv({
+          MONGO_INITDB_ROOT_USERNAME: user,
+          MONGO_INITDB_ROOT_PASSWORD: DATABASE_PASSWORD,
+          MONGOUSER: "${{ MONGO_INITDB_ROOT_USERNAME }}",
+          MONGOPASSWORD: "${{ MONGO_INITDB_ROOT_PASSWORD }}",
+          MONGOHOST: PRIVATE_HOST,
+          MONGOPORT: "27017",
+          MONGO_URL: `mongodb://\${{ MONGO_INITDB_ROOT_USERNAME }}:\${{ MONGO_INITDB_ROOT_PASSWORD }}@${PRIVATE_HOST}:27017`,
+        }),
+        ...(replicaSet === undefined ? {} : { MONGO_REPLICA_KEY: { value: secret(256, "a-zA-Z0-9") } }),
+      },
     }),
     volumes: [volume(volKey, [{ service: key, path: "/data/db" }])],
     configs: [],
@@ -470,27 +492,38 @@ export function memcached(key = "memcached", opts?: { itemSizeMb?: number }): Bu
   };
 }
 
-/** ClickHouse on its LTS track. `configFile` lands in `config.d/server.xml`; `env` adds the app's own variables. */
+/**
+ * ClickHouse on `version`, a line in src/tracks.ts (its default when unset), signed in as `user` (`default` when unset)
+ * with `password` (generated when unset). `public` serves its HTTP interface on the service's public domain, which every
+ * client reaches with that user and password. `configFile` lands in `config.d/server.xml`; `env` adds the app's own
+ * variables.
+ */
 export function clickhouse(
   key = "clickhouse",
   opts?: {
     version?: Version<"clickhouse">;
+    user?: string;
+    password?: string;
+    public?: boolean;
     sizeGb?: number;
     configFile?: string;
     volumeKey?: string;
     env?: Record<string, string>;
   },
 ): Bundle<"CLICKHOUSE_HOST" | "CLICKHOUSE_PORT" | "CLICKHOUSE_HTTP_PORT" | "CLICKHOUSE_USER" | "CLICKHOUSE_PASSWORD"> {
+  const track = line("clickhouse", opts?.version);
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: line("clickhouse", opts?.version).image,
+      image: track.image,
+      template: { id: "clickhouse", version: 1, variant: track.id },
       healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"], timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 8123 } } : {}),
       env: {
         ...opts?.env,
         ...exportedEnv({
-          CLICKHOUSE_USER: "default",
-          CLICKHOUSE_PASSWORD: DATABASE_PASSWORD,
+          CLICKHOUSE_USER: opts?.user ?? "default",
+          CLICKHOUSE_PASSWORD: opts?.password ?? DATABASE_PASSWORD,
           CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1",
           CLICKHOUSE_HOST: PRIVATE_HOST,
           CLICKHOUSE_PORT: "9000",
@@ -547,6 +580,53 @@ export function kafka(key = "kafka", opts?: { sizeGb?: number; volumeKey?: strin
     volumes: [volume(volKey, [{ service: key, path: "/var/lib/kafka/data" }], sized(opts?.sizeGb))],
     configs: [],
     env: refs(key, { KAFKA_BROKERS: "KAFKA_BROKERS" }),
+  };
+}
+
+type RabbitmqEnv = "RABBITMQ_HOST" | "RABBITMQ_PORT" | "RABBITMQ_USER" | "RABBITMQ_PASSWORD";
+type RabbitmqOptions = { user?: string; public?: boolean; sizeGb?: number; volumeKey?: string };
+
+/**
+ * RabbitMQ with its management plugin, signed in as `user` (`rabbitmq` when unset) with `password` (generated when
+ * unset). RabbitMQ creates that user only on its first start; later changes happen in the management UI. AMQP stays on
+ * the private network; `public` serves the management UI on the service's public domain. The node name is fixed, since
+ * RabbitMQ names its data directory after it and the container's hostname changes on each deploy. The health check runs
+ * as the rabbitmq user: run as root before the server's first start, the CLI writes a root-owned Erlang cookie into the
+ * volume, and the server then can't read it and exits. `RABBITMQ_URL` comes
+ * only with a generated password: Ployz's catalog check installs without secret inputs, so a variable reading a
+ * secret-input password reads as a broken reference there.
+ */
+export function rabbitmq(key?: string, opts?: RabbitmqOptions & { password?: undefined }): Bundle<RabbitmqEnv | "RABBITMQ_URL">;
+export function rabbitmq(key: string, opts: RabbitmqOptions & { password: string }): Bundle<RabbitmqEnv>;
+export function rabbitmq(key = "rabbitmq", opts?: RabbitmqOptions & { password?: string }): Bundle<RabbitmqEnv | "RABBITMQ_URL"> | Bundle<RabbitmqEnv> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  const generated = opts?.password === undefined;
+  const parts = {
+    RABBITMQ_HOST: "RABBITMQ_HOST",
+    RABBITMQ_PORT: "RABBITMQ_PORT",
+    RABBITMQ_USER: "RABBITMQ_DEFAULT_USER",
+    RABBITMQ_PASSWORD: "RABBITMQ_DEFAULT_PASS",
+  };
+  return {
+    service: service(key, {
+      image: "rabbitmq:4.4-management",
+      template: { id: "rabbitmq", version: 1 },
+      healthcheck: { command: ["gosu", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_port_connectivity"], timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 15672 } } : {}),
+      env: {
+        RABBITMQ_NODENAME: "rabbit@localhost",
+        ...exportedEnv({
+          RABBITMQ_DEFAULT_USER: opts?.user ?? "rabbitmq",
+          RABBITMQ_DEFAULT_PASS: opts?.password ?? DATABASE_PASSWORD,
+          RABBITMQ_HOST: PRIVATE_HOST,
+          RABBITMQ_PORT: "5672",
+          ...(generated ? { RABBITMQ_URL: `amqp://\${{ RABBITMQ_DEFAULT_USER }}:\${{ RABBITMQ_DEFAULT_PASS }}@${PRIVATE_HOST}:5672` } : {}),
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/rabbitmq" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: generated ? refs(key, { ...parts, RABBITMQ_URL: "RABBITMQ_URL" }) : refs(key, parts),
   };
 }
 
@@ -651,20 +731,25 @@ export function ollama(key = "ollama", opts?: { models?: string; sizeGb?: number
 /**
  * SeaweedFS in single-process mode as an S3-compatible store with generated keys. `buckets`, comma-separated and possibly
  * an input reference, are created at startup for an app that expects its bucket to exist; otherwise the app creates its
- * own. `public` serves the S3 API on the service's public domain. The admin UI listens on port 12535 of the private
- * address with no password.
+ * own. `public` serves the S3 API on the service's public domain. `publicRead` lists `bucket/prefix*` patterns anyone
+ * on that domain may read without a key, for an app that links browsers straight to its public files. The admin UI
+ * listens on port 12535 of the private address with no password.
  */
 export function seaweedfs(
   key = "s3",
-  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string; public?: boolean },
+  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string } & (
+    | { public?: boolean; publicRead?: never }
+    | { public: true; publicRead: string[] }
+  ),
 ): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
+  const publicRead = opts?.publicRead ?? [];
+  const s3Config = "/etc/seaweedfs-s3";
   return {
     service: service(key, {
       image: "chrislusf/seaweedfs:4.57_large_disk",
       template: { id: "seaweedfs", version: 2 },
-      startCommand:
-        "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      startCommand: `mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false${publicRead.length ? ` -s3.config=${s3Config}/s3.json` : ""}`,
       healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"], timeoutSeconds: 120 },
       ...(opts?.public === true ? { public: { port: 8333 } } : {}),
       env: {
@@ -679,7 +764,15 @@ export function seaweedfs(
       },
     }),
     volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
-    configs: [],
+    configs: publicRead.length
+      ? [
+          config(
+            `${key}-config`,
+            [{ name: "s3.json", content: JSON.stringify({ identities: [{ name: "anonymous", actions: publicRead.map((path) => `Read:${path}`) }] }) }],
+            [{ service: key, path: s3Config }],
+          ),
+        ]
+      : [],
     env: refs(key, {
       S3_ENDPOINT: "S3_ENDPOINT",
       S3_REGION: "S3_REGION",

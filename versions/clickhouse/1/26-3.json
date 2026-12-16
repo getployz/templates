@@ -1,0 +1,102 @@
+{
+  "appVersion": "26.3",
+  "category": "database",
+  "description": "A fast open-source columnar database for analytics, with SQL over HTTP and a built-in SQL console.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "clickhouse"
+      ],
+      "name": "ClickHouse"
+    }
+  ],
+  "icon": "clickhouse",
+  "id": "clickhouse",
+  "inputs": [
+    {
+      "default": "default",
+      "hint": "You sign in to ClickHouse with it. Start with a letter or _, then letters, numbers and _ only.",
+      "key": "USERNAME",
+      "kind": "string",
+      "label": "Username",
+      "required": true
+    },
+    {
+      "hint": "Your ClickHouse address is public, so pick a long one. Every query and the SQL console need it.",
+      "key": "PASSWORD",
+      "kind": "secret",
+      "label": "Password",
+      "required": true
+    }
+  ],
+  "name": "ClickHouse",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": {
+          "exported": true,
+          "value": "1"
+        },
+        "CLICKHOUSE_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "exported": true,
+          "value": "8123"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "exported": true,
+          "value": "${{ inputs.PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "exported": true,
+          "value": "9000"
+        },
+        "CLICKHOUSE_USER": {
+          "exported": true,
+          "value": "${{ inputs.USERNAME }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8123/ping"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "clickhouse",
+      "public": {
+        "port": 8123
+      },
+      "source": {
+        "image": "clickhouse/clickhouse-server:26.3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "clickhouse",
+        "variant": "26-3",
+        "version": 1
+      }
+    }
+  ],
+  "variant": "26-3",
+  "version": 1,
+  "volumes": [
+    {
+      "key": "clickhouse-data",
+      "mounts": [
+        {
+          "path": "/var/lib/clickhouse",
+          "service": "clickhouse"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

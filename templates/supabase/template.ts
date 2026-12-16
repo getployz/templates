@@ -64,7 +64,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where is my data stored?",
-      a: "Tables, users and file metadata live in Postgres on the supabase-db service's volume. Uploaded files live in the S3 store (supabase-s3, on its own volume), not on Storage itself, so the API services have no volumes and can move between servers. Ployz snapshots volumes before each deploy and every hour, but those snapshots stay on the server, so back up important data elsewhere too.",
+      a: "Tables, users and file metadata live in Postgres on the supabase-db service's volume. Uploaded files live in the S3 store (supabase-s3, on its own volume), not on Storage itself, so the API services have no volumes and can move between servers. Ployz snapshots volumes on the server before each deploy and hourly when they change. To keep copies off the server, add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up both volumes to it: see [Back up volumes](/docs/services/backups).",
     },
     {
       q: "How do I connect to the database directly?",

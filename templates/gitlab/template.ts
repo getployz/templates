@@ -86,7 +86,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does GitLab keep my data?",
-      a: "Users, projects, issues, merge requests and settings live in the PostgreSQL service. Git repositories, uploads, LFS objects, CI artifacts and packages live on the `gitlab-data` volume at `/var/opt/gitlab`, and GitLab's secrets (`gitlab-secrets.json`, which decrypts CI variables and two-factor settings) on the `gitlab-config` volume at `/etc/gitlab`. Back up all three together. The data volume starts at 30 GB; grow it from the volume in the dashboard when you need more room.",
+      a: "Users, projects, issues, merge requests and settings live in the PostgreSQL service. Git repositories, uploads, LFS objects, CI artifacts and packages live on the `gitlab-data` volume at `/var/opt/gitlab`, and GitLab's secrets (`gitlab-secrets.json`, which decrypts CI variables and two-factor settings) on the `gitlab-config` volume at `/etc/gitlab`. Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up all three volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). The data volume starts at 30 GB; grow it from the volume in the dashboard when you need more room.",
     },
     {
       q: "How do I update GitLab?",

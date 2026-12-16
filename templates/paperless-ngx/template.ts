@@ -91,7 +91,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I back up Paperless-ngx?",
-      a: "Back up the postgres service and the `media` and `data` volumes together. Ployz takes automatic snapshots of volumes, but they stay on the same server, so keep another copy somewhere else. Paperless-ngx's own document exporter is a command-line tool and isn't needed for this.",
+      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the postgres service's volume and the `media` and `data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Paperless-ngx's own document exporter is a command-line tool and isn't needed for this.",
     },
     {
       q: "Can I use my own domain?",

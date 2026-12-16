@@ -37,6 +37,7 @@ const imageTrack = /^v?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
   "codercom/code-server": "Coder publishes no major or minor tags",
+  "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "ollama/ollama": "Ollama publishes no major or minor tags",

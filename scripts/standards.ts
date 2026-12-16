@@ -50,6 +50,7 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/postgres": "Supabase publishes only full builds such as 17.6.1.136",
   "supabase/gotrue": "Supabase publishes only full release tags and release candidates",
   "stirlingtools/stirling-pdf": "Stirling publishes only full release tags, latest and alpha",
+  "hoppscotch/hoppscotch": "Hoppscotch publishes only full date-versioned release tags (2026.11.1) and latest",
   "supabase/realtime": "Supabase publishes only full release tags and latest",
   "supabase/storage-api": "Supabase publishes only full release tags and latest",
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
@@ -169,7 +170,7 @@ function imageVariants(spec: TemplateSpec, image: string): string[] {
 
 function namesSiblingHost(value: string, keys: readonly string[], envName: string): string | null {
   for (const key of keys) {
-    if (new RegExp(`(?://|@|^)${key}(?=:\\d|:$|[/?]|$)`).test(value) && (value !== key || /HOST$/i.test(envName))) {
+    if (new RegExp(`(?:(?<!\\bapp:)//|@|^)${key}(?=:\\d|:$|[/?]|$)`).test(value) && (value !== key || /HOST$/i.test(envName))) {
       return key;
     }
   }

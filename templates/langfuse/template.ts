@@ -87,7 +87,7 @@ export const meta: TemplateMeta = {
       a: "Users, projects, prompts, API keys and settings are in PostgreSQL. Traces, observations and scores are in ClickHouse. Raw ingested events, media and exports are in the S3 store. Each has its own volume on your Server, and the langfuse and worker services keep none, so you can add replicas of either from the dashboard.",
     },
   ],
-  verified: "2026-12-14",
+  verified: "2026-12-16",
   license: "MIT",
   pairsWith: [
     "litellm",
@@ -139,7 +139,7 @@ const checkPassword = `if [ -n "\${LANGFUSE_INIT_USER_EMAIL}" ] && [ "\${#LANGFU
 
 const app = service("langfuse", {
   image: "langfuse/langfuse:4",
-  template: { id: "langfuse", version: 2 },
+  template: { id: "langfuse", version: 3 },
   preDeployCommand: checkPassword,
   healthcheck: { path: "/api/public/health", timeoutSeconds: 300 },
   public: { port: 3000 },
@@ -176,7 +176,7 @@ const worker = service("worker", {
 
 export default template({
   id: "langfuse",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "4",
   name: "Langfuse",

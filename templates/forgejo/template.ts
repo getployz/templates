@@ -111,7 +111,7 @@ const jwtSecret = () => secret(43, "A-Za-z0-9_-");
 
 const app = service("forgejo", {
   image: "codeberg.org/forgejo/forgejo:15-rootless",
-  template: { id: "forgejo", version: 1 },
+  template: { id: "forgejo", version: 2 },
   preDeployCommand: createAdmin,
   preDeployTimeout: 300,
   healthcheck: { path: "/api/healthz", timeoutSeconds: 120 },
@@ -142,7 +142,7 @@ const app = service("forgejo", {
 
 export default template({
   id: "forgejo",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "15",
   name: "Forgejo",

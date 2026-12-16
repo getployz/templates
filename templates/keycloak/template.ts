@@ -87,7 +87,7 @@ const db = postgres("postgres", { database: "keycloak" });
 
 const app = service("keycloak", {
   image: "quay.io/keycloak/keycloak:26.8",
-  template: { id: "keycloak", version: 1 },
+  template: { id: "keycloak", version: 2 },
   startCommand: ["start"],
   healthcheck: {
     command: [
@@ -117,7 +117,7 @@ const app = service("keycloak", {
 
 export default template({
   id: "keycloak",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "26.8",
   name: "Keycloak",

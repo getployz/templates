@@ -65,7 +65,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "PostgreSQL",
-  verified: "2026-12-11",
+  verified: "2026-12-16",
   pairsWith: [
     "redis",
     "grafana",
@@ -79,7 +79,7 @@ export default trackVariants("postgres", (version) => {
   const db = postgres("postgres", { version });
   return template({
     id: "postgres",
-    version: 3,
+    version: 4,
     appVersion: version,
     name: "PostgreSQL",
     description: "A relational database for most web apps, with SSL on by default.",

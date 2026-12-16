@@ -1,0 +1,95 @@
+{
+  "appVersion": "4.4",
+  "category": "development",
+  "description": "An open-source message broker for AMQP queues, with the management UI on an https address.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "rabbitmq"
+      ],
+      "name": "RabbitMQ"
+    }
+  ],
+  "icon": "rabbitmq",
+  "id": "rabbitmq",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "You sign in to the management UI with it, and apps connect with it.",
+      "key": "USERNAME",
+      "kind": "string",
+      "label": "Username",
+      "required": true
+    },
+    {
+      "hint": "The management UI is on a public address, so pick a long one. Letters and numbers keep the AMQP URL simple. RabbitMQ sets it on its first start; change it later in the management UI.",
+      "key": "PASSWORD",
+      "kind": "secret",
+      "label": "Password",
+      "required": true
+    }
+  ],
+  "name": "RabbitMQ",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "RABBITMQ_DEFAULT_PASS": {
+          "exported": true,
+          "value": "${{ inputs.PASSWORD }}"
+        },
+        "RABBITMQ_DEFAULT_USER": {
+          "exported": true,
+          "value": "${{ inputs.USERNAME }}"
+        },
+        "RABBITMQ_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "RABBITMQ_NODENAME": {
+          "value": "rabbit@localhost"
+        },
+        "RABBITMQ_PORT": {
+          "exported": true,
+          "value": "5672"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "gosu",
+          "rabbitmq",
+          "rabbitmq-diagnostics",
+          "-q",
+          "check_port_connectivity"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "rabbitmq",
+      "public": {
+        "port": 15672
+      },
+      "source": {
+        "image": "rabbitmq:4.4-management",
+        "kind": "image"
+      },
+      "template": {
+        "id": "rabbitmq",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "rabbitmq-data",
+      "mounts": [
+        {
+          "path": "/var/lib/rabbitmq",
+          "service": "rabbitmq"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

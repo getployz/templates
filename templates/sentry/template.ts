@@ -109,7 +109,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How is this different from Sentry's Docker Compose release?",
-      a: "It runs the same images, commands and settings as getsentry/self-hosted's docker-compose.yml, without its install script. Ployz generates the secret key, Relay's keypair and every database password, runs Sentry's and Snuba's migrations as pre-deploy steps on each deploy, creates your admin, and puts Sentry on HTTPS at its own address. Event payloads go to the S3 store instead of PostgreSQL, so the database stays small.",
+      a: "It runs the same Sentry release, images and commands as getsentry/self-hosted's docker-compose.yml, with event payloads and profiles in SeaweedFS as upstream does, but without its install script. Ployz generates the secret key, Relay's keypair and every password, runs Sentry's and Snuba's migrations as pre-deploy steps on each deploy, creates your admin, and puts Sentry on HTTPS at its own address. It leaves out upstream's PgBouncer and SMTP relay, and uses Redis where upstream uses Valkey.",
     },
   ],
   verified: "2026-12-16",
@@ -176,6 +176,7 @@ function sentry(full: boolean): TemplateSpec {
     ...(full
       ? {
           SENTRY_UPTIME_CHECKER: "${{ uptime-checker.PLOYZ_PRIVATE_DOMAIN }}:12345",
+          LAUNCHPAD_RPC_SHARED_SECRET: ref("web", "LAUNCHPAD_RPC_SHARED_SECRET"),
           VROOM: "http://${{ vroom.PLOYZ_PRIVATE_DOMAIN }}:8085",
         }
       : {}),
@@ -295,7 +296,7 @@ function sentry(full: boolean): TemplateSpec {
   const web = service("web", {
     image: SENTRY_IMAGE,
     startCommand: "run web",
-    preDeployCommand: `sentry upgrade --noinput --create-kafka-topics && sentry createuser --email "$SENTRY_ADMIN_EMAIL" --password "$SENTRY_ADMIN_PASSWORD" --superuser --no-input`,
+    preDeployCommand: `python3 /etc/sentry/s3_lifecycle.py && sentry upgrade --noinput --create-kafka-topics && sentry createuser --email "$SENTRY_ADMIN_EMAIL" --password "$SENTRY_ADMIN_PASSWORD" --superuser --no-input`,
     preDeployTimeout: 1800,
     healthcheck: { path: "/_health/", timeoutSeconds: 300 },
     after: ["snuba-api"],
@@ -304,6 +305,7 @@ function sentry(full: boolean): TemplateSpec {
       SENTRY_SYSTEM_SECRET_KEY: "${{ SENTRY_SECRET_KEY }}",
       SENTRY_INTERNAL_URL_PREFIX: "http://${{ PLOYZ_PRIVATE_DOMAIN }}:9000",
       SENTRY_SECRET_KEY: { value: secret(50, "a-z0-9@#%^&*(_=+)"), secret: true },
+      ...(full ? { LAUNCHPAD_RPC_SHARED_SECRET: hex(32) } : {}),
       SENTRY_ADMIN_EMAIL: inputRef("ADMIN_EMAIL"),
       SENTRY_ADMIN_PASSWORD: inputRef("ADMIN_PASSWORD"),
       PORT: "9000",
@@ -409,6 +411,7 @@ function sentry(full: boolean): TemplateSpec {
             LAUNCHPAD_WORKER_CONCURRENCY: "4",
             LAUNCHPAD_WORKER_HEALTH_CHECK_FILE_PATH: HEALTH_FILE,
             LAUNCHPAD_WORKER_RPC_HOST: ref("taskbroker", "TASKBROKER_HOST"),
+            LAUNCHPAD_RPC_SHARED_SECRET: ref("web", "LAUNCHPAD_RPC_SHARED_SECRET"),
             SENTRY_BASE_URL: "http://${{ web.PLOYZ_PRIVATE_DOMAIN }}:9000",
           },
         }),
@@ -442,7 +445,7 @@ function sentry(full: boolean): TemplateSpec {
     inputs: [
       input.string("ADMIN_EMAIL", {
         label: "Your email",
-        hint: "You sign in to Sentry with this email. Put your own: Sentry sends alerts to it.",
+        hint: "You sign in to Sentry with this email. Put your own: Sentry sends alerts to it once email is set up.",
         required: true,
         default: "owner@example.com",
       }),
@@ -484,6 +487,7 @@ function sentry(full: boolean): TemplateSpec {
         [
           { name: "sentry.conf.py", content: file("sentry.conf.py") },
           { name: "config.yml", content: file("config.yml") },
+          { name: "s3_lifecycle.py", content: file("s3_lifecycle.py") },
           { name: "sentry_nodestore_s3/__init__.py", content: file("sentry_nodestore_s3/__init__.py") },
           { name: "sentry_nodestore_s3/backend.py", content: file("sentry_nodestore_s3/backend.py") },
         ],

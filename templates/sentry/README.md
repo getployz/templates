@@ -1,6 +1,6 @@
 # Sentry
 
-Self-hosted [Sentry](https://sentry.io) 26.11.0, the same containers and settings as Sentry's own [self-hosted release](https://github.com/getsentry/self-hosted), split into Ployz services. Your apps send errors to it with the official Sentry SDKs, and Sentry groups them into issues with stack traces, breadcrumbs, releases and alerts.
+Self-hosted [Sentry](https://sentry.io) 26.11.0: the same release, images and commands as Sentry's own [self-hosted release](https://github.com/getsentry/self-hosted), split into Ployz services, without upstream's PgBouncer and SMTP relay. Your apps send errors to it with the official Sentry SDKs, and Sentry groups them into issues with stack traces, breadcrumbs, releases and alerts.
 
 ## Variants
 
@@ -15,9 +15,9 @@ Pick one under **Customize** when you install. Both are Sentry's own self-hosted
 - **web**, **taskworker**, **taskscheduler**, **cleanup** and the Sentry consumers (`ghcr.io/getsentry/sentry`). Web's pre-deploy step runs `sentry upgrade` and creates your account. `cleanup` deletes events older than `SENTRY_EVENT_RETENTION_DAYS` (90) once a day.
 - **relay** (`ghcr.io/getsentry/relay`), the ingestion gateway, with an Ed25519 keypair and ID generated at install.
 - **snuba-api** and the Snuba consumers (`ghcr.io/getsentry/snuba`). Snuba-api's pre-deploy step runs Snuba's ClickHouse migrations.
-- **symbolicator**, **taskbroker**, and in Full **vroom**, **uptime-checker** and **launchpad-taskworker**.
-- **postgres**, **redis**, **memcached**, **clickhouse** and **kafka**, each on its own volume.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with `nodestore`, `files` and `profiles` buckets. Event payloads, attachments, debug files and profiles live there instead of on Sentry volumes, so none of the Sentry services keeps a volume.
+- **symbolicator**, and **taskbroker** with its task store on a small volume. In Full also **vroom**, **uptime-checker** and **launchpad-taskworker**.
+- **postgres**, **redis**, **clickhouse** and **kafka**, each on its own volume, and **memcached**, which keeps nothing.
+- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with `nodestore`, `files` and `profiles` buckets. Event payloads, attachments, debug files and profiles live there, so none of the Sentry services keeps a volume. Web's pre-deploy step expires event payloads and profiles after `SENTRY_EVENT_RETENTION_DAYS`.
 
 ## Install
 

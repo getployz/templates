@@ -41,6 +41,10 @@ function checkMeta(dirName: string, meta: TemplateMeta): void {
       throw new Error(`${where}.verified must be a YYYY-MM-DD date; got "${meta.verified}"`);
     }
   }
+  const licenseId = "(?:LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9.+-]+)";
+  if (meta.license === undefined || !new RegExp(`^${licenseId}(?: (?:AND|OR|WITH) ${licenseId})*$`).test(meta.license)) {
+    throw new Error(`${where}.license must be an SPDX expression from the upstream LICENSE file, such as "MIT"; got ${JSON.stringify(meta.license)}`);
+  }
   if (meta.minServer !== undefined && !(meta.minServer.memoryGb > 0)) {
     throw new Error(`${where}.minServer.memoryGb must be positive`);
   }

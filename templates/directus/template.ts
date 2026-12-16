@@ -56,6 +56,8 @@ export const meta: TemplateMeta = {
       a: "The template doesn't set up email. Add your SMTP server's details on the directus service as `EMAIL_TRANSPORT=smtp`, `EMAIL_FROM`, `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER` and a Sealed `EMAIL_SMTP_PASSWORD`, then deploy.",
     },
   ],
+  license: "LicenseRef-MSCL-1.0-GPL",
+  licenseNote: "Directus's license is source-available, not OSI open source: free for your own use, but not to offer Directus as a competing service, and each release turns GPL 3.0 after four years.",
   verified: "2026-12-10",
   pairsWith: [
     "n8n",

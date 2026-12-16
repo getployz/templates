@@ -69,6 +69,7 @@ export const meta: TemplateMeta = {
       a: "DocuSeal signs each completed document with a certificate made for your instance at setup and keeps an audit log of who signed, when and from where, which meets e-signature laws such as ESIGN and eIDAS for simple electronic signatures. PDF readers show the self-made certificate as not trusted until you upload your own under **Settings → E-Signature**.",
     },
   ],
+  license: "AGPL-3.0-only",
   verified: "2026-12-16",
   pairsWith: [
     "n8n",

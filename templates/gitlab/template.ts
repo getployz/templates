@@ -23,6 +23,11 @@ export const meta: TemplateMeta = {
       url: "https://about.gitlab.com/pricing/",
       price: "$29 per user a month, billed yearly",
     },
+    {
+      name: "GitHub Team",
+      url: "https://github.com/pricing",
+      price: "$4 per user a month",
+    },
   ],
   minServer: {
     cpus: 2,

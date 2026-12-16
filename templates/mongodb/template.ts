@@ -69,6 +69,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "SSPL-1.0",
+  licenseNote: "MongoDB's Server Side Public License is source-available, not OSI open source.",
   verified: "2026-12-16",
   pairsWith: [
     "redis",

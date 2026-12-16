@@ -89,6 +89,7 @@ export const meta: TemplateMeta = {
       a: "The template follows Nextcloud 35, so each deploy picks up its latest 35.x release, and Nextcloud migrates itself on start. Nextcloud upgrades one major version at a time, so move to 36 when this template does.",
     },
   ],
+  license: "AGPL-3.0-or-later",
   verified: "2026-12-10",
   pairsWith: ["seaweedfs", "vaultwarden", "uptime-kuma"],
 };

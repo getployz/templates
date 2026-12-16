@@ -27,6 +27,11 @@ export const meta: TemplateMeta = {
       url: "https://bitwarden.com/pricing/business/",
       price: "$4 a month per user",
     },
+    {
+      name: "1Password Families",
+      url: "https://1password.com/pricing/password-manager",
+      price: "$5.99 a month billed yearly for up to 5 people",
+    },
   ],
   minServer: {
     memoryGb: 2,

@@ -161,5 +161,6 @@ export const meta: TemplateMeta = {
     },
   ],
   pairsWith: ["nextcloud", "paperless-ngx", "vaultwarden"],
+  license: "AGPL-3.0-only",
   verified: "2026-12-10",
 };

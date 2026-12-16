@@ -86,6 +86,8 @@ export const meta: TemplateMeta = {
       a: "Bots, results and accounts live in PostgreSQL on the postgres service's volume. Uploaded images and files live in the S3 store, on the s3 service's volume. The typebot and viewer services keep no volume, so they can move between servers. Ployz snapshots volumes before each deploy and every hour, but those snapshots stay on the server, so back up important data elsewhere too.",
     },
   ],
+  license: "FSL-1.1-ALv2",
+  licenseNote: "Typebot's Functional Source License is source-available, not OSI open source: you may not offer it as a competing service, and each release turns Apache 2.0 after two years.",
   verified: "2026-12-16",
   pairsWith: ["n8n", "umami", "twenty"],
 };

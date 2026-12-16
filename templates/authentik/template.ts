@@ -24,6 +24,11 @@ export const meta: TemplateMeta = {
       url: "https://www.okta.com/pricing/",
       price: "$6 per user a month",
     },
+    {
+      name: "Auth0 Essentials",
+      url: "https://auth0.com/pricing",
+      price: "from $35 a month",
+    },
   ],
   minServer: {
     memoryGb: 2,

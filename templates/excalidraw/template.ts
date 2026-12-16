@@ -109,5 +109,6 @@ export const meta: TemplateMeta = {
     },
   ],
   pairsWith: ["affine", "mattermost", "nextcloud"],
+  license: "MIT",
   verified: "2026-12-16",
 };

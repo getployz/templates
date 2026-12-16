@@ -76,6 +76,7 @@ export const meta: TemplateMeta = {
       a: "Subscribers, lists, campaigns, settings and statistics live in PostgreSQL on the postgres service's volume. Images you upload in the campaign editor go to the `listmonk-uploads` volume, mounted at `/listmonk/uploads`. listmonk can store media in S3 instead, under **Settings** → **Media**. Ployz snapshots volumes before each deploy and every hour, but those snapshots stay on the server, so back up important data elsewhere too.",
     },
   ],
+  license: "AGPL-3.0-only",
   verified: "2026-12-16",
   pairsWith: ["umami", "n8n", "ghost"],
 };

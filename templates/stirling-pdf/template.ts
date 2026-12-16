@@ -83,6 +83,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a custom domain to the stirling-pdf service in the dashboard and deploy. The template sets Stirling's frontend URL from the service's address, so share links and invite emails switch to the new domain on that deploy.",
     },
   ],
+  license: "MIT",
   verified: "2026-12-11",
   pairsWith: ["paperless-ngx", "nextcloud"],
 };

@@ -24,7 +24,7 @@ export const meta: TemplateMeta = {
   repository: "https://github.com/paperless-ngx/paperless-ngx",
   docs: "https://docs.paperless-ngx.com",
   author: "getployz",
-  license: "GPL-3.0",
+  license: "GPL-3.0-only",
   primaryKeyword: "paperless-ngx docker",
   secondaryKeywords: [
     "paperless-ngx docker compose",

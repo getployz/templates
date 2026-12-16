@@ -55,7 +55,7 @@ export const meta: TemplateMeta = {
       a: "Your questions, dashboards, users and saved database connections live in the PostgreSQL service. Metabase encrypts the saved connection details with a key the template generated for you.",
     },
   ],
-  license: "AGPL-3.0",
+  license: "AGPL-3.0-only",
   verified: "2026-12-10",
   pairsWith: [
     "postgres",

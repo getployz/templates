@@ -149,5 +149,6 @@ export const meta: TemplateMeta = {
     },
   ],
   pairsWith: ["immich", "nextcloud"],
+  license: "GPL-2.0-only",
   verified: "2026-12-16",
 };

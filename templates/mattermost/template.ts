@@ -82,6 +82,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the mattermost service in the dashboard and point its DNS at your server, then deploy. Mattermost's Site URL follows the service's public address, so links in notifications and invites use the new domain. Enter the new address in the desktop and mobile apps.",
     },
   ],
+  license: "MIT",
   verified: "2026-12-11",
   pairsWith: ["n8n", "gitea", "uptime-kuma"],
 };

@@ -81,6 +81,7 @@ export const meta: TemplateMeta = {
     },
   ],
   pairsWith: ["gitea", "mattermost", "n8n"],
+  license: "MPL-2.0",
   verified: "2026-12-16",
 };
 

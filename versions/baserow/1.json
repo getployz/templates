@@ -108,6 +108,13 @@
         "timeoutSeconds": 300
       },
       "key": "baserow",
+      "preDeployCommand": [
+        "/baserow.sh",
+        "backend-cmd",
+        "manage",
+        "locked_migrate"
+      ],
+      "preDeployTimeout": 1800,
       "public": {
         "port": 80
       },

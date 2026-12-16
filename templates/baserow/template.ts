@@ -82,6 +82,8 @@ const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "baserow", public: true, publi
 const app = service("baserow", {
   image: "baserow/baserow:3.0.1",
   template: { id: "baserow", version },
+  preDeployCommand: ["/baserow.sh", "backend-cmd", "manage", "locked_migrate"],
+  preDeployTimeout: 1800,
   healthcheck: {
     command: ["/bin/bash", "-c", "curl -fs -o /dev/null http://127.0.0.1:3000/_health/ && curl -fs -o /dev/null http://127.0.0.1:8000/api/_health/"],
     timeoutSeconds: 300,

@@ -121,7 +121,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign in?",
-      a: "Jellyfin keeps its own users: the admin you create in the setup wizard, and anyone the admin adds under **Dashboard** → **Users**. There's no Ployz login in front of Jellyfin, because TV, phone and Kodi apps sign in with Jellyfin accounts. FileBrowser is the other way round: its own login is off, and only members of your Ployz organization reach it through **Continue with Ployz**. Other services in the same project can reach FileBrowser on its private address without a login, so run only services you trust beside it.",
+      a: "Jellyfin keeps its own users: the admin you create in the setup wizard, and anyone the admin adds under **Dashboard** → **Users**. There's no Ployz login in front of Jellyfin, because TV, phone and Kodi apps sign in with Jellyfin accounts. FileBrowser is the other way round: its own login is off, and only members of your Ployz organization reach it through **Continue with Ployz**. Any service on your Servers, in any project, can reach FileBrowser on its private address without a login and read or change your media, so run only services you trust there.",
     },
     {
       q: "Does hardware transcoding work?",
@@ -145,7 +145,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I back up Jellyfin?",
-      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the volumes to it: see [Back up volumes](/docs/services/backups). The `jellyfin-config` volume holds your users, libraries and watch history; `jellyfin-media` holds your files.",
+      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `jellyfin-config` volume to it, with your users, libraries and watch history: see [Back up volumes](/docs/services/backups). Ployz doesn't back up a volume with shared writes, so `jellyfin-media`, which Jellyfin and FileBrowser share, isn't in those backups. Keep your own copy of your media files elsewhere.",
     },
   ],
   pairsWith: ["immich", "nextcloud"],

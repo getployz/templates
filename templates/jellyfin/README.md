@@ -19,11 +19,13 @@ Jellyfin is a free media server for your movies, TV shows and music. It sorts yo
 
 Jellyfin keeps its own users, which its TV, phone and Kodi apps sign in with, so there's no Ployz login in front of it. The admin adds other people under **Dashboard** → **Users**.
 
-FileBrowser's own login is off (`auth.methods.noauth: true` in its config). On its public address the Ployz login is the only way in, and only members of your Ployz organization pass it. Other services in the same project can reach it on its private address without a login, so run only services you trust beside it.
+FileBrowser's own login is off (`auth.methods.noauth: true` in its config). On its public address the Ployz login is the only way in, and only members of your Ployz organization pass it. Any service on your Servers, in any project, can reach it on its private address without a login and read or change your media, so run only services you trust there.
 
 ## Media and storage
 
 Ployz gives services volumes, not folders on the server's own disk, so your library lives on the `jellyfin-media` volume and you add files through FileBrowser. Grow the volume in the dashboard under its **Settings** → **Storage limit** → **Grow**.
+
+Ployz backups skip volumes with shared writes, so they cover `jellyfin-config` and `jellyfin-cache` but not `jellyfin-media`. Keep your own copy of your media files elsewhere.
 
 Jellyfin converts video on the CPU. Ployz doesn't pass a GPU or `/dev/dri` into containers, so hardware transcoding isn't available.
 

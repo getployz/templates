@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "GPL-2.0-or-later",
-  verified: "2026-12-10",
+  verified: "2026-12-16",
   pairsWith: ["umami", "mysql", "n8n"],
 };
 
@@ -86,7 +86,7 @@ const phpSettings = config(
 
 const app = service("wordpress", {
   image: "wordpress:7-apache",
-  template: { id: "wordpress", version: 2 },
+  template: { id: "wordpress", version: 3 },
   healthcheck: { path: "/wp-admin/install.php", timeoutSeconds: 120 },
   public: { port: 80 },
   env: {
@@ -111,7 +111,7 @@ const app = service("wordpress", {
 
 export default template({
   id: "wordpress",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "7",
   name: "WordPress",

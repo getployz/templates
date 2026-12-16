@@ -85,7 +85,7 @@ const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "docuseal", public: true });
 
 const app = service("docuseal", {
   image: "docuseal/docuseal:3.4.3",
-  template: { id: "docuseal", version: 1 },
+  template: { id: "docuseal", version: 2 },
   healthcheck: { path: "/up", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -103,7 +103,7 @@ const app = service("docuseal", {
 
 export default template({
   id: "docuseal",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "3.4",
   name: "DocuSeal",

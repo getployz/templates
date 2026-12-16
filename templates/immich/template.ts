@@ -1,7 +1,7 @@
 import { group, postgres, service, template, valkey, variants, volume, type TemplateSpec } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 const image = "v3";
 
 /**
@@ -153,7 +153,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I back up Immich?",
-      a: "Back up both the postgres service and the `upload` volume. Immich also writes a nightly database dump to `/data/backups` on the `upload` volume (under **Administration** → **Settings** → **Database Dump Settings**), so a copy of the `upload` volume holds the database too. Ployz takes automatic snapshots of volumes, but they stay on the same server; keep another copy somewhere else.",
+      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the postgres service's volume and the `upload` volume to it, hourly when they change: see [Back up volumes](/docs/services/backups). Immich also writes a nightly database dump to `/data/backups` on the `upload` volume (under **Administration** → **Settings** → **Database Dump Settings**), so a backup of the `upload` volume holds the database too.",
     },
     {
       q: "Can I use my own domain?",

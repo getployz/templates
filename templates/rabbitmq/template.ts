@@ -36,7 +36,7 @@ export const meta: TemplateMeta = {
     "Your management UI address is on the rabbitmq service in the dashboard. Open it and sign in with the username and password you chose at install.",
     "Open **Queues and Streams**, enter a name such as `jobs` under **Add a new queue**, and choose **Add queue**.",
     "Open the `jobs` queue, type a message under **Publish message** and choose **Publish message**. Then, under **Get messages**, set **Ack Mode** to **Automatic ack** and choose **Get Message(s)**: the message comes back and leaves the queue, as it would for a consumer.",
-    "Connect your app. Apps in the same project add a variable such as `AMQP_URL` with the value `amqp://${{ rabbitmq.RABBITMQ_DEFAULT_USER }}:${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}@${{ rabbitmq.RABBITMQ_HOST }}:5672`, which reads RabbitMQ's private address, username and password, then deploy.",
+    "Connect your app. Apps in the same project add a variable such as `AMQP_URL` with the value `amqp://${{ rabbitmq.RABBITMQ_DEFAULT_USER }}:${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}@${{ rabbitmq.RABBITMQ_HOST }}:5672`, which reads RabbitMQ's private address, username and password, then deploy. If your password has characters such as `#`, `/`, `?` or `@`, give your client the parts separately instead, or percent-encode them in the URL.",
   ],
   faqs: [
     {
@@ -45,7 +45,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can reach my RabbitMQ?",
-      a: "Only the management UI is on the internet, and it needs your username and password for every page and API call. AMQP (port 5672) has no public address, so only services on your private network can publish or consume. Pick a long password, since the management UI's address is public.",
+      a: "Only the management UI is on the internet, and it needs your username and password for every page and API call. AMQP (port 5672) has no public address, so only services on your private network can open AMQP connections. Signed-in users of the management UI and its HTTP API can still publish and read messages. Pick a long password, since the management UI's address is public.",
     },
     {
       q: "Why isn't the Ployz login in front of the management UI?",
@@ -53,7 +53,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How does my app connect?",
-      a: "Give your app a variable such as `AMQP_URL` whose value is `amqp://${{ rabbitmq.RABBITMQ_DEFAULT_USER }}:${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}@${{ rabbitmq.RABBITMQ_HOST }}:5672`. It points at RabbitMQ's private address with your username and password. Clients that take them separately read `${{ rabbitmq.RABBITMQ_HOST }}`, `${{ rabbitmq.RABBITMQ_PORT }}`, `${{ rabbitmq.RABBITMQ_DEFAULT_USER }}` and `${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}`.",
+      a: "Give your app a variable such as `AMQP_URL` whose value is `amqp://${{ rabbitmq.RABBITMQ_DEFAULT_USER }}:${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}@${{ rabbitmq.RABBITMQ_HOST }}:5672`. It points at RabbitMQ's private address with your username and password; it works as is when both use only letters and numbers, and otherwise needs `#`, `/`, `?`, `@` and `:` percent-encoded. Clients that take them separately read `${{ rabbitmq.RABBITMQ_HOST }}`, `${{ rabbitmq.RABBITMQ_PORT }}`, `${{ rabbitmq.RABBITMQ_DEFAULT_USER }}` and `${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}`.",
     },
     {
       q: "Can I reach AMQP from outside my servers?",
@@ -108,7 +108,7 @@ export default template({
     }),
     input.secret("PASSWORD", {
       label: "Password",
-      hint: "The management UI is on a public address, so pick a long one. RabbitMQ sets it on its first start; change it later in the management UI.",
+      hint: "The management UI is on a public address, so pick a long one. Letters and numbers keep the AMQP URL simple. RabbitMQ sets it on its first start; change it later in the management UI.",
     }),
   ],
   services: [broker.service],

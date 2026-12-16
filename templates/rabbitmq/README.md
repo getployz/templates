@@ -15,7 +15,7 @@ RabbitMQ creates this user only on its first start, from `RABBITMQ_DEFAULT_USER`
 
 ## Connect your app
 
-Apps in the same project add a variable such as `AMQP_URL` with `amqp://${{ rabbitmq.RABBITMQ_DEFAULT_USER }}:${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}@${{ rabbitmq.RABBITMQ_HOST }}:5672`, which points at RabbitMQ's private address with your username and password. Clients that take them separately read `${{ rabbitmq.RABBITMQ_HOST }}`, `${{ rabbitmq.RABBITMQ_PORT }}`, `${{ rabbitmq.RABBITMQ_DEFAULT_USER }}` and `${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}`.
+Apps in the same project add a variable such as `AMQP_URL` with `amqp://${{ rabbitmq.RABBITMQ_DEFAULT_USER }}:${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}@${{ rabbitmq.RABBITMQ_HOST }}:5672`, which points at RabbitMQ's private address with your username and password. It works as is when both use only letters and numbers; otherwise percent-encode `#`, `/`, `?`, `@` and `:`, or give your client the parts separately. Clients that take them separately read `${{ rabbitmq.RABBITMQ_HOST }}`, `${{ rabbitmq.RABBITMQ_PORT }}`, `${{ rabbitmq.RABBITMQ_DEFAULT_USER }}` and `${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}`.
 
 AMQP has no public address, because Ployz serves https, not raw TCP ports. From outside your servers, publish through the management HTTP API, such as `POST /api/exchanges/%2F/amq.default/publish`, with your username and password.
 

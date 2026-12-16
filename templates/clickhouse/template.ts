@@ -103,7 +103,7 @@ export default trackVariants("clickhouse", (version) => {
     inputs: [
       input.string("USERNAME", {
         label: "Username",
-        hint: "You sign in to ClickHouse with it. Letters, numbers and _ only.",
+        hint: "You sign in to ClickHouse with it. Start with a letter or _, then letters, numbers and _ only.",
         required: true,
         default: "default",
       }),

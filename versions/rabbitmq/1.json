@@ -23,7 +23,7 @@
       "required": true
     },
     {
-      "hint": "The management UI is on a public address, so pick a long one. RabbitMQ sets it on its first start; change it later in the management UI.",
+      "hint": "The management UI is on a public address, so pick a long one. Letters and numbers keep the AMQP URL simple. RabbitMQ sets it on its first start; change it later in the management UI.",
       "key": "PASSWORD",
       "kind": "secret",
       "label": "Password",

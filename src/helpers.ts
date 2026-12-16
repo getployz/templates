@@ -378,29 +378,51 @@ export function valkey(
   };
 }
 
-/** MongoDB on `version`, a line in src/tracks.ts (its default when unset), with a generated root password. */
+/**
+ * MongoDB on `version`, a line in src/tracks.ts (its default when unset), with a generated root password.
+ * `replicaSet` runs it as a one-member replica set named `rs0`, for apps that need change streams or transactions
+ * (Rocket.Chat). The health check initiates the set on the first start and passes once this member is primary. The member
+ * is recorded as 127.0.0.1, because the private domain resolves only once the service is healthy, so clients connect
+ * with `directConnection=true` rather than `replicaSet=`. The key file that a replica set's auth needs is generated.
+ */
 export function mongodb(
   key = "mongodb",
-  opts?: { version?: Version<"mongodb">; user?: string; volumeKey?: string },
+  opts?: { version?: Version<"mongodb">; user?: string; volumeKey?: string; replicaSet?: boolean },
 ): Bundle<"MONGO_URL" | "MONGOHOST" | "MONGOPORT" | "MONGOUSER" | "MONGOPASSWORD"> {
   const track = line("mongodb", opts?.version);
   const user = opts?.user ?? "mongo";
   const volKey = opts?.volumeKey ?? `${key}-data`;
+  const replicaSet = opts?.replicaSet === true ? "rs0" : undefined;
+  const auth = `-u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin`;
+  const keyFile = "/tmp/mongo-keyfile";
   return {
     service: service(key, {
       image: track.image,
       template: { id: "mongodb", version: 5, variant: track.id },
-      startCommand: "mongod --setParameter diagnosticDataCollectionEnabled=false",
-      healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
-      env: exportedEnv({
-        MONGO_INITDB_ROOT_USERNAME: user,
-        MONGO_INITDB_ROOT_PASSWORD: DATABASE_PASSWORD,
-        MONGOUSER: "${{ MONGO_INITDB_ROOT_USERNAME }}",
-        MONGOPASSWORD: "${{ MONGO_INITDB_ROOT_PASSWORD }}",
-        MONGOHOST: PRIVATE_HOST,
-        MONGOPORT: "27017",
-        MONGO_URL: `mongodb://\${{ MONGO_INITDB_ROOT_USERNAME }}:\${{ MONGO_INITDB_ROOT_PASSWORD }}@${PRIVATE_HOST}:27017`,
-      }),
+      ...(replicaSet === undefined
+        ? {
+            startCommand: "mongod --setParameter diagnosticDataCollectionEnabled=false",
+            healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
+          }
+        : {
+            startCommand: `sh -c 'rm -f ${keyFile} && printf %s "$MONGO_REPLICA_KEY" > ${keyFile} && chown mongodb:mongodb ${keyFile} && chmod 400 ${keyFile} && exec docker-entrypoint.sh mongod --replSet ${replicaSet} --keyFile ${keyFile} --setParameter diagnosticDataCollectionEnabled=false'`,
+            healthcheck: {
+              command: `mongosh --quiet --host 127.0.0.1 ${auth} --eval 'try { rs.status() } catch (e) { rs.initiate({ _id: "${replicaSet}", members: [{ _id: 0, host: "127.0.0.1:27017" }] }) } db.hello().isWritablePrimary' | grep -q true`,
+              timeoutSeconds: 120,
+            },
+          }),
+      env: {
+        ...exportedEnv({
+          MONGO_INITDB_ROOT_USERNAME: user,
+          MONGO_INITDB_ROOT_PASSWORD: DATABASE_PASSWORD,
+          MONGOUSER: "${{ MONGO_INITDB_ROOT_USERNAME }}",
+          MONGOPASSWORD: "${{ MONGO_INITDB_ROOT_PASSWORD }}",
+          MONGOHOST: PRIVATE_HOST,
+          MONGOPORT: "27017",
+          MONGO_URL: `mongodb://\${{ MONGO_INITDB_ROOT_USERNAME }}:\${{ MONGO_INITDB_ROOT_PASSWORD }}@${PRIVATE_HOST}:27017`,
+        }),
+        ...(replicaSet === undefined ? {} : { MONGO_REPLICA_KEY: { value: secret(256, "a-zA-Z0-9") } }),
+      },
     }),
     volumes: [volume(volKey, [{ service: key, path: "/data/db" }])],
     configs: [],

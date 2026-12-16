@@ -47,7 +47,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does Baserow keep my data?",
-      a: "Workspaces, databases, tables, rows and users live in the PostgreSQL service, and Redis holds Baserow's job queue, cache and real-time updates. Files you upload to rows, their thumbnails and your exports go to the S3 store in the template. The baserow service keeps nothing on disk. The template generates `SECRET_KEY`, `BASEROW_JWT_SIGNING_KEY` and `BASEROW_ENCRYPTION_KEY`, which sign sessions and encrypt saved credentials; keep all three.",
+      a: "Workspaces, databases, tables, rows and users live in the PostgreSQL service, and Redis holds Baserow's job queue, cache and real-time updates. Files you upload to rows, their thumbnails and your exports go to the S3 store in the template. The baserow service keeps nothing on disk. The template generates `SECRET_KEY`, `BASEROW_JWT_SIGNING_KEY` and `BASEROW_ENCRYPTION_KEY`, which sign sessions and tokens and encrypt the credentials of MCP servers Baserow connects to; keep all three.",
     },
     {
       q: "Why does the S3 store have a public address?",

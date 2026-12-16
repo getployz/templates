@@ -1,4 +1,4 @@
-import { config, group, input, inputRef, postgres, redis, seaweedfs, service, template, volume, type EnvInput, type TemplateSpec } from "../../src/helpers.ts";
+import { config, group, input, inputRef, postgres, redis, seaweedfs, service, template, volume, type CheckedService, type EnvInput, type TemplateConfig, type TemplateConfigFile, type TemplateInput, type TemplateSpec, type TemplateVolume } from "../../src/helpers.ts";
 
 const version = 2;
 const image = "nextcloud:35-apache";
@@ -17,11 +17,21 @@ if ! grep -q Strict-Transport-Security "$htaccess"; then
 fi
 `;
 
+/** Nextcloud's services, volumes, configs and inputs, for the nextcloud template and a template that pairs an app with it. */
+export interface NextcloudStack {
+  services: CheckedService[];
+  volumes: TemplateVolume[];
+  configs: TemplateConfig[];
+  inputs: TemplateInput[];
+  members: string[];
+}
+
 /**
  * Nextcloud with its files on a volume (`local`) or in S3 primary storage (`s3`). The S3 variant only adds the `s3`
  * service and the `OBJECTSTORE_S3_*` env, so every member the local variant has keeps its key and kind (rule 16).
+ * `env` and `hooks` add to the nextcloud service's env and entrypoint hooks, for a template that wires an app into it.
  */
-export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
+export function nextcloudStack(opts: { storage: "local" | "s3"; env?: Record<string, EnvInput>; hooks?: TemplateConfigFile[] }): NextcloudStack {
   const s3Storage = opts.storage === "s3";
   const db = postgres("postgres", { database: "nextcloud" });
   const cache = redis("redis");
@@ -46,6 +56,7 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
       { name: "post-installation/repair.sh", content: repair, mode: "0555" },
       { name: "post-upgrade/repair.sh", content: repair, mode: "0555" },
       { name: "before-starting/hsts.sh", content: hsts, mode: "0555" },
+      ...(opts.hooks ?? []),
     ],
     [{ service: "nextcloud", path: "/docker-entrypoint-hooks.d" }],
   );
@@ -77,20 +88,16 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
       OVERWRITECLIURL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
       NC_maintenance_window_start: "1",
       ...objectStore,
+      ...opts.env,
     },
   });
 
   const html = volume("nextcloud-data", [{ service: "nextcloud", path: "/var/www/html" }], { sizeGb: s3Storage ? 3 : 15 });
 
-  const members = ["nextcloud", "postgres", "redis", ...(s3Storage ? ["s3"] : [])];
-  return template({
-    id: "nextcloud",
-    version,
-    appVersion: "35",
-    name: "Nextcloud",
-    description: "Self-hosted file sync and sharing, a Google Drive and Dropbox alternative, on PostgreSQL and Redis.",
-    category: "storage",
-    icon: "nextcloud",
+  return {
+    services: [app, db.service, cache.service, ...(s3Storage ? [s3.service] : [])],
+    volumes: [html, ...db.volumes, ...cache.volumes, ...(s3Storage ? s3.volumes : [])],
+    configs: [hooks],
     inputs: [
       input.string("ADMIN_USER", {
         label: "Admin username",
@@ -103,9 +110,24 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
         hint: "Pick a long one you keep in your password manager. You sign in to Nextcloud with it, and can change it there later.",
       }),
     ],
-    services: [app, db.service, cache.service, ...(s3Storage ? [s3.service] : [])],
-    volumes: [html, ...db.volumes, ...cache.volumes, ...(s3Storage ? s3.volumes : [])],
-    configs: [hooks],
-    groups: [group("Nextcloud", members)],
+    members: ["nextcloud", "postgres", "redis", ...(s3Storage ? ["s3"] : [])],
+  };
+}
+
+export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
+  const stack = nextcloudStack(opts);
+  return template({
+    id: "nextcloud",
+    version,
+    appVersion: "35",
+    name: "Nextcloud",
+    description: "Self-hosted file sync and sharing, a Google Drive and Dropbox alternative, on PostgreSQL and Redis.",
+    category: "storage",
+    icon: "nextcloud",
+    inputs: stack.inputs,
+    services: stack.services,
+    volumes: stack.volumes,
+    configs: stack.configs,
+    groups: [group("Nextcloud", stack.members)],
   });
 }

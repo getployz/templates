@@ -60,7 +60,7 @@ export const meta: TemplateMeta = {
   primaryKeyword: "affine self hosted",
   secondaryKeywords: ["self host affine", "affine docker", "affine docker compose", "notion alternative self hosted", "open source notion alternative", "deploy affine"],
   title: "Self-host AFFiNE, the open-source Notion and Miro alternative",
-  summary: "Run AFFiNE on PostgreSQL, Redis and S3 storage on a server you rent: docs, whiteboards and databases your team edits together, with no per-seat bill.",
+  summary: "Run AFFiNE on PostgreSQL, Redis and S3 storage on a server you rent: docs, whiteboards and databases your team edits together, free up to 10 seats a workspace.",
   about:
     "AFFiNE is an open-source workspace for writing and planning, in the spirit of Notion and Miro in one app. Every page is both a doc and an edgeless whiteboard, so you can write, then switch to a canvas to sketch, arrange sticky notes and draw diagrams around the same content. It has databases with table and kanban views, a daily journal, tags, collections and real-time editing with your team, plus desktop and mobile apps that sync with your server.\n\nThis template runs AFFiNE's server, which also serves the web app, on PostgreSQL with pgvector, with Redis for its job queue and caches and an S3 store for images and files. The AFFiNE service keeps nothing on disk.",
   replaces: [
@@ -98,7 +98,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted AFFiNE free?",
-      a: "Yes. AFFiNE's editor is open source under the MIT license and its server is source-available, and a self-hosted server has no seat limit. AFFiNE's own paid plans are for its hosted cloud and its AI features. You pay your hosting provider for the server.",
+      a: "Yes, for up to 10 seats per workspace. AFFiNE's editor is open source under the MIT license and its Community Edition server under MPL 2.0; Enterprise server features are under AFFiNE's own source-available license. A workspace with more than 10 members needs AFFiNE's self-hosted [Team plan](https://affine.pro/pricing#selfhost-plans), $10 per seat a month billed yearly or $12 billed monthly, which you buy under the workspace's **License** settings; a server that can't reach AFFiNE's license service needs an Installable License from AFFiNE's sales team instead. You pay your hosting provider for the server.",
     },
     {
       q: "Who can open my AFFiNE?",

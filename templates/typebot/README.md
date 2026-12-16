@@ -1,6 +1,6 @@
 # Typebot
 
-Typebot is an open-source chatbot builder: design bots and conversational forms from blocks on a canvas, then share them as a link or embed them on your site. This template runs Typebot's builder and viewer with PostgreSQL, Redis and S3 storage, the way Typebot's own Docker Compose file does.
+Typebot is a source-available chatbot builder: design bots and conversational forms from blocks on a canvas, then share them as a link or embed them on your site. This template runs Typebot's builder and viewer with PostgreSQL, Redis and S3 storage, the way Typebot's own Docker Compose file does.
 
 ## What gets deployed
 

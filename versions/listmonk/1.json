@@ -1,0 +1,156 @@
+{
+  "appVersion": "6.2",
+  "category": "marketing",
+  "description": "Self-hosted newsletter and mailing list manager: lists, campaigns, templates and analytics on PostgreSQL, sent through your SMTP.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "listmonk",
+        "postgres"
+      ],
+      "name": "listmonk"
+    }
+  ],
+  "icon": "listmonk",
+  "id": "listmonk",
+  "name": "listmonk",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "LISTMONK_app__address": {
+          "value": "0.0.0.0:9000"
+        },
+        "LISTMONK_db__database": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "LISTMONK_db__host": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "LISTMONK_db__password": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "LISTMONK_db__port": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "LISTMONK_db__ssl_mode": {
+          "value": "disable"
+        },
+        "LISTMONK_db__user": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "PORT": {
+          "value": "9000"
+        },
+        "TZ": {
+          "value": "Etc/UTC"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "timeoutSeconds": 120
+      },
+      "key": "listmonk",
+      "public": {
+        "port": 9000
+      },
+      "source": {
+        "image": "listmonk/listmonk:v6.2.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && exec ./listmonk --config ''"
+      ],
+      "template": {
+        "id": "listmonk",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "listmonk"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": "pg_isready -h 127.0.0.1 -p 5432"
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "listmonk-uploads",
+      "mounts": [
+        {
+          "path": "/listmonk/uploads",
+          "service": "listmonk"
+        }
+      ],
+      "sizeGb": 2
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

@@ -26,11 +26,11 @@ Rocket.Chat's [compose files](https://github.com/RocketChat/rocketchat-compose) 
 
 Open your Rocket.Chat address from the rocketchat service in the dashboard. Rocket.Chat opens its setup wizard, and the person who fills it in becomes the workspace's admin, so do it right after the deploy:
 
-1. **Admin info**: your name, a username, your email and a password of at least 14 characters.
+1. **Admin info**: your name, a username, your email and a password of at least 14 characters with upper- and lowercase letters, a number and a symbol.
 2. **Organization info**.
 3. **Register your workspace** with Rocket.Chat Cloud: enter your email and accept the terms. Rocket.Chat Cloud emails you; check that its security code matches the one the wizard shows, then choose **Verify Registration** in the email. Registering is free and turns on mobile push notifications, the Marketplace and license updates.
 
-To skip registration, after the first two steps add the variable `OVERWRITE_SETTING_Show_Setup_Wizard` with the value `completed` on the rocketchat service and deploy. Rocket.Chat then opens the workspace, and you sign in with the admin account from step 1. You can register later from **Manage** → **Workspace** → **Subscription**.
+To skip registration, after the first two steps add the variable `OVERWRITE_SETTING_Show_Setup_Wizard` with the value `completed` on the rocketchat service and deploy. Rocket.Chat then opens the workspace on the free Community plan, and you sign in with the admin account from step 1. You can register later from **Manage** → **Workspace** → **Subscription**.
 
 Rocket.Chat keeps its own accounts, and the desktop and mobile apps sign in with them, so there's no Ployz login in front of it. Sign-up is open by default; once your team has joined, set **Manage** → **Workspace** → **Settings** → **Accounts** → **Registration** → **Registration form** to **Disabled** or **Secret URL**.
 

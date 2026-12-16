@@ -35,7 +35,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Rocket.Chat address, shown on the rocketchat service in the dashboard, once the deploy finishes. Rocket.Chat opens its setup wizard, and whoever fills it in becomes the workspace's admin, so do it right after the deploy.",
-    "On **Admin info**, enter your name, a username, your email and a password of at least 14 characters, then fill in **Organization info**.",
+    "On **Admin info**, enter your name, a username, your email and a password of at least 14 characters with upper- and lowercase letters, a number and a symbol, then fill in **Organization info**.",
     "On **Register your workspace**, enter your email, accept the terms and choose **Register workspace**. Rocket.Chat Cloud emails you: check that the security code in the email matches the one the wizard shows, then choose **Verify Registration** in the email, and Rocket.Chat opens your workspace. Registering is free and turns on push notifications for the mobile apps.",
     "Choose **Create new** (the **+** at the top of the sidebar) → **Channel**, name it, switch off **Private** so everyone can join, choose **Create** and post your first message.",
     "Add your team under **Manage** → **Workspace** → **Users** → **New user**, or send them your address: anyone can create an account until you turn sign-up off.",
@@ -43,11 +43,11 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Rocket.Chat free?",
-      a: "Yes. Rocket.Chat is open source under the MIT license, and a new self-hosted workspace runs the free Starter plan, with most paid features for up to 50 users and no time limit, so you pay only for the server. Past 50 users Rocket.Chat stops adding new ones; you then buy a paid plan or switch to the free Community plan, which allows up to 100 people connected at once and has fewer features.",
+      a: "Yes. Rocket.Chat is open source under the MIT license, and you pay only for the server. A workspace you register with Rocket.Chat Cloud in the setup wizard runs the free Starter plan, with most paid features for up to 50 users and no time limit. One you don't register runs the free Community plan: core messaging for up to 100 people connected at once. Rocket.Chat sells paid plans for bigger teams.",
     },
     {
       q: "Do I have to register my workspace with Rocket.Chat Cloud?",
-      a: "The setup wizard asks for it, and it's free: registering turns on push notifications to the mobile apps, the Marketplace and license updates. To skip it, fill in **Admin info** and **Organization info**, then add the variable `OVERWRITE_SETTING_Show_Setup_Wizard` with the value `completed` on the rocketchat service and deploy. Rocket.Chat then skips the rest of the wizard, and you sign in with the admin account you just made. You can register later from **Manage** → **Workspace** → **Subscription**.",
+      a: "The setup wizard asks for it, and it's free: registering turns on push notifications to the mobile apps, the Marketplace and license updates. To skip it, fill in **Admin info** and **Organization info**, then add the variable `OVERWRITE_SETTING_Show_Setup_Wizard` with the value `completed` on the rocketchat service and deploy. Rocket.Chat then skips the rest of the wizard, and you sign in with the admin account you just made. An unregistered workspace runs the Community plan. You can register later from **Manage** → **Workspace** → **Subscription**.",
     },
     {
       q: "Who can open my Rocket.Chat?",

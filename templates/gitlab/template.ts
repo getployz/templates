@@ -179,7 +179,7 @@ const app = service("gitlab", {
 export default template({
   id: "gitlab",
   version: 4,
-  requires: [],
+  requires: ["long_healthcheck"],
   appVersion: "19.6",
   name: "GitLab",
   description: "Self-hosted GitLab Community Edition, the open-source GitHub and GitLab.com alternative with merge requests, issues and CI/CD, on PostgreSQL and Redis.",

@@ -12,7 +12,7 @@ Plane is an open-source project management app, a self-hosted alternative to Jir
 - **api** (`makeplane/plane-backend`), the Django API, checked with a request to its root. Before each deploy it runs Plane's migrator, so the database is upgraded before the new API starts.
 - **worker** and **beat** (`makeplane/plane-backend`), Plane's Celery worker and scheduler. The worker answers a Celery ping as its health check; the scheduler's check is that its process runs.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for workspaces, projects, work items, pages and users.
-- **redis** (`redis:8`) for Plane's cache, and on a separate Redis database, its job queue. Plane's own Docker setup runs RabbitMQ for the queue; Celery takes Redis just as well, so this template doesn't.
+- **redis** (`redis:8.2`) for Plane's cache, and on a separate Redis database, its job queue. Plane's own Docker setup runs RabbitMQ for the queue; Celery takes Redis just as well, so this template doesn't.
 - **s3** (`chrislusf/seaweedfs`), a private S3-compatible store with an `uploads` bucket for images and attachments. Browsers upload and download through the plane service's `/uploads/` path, so it needs no public address.
 
 None of Plane's own services keeps a volume, so they can move between servers. The template generates `SECRET_KEY` and `LIVE_SERVER_SECRET_KEY` on the api service; the others read them from there.

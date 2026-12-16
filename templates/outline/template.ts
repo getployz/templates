@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Outline, the fast team wiki and knowledge base",
   summary: "Run Outline on PostgreSQL, Redis and S3 storage on a server you rent: a fast team wiki with real-time editing, and no sign-in provider to set up first.",
-  about: "Outline is a source-available wiki and knowledge base for teams, in the spirit of Notion and Confluence. Documents live in collections, nest inside each other, and are written in a fast Markdown-friendly editor that several people can edit at once. It has full-text search, comments, document history, templates, sharing by public link, and imports from Notion, Confluence and Markdown.\n\nIt suits a team that wants its docs on a server it owns. This template runs Outline on PostgreSQL and Redis, keeps images and attachments in an S3 store so the Outline service keeps nothing on disk, and needs no Google, Slack or OpenID Connect app to get started: you create your workspace and sign in with a passkey.",
+  about: "Outline is a source-available wiki and knowledge base for teams, in the spirit of Notion and Confluence. Documents live in collections, nest inside each other, and are written in a fast Markdown-friendly editor that several people can edit at once. It has full-text search, comments, document history, templates, sharing by public link, and imports from Markdown, HTML and Word files.\n\nIt suits a team that wants its docs on a server it owns. This template runs Outline on PostgreSQL and Redis, keeps images and attachments in an S3 store so the Outline service keeps nothing on disk, and needs no Google, Slack or OpenID Connect app to get started: you create your workspace and sign in with a passkey.",
   replaces: [
     {
       name: "Notion Plus",
@@ -50,7 +50,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I add my team?",
-      a: "Outline signs teammates in through a sign-in provider or by email, never with a password. The quickest way is email: add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD` and `SMTP_FROM_EMAIL` to the outline service and deploy, turn on email sign-in under **Settings** → **Authentication**, then invite people with **Invite people…**. Each gets a sign-in link by email and can add a passkey afterwards. To use your company's accounts instead, add Google, Microsoft or OpenID Connect variables from Outline's [hosting docs](https://docs.getoutline.com/s/hosting); the [Keycloak](/templates/keycloak) and [authentik](/templates/authentik) templates are OpenID Connect providers you can run next to it.",
+      a: "Outline signs teammates in through a sign-in provider or by email, never with a password. The quickest way is email: add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD` and `SMTP_FROM_EMAIL` to the outline service and deploy. Outline connects with TLS from the start, as on port 465; for a server on port 587 that upgrades with STARTTLS, also add `SMTP_SECURE=false`. Check that **Email** is on under **Settings** → **Authentication**, then invite people with **Invite people…**. Each gets a sign-in link by email and can add a passkey afterwards. To use your company's accounts instead, add Google, Microsoft or OpenID Connect variables from Outline's [hosting docs](https://docs.getoutline.com/s/hosting); the [Keycloak](/templates/keycloak) and [authentik](/templates/authentik) templates are OpenID Connect providers you can run next to it.",
     },
     {
       q: "Who can open my Outline?",
@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is self-hosted Outline free?",
-      a: "Yes, for your own team. Outline's source is under the Business Source License 1.1, which lets you run it for your employees and contractors at no cost, but not sell it to others as a hosted document service; each release becomes Apache 2.0 four years after it ships. Collections, documents, real-time editing, search, comments, history, sharing, imports and the API all work without paying Outline. Outline sells on-premises Business and Enterprise licenses with extra admin features and support. Your hosting provider bills you for the server.",
+      a: "Yes, for your own team. Outline's source is under the Business Source License 1.1, which lets you run it for your employees and contractors at no cost, but not sell it to others as a hosted document service; each release becomes Apache 2.0 four years after it ships. Collections, documents, real-time editing, search, comments, history, sharing, Markdown imports and the API all work without paying Outline. Outline sells on-premises Business and Enterprise licenses with extra admin features and support. Your hosting provider bills you for the server.",
     },
   ],
   verified: "2026-12-16",

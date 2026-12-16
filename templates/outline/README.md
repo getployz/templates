@@ -6,7 +6,7 @@ Outline is a source-available team wiki and knowledge base, a self-hosted altern
 
 - **outline** (`outlinewiki/outline:1.13`) on port `3000`, public, with Outline's own `/_health` check. It serves the app, the API and real-time editing, runs Outline's background jobs, and upgrades the database each time it starts.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for workspaces, users, collections, documents and their history.
-- **redis** (`redis:8`) for Outline's job queue, cache and the real-time editing it shares between processes.
+- **redis** (`redis:8.2`) for Outline's job queue, cache and the real-time editing it shares between processes.
 - **s3** (`chrislusf/seaweedfs`), an S3-compatible store with an `attachments` bucket for images, files and imports. It has a public address because browsers upload attachments straight to it with a short-lived signed form, and load them through signed links.
 
 The outline service keeps no volume, so it can move between servers. The template generates `SECRET_KEY`, which encrypts saved secrets such as integration tokens, and `UTILS_SECRET`; keep both.
@@ -25,7 +25,7 @@ To let your team sign in with Google, Microsoft, Slack, or an identity provider 
 
 ## Email and your team
 
-The template doesn't set up email, so Outline sends no invites or notifications and doesn't log them. Invited teammates sign in by email or through a sign-in provider, so set one of them up before you invite anyone. For email, add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD` and `SMTP_FROM_EMAIL` to the outline service, deploy, and turn on **Email** under **Settings** → **Authentication**.
+The template doesn't set up email, so Outline sends no invites or notifications and doesn't log them. Invited teammates sign in by email or through a sign-in provider, so set one of them up before you invite anyone. For email, add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD` and `SMTP_FROM_EMAIL` to the outline service (plus `SMTP_SECURE=false` for a server on port 587 that uses STARTTLS), deploy, and check that **Email** is on under **Settings** → **Authentication**.
 
 ## License
 

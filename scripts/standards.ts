@@ -63,6 +63,8 @@ const onlyFullVersions: Record<string, string> = {
   "infisical/infisical": "Infisical publishes only full release tags such as v0.167.23, commit builds and latest",
   "listmonk/listmonk": "listmonk publishes only full release tags such as v6.2.0, betas, nightly builds and latest",
   "apache/tika": "Apache publishes only full release tags such as 3.4.0.0, snapshots and latest",
+  "librechat/librechat": "LibreChat publishes only full release tags such as v0.8.9, release candidates and latest",
+  "ghcr.io/danny-avila/librechat-rag-api-dev-lite": "LibreChat publishes the RAG API only as full release tags such as v0.9.2, commit builds and latest",
   "calcom/cal.com": "Cal.com publishes only full release tags such as v6.2.0, -arm builds and latest",
   "docuseal/docuseal": "DocuSeal publishes only full release tags such as 3.4.3, and latest",
 };

@@ -1,0 +1,165 @@
+{
+  "appVersion": "2026.11",
+  "category": "development",
+  "description": "Open-source API client, an alternative to Postman: REST, GraphQL and realtime requests, team workspaces and an admin dashboard, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "hoppscotch",
+        "postgres"
+      ],
+      "name": "Hoppscotch"
+    }
+  ],
+  "icon": "hoppscotch",
+  "id": "hoppscotch",
+  "name": "Hoppscotch",
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DATA_ENCRYPTION_KEY": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ENABLE_SUBPATH_BASED_ACCESS": {
+          "value": "true"
+        },
+        "TRUST_PROXY": {
+          "value": "true"
+        },
+        "VITE_ADMIN_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/admin"
+        },
+        "VITE_BACKEND_API_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/backend/v1"
+        },
+        "VITE_BACKEND_GQL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/backend/graphql"
+        },
+        "VITE_BACKEND_WS_URL": {
+          "value": "wss://${{ PLOYZ_PUBLIC_DOMAIN }}/backend/graphql"
+        },
+        "VITE_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "VITE_SHORTCODE_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "WHITELISTED_ORIGINS": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }},app://localhost_3200,app://hoppscotch"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "curl",
+          "-fsS",
+          "-o",
+          "/dev/null",
+          "http://localhost/backend/ping"
+        ],
+        "timeoutSeconds": 180
+      },
+      "key": "hoppscotch",
+      "preDeployCommand": [
+        "pnpm",
+        "exec",
+        "prisma",
+        "migrate",
+        "deploy"
+      ],
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "hoppscotch/hoppscotch:2026.11.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "hoppscotch",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "hoppscotch"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

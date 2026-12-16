@@ -3399,6 +3399,11 @@
       "source": {
         "image": "clickhouse/clickhouse-server:26.8",
         "kind": "image"
+      },
+      "template": {
+        "id": "clickhouse",
+        "variant": "26-8",
+        "version": 1
       }
     },
     {

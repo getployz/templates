@@ -77,7 +77,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Navidrome with Docker: your own music streaming server",
   summary: "Stream your own music library from anywhere with Navidrome on a server you rent, with a web file manager to upload it. A self-hosted Spotify alternative.",
   about:
-    "Navidrome streams your own music collection to a browser, phone or desktop, much like Spotify does with its catalog. It reads the tags and cover art in your files and sorts them into artists, albums, genres and playlists, with smart playlists, favourites, ratings and multiple users. It speaks the Subsonic API, so dozens of free and paid music apps for iOS, Android and desktop play from it, offline downloads included.\n\nThis template runs Navidrome from its official Docker image, with its database on one volume and your music on another. Next to it runs FileBrowser Quantum, a web file manager behind your Ployz login, so you can upload albums to the music volume from your browser, with no SSH or file sync to set up. Navidrome brings no music of its own: it plays the files you own.",
+    "Navidrome streams your own music collection to a browser, phone or desktop, much like Spotify does with its catalog. It reads the tags and cover art in your files and sorts them into artists, albums and genres, with playlists, smart playlists, favourites, ratings and multiple users. It speaks the Subsonic API, so dozens of free and paid music apps for iOS, Android and desktop play from it, offline downloads included.\n\nThis template runs Navidrome from its official Docker image, with its database on one volume and your music on another. Next to it runs FileBrowser Quantum, a web file manager behind your Ployz login, so you can upload albums to the music volume from your browser, with no SSH or file sync to set up. Navidrome brings no music of its own: it plays the files you own.",
   replaces: [
     {
       name: "Spotify Premium Individual",
@@ -97,7 +97,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, and fits beside other apps. Navidrome needs well under 512 MB of memory for a large library. The disk is what grows with your collection: pick a server with more disk, or attach a bigger one, for more than a few thousand albums.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, and fits beside other apps. Navidrome needs well under 512 MB of memory for a large library. The disk is what grows with your collection: size the disk from your collection's real size, plus a few GB for the system and Navidrome's database.",
   },
   firstSteps: [
     "Open your Navidrome address, shown on the navidrome service in the dashboard, and create the admin user on Navidrome's first screen. Whoever fills in this form first becomes the admin, so do it right after the deploy.",

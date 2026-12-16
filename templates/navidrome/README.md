@@ -1,6 +1,6 @@
 # Navidrome
 
-Navidrome is a free music server for your own collection. It reads the tags and cover art in your files, sorts them into artists, albums and playlists, and streams them to a browser or to any Subsonic music app on your phone or desktop. This template runs Navidrome from its official Docker image, plus FileBrowser Quantum, a web file manager behind your Ployz login for uploading your music.
+Navidrome is a free music server for your own collection. It reads the tags and cover art in your files, sorts them into artists, albums and genres, and streams them to a browser or to any Subsonic music app on your phone or desktop. This template runs Navidrome from its official Docker image, plus FileBrowser Quantum, a web file manager behind your Ployz login for uploading your music.
 
 ## What gets deployed
 

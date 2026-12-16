@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Evolution API, the open-source WhatsApp API",
   summary: "Run Evolution API on PostgreSQL and Redis on a server you rent: connect WhatsApp numbers by QR code and send and receive messages over a REST API.",
-  about: "Evolution API is an open-source REST API for WhatsApp. You create an instance, scan its QR code with the WhatsApp app on a phone, and your programs can then send and receive messages, media, reactions and group updates for that number over HTTP, with webhooks or a websocket for incoming events. It also speaks the official WhatsApp Business Cloud API, and connects straight to Chatwoot, Typebot, n8n, Dify and OpenAI bots.\n\nIt suits developers and agencies building WhatsApp bots, notifications and support inboxes without paying a per-message gateway. This template runs Evolution API with its Manager web UI on PostgreSQL for instances, messages and contacts, and Redis for the session cache, behind your Server's HTTPS. Every request needs the API key you choose at install.",
+  about: "Evolution API is an open-source REST API for WhatsApp. You create an instance, scan its QR code with the WhatsApp app on a phone, and your programs can then send and receive messages, media, reactions and group updates for that number over HTTP, with webhooks or a websocket for incoming events. It also speaks the official WhatsApp Business Cloud API, and connects straight to Chatwoot, Typebot, n8n, Dify and OpenAI bots.\n\nIt suits developers and agencies building WhatsApp bots, notifications and support inboxes without paying a per-message gateway. This template runs Evolution API with its Manager web UI on PostgreSQL for instances, messages and contacts, and Redis for the session cache, behind your Server's HTTPS. Managing instances and sending messages needs the API key you choose at install, or an instance's own token.",
   replaces: [
     {
       name: "Z-API",
@@ -50,7 +50,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can reach my Evolution API?",
-      a: "Anyone can open its address, but every API call and the Manager need your API key in the `apikey` header; without it Evolution API answers 401. Each instance also gets its own token, shown when you create it, which reaches only that instance. Give apps an instance token rather than the global API key when they need only one number.",
+      a: "Anyone can open its address and the Manager's sign-in page, but managing instances and sending or reading messages needs your API key in the `apikey` header; without it Evolution API answers 401. Each instance also gets its own token, shown when you create it, which reaches only that instance. Give apps an instance token rather than the global API key when they need only one number.",
     },
     {
       q: "Why isn't the Ployz login in front of it?",
@@ -118,6 +118,12 @@ const app = service("evolution-api", {
     LOG_COLOR: "false",
     LOG_BAILEYS: "error",
     TELEMETRY_ENABLED: "false",
+    CHATWOOT_ENABLED: "true",
+    TYPEBOT_ENABLED: "true",
+    OPENAI_ENABLED: "true",
+    DIFY_ENABLED: "true",
+    N8N_ENABLED: "true",
+    FLOWISE_ENABLED: "true",
   },
 });
 

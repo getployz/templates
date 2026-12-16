@@ -46,6 +46,9 @@
         "CACHE_REDIS_URI": {
           "value": "${{ redis.REDIS_URL }}"
         },
+        "CHATWOOT_ENABLED": {
+          "value": "true"
+        },
         "DATABASE_CONNECTION_CLIENT_NAME": {
           "value": "evolution"
         },
@@ -79,6 +82,12 @@
         "DEL_INSTANCE": {
           "value": "false"
         },
+        "DIFY_ENABLED": {
+          "value": "true"
+        },
+        "FLOWISE_ENABLED": {
+          "value": "true"
+        },
         "LANGUAGE": {
           "value": "en"
         },
@@ -91,6 +100,12 @@
         "LOG_LEVEL": {
           "value": "ERROR,WARN,INFO"
         },
+        "N8N_ENABLED": {
+          "value": "true"
+        },
+        "OPENAI_ENABLED": {
+          "value": "true"
+        },
         "PORT": {
           "value": "8080"
         },
@@ -102,6 +117,9 @@
         },
         "TELEMETRY_ENABLED": {
           "value": "false"
+        },
+        "TYPEBOT_ENABLED": {
+          "value": "true"
         }
       },
       "healthcheck": {

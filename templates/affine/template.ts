@@ -98,7 +98,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted AFFiNE free?",
-      a: "Yes. AFFiNE's editor is open source under the MIT license and its server is source-available, and a self-hosted server has no seat limit. AFFiNE's own paid plans are for its hosted cloud and its AI features. You pay your hosting provider for the server.",
+      a: "Yes. AFFiNE's editor is open source under the MIT license and its Community Edition server under MPL 2.0, and a self-hosted server has no seat limit. Enterprise server features are under AFFiNE's own source-available license. AFFiNE's own paid plans are for its hosted cloud and its AI features. You pay your hosting provider for the server.",
     },
     {
       q: "Who can open my AFFiNE?",

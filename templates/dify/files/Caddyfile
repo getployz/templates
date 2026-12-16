@@ -1,0 +1,24 @@
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:8080 {
+	@api path /health /console/api /console/api/* /api /api/* /v1 /v1/* /openapi /openapi/* /files /files/* /mcp /mcp/* /triggers /triggers/* /callbacks/human-input/v2/im/* /.well-known/oauth-protected-resource* /.well-known/oauth-authorization-server*
+	handle @api {
+		reverse_proxy {$DIFY_API}
+	}
+
+	handle /e/* {
+		reverse_proxy {$DIFY_PLUGIN_DAEMON} {
+			header_up Dify-Hook-Url "{http.request.header.X-Forwarded-Proto}://{http.request.host}{http.request.uri}"
+		}
+	}
+
+	handle {
+		reverse_proxy {$DIFY_WEB}
+	}
+}

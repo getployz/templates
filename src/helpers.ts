@@ -663,6 +663,42 @@ export function meilisearch(
 }
 
 /**
+ * Qdrant, a vector database, with an API key that every request but the health endpoints needs: `apiKey`, such as a
+ * secret input reference, or a generated one. Services in the project read `QDRANT_URL` and `QDRANT_API_KEY`; `public`
+ * also gives it a public address for its REST API and web dashboard. Snapshots are kept on the same volume as the
+ * collections.
+ */
+export function qdrant(
+  key = "qdrant",
+  opts?: { apiKey?: string; public?: boolean; sizeGb?: number; volumeKey?: string },
+): Bundle<"QDRANT_URL" | "QDRANT_API_KEY"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  const apiKey = opts?.apiKey ?? secret(32, "a-zA-Z0-9");
+  return {
+    service: service(key, {
+      image: "qdrant/qdrant:v1.20",
+      template: { id: "qdrant", version: 1 },
+      healthcheck: { path: "/readyz", timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 6333 } } : {}),
+      env: {
+        PORT: "6333",
+        QDRANT__TELEMETRY_DISABLED: "true",
+        QDRANT__STORAGE__STORAGE_PATH: "/qdrant/storage",
+        QDRANT__STORAGE__SNAPSHOTS_PATH: "/qdrant/storage/snapshots",
+        QDRANT__SERVICE__API_KEY: opts?.apiKey ?? "${{ QDRANT_API_KEY }}",
+        ...exportedEnv({
+          QDRANT_API_KEY: apiKey,
+          QDRANT_URL: `http://${PRIVATE_HOST}:6333`,
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/qdrant/storage" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, { QDRANT_URL: "QDRANT_URL", QDRANT_API_KEY: "QDRANT_API_KEY" }),
+  };
+}
+
+/**
  * Ollama serving local models on the private network, with no auth. `models` is a space-separated list, such as an
  * input reference, that Ollama downloads after it starts; an empty or dropped value downloads nothing.
  */

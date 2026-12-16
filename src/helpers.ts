@@ -241,6 +241,7 @@ const VECTORCHORD_TAG = "vectorchord1.5.0-pgvector0.8.7";
  * PostgreSQL on `version`, a line in src/tracks.ts (its default when unset), with a generated password. `settings`
  * become `-c name=value` server flags, for an app that needs one raised. `vectorchord` runs the same line with the
  * VectorChord and pgvector extensions (Immich needs them); that build isn't the postgres template, so it carries no stamp.
+ * `locale` sets the cluster's collation and character type, with UTF-8, when it's first created (Synapse needs `C`).
  */
 export function postgres(
   key = "postgres",
@@ -251,6 +252,7 @@ export function postgres(
     volumeKey?: string;
     settings?: Record<string, string>;
     vectorchord?: boolean;
+    locale?: string;
   },
 ): Bundle<"DATABASE_URL" | "PGHOST" | "PGPORT" | "PGUSER" | "PGPASSWORD" | "PGDATABASE"> {
   const track = line("postgres", opts?.version);
@@ -283,6 +285,7 @@ export function postgres(
         POSTGRES_USER: user,
         POSTGRES_PASSWORD: DATABASE_PASSWORD,
         POSTGRES_DB: db,
+        ...(opts?.locale !== undefined ? { POSTGRES_INITDB_ARGS: `--encoding=UTF8 --locale=${opts.locale}` } : {}),
         PGDATA: "/var/lib/postgresql/data/pgdata",
         ...(vectorchord ? {} : { SSL_CERT_DAYS: "820" }),
         PGUSER: "${{ POSTGRES_USER }}",

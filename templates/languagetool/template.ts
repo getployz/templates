@@ -39,7 +39,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. LanguageTool takes up to 1.5 GB of memory.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. LanguageTool's Java heap is capped at 1.5 GB by default.",
   },
   firstSteps: [
     "Find your LanguageTool address, shown on the languagetool service in the dashboard. Opening `/v2/languages` on it lists the languages your server checks.",
@@ -53,7 +53,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can use my LanguageTool server?",
-      a: "Anyone who knows its address. LanguageTool has no accounts or API keys, and the browser extension and add-ins can't sign in to a Ployz login, so the template leaves the API open, like LanguageTool's own public server. Nobody can read what others checked: LanguageTool keeps no texts and logs only their length and language. If strangers start using it, add `langtool_requestLimit` and `langtool_requestLimitPeriodInSeconds` to the service's variables in the dashboard to cap requests per address, together with `langtool_trustXForwardForHeader` set to `true` so the limit counts each visitor rather than the proxy.",
+      a: "Anyone who knows its address. LanguageTool has no accounts or API keys, and the browser extension and add-ins can't sign in to a Ployz login, so the template leaves the API open, like LanguageTool's own public server. Nobody can read what others checked: LanguageTool keeps no texts, and its log records each check's length and language, plus the sender's address and browser when a request fails. If strangers start using it, add `langtool_requestLimit` and `langtool_requestLimitPeriodInSeconds` to the service's variables in the dashboard to cap requests per address, together with `langtool_trustXForwardForHeader` set to `true` so the limit counts each visitor rather than the proxy.",
     },
     {
       q: "Are my texts sent to LanguageTool's cloud?",
@@ -65,7 +65,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What are n-grams, and does this template include them?",
-      a: "N-gram data is a large word-frequency dataset that helps LanguageTool catch words that are easy to confuse, such as their and there. It isn't included: the English set alone is a 9 GB download that unpacks to about 15 GB. Without it, LanguageTool still runs all its grammar, style and spelling rules.",
+      a: "N-gram data is a large word-frequency dataset that helps LanguageTool catch words that are easy to confuse, such as their and there. It isn't included: the English set alone is a 9 GB download that unpacks to about 15 GB. Without it, LanguageTool still runs its standard grammar, style and spelling checks; only the rules that need n-gram data, such as their/there confusion, are skipped.",
     },
     {
       q: "Why is the first check slow?",

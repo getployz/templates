@@ -18,7 +18,7 @@ There's no database and no volume: LanguageTool keeps nothing between checks, so
 
 LanguageTool has no accounts, login or API keys, and its clients can't sign in to a Ployz login, so the API is open to anyone who knows the address, as LanguageTool's own public server is. A Ployz login with the API paths left open would guard nothing, because the API is all LanguageTool serves.
 
-LanguageTool doesn't store the texts it checks and logs only their length and language, so an open server shows nobody what you wrote. To cap use by strangers, add these variables to the service in the dashboard and deploy:
+LanguageTool doesn't store the texts it checks. Its log records each check's length and language, plus the sender's address and browser when a request fails, so an open server shows nobody what you wrote. To cap use by strangers, add these variables to the service in the dashboard and deploy:
 
 - `langtool_requestLimit`: the most requests one address may send per period, such as `120`.
 - `langtool_requestLimitPeriodInSeconds`: the period, such as `60`.
@@ -28,7 +28,7 @@ Any other [server setting](https://dev.languagetool.org/http-server) works the s
 
 ## N-gram data
 
-LanguageTool can use large n-gram datasets to catch easily confused words such as their and there. The template doesn't include them: the English set alone is a 9 GB download that unpacks to about 15 GB. All grammar, style and spelling rules work without them.
+LanguageTool can use large n-gram datasets to catch easily confused words such as their and there. The template doesn't include them: the English set alone is a 9 GB download that unpacks to about 15 GB. The standard grammar, style and spelling checks work without them; only the rules that need n-gram data are skipped.
 
 ## Links
 

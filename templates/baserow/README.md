@@ -1,6 +1,6 @@
 # Baserow
 
-Baserow is an open source no-code database, a self-hosted alternative to Airtable. You build databases of tables with typed fields, work on them as grids, galleries, kanbans, calendars and forms in real time, and build applications, dashboards and automations on top. Every table gets a REST API. This template runs Baserow on PostgreSQL, Redis and S3 storage.
+Baserow is an open source no-code database, a self-hosted alternative to Airtable. You build databases of tables with typed fields, work on them as grids, galleries and forms in real time, and build applications, dashboards and automations on top. Every table gets a REST API. This template runs Baserow on PostgreSQL, Redis and S3 storage.
 
 ## What gets deployed
 
@@ -17,7 +17,7 @@ In the Ployz dashboard, choose **Create**, pick Baserow from the templates, then
 
 ## First sign-in
 
-Open the baserow service's address and choose **Sign up**. The first account becomes Baserow's admin, so create yours right after the deploy. Sign-ups stay open after that: turn off **Allow creating new accounts** under **Admin** → **Settings** if you don't want anyone with the address to sign up, and invite your team to your workspace instead. Baserow keeps its own accounts, so there's no Ployz login in front of it.
+Open the baserow service's address, which opens on **Create account**. The first account becomes Baserow's admin, so create yours right after the deploy. Sign-ups stay open after that: turn off **Allow creating new accounts** under your name → **Admin tools** → **Settings** if you don't want anyone with the address to sign up, and invite your team to your workspace instead. Baserow keeps its own accounts, so there's no Ployz login in front of it.
 
 ## Email
 

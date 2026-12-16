@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Baserow, the open source Airtable alternative",
   summary: "Run Baserow on PostgreSQL, Redis and S3 storage on a server you rent: spreadsheet-style databases, forms, apps and a REST API, with no per-seat price.",
-  about: "Baserow is an open source no-code database, in the spirit of Airtable. You build databases of tables with typed fields such as files, links to other tables, formulas and dates, look at them as grids, galleries, kanbans, calendars and forms, and work on them with your team in real time. On top of that it builds applications, dashboards and automations, and every table gets a REST API.\n\nIt suits a team that outgrew spreadsheets but doesn't want to pay per seat. This template runs Baserow on PostgreSQL and Redis, keeps uploaded files in an S3 store so the Baserow service keeps nothing on disk, and lets the first person to sign up become the admin.",
+  about: "Baserow is an open source no-code database, in the spirit of Airtable. You build databases of tables with typed fields such as files, links to other tables, formulas and dates, look at them as grids, galleries and forms, and work on them with your team in real time. On top of that it builds applications, dashboards and automations, and every table gets a REST API.\n\nIt suits a team that outgrew spreadsheets but doesn't want to pay per seat. This template runs Baserow on PostgreSQL and Redis, keeps uploaded files in an S3 store so the Baserow service keeps nothing on disk, and lets the first person to sign up become the admin.",
   replaces: [
     {
       name: "Airtable Team",
@@ -34,15 +34,16 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Baserow address, shown on the baserow service in the Ployz dashboard, once the deploy finishes. The first start sets up the database and takes a few minutes.",
-    "Choose **Sign up** and create your account. The first account becomes Baserow's admin, so do it right after the deploy.",
-    "Open **Admin** → **Settings** and turn off **Allow creating new accounts**, unless you want anyone with the address to sign up. Invite your team to your workspace instead.",
-    "Choose **+ Add new** → **Database**, then add a table. Add a **File** field and drop an image into a row; Baserow shows a thumbnail in the grid.",
-    "To use the REST API, open **My settings** → **Database tokens**, create a token for your workspace, and call `GET /api/database/rows/table/<table id>/?user_field_names=true` on your address with the header `Authorization: Token <token>`. The **API docs** link on each database lists every endpoint with its table and field ids.",
+    "Baserow opens on **Create account**. Enter your email, name and a password and choose **Get started**. The first account becomes Baserow's admin, so do it right after the deploy.",
+    "Baserow walks you through your first database: name it, pick what to track and which fields every row gets, and it opens a table with a few example rows. Add your own rows in the grid.",
+    "Choose **+** at the end of the column headers, pick **File**, name the field and choose **Create**. Select a cell in it, press Enter and upload an image; Baserow shows its thumbnail in the grid.",
+    "Choose your name at the bottom left, then **Admin tools** → **Settings**, and turn off **Allow creating new accounts** unless you want anyone with the address to sign up. Invite your team from **Members** instead.",
+    "To use the REST API, choose your name → **My settings** → **Database tokens** → **Create token**, pick your workspace, and call `GET /api/database/rows/table/<table id>/?user_field_names=true` on your address with the header `Authorization: Token <token>`. The table id is the number after `/table/` in the table's address.",
   ],
   faqs: [
     {
       q: "Who can open my Baserow?",
-      a: "Anyone with the address reaches Baserow's sign-in page. Baserow keeps its own accounts, so there's no Ployz login in front of it: shared views, forms and published applications must open for people without an account, and scripts call the REST API with their own tokens. The first person to sign up becomes the admin. Sign-ups stay open until you turn off **Allow creating new accounts** under **Admin** → **Settings**; people who sign up later see none of your workspaces unless you invite them.",
+      a: "Anyone with the address reaches Baserow's sign-in page. Baserow keeps its own accounts, so there's no Ployz login in front of it: shared views, forms and published applications must open for people without an account, and scripts call the REST API with their own tokens. The first person to sign up becomes the admin. Sign-ups stay open until you turn off **Allow creating new accounts** under your name → **Admin tools** → **Settings**; people who sign up later see none of your workspaces unless you invite them.",
     },
     {
       q: "Where does Baserow keep my data?",
@@ -58,11 +59,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I import from Airtable?",
-      a: "Yes. Choose **+ Add new** → **Database** → **Import from Airtable**, and paste the share link of an Airtable base. Baserow copies its tables, fields, rows and files.",
+      a: "Yes. In Airtable, share the whole base publicly by link. In Baserow, choose **Add new...** → **Database** → **Import from Airtable** and paste that link. Baserow copies most tables, fields, rows and files, and adds an **Airtable import report** table listing anything it couldn't bring over.",
     },
     {
       q: "Is self-hosted Baserow free?",
-      a: "Yes. Baserow's core is open source under the MIT license, with no limit on users, rows or storage when you host it yourself. Premium and Enterprise features, such as row comments, extra view types and audit logs, need a paid license from Baserow. Your hosting provider bills you for the server.",
+      a: "Yes. Baserow's core is open source under the MIT license, with no limit on users, rows or storage when you host it yourself. Premium and Enterprise features, such as kanban, calendar and timeline views, row comments and audit logs, need a paid license from Baserow. Your hosting provider bills you for the server.",
     },
   ],
   license: "MIT",

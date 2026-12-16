@@ -11,7 +11,7 @@ AFFiNE is an open-source workspace for docs, whiteboards and databases, a Notion
 
 The affine service keeps no volume, so it can move between servers.
 
-AFFiNE reads its S3 settings only from its `config.json` file and its signing key from a PEM file. Before the server and its migrations start, a small script from the **affine-setup** config writes both from the service's variables: the S3 store's address and keys, and a P-256 key derived from the generated `AFFINE_KEY_SEED`. Keep that seed; a new one signs out every session and breaks share links.
+AFFiNE reads its S3 settings only from its `config.json` file and its private key from a PEM file. Before the server and its migrations start, a small script from the **affine-setup** config writes both from the service's variables: the S3 store's address and keys, and a P-256 key derived from the generated `AFFINE_KEY_SEED`. Keep that seed: AFFiNE encrypts saved credentials, such as AI provider keys, with the key made from it.
 
 ## Install
 

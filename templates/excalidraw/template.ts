@@ -101,7 +101,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What still talks to excalidraw.com?",
-      a: "Drawing, saving to a file and live sessions work through your server. **Export to Link** uploads an encrypted copy of the board to excalidraw.com's storage, browsing shape libraries opens libraries.excalidraw.com, and the **Excalidraw+** and **Sign up** buttons go to Excalidraw's paid product. The template removes the page-view script that reports visits to Excalidraw's analytics.",
+      a: "Drawing, saving to a file and live sessions work through your server, though each live session also saves an encrypted copy of its board to excalidraw.com's Firebase storage, and the app loads its fonts from Excalidraw's CDN. **Export to Link** uploads an encrypted copy of the board to excalidraw.com's storage, browsing shape libraries opens libraries.excalidraw.com, and the **Excalidraw+** and **Sign up** buttons go to Excalidraw's paid product. The template removes the page-view script that reports visits to Excalidraw's analytics.",
     },
     {
       q: "Why does the template run excalidraw:latest?",

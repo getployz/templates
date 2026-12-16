@@ -26,6 +26,7 @@ Your drawings are saved in your browser, so keep important ones with **Save to..
 - A live session saves an encrypted copy of its board to excalidraw.com's Firebase storage, so people who join late see it. The key stays in the link, after the `#`.
 - **Export to Link** uploads an encrypted copy of the board to excalidraw.com.
 - The shape library browser opens libraries.excalidraw.com.
+- The app loads its fonts from Excalidraw's CDN.
 
 ## Links
 

@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
   title: "Self-host AFFiNE, the open-source Notion and Miro alternative",
   summary: "Run AFFiNE on PostgreSQL, Redis and S3 storage on a server you rent: docs, whiteboards and databases your team edits together, with no per-seat bill.",
   about:
-    "AFFiNE is an open-source workspace for writing and planning, in the spirit of Notion and Miro in one app. Every page is both a doc and an edgeless whiteboard, so you can write, then switch to a canvas to sketch, arrange sticky notes and draw diagrams around the same content. It has databases with table and kanban views, a daily journal, tags, collections and real-time editing with your team, plus desktop and mobile apps that sync with your server.\n\nThis template runs AFFiNE's server, which also serves the web app, on PostgreSQL with pgvector, with Redis for its job queue and sessions and an S3 store for images and files. The AFFiNE service keeps nothing on disk.",
+    "AFFiNE is an open-source workspace for writing and planning, in the spirit of Notion and Miro in one app. Every page is both a doc and an edgeless whiteboard, so you can write, then switch to a canvas to sketch, arrange sticky notes and draw diagrams around the same content. It has databases with table and kanban views, a daily journal, tags, collections and real-time editing with your team, plus desktop and mobile apps that sync with your server.\n\nThis template runs AFFiNE's server, which also serves the web app, on PostgreSQL with pgvector, with Redis for its job queue and caches and an S3 store for images and files. The AFFiNE service keeps nothing on disk.",
   replaces: [
     {
       name: "Notion Plus",
@@ -105,7 +105,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does AFFiNE keep my data?",
-      a: "Docs, workspaces, accounts and settings live in the PostgreSQL service. Images, attachments and avatars go to the S3 store in the template, in its `affine-blobs` and `affine-avatars` buckets. Redis holds AFFiNE's job queue. The affine service keeps nothing on disk. The template generates `AFFINE_KEY_SEED`, from which AFFiNE's signing key is made at each start; keep it, or every session and share link stops working.",
+      a: "Docs, workspaces, accounts and settings live in the PostgreSQL service. Images, attachments and avatars go to the S3 store in the template, in its `affine-blobs` and `affine-avatars` buckets. Redis holds AFFiNE's job queue. The affine service keeps nothing on disk. The template generates `AFFINE_KEY_SEED`, from which AFFiNE's private key is made at each start. AFFiNE encrypts saved credentials, such as AI provider keys, with it, so keep it.",
     },
     {
       q: "Why does the S3 store have a public address?",
@@ -129,7 +129,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does AI work?",
-      a: "AFFiNE AI is off until you give it a model provider. Add an API key for OpenAI or another provider under **AI BYOK** in the admin panel. The database already has the pgvector extension AFFiNE uses to search your docs with AI.",
+      a: "AFFiNE AI is off until you turn it on and give it a model provider. Turn on AI and bring-your-own-key under **AI BYOK** in the admin panel at `/admin`, then add your OpenAI or other provider's key in the workspace under **Settings** → **Integrations** → **AI BYOK**. The database already has the pgvector extension AFFiNE uses to search your docs with AI.",
     },
     {
       q: "How do I back up AFFiNE?",

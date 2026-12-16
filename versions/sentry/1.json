@@ -1340,6 +1340,9 @@
       "startCommand": "run -c /etc/symbolicator/config.yml"
     },
     {
+      "after": [
+        "web"
+      ],
       "env": {
         "TASKBROKER_DB_PATH": {
           "value": "/opt/sqlite/taskbroker-activations.sqlite"

@@ -3189,6 +3189,9 @@
       "startCommand": "worker --verbose"
     },
     {
+      "after": [
+        "web"
+      ],
       "env": {
         "TASKBROKER_DB_PATH": {
           "value": "/opt/sqlite/taskbroker-activations.sqlite"

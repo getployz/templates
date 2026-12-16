@@ -316,6 +316,7 @@ function sentry(full: boolean): TemplateSpec {
     image: getsentry("taskbroker"),
     startCommand: "/opt/taskbroker -c /etc/taskbroker/config.yml",
     healthcheck: { command: "test -s /opt/sqlite/taskbroker-activations.sqlite", timeoutSeconds: 300 },
+    after: ["web"],
     env: {
       TASKBROKER_DB_PATH: "/opt/sqlite/taskbroker-activations.sqlite",
       TASKBROKER_KAFKA_CLUSTERS__DEFAULT__ADDRESS: kf.env.KAFKA_BROKERS,

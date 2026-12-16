@@ -83,6 +83,9 @@
         "EMAIL_SMTP_PORT": {
           "value": "25"
         },
+        "PORT": {
+          "value": "3000"
+        },
         "REDIS_URL": {
           "value": "${{ redis.REDIS_URL }}"
         },
@@ -93,8 +96,8 @@
       "healthcheck": {
         "command": [
           "/bin/bash",
-          "/baserow/backend/docker/docker-entrypoint.sh",
-          "backend-healthcheck"
+          "-c",
+          "curl -fs -o /dev/null http://127.0.0.1:3000/_health/ && curl -fs -o /dev/null http://127.0.0.1:8000/api/_health/"
         ],
         "timeoutSeconds": 300
       },

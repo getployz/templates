@@ -81,9 +81,13 @@ const s3 = seaweedfs("s3", { sizeGb: 20, buckets: "baserow", public: true, publi
 const app = service("baserow", {
   image: "baserow/baserow:3.0.1",
   template: { id: "baserow", version },
-  healthcheck: { command: ["/bin/bash", "/baserow/backend/docker/docker-entrypoint.sh", "backend-healthcheck"], timeoutSeconds: 300 },
+  healthcheck: {
+    command: ["/bin/bash", "-c", "curl -fs -o /dev/null http://127.0.0.1:3000/_health/ && curl -fs -o /dev/null http://127.0.0.1:8000/api/_health/"],
+    timeoutSeconds: 300,
+  },
   public: { port: 80 },
   env: {
+    PORT: "3000",
     BASEROW_PUBLIC_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     DISABLE_VOLUME_CHECK: "yes",
     DATABASE_URL: db.env.DATABASE_URL,

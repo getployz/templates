@@ -46,7 +46,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the admin password?",
-      a: "PLANKA keeps the install admin locked to the template's variables: its email, password and name can't be changed or deleted inside PLANKA, so you can't lock yourself out. To change the password, open the planka service's **Variables** in the Ployz dashboard, delete `DEFAULT_ADMIN_PASSWORD` from its menu, add it again with **New Variable** and **Sealed** ticked, and deploy. PLANKA applies it when it starts, and the old password stops working. Other users change their own password under **Settings** → **Account**.",
+      a: "PLANKA keeps the install admin locked to the template's variables: its email, password and name can't be changed or deleted inside PLANKA. To change the password, open the planka service's **Variables** in the Ployz dashboard, delete `DEFAULT_ADMIN_PASSWORD` from its menu, add it again with **New Variable** and **Sealed** ticked, and deploy. PLANKA applies it when it starts, and the old password stops working. Other users change their own password under **Settings** → **Account**.",
     },
     {
       q: "What if a teammate forgets their password?",
@@ -54,7 +54,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my PLANKA?",
-      a: "Anyone with the address reaches PLANKA's sign-in page, but only accounts an admin has added can get in, since PLANKA has no sign-up. PLANKA keeps its own accounts, so there's no Ployz login in front of it: the mobile apps, API keys and webhooks sign in with PLANKA's own credentials.",
+      a: "Anyone with the address reaches PLANKA's sign-in page, but only accounts an admin has added can get in, since PLANKA has no sign-up. PLANKA keeps its own accounts, so there's no Ployz login in front of it: the mobile apps and API keys sign in with PLANKA's own credentials.",
     },
     {
       q: "Where does PLANKA keep my data?",

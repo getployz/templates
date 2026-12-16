@@ -102,7 +102,7 @@ const writeConfig = [
 
 const app = service("odoo", {
   image: "odoo:20",
-  template: { id: "odoo", version: 1 },
+  template: { id: "odoo", version: 2 },
   startCommand: ["sh", "-c", writeConfig],
   replaceEntrypoint: true,
   preDeployCommand: initDatabase,
@@ -123,7 +123,7 @@ const app = service("odoo", {
 
 export default template({
   id: "odoo",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "20",
   name: "Odoo",

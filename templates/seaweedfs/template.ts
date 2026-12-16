@@ -84,7 +84,7 @@ const s3 = seaweedfs("seaweedfs", { public: true, buckets: inputRef("BUCKETS"), 
 const admin = service("admin", {
   image: "caddy:2",
   startCommand: ["sh", "-c", 'exec caddy reverse-proxy --from :8080 --to "$SEAWEEDFS_ADMIN"'],
-  healthcheck: { command: "wget -q -O /dev/null http://127.0.0.1:8080/health", timeoutSeconds: 120 },
+  healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"], timeoutSeconds: 120 },
   public: {
     port: 8080,
     login: true,
@@ -97,7 +97,7 @@ const admin = service("admin", {
 
 export default template({
   id: "seaweedfs",
-  version: 1,
+  version: 2,
   requires: ["login"],
   appVersion: "4.57",
   name: "SeaweedFS",

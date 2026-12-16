@@ -1,6 +1,6 @@
 import { group, hex, input, inputRef, postgres, service, template, valkey, volume, type TemplateSpec } from "../../src/helpers.ts";
 
-export const version = 1;
+export const version = 2;
 
 /**
  * Paperless-ngx, alone or with Tika and Gotenberg for Office documents and email. The Office variant only adds the two
@@ -15,7 +15,7 @@ export function paperless(opts: { office: boolean }): TemplateSpec {
     template: { id: "paperless-ngx", version },
     // Django answers only the PAPERLESS_URL host and loopback, so an HTTP probe from the bridge address gets a 400. Like the
     // image's own HEALTHCHECK, this curls localhost, but the login page, which answers 200 without a redirect.
-    healthcheck: { command: "curl -fsS --max-time 5 -o /dev/null http://localhost:8000/accounts/login/", timeoutSeconds: 300 },
+    healthcheck: { command: ["curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://localhost:8000/accounts/login/"], timeoutSeconds: 300 },
     public: { port: 8000 },
     env: {
       PAPERLESS_PORT: "8000",

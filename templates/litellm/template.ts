@@ -96,7 +96,7 @@ const proxyConfig = config(
 
 const app = service("litellm", {
   image: "ghcr.io/berriai/litellm:v1.113.1",
-  template: { id: "litellm", version: 2 },
+  template: { id: "litellm", version: 3 },
   startCommand: ["--config", "/etc/litellm/config.yaml"],
   healthcheck: { path: "/health/readiness", timeoutSeconds: 300 },
   public: { port: 4000 },
@@ -117,7 +117,7 @@ const app = service("litellm", {
 
 export default template({
   id: "litellm",
-  version: 2,
+  version: 3,
   appVersion: "1.113",
   name: "LiteLLM",
   description: "An OpenAI-compatible gateway to 100+ model providers with virtual keys, budgets and spend tracking, backed by PostgreSQL and Redis.",

@@ -139,7 +139,7 @@ const checkPassword = `if [ -n "\${LANGFUSE_INIT_USER_EMAIL}" ] && [ "\${#LANGFU
 
 const app = service("langfuse", {
   image: "langfuse/langfuse:4",
-  template: { id: "langfuse", version: 2 },
+  template: { id: "langfuse", version: 3 },
   preDeployCommand: checkPassword,
   healthcheck: { path: "/api/public/health", timeoutSeconds: 300 },
   public: { port: 3000 },
@@ -176,7 +176,7 @@ const worker = service("worker", {
 
 export default template({
   id: "langfuse",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "4",
   name: "Langfuse",

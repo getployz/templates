@@ -1,7 +1,7 @@
 import { group, postgres, service, template, valkey, variants, volume, type TemplateSpec } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 const image = "v3";
 
 /**

@@ -46,7 +46,7 @@ const temporal = service("temporal", {
   after: ["temporal-admin"],
   startCommand: ["sh", "-c", serverWithNamespace],
   replaceEntrypoint: true,
-  healthcheck: { command: `wget -qO /dev/null ${temporalApi}/default`, timeoutSeconds: 120 },
+  healthcheck: { command: ["wget", "-qO", "/dev/null", `${temporalApi}/default`], timeoutSeconds: 120 },
   env: {
     ...temporalDb,
     BIND_ON_IP: "0.0.0.0",
@@ -56,7 +56,7 @@ const temporal = service("temporal", {
 
 const app = service("postiz", {
   image: "ghcr.io/gitroomhq/postiz-app:v2.26.3",
-  template: { id: "postiz", version: 1 },
+  template: { id: "postiz", version: 2 },
   healthcheck: { path: "/auth", timeoutSeconds: 300 },
   public: { port: 5000 },
   env: {
@@ -176,7 +176,7 @@ export const meta: TemplateMeta = {
 
 export default template({
   id: "postiz",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "2",
   name: "Postiz",

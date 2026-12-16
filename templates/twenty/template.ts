@@ -94,7 +94,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("twenty", {
   image,
-  template: { id: "twenty", version: 2 },
+  template: { id: "twenty", version: 3 },
   healthcheck: { path: "/healthz", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -106,12 +106,15 @@ const app = service("twenty", {
   },
 });
 
-const workerAlive =
-  `node -e 'const os=require("os"),{Queue}=require("bullmq"),Redis=require("ioredis");` +
+const workerAlive = [
+  "node",
+  "-e",
+  `const os=require("os"),{Queue}=require("bullmq"),Redis=require("ioredis");` +
   `const mine=new Set(Object.values(os.networkInterfaces()).flat().map(i=>i.address));` +
   `const host=a=>a.slice(0,a.lastIndexOf(":")).replace(/^\\[|\\]$/g,"");` +
   `new Queue("cron-queue",{connection:new Redis(process.env.REDIS_URL,{maxRetriesPerRequest:null})}).getWorkers()` +
-  `.then(w=>process.exit(w.some(x=>mine.has(host(x.addr)))?0:1),()=>process.exit(1))'`;
+  `.then(w=>process.exit(w.some(x=>mine.has(host(x.addr)))?0:1),()=>process.exit(1))`,
+];
 
 const worker = service("worker", {
   image,
@@ -130,7 +133,7 @@ const worker = service("worker", {
 
 export default template({
   id: "twenty",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "2",
   name: "Twenty",

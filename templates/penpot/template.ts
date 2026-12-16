@@ -65,7 +65,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my designs stored?",
-      a: "Files, projects, teams and comments are in the PostgreSQL service. Uploaded images, fonts and thumbnails go to the S3 store in the template, which only the backend reaches; the frontend fetches files from it for the browser, so it has no public address. The backend generates `PENPOT_SECRET_KEY`, which signs sessions and is shared with the exporter; keep it.",
+      a: "Files, projects, teams and comments are in the PostgreSQL service. Uploaded images, fonts and thumbnails go to the S3 store in the template, which has no public address; the frontend fetches files from it for the browser. The backend generates `PENPOT_SECRET_KEY`, which signs sessions and is shared with the exporter; keep it.",
     },
     {
       q: "How is this different from Penpot's Docker Compose?",

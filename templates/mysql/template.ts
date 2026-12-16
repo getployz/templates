@@ -73,7 +73,7 @@ export default trackVariants("mysql", (version) => {
   const db = mysql("mysql", { version });
   return template({
     id: "mysql",
-    version: 4,
+    version: 5,
     appVersion: version,
     name: "MySQL",
     description: "A relational database for apps such as Ghost, WordPress and Laravel.",

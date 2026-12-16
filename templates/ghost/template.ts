@@ -77,26 +77,25 @@ const db = mysql("mysql", { database: "ghost", version: "8.4" });
 
 const app = service("ghost", {
   image: "ghost:6-alpine",
-  template: { id: "ghost", version: 7 },
-  startCommand:
-    'sh -c \'export url="$GHOST_URL" database__client=mysql database__connection__host="$GHOST_DB_HOST" database__connection__port="$GHOST_DB_PORT" database__connection__user="$GHOST_DB_USER" database__connection__password="$GHOST_DB_PASSWORD" database__connection__database="$GHOST_DB_NAME"; exec docker-entrypoint.sh node current/index.js\'',
+  template: { id: "ghost", version: 8 },
   healthcheck: { path: "/ghost/api/admin/authentication/setup/", timeoutSeconds: 60 },
   public: { port: 2368 },
   env: {
     NODE_ENV: "production",
     PORT: "2368",
-    GHOST_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
-    GHOST_DB_HOST: db.env.MYSQLHOST,
-    GHOST_DB_PORT: db.env.MYSQLPORT,
-    GHOST_DB_USER: db.env.MYSQLUSER,
-    GHOST_DB_PASSWORD: db.env.MYSQLPASSWORD,
-    GHOST_DB_NAME: db.env.MYSQLDATABASE,
+    url: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
+    database__client: "mysql",
+    database__connection__host: db.env.MYSQLHOST,
+    database__connection__port: db.env.MYSQLPORT,
+    database__connection__user: db.env.MYSQLUSER,
+    database__connection__password: db.env.MYSQLPASSWORD,
+    database__connection__database: db.env.MYSQLDATABASE,
   },
 });
 
 export default template({
   id: "ghost",
-  version: 7,
+  version: 8,
   appVersion: "6",
   name: "Ghost",
   description: "Publish a blog, newsletter or membership site, backed by MySQL.",

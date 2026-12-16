@@ -83,7 +83,7 @@ export default trackVariants("mongodb", (version) => {
   const db = mongodb("mongodb", { version });
   return template({
     id: "mongodb",
-    version: 4,
+    version: 5,
     appVersion: version,
     name: "MongoDB",
     description: "A document database for apps that store flexible JSON-like data.",

@@ -218,11 +218,11 @@
         "image": "mongo:9.0",
         "kind": "image"
       },
-      "startCommand": "docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false",
+      "startCommand": "mongod --setParameter diagnosticDataCollectionEnabled=false",
       "template": {
         "id": "mongodb",
         "variant": "9-0",
-        "version": 4
+        "version": 5
       }
     },
     {
@@ -348,7 +348,13 @@
         }
       },
       "healthcheck": {
-        "command": "pg_isready -h 127.0.0.1 -p 5432"
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
       },
       "key": "vectordb",
       "source": {

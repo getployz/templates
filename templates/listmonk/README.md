@@ -15,7 +15,7 @@ In the Ployz dashboard, choose **Create**, pick listmonk from the templates, the
 ## First run
 
 1. Open your listmonk address from the listmonk service in the Ployz dashboard and choose **Login**, or go to `/admin`. listmonk shows a form to create the Super Admin account. Whoever finishes it first becomes the admin, so do it right after the deploy.
-2. Go to **Settings** → **General** and set **Root URL** to your listmonk address, such as `https://listmonk-….ployz.app`. listmonk keeps its settings in PostgreSQL, where the template can't reach them, so it starts as `http://localhost:9000`, and the unsubscribe, tracking and form links in your emails use it.
+2. Go to **Settings** → **General** and set **Root URL** to your listmonk address, such as `https://listmonk-….ployz.app`. listmonk keeps its settings in PostgreSQL, where the template can't reach them, so it starts as `http://localhost:9000`, and the unsubscribe, tracking and form links in your emails use it. On the same page, set **Default `from` email** to a sender your mail provider accepts; it starts as `noreply@listmonk.yoursite.com`, which providers reject.
 3. Under **Settings** → **SMTP**, enter your mail provider's host, port, username and password, save, then choose **Test connection**. listmonk starts with a `localhost:25` server that doesn't exist, so nothing is sent until you do this.
 4. Create a list, add subscribers or import them from CSV, and send your first campaign. listmonk installs two sample lists, two sample subscribers and a draft campaign, which you can delete.
 

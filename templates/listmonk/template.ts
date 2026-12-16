@@ -42,7 +42,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your listmonk address, shown on the listmonk service in the dashboard, and choose **Login**. listmonk asks you to create the Super Admin account first. Whoever finishes this form first becomes the admin, so do it right after the deploy.",
-    "Go to **Settings** → **General**, set **Root URL** to your listmonk address (it starts as `http://localhost:9000`) and save. Unsubscribe, tracking and form links use it.",
+    "Go to **Settings** → **General**, set **Root URL** to your listmonk address (it starts as `http://localhost:9000`) and **Default `from` email** to a sender your mail provider accepts, then save. Unsubscribe, tracking and form links use the Root URL.",
     "Under **Settings** → **SMTP**, enter your mail provider's host, port, username and password, save, and choose **Test connection**.",
     "Create a list under **Lists** → **New**, add yourself under **Subscribers** → **New**, then write a campaign under **Campaigns** → **New** for that list and choose **Start campaign**. The sample lists, subscribers and campaign listmonk installs can be deleted.",
   ],
@@ -69,7 +69,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I import my subscribers from Mailchimp?",
-      a: "Yes. Export your audience from Mailchimp as CSV, then use **Subscribers** → **Import** in listmonk. Map the email and name columns, pick the lists, and choose whether existing subscribers are overwritten. Other attributes go in as JSON.",
+      a: "Yes. Export your audience from Mailchimp as CSV and rename its columns to the headers listmonk reads: `email`, `name` and, optionally, `attributes` as JSON. Then use **Subscribers** → **Import** in listmonk, pick the lists, and choose whether existing subscribers are overwritten.",
     },
     {
       q: "Where is my data stored?",

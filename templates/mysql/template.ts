@@ -59,7 +59,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "GPL-2.0-only",
-  verified: "2026-12-11",
+  verified: "2026-12-16",
   pairsWith: [
     "ghost",
     "grafana",
@@ -73,7 +73,7 @@ export default trackVariants("mysql", (version) => {
   const db = mysql("mysql", { version });
   return template({
     id: "mysql",
-    version: 4,
+    version: 5,
     appVersion: version,
     name: "MySQL",
     description: "A relational database for apps such as Ghost, WordPress and Laravel.",

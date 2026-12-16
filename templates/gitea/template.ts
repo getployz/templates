@@ -108,7 +108,7 @@ const jwtSecret = () => secret(43, "A-Za-z0-9_-");
 
 const app = service("gitea", {
   image: "docker.gitea.com/gitea:28-rootless",
-  template: { id: "gitea", version: 1 },
+  template: { id: "gitea", version: 2 },
   preDeployCommand: createAdmin,
   preDeployTimeout: 300,
   healthcheck: { path: "/api/healthz", timeoutSeconds: 120 },
@@ -142,7 +142,7 @@ const app = service("gitea", {
 
 export default template({
   id: "gitea",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "28",
   name: "Gitea",

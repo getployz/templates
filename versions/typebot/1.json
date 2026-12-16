@@ -287,7 +287,13 @@
         }
       },
       "healthcheck": {
-        "command": "pg_isready -h 127.0.0.1 -p 5432"
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
       },
       "key": "postgres",
       "source": {
@@ -297,7 +303,7 @@
       "template": {
         "id": "postgres",
         "variant": "18",
-        "version": 3
+        "version": 4
       }
     },
     {
@@ -368,7 +374,13 @@
         }
       },
       "healthcheck": {
-        "command": "wget -q -O /dev/null http://127.0.0.1:8333/healthz",
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8333/healthz"
+        ],
         "timeoutSeconds": 120
       },
       "key": "s3",
@@ -379,10 +391,10 @@
         "image": "chrislusf/seaweedfs:4.57_large_disk",
         "kind": "image"
       },
-      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.preStopSeconds=8 -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false -s3.config=/etc/seaweedfs-s3/s3.json",
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false -s3.config=/etc/seaweedfs-s3/s3.json",
       "template": {
         "id": "seaweedfs",
-        "version": 1
+        "version": 2
       }
     }
   ],

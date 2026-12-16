@@ -236,7 +236,6 @@
         "kind": "image"
       },
       "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
-      "stopGracePeriod": 30,
       "template": {
         "id": "seaweedfs",
         "version": 2

@@ -630,7 +630,6 @@ export function seaweedfs(
       startCommand:
         "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
       healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"], timeoutSeconds: 120 },
-      stopGracePeriod: 30,
       ...(opts?.public === true ? { public: { port: 8333 } } : {}),
       env: {
         ...(opts?.buckets !== undefined ? { S3_BUCKET: opts.buckets } : {}),

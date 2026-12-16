@@ -695,20 +695,25 @@ export function ollama(key = "ollama", opts?: { models?: string; sizeGb?: number
 /**
  * SeaweedFS in single-process mode as an S3-compatible store with generated keys. `buckets`, comma-separated and possibly
  * an input reference, are created at startup for an app that expects its bucket to exist; otherwise the app creates its
- * own. `public` serves the S3 API on the service's public domain. The admin UI listens on port 12535 of the private
- * address with no password.
+ * own. `public` serves the S3 API on the service's public domain. `publicRead` lists `bucket/prefix*` patterns anyone
+ * on that domain may read without a key, for an app that links browsers straight to its public files. The admin UI
+ * listens on port 12535 of the private address with no password.
  */
 export function seaweedfs(
   key = "s3",
-  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string; public?: boolean },
+  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string } & (
+    | { public?: boolean; publicRead?: never }
+    | { public: true; publicRead: string[] }
+  ),
 ): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
+  const publicRead = opts?.publicRead ?? [];
+  const s3Config = "/etc/seaweedfs-s3";
   return {
     service: service(key, {
       image: "chrislusf/seaweedfs:4.57_large_disk",
       template: { id: "seaweedfs", version: 2 },
-      startCommand:
-        "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      startCommand: `mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false${publicRead.length ? ` -s3.config=${s3Config}/s3.json` : ""}`,
       healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"], timeoutSeconds: 120 },
       ...(opts?.public === true ? { public: { port: 8333 } } : {}),
       env: {
@@ -723,7 +728,15 @@ export function seaweedfs(
       },
     }),
     volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
-    configs: [],
+    configs: publicRead.length
+      ? [
+          config(
+            `${key}-config`,
+            [{ name: "s3.json", content: JSON.stringify({ identities: [{ name: "anonymous", actions: publicRead.map((path) => `Read:${path}`) }] }) }],
+            [{ service: key, path: s3Config }],
+          ),
+        ]
+      : [],
     env: refs(key, {
       S3_ENDPOINT: "S3_ENDPOINT",
       S3_REGION: "S3_REGION",

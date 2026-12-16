@@ -389,8 +389,8 @@ export function mongodb(
   return {
     service: service(key, {
       image: track.image,
-      template: { id: "mongodb", version: 4, variant: track.id },
-      startCommand: "docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false",
+      template: { id: "mongodb", version: 5, variant: track.id },
+      startCommand: "mongod --setParameter diagnosticDataCollectionEnabled=false",
       healthcheck: { command: `mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand('ping').ok" | grep -q 1` },
       env: exportedEnv({
         MONGO_INITDB_ROOT_USERNAME: user,
@@ -428,8 +428,8 @@ export function mysql(
   return {
     service: service(key, {
       image: track.image,
-      template: { id: "mysql", version: 4, variant: track.id },
-      startCommand: "docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
+      template: { id: "mysql", version: 5, variant: track.id },
+      startCommand: "mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
       healthcheck: { command: `mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent` },
       env: exportedEnv({
         MYSQL_ROOT_PASSWORD: DATABASE_PASSWORD,

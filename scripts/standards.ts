@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, rabbitmq, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -90,6 +90,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   memcached: (key) => [memcached(key)],
   clickhouse: (key) => tracks.clickhouse.lines.map((line) => clickhouse(key, { version: line.version })),
   kafka: (key) => [kafka(key)],
+  rabbitmq: (key) => [rabbitmq(key)],
   seaweedfs: (key) => [seaweedfs(key)],
   meilisearch: (key) => [meilisearch(key)],
   ollama: (key) => [ollama(key)],
@@ -107,6 +108,7 @@ const helperImages: Record<string, string> = {
   memcached: "memcached",
   "clickhouse/clickhouse-server": "clickhouse",
   "apache/kafka": "kafka",
+  rabbitmq: "rabbitmq",
   "chrislusf/seaweedfs": "seaweedfs",
   "getmeili/meilisearch": "meilisearch",
   "ollama/ollama": "ollama",

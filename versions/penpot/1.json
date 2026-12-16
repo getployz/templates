@@ -1,0 +1,351 @@
+{
+  "appVersion": "2.20",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "upstream penpot_backend { zone penpot_backend 64k; server ${{ backend.PLOYZ_PRIVATE_DOMAIN }}:6060 resolve; }\nupstream penpot_exporter { zone penpot_exporter 64k; server ${{ exporter.PLOYZ_PRIVATE_DOMAIN }}:6061 resolve; }\n",
+          "name": "ployz-upstreams.conf"
+        }
+      ],
+      "key": "penpot-upstreams",
+      "mounts": [
+        {
+          "path": "/etc/nginx/overrides/http.d",
+          "service": "penpot"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source design and prototyping for teams, a Figma alternative, on PostgreSQL, Valkey and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "penpot",
+        "backend",
+        "exporter",
+        "postgres",
+        "valkey",
+        "s3"
+      ],
+      "name": "Penpot"
+    }
+  ],
+  "icon": "penpot",
+  "id": "penpot",
+  "name": "Penpot",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "PENPOT_BACKEND_URI": {
+          "value": "http://penpot_backend"
+        },
+        "PENPOT_EXPORTER_URI": {
+          "value": "http://penpot_exporter"
+        },
+        "PENPOT_FLAGS": {
+          "value": "${{ backend.PENPOT_FLAGS }}"
+        },
+        "PENPOT_PUBLIC_URI": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PORT": {
+          "value": "8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "timeoutSeconds": 120
+      },
+      "key": "penpot",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "penpotapp/frontend:2.20",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "sed -i 's|proxy_set_header Authorization \"\";|& proxy_set_header X-Forwarded-Host \"\";|' /etc/nginx/nginx.conf && exec nginx -g \"daemon off;\""
+      ],
+      "template": {
+        "id": "penpot",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "PENPOT_DATABASE_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PENPOT_DATABASE_URI": {
+          "value": "postgresql://${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "PENPOT_DATABASE_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "PENPOT_FLAGS": {
+          "value": "disable-email-verification disable-admin-console"
+        },
+        "PENPOT_OBJECTS_STORAGE_BACKEND": {
+          "value": "s3"
+        },
+        "PENPOT_OBJECTS_STORAGE_S3_BUCKET": {
+          "value": "penpot"
+        },
+        "PENPOT_OBJECTS_STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "PENPOT_OBJECTS_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "PENPOT_PUBLIC_URI": {
+          "value": "https://${{ penpot.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PENPOT_REDIS_URI": {
+          "value": "${{ valkey.VALKEY_URL }}"
+        },
+        "PENPOT_SECRET_KEY": {
+          "value": "${{ secret(128, \"0-9a-f\") }}"
+        },
+        "PORT": {
+          "value": "6060"
+        }
+      },
+      "healthcheck": {
+        "path": "/readyz",
+        "timeoutSeconds": 300
+      },
+      "key": "backend",
+      "source": {
+        "image": "penpotapp/backend:2.20",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "PENPOT_FLAGS": {
+          "value": "${{ backend.PENPOT_FLAGS }}"
+        },
+        "PENPOT_INTERNAL_URI": {
+          "value": "http://${{ penpot.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "PENPOT_PUBLIC_URI": {
+          "value": "${{ backend.PENPOT_PUBLIC_URI }}"
+        },
+        "PENPOT_REDIS_URI": {
+          "value": "${{ valkey.VALKEY_URL }}"
+        },
+        "PENPOT_SECRET_KEY": {
+          "value": "${{ backend.PENPOT_SECRET_KEY }}"
+        },
+        "PORT": {
+          "value": "6061"
+        }
+      },
+      "healthcheck": {
+        "path": "/readyz",
+        "timeoutSeconds": 120
+      },
+      "key": "exporter",
+      "source": {
+        "image": "penpotapp/exporter:2.20",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "penpot"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "VALKEYHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "VALKEYPASSWORD": {
+          "exported": true,
+          "value": "${{ VALKEY_PASSWORD }}"
+        },
+        "VALKEYPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "VALKEYUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "VALKEY_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "VALKEY_URL": {
+          "exported": true,
+          "value": "redis://${{ VALKEYUSER }}:${{ VALKEY_PASSWORD }}@${{ VALKEYHOST }}:${{ VALKEYPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "valkey-cli -h 127.0.0.1 -a \"$VALKEY_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "valkey",
+      "source": {
+        "image": "valkey/valkey:9.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh valkey-server --requirepass \"$VALKEY_PASSWORD\" --appendonly yes --save 60 1 --dir /data'",
+      "template": {
+        "id": "valkey",
+        "variant": "9-2",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "penpot"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8333/healthz"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 2
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "valkey-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "valkey"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

@@ -187,7 +187,13 @@
         }
       },
       "healthcheck": {
-        "command": "pg_isready -h 127.0.0.1 -p 5432"
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
       },
       "key": "postgres",
       "source": {
@@ -197,7 +203,7 @@
       "template": {
         "id": "postgres",
         "variant": "18",
-        "version": 3
+        "version": 4
       }
     },
     {

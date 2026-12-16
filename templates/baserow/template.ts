@@ -91,6 +91,8 @@ const app = service("baserow", {
     PORT: "3000",
     BASEROW_PUBLIC_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     DISABLE_VOLUME_CHECK: "yes",
+    BASEROW_RUN_MINIMAL: "true",
+    BASEROW_AMOUNT_OF_GUNICORN_WORKERS: "2",
     DATABASE_URL: db.env.DATABASE_URL,
     REDIS_URL: cache.env.REDIS_URL,
     SECRET_KEY: hex(32),

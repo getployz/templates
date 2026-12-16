@@ -59,6 +59,9 @@
         "AWS_STORAGE_BUCKET_NAME": {
           "value": "baserow"
         },
+        "BASEROW_AMOUNT_OF_GUNICORN_WORKERS": {
+          "value": "2"
+        },
         "BASEROW_ENCRYPTION_KEY": {
           "value": "${{ secret(44, \"A-Za-z0-9+/\") }}"
         },
@@ -67,6 +70,9 @@
         },
         "BASEROW_PUBLIC_URL": {
           "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "BASEROW_RUN_MINIMAL": {
+          "value": "true"
         },
         "DATABASE_URL": {
           "value": "${{ postgres.DATABASE_URL }}"

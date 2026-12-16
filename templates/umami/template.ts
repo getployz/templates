@@ -71,7 +71,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
-  verified: "2026-12-11",
+  verified: "2026-12-16",
   pairsWith: [
     "ghost",
     "n8n",

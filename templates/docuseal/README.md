@@ -9,7 +9,7 @@ DocuSeal is an open-source app for signing documents online: upload a PDF, place
 - **redis** (`redis:8`) for DocuSeal's background job queue.
 - **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `docuseal` bucket for documents, signatures and signed PDFs. It has a public address because DocuSeal sends browsers signed links to page images in it.
 
-The docuseal service keeps no volume, so it can move between servers. The template generates `SECRET_KEY_BASE`, which signs sessions and signing links and encrypts saved settings such as SMTP; keep it.
+The docuseal service keeps no volume, so it can move between servers. The template generates `SECRET_KEY_BASE`, which signs sessions and file links and encrypts saved settings such as SMTP; keep it.
 
 ## Install
 
@@ -23,7 +23,7 @@ DocuSeal keeps its own accounts, so there's no Ployz login in front of it. Signe
 
 ## Email
 
-The template doesn't set up email, and without it DocuSeal sends nothing and logs nothing. Add your SMTP server under **Settings → Email**; DocuSeal keeps it in the database, so it survives deploys. Until then, copy each signing link from the submission and send it yourself.
+The template doesn't set up email. Without it DocuSeal sends nothing, though a submission may still show an invitation as sent. Add your SMTP server under **Settings → Email**; DocuSeal keeps it in the database, so it survives deploys. Until then, copy each signer's link from the submission and send it yourself.
 
 ## Links
 

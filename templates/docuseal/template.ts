@@ -54,7 +54,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does DocuSeal keep my data?",
-      a: "Users, templates, submissions and audit logs live in the PostgreSQL service. Uploaded documents, signatures and signed PDFs go to the S3 store in the template, and Redis holds DocuSeal's background jobs. The docuseal service keeps nothing on disk. The template generates `SECRET_KEY_BASE`, which signs sessions and signing links and encrypts saved settings; keep it.",
+      a: "Users, templates, submissions and audit logs live in the PostgreSQL service. Uploaded documents, signatures and signed PDFs go to the S3 store in the template, and Redis holds DocuSeal's background jobs. The docuseal service keeps nothing on disk. The template generates `SECRET_KEY_BASE`, which signs sessions and file links and encrypts saved settings; keep it.",
     },
     {
       q: "Why does the S3 store have a public address?",
@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't signers get an email?",
-      a: "The template doesn't set up email. Add your SMTP server under **Settings → Email** in DocuSeal; it saves it in the database, so it stays across deploys. Until then, copy each signer's link from the submission and send it yourself. Without SMTP DocuSeal drops each email without sending or logging it.",
+      a: "The template doesn't set up email. Add your SMTP server under **Settings → Email** in DocuSeal; it saves it in the database, so it stays across deploys. Without SMTP, DocuSeal drops each email but may still mark an invitation as sent, so copy each signer's link from the submission and send it yourself until email works.",
     },
     {
       q: "Is a DocuSeal signature legally binding?",

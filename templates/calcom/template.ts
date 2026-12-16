@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I connect Google Calendar or Outlook?",
-      a: "Register an OAuth app with Google or Microsoft, add the variables Cal.com's [self-hosting guide](https://cal.com/docs/self-hosting/apps/install-apps/introduction) lists to the calcom service with your Cal.com address as the redirect URL, then deploy and turn the app on from **Settings → Admin → Apps**. CalDAV calendars such as Fastmail, Nextcloud and iCloud connect from **Apps** with no extra setup.",
+      a: "Register an OAuth app with Google or Microsoft, set its redirect URL to your Cal.com address followed by `/api/integrations/googlecalendar/callback` (or `/api/integrations/office365calendar/callback` for Outlook), add the variables Cal.com's [self-hosting guide](https://cal.com/docs/self-hosting/apps/install-apps/introduction) lists to the calcom service, then deploy and turn the app on from **Settings → Admin → Apps**. CalDAV calendars such as Fastmail, Nextcloud and iCloud connect from **Apps** with no extra setup.",
     },
     {
       q: "Which version of Cal.com does this run?",

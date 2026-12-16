@@ -73,7 +73,7 @@ export const meta: TemplateMeta = {
       a: "No. Odoo runs in its default threaded mode on one port, which serves the web client, the live chat and notifications without a separate long-polling port. It suits a small team. For heavy traffic, move to a bigger server first.",
     },
   ],
-  verified: "2026-12-10",
+  verified: "2026-12-16",
   license: "LGPL-3.0-only",
   pairsWith: [
     "postgres",

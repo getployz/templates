@@ -13,13 +13,13 @@ export const meta: TemplateMeta = {
     "typebot docker",
     "typebot hosting",
     "deploy typebot",
-    "open source chatbot builder",
+    "self hosted chatbot builder",
     "typeform alternative self hosted",
   ],
-  title: "Self-host Typebot, the open-source chatbot builder",
+  title: "Self-host Typebot, the source-available chatbot builder",
   summary: "Run Typebot's builder and bot viewer on PostgreSQL and S3 storage on a server you rent, with no chat limits or per-seat bill.",
   about:
-    "Typebot is an open-source chatbot builder. You drag text, inputs, conditions, AI and integration blocks onto a flow, then share the bot as a link or embed it on your site as a bubble, popup or full page. People use it for lead capture, quizzes, onboarding, customer support and conversational forms that feel nicer than a plain form.\n\nSelf-hosting it suits you if your bots get a lot of chats, since a self-hosted Typebot has no chat quota and the server is the whole bill. This template runs Typebot the way its Docker Compose file does: the builder where you design bots, the viewer that serves them to visitors, PostgreSQL for bots and results, Redis for sign-in rate limits, and an S3 store for images and files. Typebot signs you in with a code sent by email, so you give it your SMTP server when you install.",
+    "Typebot is a source-available chatbot builder. You drag text, inputs, conditions, AI and integration blocks onto a flow, then share the bot as a link or embed it on your site as a bubble, popup or full page. People use it for lead capture, quizzes, onboarding, customer support and conversational forms that feel nicer than a plain form.\n\nSelf-hosting it suits you if your bots get a lot of chats, since a self-hosted Typebot has no chat quota and the server is the whole bill. This template runs Typebot the way its Docker Compose file does: the builder where you design bots, the viewer that serves them to visitors, PostgreSQL for bots and results, Redis for sign-in rate limits, and an S3 store for images and files. Typebot signs you in with a code sent by email, so you give it your SMTP server when you install.",
   replaces: [
     {
       name: "Typebot Starter",
@@ -120,7 +120,7 @@ const shared: Record<string, EnvInput> = {
 
 const builder = service("typebot", {
   image: builderImage,
-  template: { id: "typebot", version: 1 },
+  template: { id: "typebot", version: 2 },
   healthcheck: { path: "/api/auth/providers", timeoutSeconds: 180 },
   public: { port: 3000 },
   env: {
@@ -145,11 +145,11 @@ const viewer = service("viewer", {
 
 export default template({
   id: "typebot",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "3.19",
   name: "Typebot",
-  description: "Open-source chatbot builder: design bots and conversational forms, publish them on their own viewer, with PostgreSQL and S3 storage.",
+  description: "Source-available chatbot builder: design bots and conversational forms, publish them on their own viewer, with PostgreSQL and S3 storage.",
   category: "marketing",
   icon: "typebot",
   inputs: [

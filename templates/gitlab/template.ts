@@ -141,37 +141,26 @@ const omnibusConfig = [
 
 const firstRunDone = "/etc/gitlab/ployz-first-run";
 
-const firstRunSettings = [
+const firstRun = [
   `if [ ! -f ${firstRunDone} ]; then`,
   "  if gitlab-rails runner 'exit(User.admins.exists? ? 0 : 1)' || gitlab-rake db:seed_fu; then",
   `    gitlab-rails runner 'ApplicationSetting.current.update!(signup_enabled: false, enabled_git_access_protocol: "http"); root = User.admins.order(:id).first; unless root.valid_password?(ENV["GITLAB_ROOT_PASSWORD"]); root.password = root.password_confirmation = ENV["GITLAB_ROOT_PASSWORD"]; root.save!; end' && touch ${firstRunDone}`,
   "  fi",
-  `  [ -f ${firstRunDone} ] || touch /tmp/ployz-first-run-failed`,
+  `  [ -f ${firstRunDone} ] || { echo "GitLab's first setup failed; see the log above"; exit 1; }`,
   "fi",
-].join("\n");
-
-const firstRun = [
-  `if [ -f ${firstRunDone} ]; then echo "GitLab is already set up"; exit 0; fi`,
-  "GITLAB_SKIP_TAIL_LOGS=true /assets/init-container &",
-  "init=$!",
-  `while [ ! -f ${firstRunDone} ]; do`,
-  `  if [ -f /tmp/ployz-first-run-failed ] || ! kill -0 "$init" 2>/dev/null; then echo "GitLab's first setup failed; see the log above"; exit 1; fi`,
-  "  sleep 5",
-  "done",
-  "gitlab-ctl stop",
-  'echo "GitLab is set up"',
 ].join("\n");
 
 const app = service("gitlab", {
   image: "gitlab/gitlab-ce:19.6.3-ce.0",
-  template: { id: "gitlab", version: 3 },
-  preDeployCommand: firstRun,
-  preDeployTimeout: 3600,
-  healthcheck: { command: ["/opt/gitlab/embedded/bin/curl", "--fail", "--silent", "--max-time", "10", "http://localhost/-/readiness?all=1"], timeoutSeconds: 300 },
+  template: { id: "gitlab", version: 4 },
+  healthcheck: {
+    command: ["sh", "-c", `test -f ${firstRunDone} && exec /opt/gitlab/embedded/bin/curl --fail --silent --max-time 4 "http://localhost/-/readiness?all=1"`],
+    timeoutSeconds: 3600,
+  },
   public: { port: 80 },
   env: {
     GITLAB_OMNIBUS_CONFIG: omnibusConfig,
-    GITLAB_POST_RECONFIGURE_SCRIPT: firstRunSettings,
+    GITLAB_POST_RECONFIGURE_SCRIPT: firstRun,
     GITLAB_DB_HOST: db.env.PGHOST,
     GITLAB_DB_PORT: db.env.PGPORT,
     GITLAB_DB_NAME: db.env.PGDATABASE,
@@ -189,7 +178,7 @@ const app = service("gitlab", {
 
 export default template({
   id: "gitlab",
-  version: 3,
+  version: 4,
   requires: [],
   appVersion: "19.6",
   name: "GitLab",

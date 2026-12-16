@@ -241,6 +241,7 @@ const VECTORCHORD_TAG = "vectorchord1.5.0-pgvector0.8.7";
  * PostgreSQL on `version`, a line in src/tracks.ts (its default when unset), with a generated password. `settings`
  * become `-c name=value` server flags, for an app that needs one raised. `vectorchord` runs the same line with the
  * VectorChord and pgvector extensions (Immich needs them); that build isn't the postgres template, so it carries no stamp.
+ * `locale` sets the cluster's collation and character type, with UTF-8, when it's first created (Synapse needs `C`).
  */
 export function postgres(
   key = "postgres",
@@ -251,6 +252,7 @@ export function postgres(
     volumeKey?: string;
     settings?: Record<string, string>;
     vectorchord?: boolean;
+    locale?: string;
   },
 ): Bundle<"DATABASE_URL" | "PGHOST" | "PGPORT" | "PGUSER" | "PGPASSWORD" | "PGDATABASE"> {
   const track = line("postgres", opts?.version);
@@ -283,6 +285,7 @@ export function postgres(
         POSTGRES_USER: user,
         POSTGRES_PASSWORD: DATABASE_PASSWORD,
         POSTGRES_DB: db,
+        ...(opts?.locale !== undefined ? { POSTGRES_INITDB_ARGS: `--encoding=UTF8 --locale=${opts.locale}` } : {}),
         PGDATA: "/var/lib/postgresql/data/pgdata",
         ...(vectorchord ? {} : { SSL_CERT_DAYS: "820" }),
         PGUSER: "${{ POSTGRES_USER }}",
@@ -732,15 +735,15 @@ export function ollama(key = "ollama", opts?: { models?: string; sizeGb?: number
  * SeaweedFS in single-process mode as an S3-compatible store with generated keys. `buckets`, comma-separated and possibly
  * an input reference, are created at startup for an app that expects its bucket to exist; otherwise the app creates its
  * own. `public` serves the S3 API on the service's public domain. `publicRead` lists `bucket/prefix*` patterns anyone
- * on that domain may read without a key, for an app that links browsers straight to its public files. The admin UI
- * listens on port 12535 of the private address with no password.
+ * may read without a key: on the public domain, for an app that links browsers straight to its public files, or only on
+ * the private address, for a proxy in the template that serves them. With `public`, `privateSignatures` also accepts on
+ * the public domain a URL the app signed for the private address, for an app that signs download links against its
+ * private endpoint and swaps in the public host (PeerTube). The admin UI listens on port 12535 of the private address
+ * with no password.
  */
 export function seaweedfs(
   key = "s3",
-  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string } & (
-    | { public?: boolean; publicRead?: never }
-    | { public: true; publicRead: string[] }
-  ),
+  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string; public?: boolean; publicRead?: string[]; privateSignatures?: boolean },
 ): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
   const publicRead = opts?.publicRead ?? [];
@@ -754,7 +757,9 @@ export function seaweedfs(
       ...(opts?.public === true ? { public: { port: 8333 } } : {}),
       env: {
         ...(opts?.buckets !== undefined ? { S3_BUCKET: opts.buckets } : {}),
-        ...(opts?.public === true ? { S3_EXTERNAL_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}" } : {}),
+        ...(opts?.public === true
+          ? { S3_EXTERNAL_URL: opts.privateSignatures === true ? `http://${PRIVATE_HOST}:8333` : "https://${{ PLOYZ_PUBLIC_DOMAIN }}" }
+          : {}),
         ...exportedEnv({
           AWS_ACCESS_KEY_ID: secret(20, "A-Z0-9"),
           AWS_SECRET_ACCESS_KEY: secret(40, "a-zA-Z0-9"),

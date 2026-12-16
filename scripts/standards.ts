@@ -40,6 +40,8 @@ const onlyFullVersions: Record<string, string> = {
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
+  "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
+  "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "ollama/ollama": "Ollama publishes no major or minor tags",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
@@ -51,6 +53,7 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/postgres": "Supabase publishes only full builds such as 17.6.1.136",
   "supabase/gotrue": "Supabase publishes only full release tags and release candidates",
   "stirlingtools/stirling-pdf": "Stirling publishes only full release tags, latest and alpha",
+  "hoppscotch/hoppscotch": "Hoppscotch publishes only full date-versioned release tags (2026.11.1) and latest",
   "supabase/realtime": "Supabase publishes only full release tags and latest",
   "supabase/storage-api": "Supabase publishes only full release tags and latest",
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
@@ -66,6 +69,8 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/getsentry/uptime-checker": "Sentry publishes only full release tags, and its components must run the same release",
   "ghcr.io/getsentry/launchpad": "Sentry publishes only full release tags, and its components must run the same release",
   "ghcr.io/gitroomhq/postiz-app": "Postiz publishes only full release tags, per-architecture builds and latest",
+  "ghcr.io/element-hq/synapse": "Element publishes Synapse only as full release tags, release candidates, develop and latest",
+  "ghcr.io/element-hq/element-web": "Element publishes Element Web only as full release tags, release candidates, develop and latest",
   "rocketchat/rocket.chat": "Rocket.Chat publishes only full release tags, release candidates, FIPS builds and latest",
   "supabase/studio": "Supabase publishes Studio only as dated builds such as 2026.11.30-sha-2135b29, and latest",
   "searxng/searxng": "SearXNG publishes only dated builds such as 2026.12.6-410179429, and latest",
@@ -170,7 +175,7 @@ function imageVariants(spec: TemplateSpec, image: string): string[] {
 
 function namesSiblingHost(value: string, keys: readonly string[], envName: string): string | null {
   for (const key of keys) {
-    if (new RegExp(`(?://|@|^)${key}(?=:\\d|:$|[/?]|$)`).test(value) && (value !== key || /HOST$/i.test(envName))) {
+    if (new RegExp(`(?:(?<!\\bapp:)//|@|^)${key}(?=:\\d|:$|[/?]|$)`).test(value) && (value !== key || /HOST$/i.test(envName))) {
       return key;
     }
   }

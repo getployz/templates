@@ -69,6 +69,12 @@ const onlyFullVersions: Record<string, string> = {
   "docuseal/docuseal": "DocuSeal publishes only full release tags such as 3.4.3, and latest",
   "excalidraw/excalidraw-room": "Excalidraw publishes the collaboration server only as commit builds such as sha-03ff435, and latest",
   "ghcr.io/toeverything/affine": "AFFiNE publishes only full release tags such as 0.27.4, stable, beta and canary",
+  "makeplane/plane-proxy": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-frontend": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-space": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-admin": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-live": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "makeplane/plane-backend": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {

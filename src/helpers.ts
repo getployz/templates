@@ -470,27 +470,38 @@ export function memcached(key = "memcached", opts?: { itemSizeMb?: number }): Bu
   };
 }
 
-/** ClickHouse on its LTS track. `configFile` lands in `config.d/server.xml`; `env` adds the app's own variables. */
+/**
+ * ClickHouse on `version`, a line in src/tracks.ts (its default when unset), signed in as `user` (`default` when unset)
+ * with `password` (generated when unset). `public` serves its HTTP interface on the service's public domain, which every
+ * client reaches with that user and password. `configFile` lands in `config.d/server.xml`; `env` adds the app's own
+ * variables.
+ */
 export function clickhouse(
   key = "clickhouse",
   opts?: {
     version?: Version<"clickhouse">;
+    user?: string;
+    password?: string;
+    public?: boolean;
     sizeGb?: number;
     configFile?: string;
     volumeKey?: string;
     env?: Record<string, string>;
   },
 ): Bundle<"CLICKHOUSE_HOST" | "CLICKHOUSE_PORT" | "CLICKHOUSE_HTTP_PORT" | "CLICKHOUSE_USER" | "CLICKHOUSE_PASSWORD"> {
+  const track = line("clickhouse", opts?.version);
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: line("clickhouse", opts?.version).image,
+      image: track.image,
+      template: { id: "clickhouse", version: 1, variant: track.id },
       healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"], timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 8123 } } : {}),
       env: {
         ...opts?.env,
         ...exportedEnv({
-          CLICKHOUSE_USER: "default",
-          CLICKHOUSE_PASSWORD: DATABASE_PASSWORD,
+          CLICKHOUSE_USER: opts?.user ?? "default",
+          CLICKHOUSE_PASSWORD: opts?.password ?? DATABASE_PASSWORD,
           CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1",
           CLICKHOUSE_HOST: PRIVATE_HOST,
           CLICKHOUSE_PORT: "9000",
@@ -547,6 +558,53 @@ export function kafka(key = "kafka", opts?: { sizeGb?: number; volumeKey?: strin
     volumes: [volume(volKey, [{ service: key, path: "/var/lib/kafka/data" }], sized(opts?.sizeGb))],
     configs: [],
     env: refs(key, { KAFKA_BROKERS: "KAFKA_BROKERS" }),
+  };
+}
+
+type RabbitmqEnv = "RABBITMQ_HOST" | "RABBITMQ_PORT" | "RABBITMQ_USER" | "RABBITMQ_PASSWORD";
+type RabbitmqOptions = { user?: string; public?: boolean; sizeGb?: number; volumeKey?: string };
+
+/**
+ * RabbitMQ with its management plugin, signed in as `user` (`rabbitmq` when unset) with `password` (generated when
+ * unset). RabbitMQ creates that user only on its first start; later changes happen in the management UI. AMQP stays on
+ * the private network; `public` serves the management UI on the service's public domain. The node name is fixed, since
+ * RabbitMQ names its data directory after it and the container's hostname changes on each deploy. The health check runs
+ * as the rabbitmq user: run as root before the server's first start, the CLI writes a root-owned Erlang cookie into the
+ * volume, and the server then can't read it and exits. `RABBITMQ_URL` comes
+ * only with a generated password: Ployz's catalog check installs without secret inputs, so a variable reading a
+ * secret-input password reads as a broken reference there.
+ */
+export function rabbitmq(key?: string, opts?: RabbitmqOptions & { password?: undefined }): Bundle<RabbitmqEnv | "RABBITMQ_URL">;
+export function rabbitmq(key: string, opts: RabbitmqOptions & { password: string }): Bundle<RabbitmqEnv>;
+export function rabbitmq(key = "rabbitmq", opts?: RabbitmqOptions & { password?: string }): Bundle<RabbitmqEnv | "RABBITMQ_URL"> | Bundle<RabbitmqEnv> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  const generated = opts?.password === undefined;
+  const parts = {
+    RABBITMQ_HOST: "RABBITMQ_HOST",
+    RABBITMQ_PORT: "RABBITMQ_PORT",
+    RABBITMQ_USER: "RABBITMQ_DEFAULT_USER",
+    RABBITMQ_PASSWORD: "RABBITMQ_DEFAULT_PASS",
+  };
+  return {
+    service: service(key, {
+      image: "rabbitmq:4.4-management",
+      template: { id: "rabbitmq", version: 1 },
+      healthcheck: { command: ["gosu", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_port_connectivity"], timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 15672 } } : {}),
+      env: {
+        RABBITMQ_NODENAME: "rabbit@localhost",
+        ...exportedEnv({
+          RABBITMQ_DEFAULT_USER: opts?.user ?? "rabbitmq",
+          RABBITMQ_DEFAULT_PASS: opts?.password ?? DATABASE_PASSWORD,
+          RABBITMQ_HOST: PRIVATE_HOST,
+          RABBITMQ_PORT: "5672",
+          ...(generated ? { RABBITMQ_URL: `amqp://\${{ RABBITMQ_DEFAULT_USER }}:\${{ RABBITMQ_DEFAULT_PASS }}@${PRIVATE_HOST}:5672` } : {}),
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/rabbitmq" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: generated ? refs(key, { ...parts, RABBITMQ_URL: "RABBITMQ_URL" }) : refs(key, parts),
   };
 }
 

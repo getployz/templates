@@ -32,11 +32,11 @@ export const meta: TemplateMeta = {
   minServer: {
     cpus: 2,
     memoryGb: 8,
-    diskGb: 40,
+    diskGb: 80,
   },
   monthlyCost: {
-    usd: 12,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €9.49 a month before VAT, as listed on 8 December 2026. Dify's twelve services use about 3 GB of memory together before any model runs, so 4 GB is too tight.",
+    usd: 10,
+    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. Dify's twelve services use about 3 GB of memory together before any model runs, so 4 GB is too tight.",
   },
   firstSteps: [
     "Open your Dify address, shown on the dify service in the dashboard. It opens on **Setting up an admin account**: enter your email, a name and a password. The first person to fill it in becomes the owner, so do it right after the deploy.",
@@ -63,7 +63,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where is my data kept?",
-      a: "Apps, accounts, conversations and settings are in PostgreSQL, knowledge-base vectors in Qdrant, and uploaded files and plugin packages in SeaweedFS. Each keeps its data on its own volume, so it survives redeploys. Nothing is sent to Dify's cloud except plugin downloads from its marketplace.",
+      a: "Apps, accounts, conversations and settings are in PostgreSQL, knowledge-base vectors in Qdrant, and uploaded files and plugin packages in SeaweedFS. Each keeps its data on its own volume, so it survives redeploys. Dify contacts its own services only to download plugins from its marketplace and to check for new versions.",
     },
     {
       q: "Does Dify send email?",

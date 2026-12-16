@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -87,6 +87,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   kafka: (key) => [kafka(key)],
   seaweedfs: (key) => [seaweedfs(key)],
   meilisearch: (key) => [meilisearch(key)],
+  qdrant: (key) => [qdrant(key)],
   ollama: (key) => [ollama(key)],
 };
 const engines = Object.entries(tracks) as [EngineId, Engine][];
@@ -104,6 +105,7 @@ const helperImages: Record<string, string> = {
   "apache/kafka": "kafka",
   "chrislusf/seaweedfs": "seaweedfs",
   "getmeili/meilisearch": "meilisearch",
+  "qdrant/qdrant": "qdrant",
   "ollama/ollama": "ollama",
 };
 /** A single netcat `-z` probe or `/dev/tcp` open, with nothing after it that asks the app anything. */

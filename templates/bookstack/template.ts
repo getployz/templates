@@ -93,7 +93,7 @@ const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "bookstack", public: true, pub
 const setAdmin = [
   "set -e",
   "php artisan migrate --force",
-  'php artisan bookstack:create-admin --initial --email "$ADMIN_EMAIL" --name Admin --password "$ADMIN_PASSWORD" || [ $? -eq 2 ]',
+  'php artisan bookstack:create-admin --initial --email="$ADMIN_EMAIL" --name Admin --password="$ADMIN_PASSWORD" || [ $? -eq 2 ]',
 ].join("\n");
 
 const app = service("bookstack", {
@@ -139,7 +139,7 @@ export default template({
   inputs: [
     input.string("ADMIN_EMAIL", {
       label: "Admin email",
-      hint: "You sign in to BookStack with this email. Put your own.",
+      hint: "You sign in to BookStack with this email. Put your own, not admin@admin.com.",
       required: true,
       default: "admin@example.com",
     }),

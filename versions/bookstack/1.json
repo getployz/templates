@@ -35,7 +35,7 @@
   "inputs": [
     {
       "default": "admin@example.com",
-      "hint": "You sign in to BookStack with this email. Put your own.",
+      "hint": "You sign in to BookStack with this email. Put your own, not admin@admin.com.",
       "key": "ADMIN_EMAIL",
       "kind": "string",
       "label": "Admin email",
@@ -120,7 +120,7 @@
         "timeoutSeconds": 180
       },
       "key": "bookstack",
-      "preDeployCommand": "set -e\nphp artisan migrate --force\nphp artisan bookstack:create-admin --initial --email \"$ADMIN_EMAIL\" --name Admin --password \"$ADMIN_PASSWORD\" || [ $? -eq 2 ]",
+      "preDeployCommand": "set -e\nphp artisan migrate --force\nphp artisan bookstack:create-admin --initial --email=\"$ADMIN_EMAIL\" --name Admin --password=\"$ADMIN_PASSWORD\" || [ $? -eq 2 ]",
       "preDeployTimeout": 300,
       "public": {
         "port": 8080

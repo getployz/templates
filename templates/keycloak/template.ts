@@ -87,7 +87,7 @@ const db = postgres("postgres", { database: "keycloak" });
 
 const app = service("keycloak", {
   image: "quay.io/keycloak/keycloak:26.8",
-  template: { id: "keycloak", version: 2 },
+  template: { id: "keycloak", version: 3 },
   startCommand: ["start"],
   healthcheck: {
     command: [
@@ -117,7 +117,7 @@ const app = service("keycloak", {
 
 export default template({
   id: "keycloak",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "26.8",
   name: "Keycloak",
@@ -127,7 +127,8 @@ export default template({
   inputs: [
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "You first sign in to the Keycloak admin console as admin with this password, then replace that temporary admin with your own. Use at least 12 characters.",
+      hint: "You first sign in to the Keycloak admin console as admin with this password, then replace that temporary admin with your own.",
+      minLength: 12,
     }),
   ],
   services: [app, db.service],

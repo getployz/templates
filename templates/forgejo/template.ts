@@ -111,7 +111,7 @@ const jwtSecret = () => secret(43, "A-Za-z0-9_-");
 
 const app = service("forgejo", {
   image: "codeberg.org/forgejo/forgejo:15-rootless",
-  template: { id: "forgejo", version: 2 },
+  template: { id: "forgejo", version: 3 },
   preDeployCommand: createAdmin,
   preDeployTimeout: 300,
   healthcheck: { path: "/api/healthz", timeoutSeconds: 120 },
@@ -142,7 +142,7 @@ const app = service("forgejo", {
 
 export default template({
   id: "forgejo",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "15",
   name: "Forgejo",
@@ -152,19 +152,21 @@ export default template({
   inputs: [
     input.string("ADMIN_USERNAME", {
       label: "Admin username",
-      hint: "Your sign-in name for Forgejo's admin account. Letters, numbers, dashes and dots. Forgejo reserves the name admin.",
+      hint: "Your sign-in name for Forgejo's admin account. Forgejo reserves the name admin.",
       required: true,
       default: "owner",
+      pattern: "[A-Za-z0-9.-]+",
     }),
     input.string("ADMIN_EMAIL", {
       label: "Admin email",
       hint: "The email address on that account. Put your own; you can also sign in with it.",
       required: true,
-      default: "owner@example.com",
+      format: "email",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "At least 8 characters. Only used to create the account; change it later in Forgejo.",
+      hint: "Only used to create the account; change it later in Forgejo.",
+      minLength: 8,
     }),
   ],
   services: [app, db.service],

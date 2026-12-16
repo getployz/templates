@@ -1,6 +1,6 @@
 import { config, group, input, inputRef, postgres, redis, seaweedfs, service, template, volume, type CheckedService, type EnvInput, type TemplateConfig, type TemplateConfigFile, type TemplateInput, type TemplateSpec, type TemplateVolume } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 const image = "nextcloud:35-apache";
 
 const repair = `#!/bin/sh
@@ -101,9 +101,10 @@ export function nextcloudStack(opts: { storage: "local" | "s3"; env?: Record<str
     inputs: [
       input.string("ADMIN_USER", {
         label: "Admin username",
-        hint: "The Nextcloud account created at install, with full admin rights. Use letters a-z and A-Z, digits, spaces and the characters _ . @ - ' only.",
+        hint: "The Nextcloud account created at install, with full admin rights.",
         required: true,
         default: "admin",
+        pattern: "[a-zA-Z0-9 _.@'-]+",
       }),
       input.secret("ADMIN_PASSWORD", {
         label: "Admin password",

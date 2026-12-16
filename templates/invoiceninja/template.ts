@@ -92,7 +92,7 @@ export const meta: TemplateMeta = {
 
 import { config, group, input, inputRef, mysql, redis, ref, seaweedfs, secret, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const bucket = "invoiceninja";
 
 const db = mysql("mysql", { database: "ninja" });
@@ -214,13 +214,14 @@ export default template({
   inputs: [
     input.string("OWNER_EMAIL", {
       label: "Owner email",
-      hint: "You sign in to Invoice Ninja with this email. Put your own, not admin@example.com.",
+      hint: "You sign in to Invoice Ninja with this email. Put your own.",
       required: true,
-      default: "admin@example.com",
+      format: "email",
     }),
     input.secret("OWNER_PASSWORD", {
       label: "Owner password",
-      hint: "At least 8 characters. Only used to create the owner account; change it later in Invoice Ninja.",
+      hint: "Only used to create the owner account; change it later in Invoice Ninja.",
+      minLength: 8,
     }),
   ],
   services: [web, app, db.service, cache.service, s3.service],

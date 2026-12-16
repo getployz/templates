@@ -105,7 +105,7 @@ export const meta: TemplateMeta = {
 
 import { config, group, hex, input, inputRef, postgres, ref, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const homeserver = "https://${{ matrix.PLOYZ_PUBLIC_DOMAIN }}";
 
 const db = postgres("postgres", { database: "synapse", locale: "C" });
@@ -237,9 +237,10 @@ export default template({
   inputs: [
     input.string("ADMIN_USER", {
       label: "Admin username",
-      hint: "Your Matrix username: lowercase letters, digits and . _ = - /, not starting with _ and not only digits. Your Matrix ID becomes @username:your-matrix-address.",
+      hint: "Your Matrix username: lowercase letters, digits and . _ = - /. Your Matrix ID becomes @username:your-matrix-address.",
       required: true,
       default: "admin",
+      pattern: "[a-z.=/-][a-z0-9._=/-]*|[0-9]+[a-z._=/-][a-z0-9._=/-]*",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",

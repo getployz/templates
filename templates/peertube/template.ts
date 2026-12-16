@@ -1,7 +1,7 @@
 import { group, hex, input, inputRef, postgres, redis, ref, seaweedfs, service, template, volume } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "peertube" });
 const cache = redis("redis");
@@ -77,11 +77,13 @@ export default template({
       label: "Admin email",
       hint: "The email of PeerTube's root admin, also shown as the site's contact. Put your own.",
       required: true,
-      default: "admin@example.com",
+      format: "email",
     }),
     input.secret("ROOT_PASSWORD", {
       label: "Root password",
-      hint: "8 to 50 characters. You sign in to PeerTube as root with it; change it later in PeerTube.",
+      hint: "You sign in to PeerTube as root with it; change it later in PeerTube.",
+      minLength: 8,
+      maxLength: 50,
     }),
     input.string("SMTP_HOST", {
       label: "SMTP server",
@@ -109,6 +111,7 @@ export default template({
       hint: "The From address on PeerTube's emails, which your SMTP provider must accept.",
       required: true,
       default: "peertube@example.com",
+      format: "email",
     }),
   ],
   services: [peertube, db.service, cache.service, s3.service],

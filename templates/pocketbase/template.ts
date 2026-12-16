@@ -92,7 +92,7 @@ const createSuperuser = [
 
 const app = service("pocketbase", {
   image: "ghcr.io/muchobien/pocketbase:0.40",
-  template: { id: "pocketbase", version: 1 },
+  template: { id: "pocketbase", version: 2 },
   startCommand: ["sh", "-c", createSuperuser],
   replaceEntrypoint: true,
   healthcheck: { path: "/api/health", timeoutSeconds: 60 },
@@ -107,7 +107,7 @@ const app = service("pocketbase", {
 
 export default template({
   id: "pocketbase",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "0.40",
   name: "PocketBase",
@@ -119,11 +119,12 @@ export default template({
       label: "Superuser email",
       hint: "You sign in to the PocketBase dashboard with this email. Put your own.",
       required: true,
-      default: "owner@example.com",
+      format: "email",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Superuser password",
-      hint: "At least 8 characters. Only used to create the superuser on the first start; change it later in PocketBase.",
+      hint: "Only used to create the superuser on the first start; change it later in PocketBase.",
+      minLength: 8,
     }),
   ],
   services: [app],

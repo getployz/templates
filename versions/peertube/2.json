@@ -1,0 +1,437 @@
+{
+  "appVersion": "9",
+  "category": "media",
+  "configs": [],
+  "description": "Your own video platform, a YouTube alternative that federates with other PeerTube sites, with videos in S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "peertube",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "PeerTube"
+    }
+  ],
+  "icon": "peertube",
+  "id": "peertube",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "The email of PeerTube's root admin, also shown as the site's contact. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "You sign in to PeerTube as root with it; change it later in PeerTube.",
+      "key": "ROOT_PASSWORD",
+      "kind": "secret",
+      "label": "Root password",
+      "maxLength": 50,
+      "minLength": 8,
+      "required": true
+    },
+    {
+      "hint": "Optional. PeerTube sends sign-up checks, password resets and notifications through it, such as smtp.resend.com. Leave empty to send no mail.",
+      "key": "SMTP_HOST",
+      "kind": "string",
+      "label": "SMTP server",
+      "required": false
+    },
+    {
+      "default": 587,
+      "hint": "587 with STARTTLS, which most providers offer.",
+      "key": "SMTP_PORT",
+      "kind": "number",
+      "label": "SMTP port",
+      "max": 65535,
+      "min": 1,
+      "required": true
+    },
+    {
+      "hint": "Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_USERNAME",
+      "kind": "string",
+      "label": "SMTP username",
+      "required": false
+    },
+    {
+      "hint": "Your SMTP password or API key. Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_PASSWORD",
+      "kind": "secret",
+      "label": "SMTP password",
+      "required": false
+    },
+    {
+      "default": "peertube@example.com",
+      "format": "email",
+      "hint": "The From address on PeerTube's emails, which your SMTP provider must accept.",
+      "key": "SMTP_FROM",
+      "kind": "string",
+      "label": "Sender address",
+      "required": true
+    }
+  ],
+  "name": "PeerTube",
+  "services": [
+    {
+      "env": {
+        "PEERTUBE_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "PEERTUBE_DB_HOSTNAME": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "PEERTUBE_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "PEERTUBE_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PEERTUBE_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "PEERTUBE_DB_SSL": {
+          "value": "false"
+        },
+        "PEERTUBE_DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "PEERTUBE_LIVE_ENABLED": {
+          "value": "false"
+        },
+        "PEERTUBE_OBJECT_STORAGE_AVATARS_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_CACHE_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_CAPTIONS_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_CREDENTIALS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "PEERTUBE_OBJECT_STORAGE_CREDENTIALS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "PEERTUBE_OBJECT_STORAGE_ENABLED": {
+          "value": "true"
+        },
+        "PEERTUBE_OBJECT_STORAGE_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "PEERTUBE_OBJECT_STORAGE_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "PEERTUBE_OBJECT_STORAGE_ORIGINAL_VIDEO_FILES_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_REDUNDANCY_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "PEERTUBE_OBJECT_STORAGE_STORYBOARDS_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_STREAMING_PLAYLISTS_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_THUMBNAILS_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_TORRENTS_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_UPLOADS_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_UPLOAD_ACL_PRIVATE": {
+          "value": "private"
+        },
+        "PEERTUBE_OBJECT_STORAGE_UPLOAD_ACL_PUBLIC": {
+          "value": "public-read"
+        },
+        "PEERTUBE_OBJECT_STORAGE_USER_EXPORTS_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_OBJECT_STORAGE_WEB_VIDEOS_BASE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/peertube"
+        },
+        "PEERTUBE_REDIS_AUTH": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "PEERTUBE_REDIS_HOSTNAME": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "PEERTUBE_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "PEERTUBE_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "PEERTUBE_SMTP_DISABLE_STARTTLS": {
+          "value": "false"
+        },
+        "PEERTUBE_SMTP_FROM": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "PEERTUBE_SMTP_HOSTNAME": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "PEERTUBE_SMTP_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "PEERTUBE_SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "PEERTUBE_SMTP_TLS": {
+          "value": "false"
+        },
+        "PEERTUBE_SMTP_USERNAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        },
+        "PEERTUBE_WEBSERVER_HOSTNAME": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PORT": {
+          "value": "9000"
+        },
+        "PT_INITIAL_ROOT_PASSWORD": {
+          "value": "${{ inputs.ROOT_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/ping",
+        "timeoutSeconds": 300
+      },
+      "key": "peertube",
+      "public": {
+        "port": 9000
+      },
+      "source": {
+        "image": "chocobozzz/peertube:v9.0.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "peertube",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "peertube"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "peertube"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8333/healthz"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 2
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "peertube"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/config",
+          "service": "peertube"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

@@ -101,7 +101,7 @@ const start = [
 
 const app = service("stirling-pdf", {
   image: "stirlingtools/stirling-pdf:3.5.0",
-  template: { id: "stirling-pdf", version: 1 },
+  template: { id: "stirling-pdf", version: 2 },
   replaceEntrypoint: true,
   startCommand: ["tini", "--", "sh", "-c", start],
   healthcheck: { path: "/api/v1/info/status", timeoutSeconds: 180 },
@@ -117,7 +117,7 @@ const app = service("stirling-pdf", {
 
 export default template({
   id: "stirling-pdf",
-  version: 1,
+  version: 2,
   appVersion: "3.5",
   name: "Stirling PDF",
   description: "Private PDF toolkit in your browser: merge, split, OCR, sign and convert PDFs and Office files.",
@@ -132,7 +132,9 @@ export default template({
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "You sign in to Stirling PDF with it. Use 12 to 72 characters; Stirling won't start with a longer one. You can change it in Stirling PDF later.",
+      hint: "You sign in to Stirling PDF with it. You can change it in Stirling PDF later.",
+      minLength: 12,
+      maxLength: 72,
     }),
   ],
   services: [app],

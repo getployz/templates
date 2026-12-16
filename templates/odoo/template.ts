@@ -102,7 +102,7 @@ const writeConfig = [
 
 const app = service("odoo", {
   image: "odoo:20",
-  template: { id: "odoo", version: 2 },
+  template: { id: "odoo", version: 3 },
   startCommand: ["sh", "-c", writeConfig],
   replaceEntrypoint: true,
   preDeployCommand: initDatabase,
@@ -123,7 +123,7 @@ const app = service("odoo", {
 
 export default template({
   id: "odoo",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "20",
   name: "Odoo",
@@ -135,7 +135,7 @@ export default template({
       label: "Admin email",
       hint: "Your sign-in for Odoo's admin account. Put your own email here; it also becomes the account's email address.",
       required: true,
-      default: "admin@example.com",
+      format: "email",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",

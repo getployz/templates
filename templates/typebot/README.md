@@ -18,7 +18,7 @@ Typebot has no passwords: it signs people in with a 6-digit code sent by email. 
 
 - **Your email**: the address you sign in with, in lowercase. It's also Typebot's `ADMIN_EMAIL`, which gives your workspace the Unlimited plan.
 - **SMTP server**, **SMTP port** (587 for STARTTLS), **SMTP username** and **SMTP password** from your mail provider, such as Resend, Brevo, Postmark, Mailgun or Amazon SES.
-- **Sender address**: a From address your provider accepts, such as `Typebot <bots@yourdomain.com>`.
+- **Sender address**: an address your provider accepts, such as `bots@yourdomain.com`. Emails come from `Typebot <that address>`.
 
 For a server that only offers implicit TLS on port 465, set the port to 465 and add `SMTP_SECURE=true` to the typebot service after install. To change SMTP later, edit the `SMTP_*` variables on both the typebot and viewer services and deploy.
 

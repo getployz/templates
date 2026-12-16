@@ -422,7 +422,7 @@ function sentry(full: boolean): TemplateSpec {
 
   const proxy = service("sentry", {
     image: "nginx:1.31-alpine",
-    template: { id: "sentry", version: 1 },
+    template: { id: "sentry", version: 2 },
     healthcheck: { path: "/_health/", timeoutSeconds: 300 },
     public: { port: 80 },
     env: {
@@ -438,7 +438,7 @@ function sentry(full: boolean): TemplateSpec {
 
   return template({
     id: "sentry",
-    version: 1,
+    version: 2,
     appVersion: VERSION,
     name: "Sentry",
     description: "Self-hosted Sentry error tracking, with performance, replays, profiling and crons in the Full build.",
@@ -449,7 +449,7 @@ function sentry(full: boolean): TemplateSpec {
         label: "Your email",
         hint: "You sign in to Sentry with this email. Put your own: Sentry sends alerts to it once email is set up.",
         required: true,
-        default: "owner@example.com",
+        format: "email",
       }),
       input.secret("ADMIN_PASSWORD", {
         label: "Your password",

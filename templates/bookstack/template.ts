@@ -86,7 +86,7 @@ export const meta: TemplateMeta = {
 
 import { group, input, inputRef, mysql, ref, seaweedfs, secret, service, template } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
 const db = mysql("mysql", { database: "bookstack" });
 const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "bookstack", public: true, publicRead: ["bookstack/uploads/images/*"] });
@@ -140,13 +140,14 @@ export default template({
   inputs: [
     input.string("ADMIN_EMAIL", {
       label: "Admin email",
-      hint: "You sign in to BookStack with this email. Put your own, not admin@admin.com.",
+      hint: "You sign in to BookStack with this email. Put your own.",
       required: true,
-      default: "admin@example.com",
+      format: "email",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "At least 8 characters. Only used to set up the admin account; change it later in BookStack.",
+      hint: "Only used to set up the admin account; change it later in BookStack.",
+      minLength: 8,
     }),
   ],
   services: [app, db.service, s3.service],

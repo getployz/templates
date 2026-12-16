@@ -110,7 +110,7 @@ const shared: Record<string, EnvInput> = {
   SMTP_PORT: inputRef("SMTP_PORT"),
   SMTP_USERNAME: inputRef("SMTP_USERNAME"),
   SMTP_PASSWORD: inputRef("SMTP_PASSWORD"),
-  NEXT_PUBLIC_SMTP_FROM: inputRef("SMTP_FROM"),
+  NEXT_PUBLIC_SMTP_FROM: `Typebot <${inputRef("SMTP_FROM")}>`,
   S3_ACCESS_KEY: s3.env.S3_ACCESS_KEY_ID,
   S3_SECRET_KEY: s3.env.S3_SECRET_ACCESS_KEY,
   S3_REGION: s3.env.S3_REGION,
@@ -120,7 +120,7 @@ const shared: Record<string, EnvInput> = {
 
 const builder = service("typebot", {
   image: builderImage,
-  template: { id: "typebot", version: 2 },
+  template: { id: "typebot", version: 3 },
   healthcheck: { path: "/api/auth/providers", timeoutSeconds: 180 },
   public: { port: 3000 },
   env: {
@@ -145,7 +145,7 @@ const viewer = service("viewer", {
 
 export default template({
   id: "typebot",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "3.19",
   name: "Typebot",
@@ -157,13 +157,14 @@ export default template({
       label: "Your email",
       hint: "Typebot signs you in with a code sent to this address. Put your own, in lowercase: it's the only email that can sign in until you invite others.",
       required: true,
-      default: "owner@example.com",
+      format: "email",
+      pattern: "[^A-Z]+",
     }),
     input.string("SMTP_HOST", {
       label: "SMTP server",
       hint: "Typebot has no passwords and emails sign-in codes, so it needs a mail server, such as smtp.resend.com or smtp-relay.brevo.com.",
       required: true,
-      default: "smtp.example.com",
+      pattern: "[A-Za-z0-9.-]+",
     }),
     input.number("SMTP_PORT", {
       label: "SMTP port",
@@ -184,9 +185,9 @@ export default template({
     }),
     input.string("SMTP_FROM", {
       label: "Sender address",
-      hint: "The From address on Typebot's emails, which your SMTP provider must accept, such as Typebot <bots@yourdomain.com>.",
+      hint: "The address Typebot's emails come from, which your SMTP provider must accept, such as bots@yourdomain.com.",
       required: true,
-      default: "Typebot <notifications@example.com>",
+      format: "email",
     }),
   ],
   services: [builder, viewer, db.service, cache.service, s3.service],

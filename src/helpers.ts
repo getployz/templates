@@ -732,15 +732,13 @@ export function ollama(key = "ollama", opts?: { models?: string; sizeGb?: number
  * SeaweedFS in single-process mode as an S3-compatible store with generated keys. `buckets`, comma-separated and possibly
  * an input reference, are created at startup for an app that expects its bucket to exist; otherwise the app creates its
  * own. `public` serves the S3 API on the service's public domain. `publicRead` lists `bucket/prefix*` patterns anyone
- * on that domain may read without a key, for an app that links browsers straight to its public files. The admin UI
- * listens on port 12535 of the private address with no password.
+ * may read without a key: on the public domain, for an app that links browsers straight to its public files, or only on
+ * the private address, for a proxy in the template that serves them. The admin UI listens on port 12535 of the private
+ * address with no password.
  */
 export function seaweedfs(
   key = "s3",
-  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string } & (
-    | { public?: boolean; publicRead?: never }
-    | { public: true; publicRead: string[] }
-  ),
+  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string; public?: boolean; publicRead?: string[] },
 ): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
   const publicRead = opts?.publicRead ?? [];

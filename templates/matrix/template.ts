@@ -50,7 +50,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I get the first admin account?",
-      a: "The template creates it on Synapse's first start from the **Admin username** and **Admin password** you choose at install, using Synapse's registration secret, which the template generates and keeps sealed. Sign in to Element and to the admin console with it. The password is only used that first time: change it later in Element under **Settings** → **Account**. Changing the install values later does nothing.",
+      a: "The template creates it on Synapse's first start from the **Admin username** and **Admin password** you choose at install, using Synapse's registration secret, which the template generates and keeps sealed. Sign in to Element and to the admin console with it. If Synapse refuses the username, such as one starting with `_`, the matrix service stops and its logs say why: fix `SYNAPSE_ADMIN_USER` on the matrix service and deploy again. Once the account exists, the template never creates it again, so changing the install values later does nothing: change the password in Element under **Settings** → **Account**.",
     },
     {
       q: "How do other people join?",
@@ -149,7 +149,10 @@ const start = [
   "pid=$!",
   "trap 'kill -TERM $pid' TERM INT",
   "until curl -fs -o /dev/null http://127.0.0.1:8008/health; do kill -0 $pid 2>/dev/null || wait $pid; sleep 1; done",
-  'printf "%s" "$SYNAPSE_ADMIN_PASSWORD" | register_new_matrix_user -c /tmp/ployz.yaml -u "$SYNAPSE_ADMIN_USER" --password-file /dev/stdin --admin --exists-ok http://127.0.0.1:8008 || echo "Could not create the admin account $SYNAPSE_ADMIN_USER"',
+  "if [ ! -f /data/.ployz-admin-created ]; then",
+  'printf "%s" "$SYNAPSE_ADMIN_PASSWORD" | register_new_matrix_user -c /tmp/ployz.yaml --user="$SYNAPSE_ADMIN_USER" --password-file /dev/stdin --admin --exists-ok http://127.0.0.1:8008 || { echo "Could not create the admin account $SYNAPSE_ADMIN_USER. Fix SYNAPSE_ADMIN_USER or SYNAPSE_ADMIN_PASSWORD on the matrix service and deploy again."; kill -TERM $pid; wait $pid; exit 1; }',
+  "touch /data/.ployz-admin-created",
+  "fi",
   "wait $pid",
 ].join("\n");
 
@@ -229,7 +232,7 @@ export default template({
   inputs: [
     input.string("ADMIN_USER", {
       label: "Admin username",
-      hint: "Your Matrix username, in lowercase letters, digits and . _ = - /. Your Matrix ID becomes @username:your-matrix-address.",
+      hint: "Your Matrix username: lowercase letters, digits and . _ = - /, not starting with _ and not only digits. Your Matrix ID becomes @username:your-matrix-address.",
       required: true,
       default: "admin",
     }),

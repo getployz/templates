@@ -11,7 +11,7 @@
 
 ## First run
 
-Choose an **Admin username** and **Admin password** when you install. On its first start, Synapse creates that account as a server admin, through its registration shared secret, which the template generates and keeps sealed. Changing the inputs later does nothing; change the password in Element.
+Choose an **Admin username** and **Admin password** when you install. On its first start, Synapse creates that account as a server admin, through its registration shared secret, which the template generates and keeps sealed. If Synapse refuses the username, the matrix service stops and its logs say why; fix `SYNAPSE_ADMIN_USER` and deploy again. Once the account exists, the template records that on the matrix-data volume and never registers it again, so changing the inputs later does nothing; change the password in Element.
 
 1. Open the matrix-element address and sign in with your admin username and password.
 2. Create a room with **+** → **New room** and send a message.

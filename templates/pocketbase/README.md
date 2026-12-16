@@ -12,11 +12,11 @@ The REST API is under `https://<your address>/api/` and the dashboard under `htt
 
 ## Inputs
 
-- **Superuser email** and **Superuser password** (at least 10 characters). On the first start the template creates PocketBase's first superuser with them. On later starts PocketBase already has that superuser, so changing the inputs does nothing; change the email and password in the dashboard instead.
+- **Superuser email** and **Superuser password** (at least 8 characters). On the first start the template creates PocketBase's first superuser with them and leaves a marker file on the volume, so later starts skip it: changing the inputs afterwards does nothing; change the email and password in the dashboard instead. If PocketBase refuses the email or password, the service stops before PocketBase serves anything, and its logs say why; fix the input variable on the pocketbase service and deploy again.
 
 ## First run
 
-A fresh PocketBase normally prints a one-time install link in its logs for creating the first superuser. Ployz Cloud can read service logs, so the template creates the superuser from your inputs before PocketBase starts serving, and no install link is ever printed.
+A fresh PocketBase normally prints a one-time install link in its logs for creating the first superuser. Ployz Cloud can read service logs, so the template creates the superuser from your inputs before PocketBase starts serving, and doesn't start PocketBase at all if that fails, so no install link is ever printed.
 
 Open your PocketBase address with `/_/` at the end, sign in with the superuser email and password, and create your first collection under **New collection**. Apps then read and write its records through the REST API or the [JavaScript and Dart SDKs](https://pocketbase.io/docs/client-side-sdks/).
 

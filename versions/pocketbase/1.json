@@ -23,7 +23,7 @@
       "required": true
     },
     {
-      "hint": "At least 10 characters. Only used to create the superuser on the first start; change it later in PocketBase.",
+      "hint": "At least 8 characters. Only used to create the superuser on the first start; change it later in PocketBase.",
       "key": "ADMIN_PASSWORD",
       "kind": "secret",
       "label": "Superuser password",
@@ -64,7 +64,7 @@
       "startCommand": [
         "sh",
         "-c",
-        "pocketbase superuser create \"$PB_SUPERUSER_EMAIL\" \"$PB_SUPERUSER_PASSWORD\" --dir=/pb_data --encryptionEnv=PB_ENCRYPTION_KEY || true; exec /usr/local/bin/entrypoint.sh --encryptionEnv=PB_ENCRYPTION_KEY"
+        "set -e\nmarker=/pb_data/.ployz-superuser-created\nif [ ! -f \"$marker\" ]; then pocketbase superuser create --dir=/pb_data --encryptionEnv=PB_ENCRYPTION_KEY -- \"$PB_SUPERUSER_EMAIL\" \"$PB_SUPERUSER_PASSWORD\"; touch \"$marker\"; fi\nexec /usr/local/bin/entrypoint.sh --encryptionEnv=PB_ENCRYPTION_KEY"
       ],
       "template": {
         "id": "pocketbase",

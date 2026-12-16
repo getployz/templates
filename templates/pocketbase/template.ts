@@ -49,7 +49,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How is the first superuser created?",
-      a: "A fresh PocketBase prints a one-time install link in its logs for creating the first superuser. Ployz Cloud can read service logs, so the template creates the superuser from the email and password you choose at install before PocketBase starts, and no link is printed. The password is only used that first time: to change it, or the email, open the `_superusers` collection under **System** in PocketBase's sidebar. Changing the install values later does nothing.",
+      a: "A fresh PocketBase prints a one-time install link in its logs for creating the first superuser. Ployz Cloud can read service logs, so the template creates the superuser from the email and password you choose at install before PocketBase starts, and no link is printed. If PocketBase refuses the email or password, such as a password under 8 characters, the service stops before PocketBase serves anything and its logs say why: fix the variable on the pocketbase service and deploy again. The password is only used that first time: to change it, or the email, open the `_superusers` collection under **System** in PocketBase's sidebar. Changing the install values later does nothing.",
     },
     {
       q: "Who can open my PocketBase?",
@@ -83,7 +83,12 @@ export const meta: TemplateMeta = {
 
 import { group, hex, input, inputRef, service, template, volume } from "../../src/helpers.ts";
 
-const createSuperuser = 'pocketbase superuser create "$PB_SUPERUSER_EMAIL" "$PB_SUPERUSER_PASSWORD" --dir=/pb_data --encryptionEnv=PB_ENCRYPTION_KEY || true; exec /usr/local/bin/entrypoint.sh --encryptionEnv=PB_ENCRYPTION_KEY';
+const createSuperuser = [
+  "set -e",
+  "marker=/pb_data/.ployz-superuser-created",
+  'if [ ! -f "$marker" ]; then pocketbase superuser create --dir=/pb_data --encryptionEnv=PB_ENCRYPTION_KEY -- "$PB_SUPERUSER_EMAIL" "$PB_SUPERUSER_PASSWORD"; touch "$marker"; fi',
+  "exec /usr/local/bin/entrypoint.sh --encryptionEnv=PB_ENCRYPTION_KEY",
+].join("\n");
 
 const app = service("pocketbase", {
   image: "ghcr.io/muchobien/pocketbase:0.40",
@@ -118,7 +123,7 @@ export default template({
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Superuser password",
-      hint: "At least 10 characters. Only used to create the superuser on the first start; change it later in PocketBase.",
+      hint: "At least 8 characters. Only used to create the superuser on the first start; change it later in PocketBase.",
     }),
   ],
   services: [app],

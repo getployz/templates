@@ -19,7 +19,7 @@ Rocket.Chat's [compose files](https://github.com/RocketChat/rocketchat-compose) 
 
 - The MongoDB helper starts the replica set itself, with authentication on, so there are no init containers.
 - Ployz gives the https address, so there's no Traefik.
-- `AUTO_ACCEPT_FINGERPRINT` is `true`. Rocket.Chat fingerprints its site URL and database address, and a fresh install records the fingerprint before its site URL is set, so the first redeploy otherwise asks the admin whether this is a new workspace.
+- `AUTO_ACCEPT_FINGERPRINT` is `true`. Rocket.Chat fingerprints its site URL and database address, and when either changes, such as when you give it a custom domain, it otherwise stops to ask the admin whether this is a new workspace. One of our test installs showed that prompt after its first redeploy.
 - It runs one instance. Several Rocket.Chat instances need NATS between them and an Enterprise license.
 
 ## First run
@@ -28,7 +28,7 @@ Open your Rocket.Chat address from the rocketchat service in the dashboard. Rock
 
 1. **Admin info**: your name, a username, your email and a password of at least 14 characters.
 2. **Organization info**.
-3. **Register your workspace** with Rocket.Chat Cloud: enter your email and accept the terms. Rocket.Chat Cloud emails a confirmation link; open it and check the security code. Registering is free and turns on mobile push notifications, the Marketplace and license updates.
+3. **Register your workspace** with Rocket.Chat Cloud: enter your email and accept the terms. Rocket.Chat Cloud emails you; check that its security code matches the one the wizard shows, then choose **Verify Registration** in the email. Registering is free and turns on mobile push notifications, the Marketplace and license updates.
 
 To skip registration, after the first two steps add the variable `OVERWRITE_SETTING_Show_Setup_Wizard` with the value `completed` on the rocketchat service and deploy. Rocket.Chat then opens the workspace, and you sign in with the admin account from step 1. You can register later from **Manage** → **Workspace** → **Subscription**.
 

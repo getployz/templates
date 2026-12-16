@@ -5,7 +5,7 @@ import type { TemplateMeta } from "../../src/meta.ts";
 // template's room service, and drops the page-view script that reports to excalidraw.com's Simple Analytics.
 const app = service("excalidraw", {
   image: "excalidraw/excalidraw:latest",
-  template: { id: "excalidraw", version: 1 },
+  template: { id: "excalidraw", version: 2 },
   startCommand: [
     "sh",
     "-c",
@@ -14,7 +14,6 @@ const app = service("excalidraw", {
   healthcheck: { path: "/", timeoutSeconds: 60 },
   public: { port: 80 },
   env: {
-    PORT: "80",
     COLLAB_URL: `https://${ref("room", "PLOYZ_PUBLIC_DOMAIN")}`,
   },
 });
@@ -30,7 +29,7 @@ const room = service("room", {
 
 export default template({
   id: "excalidraw",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "latest",
   name: "Excalidraw",

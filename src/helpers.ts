@@ -53,6 +53,11 @@ export function base64(bytes: number): string {
   return secret((bytes / 3) * 4, "A-Za-z0-9+/");
 }
 
+/** A random version 4 UUID, made and sealed at install like `secret()`. */
+export function uuid(): string {
+  return "${{ uuid() }}";
+}
+
 /**
  * An Ed25519 private key, sealed like `secret()`. Its public key lands in the plain variable `publicVar` of the same
  * Service, so other Services reference it as `${{ service.publicVar }}`.
@@ -535,8 +540,8 @@ export function clickhouse(
   return {
     service: service(key, {
       image: track.image,
-      template: { id: "clickhouse", version: 1, variant: track.id },
-      healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"], timeoutSeconds: 120 },
+      template: { id: "clickhouse", version: 2, variant: track.id },
+      healthcheck: { path: "/ping", port: 8123, timeoutSeconds: 120 },
       ...(opts?.public === true ? { public: { port: 8123 } } : {}),
       env: {
         ...opts?.env,
@@ -661,11 +666,10 @@ export function meilisearch(
   return {
     service: service(key, {
       image: "getmeili/meilisearch:v1.60",
-      template: { id: "meilisearch", version: 1 },
-      healthcheck: { path: "/health", timeoutSeconds: 60 },
+      template: { id: "meilisearch", version: 2 },
+      healthcheck: { path: "/health", port: 7700, timeoutSeconds: 60 },
       ...(opts?.public === true ? { public: { port: 7700 } } : {}),
       env: {
-        PORT: "7700",
         MEILI_ENV: "production",
         MEILI_NO_ANALYTICS: "true",
         MEILI_DB_PATH: "/meili_data/data.ms",
@@ -696,11 +700,10 @@ export function qdrant(
   return {
     service: service(key, {
       image: "qdrant/qdrant:v1.20",
-      template: { id: "qdrant", version: 1 },
-      healthcheck: { path: "/readyz", timeoutSeconds: 120 },
+      template: { id: "qdrant", version: 2 },
+      healthcheck: { path: "/readyz", port: 6333, timeoutSeconds: 120 },
       ...(opts?.public === true ? { public: { port: 6333 } } : {}),
       env: {
-        PORT: "6333",
         QDRANT__TELEMETRY_DISABLED: "true",
         QDRANT__STORAGE__STORAGE_PATH: "/qdrant/storage",
         QDRANT__STORAGE__SNAPSHOTS_PATH: "/qdrant/storage/snapshots",
@@ -726,16 +729,15 @@ export function ollama(key = "ollama", opts?: { models?: string; sizeGb?: number
   return {
     service: service(key, {
       image: "ollama/ollama:0.40.21",
-      template: { id: "ollama", version: 1 },
+      template: { id: "ollama", version: 2 },
       replaceEntrypoint: true,
       startCommand: [
         "sh",
         "-c",
         `(until ollama list >/dev/null 2>&1; do sleep 1; done; for model in $PULL_MODELS; do ollama pull "$model"; done) & exec ollama serve`,
       ],
-      healthcheck: { path: "/api/version", timeoutSeconds: 60 },
+      healthcheck: { path: "/api/version", port: 11434, timeoutSeconds: 60 },
       env: {
-        PORT: "11434",
         OLLAMA_HOST: "0.0.0.0:11434",
         ...(opts?.models !== undefined ? { PULL_MODELS: opts.models } : {}),
         ...exportedEnv({ OLLAMA_BASE_URL: `http://${PRIVATE_HOST}:11434` }),
@@ -767,9 +769,9 @@ export function seaweedfs(
   return {
     service: service(key, {
       image: "chrislusf/seaweedfs:4.57_large_disk",
-      template: { id: "seaweedfs", version: 2 },
+      template: { id: "seaweedfs", version: 3 },
       startCommand: `mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false${publicRead.length ? ` -s3.config=${s3Config}/s3.json` : ""}`,
-      healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"], timeoutSeconds: 120 },
+      healthcheck: { path: "/healthz", port: 8333, timeoutSeconds: 120 },
       ...(opts?.public === true ? { public: { port: 8333 } } : {}),
       env: {
         ...(opts?.buckets !== undefined ? { S3_BUCKET: opts.buckets } : {}),

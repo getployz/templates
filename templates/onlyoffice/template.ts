@@ -89,7 +89,7 @@ export const meta: TemplateMeta = {
 import { group, ref, secret, service, template } from "../../src/helpers.ts";
 import { nextcloudStack } from "../nextcloud/nextcloud.ts";
 
-const version = 2;
+const version = 3;
 
 const connect = `#!/bin/sh
 set -eu
@@ -109,7 +109,6 @@ const office = service("onlyoffice", {
   healthcheck: { path: "/healthcheck", timeoutSeconds: 300 },
   public: { port: 80 },
   env: {
-    PORT: "80",
     JWT_ENABLED: "true",
     JWT_SECRET: { value: secret(48, "a-zA-Z0-9"), exported: true },
     JWT_HEADER: "Authorization",

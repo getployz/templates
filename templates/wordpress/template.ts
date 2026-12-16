@@ -86,11 +86,10 @@ const phpSettings = config(
 
 const app = service("wordpress", {
   image: "wordpress:7-apache",
-  template: { id: "wordpress", version: 3 },
+  template: { id: "wordpress", version: 4 },
   healthcheck: { path: "/wp-admin/install.php", timeoutSeconds: 120 },
   public: { port: 80 },
   env: {
-    PORT: "80",
     WORDPRESS_DB_HOST: `${db.env.MYSQLHOST}:${db.env.MYSQLPORT}`,
     WORDPRESS_DB_USER: db.env.MYSQLUSER,
     WORDPRESS_DB_PASSWORD: db.env.MYSQLPASSWORD,
@@ -111,7 +110,7 @@ const app = service("wordpress", {
 
 export default template({
   id: "wordpress",
-  version: 3,
+  version: 4,
   requires: [],
   appVersion: "7",
   name: "WordPress",

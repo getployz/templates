@@ -81,13 +81,12 @@ const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "glitchtip" });
 
 const app = service("glitchtip", {
   image: "glitchtip/glitchtip:7",
-  template: { id: "glitchtip", version: 3 },
+  template: { id: "glitchtip", version: 4 },
   healthcheck: { path: "/_health/", timeoutSeconds: 180 },
   preDeployCommand: ["./bin/run-migrate.sh"],
   preDeployTimeout: 900,
   public: { port: 8000 },
   env: {
-    PORT: "8000",
     GLITCHTIP_DOMAIN: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     CSRF_TRUSTED_ORIGINS: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     SECRET_KEY: hex(32),
@@ -104,7 +103,7 @@ const app = service("glitchtip", {
 
 export default template({
   id: "glitchtip",
-  version: 3,
+  version: 4,
   requires: [],
   appVersion: "7",
   name: "GlitchTip",

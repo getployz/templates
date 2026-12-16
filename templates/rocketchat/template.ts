@@ -89,11 +89,10 @@ const db = mongodb("mongodb", { replicaSet: true });
 
 const app = service("rocketchat", {
   image: "rocketchat/rocket.chat:9.1.0",
-  template: { id: "rocketchat", version: 1 },
+  template: { id: "rocketchat", version: 2 },
   healthcheck: { path: "/health", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
-    PORT: "3000",
     ROOT_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     MONGO_URL: `${db.env.MONGO_URL}/rocketchat?directConnection=true&authSource=admin`,
     DEPLOY_METHOD: "docker",
@@ -103,7 +102,7 @@ const app = service("rocketchat", {
 
 export default template({
   id: "rocketchat",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "9.1",
   name: "Rocket.Chat",

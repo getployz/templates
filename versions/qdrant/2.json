@@ -1,0 +1,83 @@
+{
+  "appVersion": "1.20",
+  "category": "database",
+  "description": "A vector database for RAG and semantic search, with an HTTP API, a web dashboard and an API key.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "qdrant"
+      ],
+      "name": "Qdrant"
+    }
+  ],
+  "icon": "qdrant",
+  "id": "qdrant",
+  "inputs": [
+    {
+      "hint": "Apps and the web dashboard send this to reach your data. Use a long random string.",
+      "key": "API_KEY",
+      "kind": "secret",
+      "label": "API key",
+      "minLength": 32,
+      "required": true
+    }
+  ],
+  "name": "Qdrant",
+  "services": [
+    {
+      "env": {
+        "QDRANT_API_KEY": {
+          "exported": true,
+          "value": "${{ inputs.API_KEY }}"
+        },
+        "QDRANT_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:6333"
+        },
+        "QDRANT__SERVICE__API_KEY": {
+          "value": "${{ inputs.API_KEY }}"
+        },
+        "QDRANT__STORAGE__SNAPSHOTS_PATH": {
+          "value": "/qdrant/storage/snapshots"
+        },
+        "QDRANT__STORAGE__STORAGE_PATH": {
+          "value": "/qdrant/storage"
+        },
+        "QDRANT__TELEMETRY_DISABLED": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/readyz",
+        "port": 6333,
+        "timeoutSeconds": 120
+      },
+      "key": "qdrant",
+      "public": {
+        "port": 6333
+      },
+      "source": {
+        "image": "qdrant/qdrant:v1.20",
+        "kind": "image"
+      },
+      "template": {
+        "id": "qdrant",
+        "version": 2
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "qdrant-data",
+      "mounts": [
+        {
+          "path": "/qdrant/storage",
+          "service": "qdrant"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

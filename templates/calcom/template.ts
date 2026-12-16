@@ -89,11 +89,10 @@ const webappUrl = "https://${{ PLOYZ_PUBLIC_DOMAIN }}";
 
 const app = service("calcom", {
   image: "calcom/cal.com:v6.2.0",
-  template: { id: "calcom", version: 2 },
+  template: { id: "calcom", version: 3 },
   healthcheck: { path: "/api/version", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
-    PORT: "3000",
     DATABASE_URL: db.env.DATABASE_URL,
     DATABASE_DIRECT_URL: db.env.DATABASE_URL,
     DATABASE_HOST: `${db.env.PGHOST}:${db.env.PGPORT}`,
@@ -108,7 +107,7 @@ const app = service("calcom", {
 
 export default template({
   id: "calcom",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "6.2",
   name: "Cal.com",

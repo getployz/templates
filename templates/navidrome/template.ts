@@ -1,7 +1,7 @@
 import { config, group, hex, service, template, volume } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const filesConfig = `http:
   port: 80
@@ -32,7 +32,6 @@ const navidrome = service("navidrome", {
   startCommand: ["sh", "-c", "touch /music/.ployz && chown 1000:1000 /music /music/.ployz && exec /app/navidrome"],
   replaceEntrypoint: true,
   env: {
-    PORT: "4533",
     ND_PASSWORDENCRYPTIONKEY: hex(32),
   },
 });
@@ -43,7 +42,6 @@ const files = service("files", {
   public: { port: 80, login: true, appAuthOff: "`auth.methods.noauth: true` in its config.yaml turns FileBrowser's own login off." },
   after: ["navidrome"],
   env: {
-    PORT: "80",
     FILEBROWSER_CONFIG: "/etc/filebrowser/config.yaml",
   },
 });

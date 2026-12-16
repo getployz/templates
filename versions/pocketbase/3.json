@@ -1,0 +1,85 @@
+{
+  "appVersion": "0.40",
+  "category": "development",
+  "description": "Self-hosted PocketBase, an open-source backend in one file: a database, auth, file storage, realtime and an admin dashboard.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "pocketbase"
+      ],
+      "name": "PocketBase"
+    }
+  ],
+  "icon": "pocketbase",
+  "id": "pocketbase",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to the PocketBase dashboard with this email. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Superuser email",
+      "required": true
+    },
+    {
+      "hint": "Only used to create the superuser on the first start; change it later in PocketBase.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Superuser password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "PocketBase",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "PB_ENCRYPTION_KEY": {
+          "value": "${{ secret(32, \"0-9a-f\") }}"
+        },
+        "PB_SUPERUSER_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "PB_SUPERUSER_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "timeoutSeconds": 60
+      },
+      "key": "pocketbase",
+      "public": {
+        "port": 8090
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ghcr.io/muchobien/pocketbase:0.40",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\nmarker=/pb_data/.ployz-superuser-created\nif [ ! -f \"$marker\" ]; then pocketbase superuser create --dir=/pb_data --encryptionEnv=PB_ENCRYPTION_KEY -- \"$PB_SUPERUSER_EMAIL\" \"$PB_SUPERUSER_PASSWORD\"; touch \"$marker\"; fi\nexec /usr/local/bin/entrypoint.sh --encryptionEnv=PB_ENCRYPTION_KEY"
+      ],
+      "template": {
+        "id": "pocketbase",
+        "version": 3
+      }
+    }
+  ],
+  "version": 3,
+  "volumes": [
+    {
+      "key": "pocketbase-data",
+      "mounts": [
+        {
+          "path": "/pb_data",
+          "service": "pocketbase"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,421 @@
+{
+  "appVersion": "3.19",
+  "category": "marketing",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "{\"identities\":[{\"name\":\"anonymous\",\"actions\":[\"Read:typebot/public/*\"]}]}",
+          "name": "s3.json"
+        }
+      ],
+      "key": "s3-config",
+      "mounts": [
+        {
+          "path": "/etc/seaweedfs-s3",
+          "service": "s3"
+        }
+      ]
+    }
+  ],
+  "description": "Source-available chatbot builder: design bots and conversational forms, publish them on their own viewer, with PostgreSQL and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "typebot",
+        "viewer",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Typebot"
+    }
+  ],
+  "icon": "typebot",
+  "id": "typebot",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "Typebot signs you in with a code sent to this address. Put your own, in lowercase: it's the only email that can sign in until you invite others.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Your email",
+      "pattern": "[^A-Z]+",
+      "required": true
+    },
+    {
+      "hint": "Typebot has no passwords and emails sign-in codes, so it needs a mail server, such as smtp.resend.com or smtp-relay.brevo.com.",
+      "key": "SMTP_HOST",
+      "kind": "string",
+      "label": "SMTP server",
+      "pattern": "[A-Za-z0-9.-]+",
+      "required": true
+    },
+    {
+      "default": 587,
+      "hint": "587 for STARTTLS, which most providers offer.",
+      "key": "SMTP_PORT",
+      "kind": "number",
+      "label": "SMTP port",
+      "max": 65535,
+      "min": 1,
+      "required": true
+    },
+    {
+      "hint": "Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_USERNAME",
+      "kind": "string",
+      "label": "SMTP username",
+      "required": false
+    },
+    {
+      "hint": "Your SMTP password or API key. Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_PASSWORD",
+      "kind": "secret",
+      "label": "SMTP password",
+      "required": false
+    },
+    {
+      "format": "email",
+      "hint": "The address Typebot's emails come from, which your SMTP provider must accept, such as bots@yourdomain.com.",
+      "key": "SMTP_FROM",
+      "kind": "string",
+      "label": "Sender address",
+      "required": true
+    }
+  ],
+  "name": "Typebot",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DISABLE_SIGNUP": {
+          "value": "true"
+        },
+        "ENCRYPTION_SECRET": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "HOSTNAME": {
+          "value": "0.0.0.0"
+        },
+        "NEXTAUTH_URL": {
+          "exported": true,
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "NEXT_PUBLIC_SMTP_FROM": {
+          "value": "Typebot <${{ inputs.SMTP_FROM }}>"
+        },
+        "NEXT_PUBLIC_VIEWER_URL": {
+          "value": "https://${{ viewer.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_BUCKET": {
+          "value": "typebot"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "SMTP_HOST": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "SMTP_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "SMTP_USERNAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/auth/providers",
+        "timeoutSeconds": 180
+      },
+      "key": "typebot",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "baptistearno/typebot-builder:3.19",
+        "kind": "image"
+      },
+      "template": {
+        "id": "typebot",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DISABLE_SIGNUP": {
+          "value": "true"
+        },
+        "ENCRYPTION_SECRET": {
+          "value": "${{ typebot.ENCRYPTION_SECRET }}"
+        },
+        "HOSTNAME": {
+          "value": "0.0.0.0"
+        },
+        "NEXTAUTH_URL": {
+          "value": "${{ typebot.NEXTAUTH_URL }}"
+        },
+        "NEXT_PUBLIC_SMTP_FROM": {
+          "value": "Typebot <${{ inputs.SMTP_FROM }}>"
+        },
+        "NEXT_PUBLIC_VIEWER_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_BUCKET": {
+          "value": "typebot"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "SMTP_HOST": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "SMTP_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "SMTP_USERNAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "viewer",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "baptistearno/typebot-viewer:3.19",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "typebot"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "typebot"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false -s3.config=/etc/seaweedfs-s3/s3.json",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 4,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

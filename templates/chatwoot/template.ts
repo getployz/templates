@@ -116,14 +116,13 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("chatwoot", {
   image,
-  template: { id: "chatwoot", version: 3 },
+  template: { id: "chatwoot", version: 4 },
   startCommand: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"],
   preDeployCommand: ["bundle", "exec", "rails", "db:chatwoot_prepare"],
   preDeployTimeout: 600,
   healthcheck: { path: "/health", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
-    PORT: "3000",
     SECRET_KEY_BASE: { value: hex(64), exported: true },
     ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: { value: secret(32), exported: true },
     ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: { value: secret(32), exported: true },
@@ -135,9 +134,8 @@ const app = service("chatwoot", {
 const worker = service("worker", {
   image,
   startCommand: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"],
-  healthcheck: { path: "/", timeoutSeconds: 300 },
+  healthcheck: { path: "/", port: 7433, timeoutSeconds: 300 },
   env: {
-    PORT: "7433",
     LOG_LEVEL: "error",
     SECRET_KEY_BASE: ref("chatwoot", "SECRET_KEY_BASE"),
     ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ref("chatwoot", "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY"),
@@ -149,7 +147,7 @@ const worker = service("worker", {
 
 export default template({
   id: "chatwoot",
-  version: 3,
+  version: 4,
   requires: [],
   appVersion: "4",
   name: "Chatwoot",

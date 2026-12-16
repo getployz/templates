@@ -119,9 +119,8 @@ const db = service("db", {
 
 const auth = service("auth", {
   image: "supabase/gotrue:v2.199.0",
-  healthcheck: { path: "/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/health", port: 9999, timeoutSeconds: 120 },
   env: {
-    PORT: "9999",
     GOTRUE_API_HOST: "0.0.0.0",
     GOTRUE_API_PORT: "9999",
     API_EXTERNAL_URL: `${publicUrl}/auth/v1`,
@@ -168,9 +167,8 @@ const rest = service("rest", {
 
 const realtime = service("realtime", {
   image: "supabase/realtime:v2.177.1",
-  healthcheck: { path: "/healthcheck", timeoutSeconds: 180 },
+  healthcheck: { path: "/healthcheck", port: 4000, timeoutSeconds: 180 },
   env: {
-    PORT: "4000",
     DB_HOST: host("db"),
     DB_PORT: "5432",
     DB_USER: "supabase_admin",
@@ -212,9 +210,8 @@ const imgproxy = service("imgproxy", {
 
 const storage = service("storage", {
   image: "supabase/storage-api:v1.98.7",
-  healthcheck: { path: "/status", timeoutSeconds: 180 },
+  healthcheck: { path: "/status", port: 5000, timeoutSeconds: 180 },
   env: {
-    PORT: "5000",
     SERVER_PORT: "5000",
     AUTH_JWT_SECRET: jwtSecret,
     DATABASE_URL: dbUrl("supabase_storage_admin"),
@@ -237,9 +234,8 @@ const storage = service("storage", {
 
 const pgMeta = service("meta", {
   image: "supabase/postgres-meta:v0.100.1",
-  healthcheck: { path: "/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/health", port: 8080, timeoutSeconds: 120 },
   env: {
-    PORT: "8080",
     PG_META_PORT: "8080",
     PG_META_DB_HOST: host("db"),
     PG_META_DB_PORT: "5432",
@@ -256,9 +252,8 @@ const functions = service("functions", {
   startCommand: withKeys(
     "edge-runtime start --user-worker-request-idle-timeout 150000 --event-worker /home/deno/functions/main/events --main-service /home/deno/functions/main",
   ),
-  healthcheck: { path: "/hello", timeoutSeconds: 180 },
+  healthcheck: { path: "/hello", port: 9000, timeoutSeconds: 180 },
   env: {
-    PORT: "9000",
     JWT_SECRET: jwtSecret,
     SUPABASE_URL: `http://${host("supabase")}:8000`,
     SUPABASE_PUBLIC_URL: publicUrl,
@@ -269,13 +264,12 @@ const functions = service("functions", {
 
 const api = service("supabase", {
   image: "kong/kong:3.9",
-  template: { id: "supabase", version: 2 },
+  template: { id: "supabase", version: 3 },
   replaceEntrypoint: true,
   startCommand: withKeys("sh /home/kong/supabase/kong-entrypoint.sh"),
   healthcheck: { command: ["kong", "health"], timeoutSeconds: 120 },
   public: { port: 8000 },
   env: {
-    PORT: "8000",
     JWT_SECRET: jwtSecret,
     KONG_DATABASE: "off",
     KONG_DECLARATIVE_CONFIG: "/usr/local/kong/kong.yml",
@@ -302,7 +296,6 @@ const studio = service("studio", {
     appAuthOff: "Studio has no accounts of its own; upstream puts it behind Kong basic auth, which this template drops so Studio is reached only through the Ployz login.",
   },
   env: {
-    PORT: "3000",
     HOSTNAME: "0.0.0.0",
     STUDIO_PG_META_URL: `http://${host("meta")}:8080`,
     POSTGRES_HOST: host("db"),
@@ -330,9 +323,8 @@ const supavisor = service("supavisor", {
   image: "supabase/supavisor:2.10.2",
   startCommand: ["sh", "-c", '/app/bin/migrate && /app/bin/supavisor eval "$(cat /etc/pooler/pooler.exs)" && exec /app/bin/server'],
   replaceEntrypoint: false,
-  healthcheck: { path: "/api/health", timeoutSeconds: 180 },
+  healthcheck: { path: "/api/health", port: 4000, timeoutSeconds: 180 },
   env: {
-    PORT: "4000",
     POSTGRES_HOST: host("db"),
     POSTGRES_PORT: "5432",
     POSTGRES_DB: "postgres",
@@ -368,7 +360,7 @@ const functionFiles = [
 
 export default template({
   id: "supabase",
-  version: 2,
+  version: 3,
   requires: ["login"],
   appVersion: "2026.11",
   name: "Supabase",

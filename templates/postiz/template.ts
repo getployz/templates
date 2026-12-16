@@ -56,11 +56,10 @@ const temporal = service("temporal", {
 
 const app = service("postiz", {
   image: "ghcr.io/gitroomhq/postiz-app:v2.26.3",
-  template: { id: "postiz", version: 2 },
+  template: { id: "postiz", version: 3 },
   healthcheck: { path: "/auth", timeoutSeconds: 300 },
   public: { port: 5000 },
   env: {
-    PORT: "3000",
     MAIN_URL: publicUrl,
     FRONTEND_URL: publicUrl,
     NEXT_PUBLIC_BACKEND_URL: `${publicUrl}/api`,
@@ -177,7 +176,7 @@ export const meta: TemplateMeta = {
 
 export default template({
   id: "postiz",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "2",
   name: "Postiz",

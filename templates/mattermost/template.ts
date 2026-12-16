@@ -96,7 +96,7 @@ const dataSource = `postgres://${db.env.PGUSER}:${db.env.PGPASSWORD}@${db.env.PG
 
 const app = service("mattermost", {
   image: "mattermost/mattermost-team-edition:11.7",
-  template: { id: "mattermost", version: 2 },
+  template: { id: "mattermost", version: 3 },
   healthcheck: { path: "/api/v4/system/ping", timeoutSeconds: 300 },
   public: { port: 8065 },
   env: {
@@ -118,7 +118,7 @@ const app = service("mattermost", {
 
 export default template({
   id: "mattermost",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "11.7",
   name: "Mattermost",

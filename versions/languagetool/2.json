@@ -1,0 +1,43 @@
+{
+  "appVersion": "6.8",
+  "category": "productivity",
+  "description": "Open-source grammar, style and spell checker for 30+ languages: your own server for the LanguageTool browser extension and add-ins.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "languagetool"
+      ],
+      "name": "LanguageTool"
+    }
+  ],
+  "icon": "languagetool",
+  "id": "languagetool",
+  "name": "LanguageTool",
+  "services": [
+    {
+      "env": {
+        "LISTEN_PORT": {
+          "value": "8081"
+        }
+      },
+      "healthcheck": {
+        "path": "/v2/healthcheck",
+        "timeoutSeconds": 120
+      },
+      "key": "languagetool",
+      "public": {
+        "port": 8081
+      },
+      "source": {
+        "image": "meyay/languagetool:6.8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "languagetool",
+        "version": 2
+      }
+    }
+  ],
+  "version": 2
+}

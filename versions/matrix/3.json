@@ -1,0 +1,288 @@
+{
+  "appVersion": "1.167",
+  "category": "communication",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "listeners:\n  - port: 8008\n    bind_addresses: [\"0.0.0.0\"]\n    type: http\n    tls: false\n    x_forwarded: true\n    resources:\n      - names: [client, federation]\n        compress: false\ndatabase:\n  name: psycopg2\n  args:\n    cp_min: 5\n    cp_max: 10\nmedia_store_path: /data/media_store\nsigning_key_path: /data/signing.key\nmax_upload_size: 50M\nreport_stats: false\nenable_registration: true\nregistration_requires_token: true\nserve_server_wellknown: true\ntrusted_key_servers:\n  - server_name: matrix.org\nsuppress_key_server_warning: true\n",
+          "name": "homeserver.yaml"
+        }
+      ],
+      "key": "synapse-config",
+      "mounts": [
+        {
+          "path": "/etc/synapse",
+          "service": "matrix"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "{\n  \"default_server_config\": {\n    \"m.homeserver\": {\n      \"base_url\": \"https://${{ matrix.PLOYZ_PUBLIC_DOMAIN }}\"\n    }\n  },\n  \"disable_custom_urls\": false,\n  \"disable_guests\": true,\n  \"disable_3pid_login\": true,\n  \"brand\": \"Element\",\n  \"show_labs_settings\": false,\n  \"default_theme\": \"light\"\n}",
+          "name": "config.json"
+        }
+      ],
+      "key": "element-config",
+      "mounts": [
+        {
+          "path": "/etc/element",
+          "service": "element"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "{\n  \"restrictBaseUrl\": \"https://${{ matrix.PLOYZ_PUBLIC_DOMAIN }}\"\n}",
+          "name": "config.json"
+        }
+      ],
+      "key": "admin-config",
+      "mounts": [
+        {
+          "path": "/etc/ketesa",
+          "service": "admin"
+        }
+      ]
+    }
+  ],
+  "description": "A self-hosted Matrix homeserver: Synapse on PostgreSQL, with the Element web app and an admin console.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "matrix",
+        "element",
+        "admin",
+        "postgres"
+      ],
+      "name": "Matrix"
+    }
+  ],
+  "icon": "matrix",
+  "id": "matrix",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "Your Matrix username: lowercase letters, digits and . _ = - /. Your Matrix ID becomes @username:your-matrix-address.",
+      "key": "ADMIN_USER",
+      "kind": "string",
+      "label": "Admin username",
+      "pattern": "[a-z.=/-][a-z0-9._=/-]*|[0-9]+[a-z._=/-][a-z0-9._=/-]*",
+      "required": true
+    },
+    {
+      "hint": "You sign in to Element and the admin console with it. Only used to create the account on the first start; change it later in Element.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "required": true
+    }
+  ],
+  "name": "Matrix",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "PGDATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "PGHOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "PGPASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "PGUSER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SYNAPSE_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "SYNAPSE_ADMIN_USER": {
+          "value": "${{ inputs.ADMIN_USER }}"
+        },
+        "SYNAPSE_FORM_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SYNAPSE_MACAROON_SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SYNAPSE_PUBLIC_BASEURL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "SYNAPSE_REGISTRATION_SHARED_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SYNAPSE_SERVER_NAME": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "timeoutSeconds": 300
+      },
+      "key": "matrix",
+      "public": {
+        "port": 8008
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ghcr.io/element-hq/synapse:v1.167.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\n[ -s /data/server_name ] || printf \"%s\" \"$SYNAPSE_SERVER_NAME\" > /data/server_name\nchown 991:991 /data\numask 077\nrm -f /tmp/ployz.yaml\ncat > /tmp/ployz.yaml <<YAML\nserver_name: \"$(cat /data/server_name)\"\npublic_baseurl: \"$SYNAPSE_PUBLIC_BASEURL\"\nregistration_shared_secret: \"$SYNAPSE_REGISTRATION_SHARED_SECRET\"\nmacaroon_secret_key: \"$SYNAPSE_MACAROON_SECRET_KEY\"\nform_secret: \"$SYNAPSE_FORM_SECRET\"\nYAML\nchown 991:991 /tmp/ployz.yaml\n/start.py run --config-path /etc/synapse/homeserver.yaml --config-path /tmp/ployz.yaml &\npid=$!\ntrap 'kill -TERM $pid' TERM INT\nuntil curl -fs -o /dev/null http://127.0.0.1:8008/health; do kill -0 $pid 2>/dev/null || wait $pid; sleep 1; done\nif [ ! -f /data/.ployz-admin-created ]; then\nprintf \"%s\" \"$SYNAPSE_ADMIN_PASSWORD\" | register_new_matrix_user -c /tmp/ployz.yaml --user=\"$SYNAPSE_ADMIN_USER\" --password-file /dev/stdin --admin --exists-ok http://127.0.0.1:8008 || { echo \"Could not create the admin account $SYNAPSE_ADMIN_USER. Fix SYNAPSE_ADMIN_USER or SYNAPSE_ADMIN_PASSWORD on the matrix service and deploy again.\"; kill -TERM $pid; wait $pid; exit 1; }\ntouch /data/.ployz-admin-created\nfi\nwait $pid"
+      ],
+      "template": {
+        "id": "matrix",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "ELEMENT_WEB_PORT": {
+          "value": "8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/config.json",
+        "timeoutSeconds": 60
+      },
+      "key": "element",
+      "public": {
+        "port": 8080
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ghcr.io/element-hq/element-web:v1.12.37",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "/docker-entrypoint.sh nginx -t && cp /etc/element/config.json /tmp/element-web-config/config.json && exec nginx -g 'daemon off;'"
+      ]
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/health",
+        "timeoutSeconds": 60
+      },
+      "key": "admin",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "ghcr.io/etkecc/ketesa:v1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "cp /etc/ketesa/config.json /var/public/config.json && exec static-web-server"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "synapse"
+        },
+        "POSTGRES_INITDB_ARGS": {
+          "exported": true,
+          "value": "--encoding=UTF8 --locale=C"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 3,
+  "volumes": [
+    {
+      "key": "matrix-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "matrix"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

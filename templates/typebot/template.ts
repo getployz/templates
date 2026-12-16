@@ -100,7 +100,6 @@ const cache = redis("redis");
 const s3 = seaweedfs("s3", { buckets: "typebot", public: true, publicRead: ["typebot/public/*"] });
 
 const shared: Record<string, EnvInput> = {
-  PORT: "3000",
   HOSTNAME: "0.0.0.0",
   DATABASE_URL: db.env.DATABASE_URL,
   REDIS_URL: cache.env.REDIS_URL,
@@ -120,7 +119,7 @@ const shared: Record<string, EnvInput> = {
 
 const builder = service("typebot", {
   image: builderImage,
-  template: { id: "typebot", version: 3 },
+  template: { id: "typebot", version: 4 },
   healthcheck: { path: "/api/auth/providers", timeoutSeconds: 180 },
   public: { port: 3000 },
   env: {
@@ -145,7 +144,7 @@ const viewer = service("viewer", {
 
 export default template({
   id: "typebot",
-  version: 3,
+  version: 4,
   requires: [],
   appVersion: "3.19",
   name: "Typebot",

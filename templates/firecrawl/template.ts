@@ -112,7 +112,7 @@ const firecrawlEnv = {
 
 const gate = service("firecrawl", {
   image: "caddy:2",
-  template: { id: "firecrawl", version: 3 },
+  template: { id: "firecrawl", version: 4 },
   startCommand: [
     "sh",
     "-c",
@@ -121,7 +121,6 @@ const gate = service("firecrawl", {
   healthcheck: { path: "/health", timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     FIRECRAWL_API: "${{ api.PLOYZ_PRIVATE_DOMAIN }}:3002",
     FIRECRAWL_API_KEY: inputRef("API_KEY"),
   },
@@ -131,40 +130,39 @@ const api = service("api", {
   image: IMAGE,
   startCommand: ["node", "dist/src/main.js", "api"],
   preDeployCommand: ["node", "/etc/firecrawl/nuq-schema.js"],
-  healthcheck: { path: "/health/liveness", timeoutSeconds: 120 },
-  env: { ...firecrawlEnv, PORT: "3002" },
+  healthcheck: { path: "/health/liveness", port: 3002, timeoutSeconds: 120 },
+  env: { ...firecrawlEnv },
   after: ["playwright"],
 });
 
 const worker = service("worker", {
   image: IMAGE,
   startCommand: ["node", "dist/src/main.js", "queue-worker"],
-  healthcheck: { path: "/liveness", timeoutSeconds: 120 },
-  env: { ...firecrawlEnv, PORT: "3005", WORKER_PORT: "3005" },
+  healthcheck: { path: "/liveness", port: 3005, timeoutSeconds: 120 },
+  env: { ...firecrawlEnv, WORKER_PORT: "3005" },
   after: ["api"],
 });
 
 const nuqWorker = service("nuq-worker", {
   image: IMAGE,
   startCommand: ["node", "dist/src/main.js", "nuq-worker"],
-  healthcheck: { path: "/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/health", port: 3006, timeoutSeconds: 120 },
   replicas: 3,
-  env: { ...firecrawlEnv, PORT: "3006", NUQ_WORKER_PORT: "3006" },
+  env: { ...firecrawlEnv, NUQ_WORKER_PORT: "3006" },
   after: ["api"],
 });
 
 const playwright = service("playwright", {
   image: "ghcr.io/firecrawl/playwright-service:sha-8b950c45c8ca",
-  healthcheck: { path: "/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/health", port: 3000, timeoutSeconds: 120 },
   env: {
-    PORT: "3000",
     MAX_CONCURRENT_PAGES: "10",
   },
 });
 
 export default template({
   id: "firecrawl",
-  version: 3,
+  version: 4,
   appVersion: "2.11",
   name: "Firecrawl",
   description: "An API that scrapes and crawls websites into clean markdown for LLMs, with a headless browser, workers and an API key in front.",

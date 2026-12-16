@@ -66,7 +66,7 @@ const llm = ollama("ollama", { models: inputRef("MODELS"), sizeGb: 10 });
 
 export default template({
   id: "ollama",
-  version: 1,
+  version: 2,
   appVersion: "0.40",
   name: "Ollama",
   description: "Run open LLMs such as Llama, Gemma and Qwen behind a private API for your other services.",

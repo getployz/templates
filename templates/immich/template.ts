@@ -1,7 +1,7 @@
 import { group, postgres, service, template, valkey, variants, volume, type TemplateSpec } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 2;
+const version = 3;
 const image = "v3";
 
 /**
@@ -32,9 +32,8 @@ function immich(opts: { ml: boolean }): TemplateSpec {
 
   const ml = service("machine-learning", {
     image: `ghcr.io/immich-app/immich-machine-learning:${image}`,
-    healthcheck: { path: "/ping", timeoutSeconds: 120 },
+    healthcheck: { path: "/ping", port: 3003, timeoutSeconds: 120 },
     env: {
-      PORT: "3003",
       IMMICH_PORT: "3003",
       MACHINE_LEARNING_MODEL_REVISION: "v2",
     },

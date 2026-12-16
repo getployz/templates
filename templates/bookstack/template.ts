@@ -86,7 +86,7 @@ export const meta: TemplateMeta = {
 
 import { group, input, inputRef, mysql, ref, seaweedfs, secret, service, template } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 
 const db = mysql("mysql", { database: "bookstack" });
 const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "bookstack", public: true, publicRead: ["bookstack/uploads/images/*"] });
@@ -105,7 +105,6 @@ const app = service("bookstack", {
   healthcheck: { path: "/status", timeoutSeconds: 180 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     APP_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     APP_KEY: secret(32, "a-zA-Z0-9"),
     DB_HOST: db.env.MYSQLHOST,

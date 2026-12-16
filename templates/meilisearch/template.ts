@@ -74,7 +74,7 @@ const search = meilisearch("meilisearch", { public: true, sizeGb: 2 });
 
 export default template({
   id: "meilisearch",
-  version: 1,
+  version: 2,
   appVersion: "1.60",
   name: "Meilisearch",
   description: "A fast, typo-tolerant search engine with an HTTP API and API keys.",

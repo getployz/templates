@@ -63,7 +63,7 @@ const db = postgres("postgres", { database: "langflow" });
 
 const app = service("langflow", {
   image: "langflowai/langflow:1.14.0",
-  template: { id: "langflow", version: 3 },
+  template: { id: "langflow", version: 4 },
   healthcheck: { path: "/health_check", timeoutSeconds: 300 },
   public: {
     port: 7860,
@@ -71,7 +71,6 @@ const app = service("langflow", {
     appAuthOff: "`LANGFLOW_AUTO_LOGIN=true` turns Langflow's own login off and signs every visitor in as its one superuser. The open paths run flows and still need a Langflow API key.",
   },
   env: {
-    PORT: "7860",
     LANGFLOW_HOST: "0.0.0.0",
     LANGFLOW_PORT: "7860",
     LANGFLOW_DATABASE_URL: db.env.DATABASE_URL,
@@ -84,7 +83,7 @@ const app = service("langflow", {
 
 export default template({
   id: "langflow",
-  version: 3,
+  version: 4,
   requires: ["login"],
   appVersion: "1.14",
   name: "Langflow",

@@ -85,7 +85,7 @@ const db = postgres("postgres", { database: "listmonk" });
 
 const app = service("listmonk", {
   image: "listmonk/listmonk:v6.2.0",
-  template: { id: "listmonk", version: 2 },
+  template: { id: "listmonk", version: 3 },
   startCommand: [
     "sh",
     "-c",
@@ -94,7 +94,6 @@ const app = service("listmonk", {
   healthcheck: { path: "/health", timeoutSeconds: 120 },
   public: { port: 9000 },
   env: {
-    PORT: "9000",
     TZ: "Etc/UTC",
     LISTMONK_app__address: "0.0.0.0:9000",
     LISTMONK_db__host: db.env.PGHOST,
@@ -108,7 +107,7 @@ const app = service("listmonk", {
 
 export default template({
   id: "listmonk",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "6.2",
   name: "listmonk",

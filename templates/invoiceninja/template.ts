@@ -92,7 +92,7 @@ export const meta: TemplateMeta = {
 
 import { config, group, input, inputRef, mysql, redis, ref, seaweedfs, secret, service, template, volume } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 const bucket = "invoiceninja";
 
 const db = mysql("mysql", { database: "ninja" });
@@ -183,7 +183,6 @@ const web = service("invoiceninja", {
   healthcheck: { path: "/health", timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1",
     APP_HOST: ref("app", "PLOYZ_PRIVATE_DOMAIN"),
     S3_HOST: ref("s3", "PLOYZ_PRIVATE_DOMAIN"),

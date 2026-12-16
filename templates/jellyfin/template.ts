@@ -1,7 +1,7 @@
 import { config, group, service, template, volume } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 const folders = ["/media/Movies", "/media/Shows", "/media/Music"];
 
 const filesConfig = `http:
@@ -32,7 +32,6 @@ const jellyfin = service("jellyfin", {
   startCommand: ["sh", "-c", `mkdir -p ${folders.join(" ")} && chown 1000:1000 /media ${folders.join(" ")} && exec /jellyfin/jellyfin`],
   replaceEntrypoint: true,
   env: {
-    PORT: "8096",
     JELLYFIN_PublishedServerUrl: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
   },
 });
@@ -43,7 +42,6 @@ const files = service("files", {
   public: { port: 80, login: true, appAuthOff: "`auth.methods.noauth: true` in its config.yaml turns FileBrowser's own login off." },
   after: ["jellyfin"],
   env: {
-    PORT: "80",
     FILEBROWSER_CONFIG: "/etc/filebrowser/config.yaml",
   },
 });

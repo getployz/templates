@@ -105,7 +105,7 @@ export const meta: TemplateMeta = {
 
 import { config, group, hex, input, inputRef, postgres, ref, service, template, volume } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 const homeserver = "https://${{ matrix.PLOYZ_PUBLIC_DOMAIN }}";
 
 const db = postgres("postgres", { database: "synapse", locale: "C" });
@@ -169,7 +169,6 @@ const synapse = service("matrix", {
   healthcheck: { path: "/health", timeoutSeconds: 300 },
   public: { port: 8008 },
   env: {
-    PORT: "8008",
     SYNAPSE_SERVER_NAME: "${{ PLOYZ_PUBLIC_DOMAIN }}",
     SYNAPSE_PUBLIC_BASEURL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}/",
     SYNAPSE_REGISTRATION_SHARED_SECRET: hex(32),
@@ -210,7 +209,6 @@ const element = service("element", {
   healthcheck: { path: "/config.json", timeoutSeconds: 60 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     ELEMENT_WEB_PORT: "8080",
   },
 });
@@ -221,7 +219,6 @@ const admin = service("admin", {
   healthcheck: { path: "/health", timeoutSeconds: 60 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
   },
 });
 

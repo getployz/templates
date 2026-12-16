@@ -137,11 +137,10 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("langfuse", {
   image: "langfuse/langfuse:4",
-  template: { id: "langfuse", version: 5 },
+  template: { id: "langfuse", version: 6 },
   healthcheck: { path: "/api/public/health", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
-    PORT: "3000",
     HOSTNAME: "0.0.0.0",
     NEXTAUTH_SECRET: hex(32),
     SALT: { value: hex(32), exported: true },
@@ -161,9 +160,8 @@ const app = service("langfuse", {
 const worker = service("worker", {
   image: "langfuse/langfuse-worker:4",
   after: ["langfuse"],
-  healthcheck: { path: "/api/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/api/health", port: 3030, timeoutSeconds: 300 },
   env: {
-    PORT: "3030",
     HOSTNAME: "0.0.0.0",
     SALT: ref("langfuse", "SALT"),
     ENCRYPTION_KEY: ref("langfuse", "ENCRYPTION_KEY"),
@@ -173,7 +171,7 @@ const worker = service("worker", {
 
 export default template({
   id: "langfuse",
-  version: 5,
+  version: 6,
   requires: [],
   appVersion: "4",
   name: "Langfuse",

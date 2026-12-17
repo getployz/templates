@@ -19,7 +19,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Hi.Events with Docker, open-source event ticketing",
   summary: "Run Hi.Events on PostgreSQL, Redis and S3 storage on a server you rent: sell tickets, run check-in and keep your attendee list, with no fee per ticket.",
   about:
-    "Hi.Events is an open-source ticketing and event management platform, in the spirit of Eventbrite and Tito. You create an event, design its page, add tickets with prices, capacity and sale dates, and share the link: buyers check out on your own domain and get tickets with QR codes. On the day, your team checks people in from a phone with the check-in lists. Promo codes, custom questions at checkout, waitlists, recurring events, affiliates, messages to attendees, webhooks, embeddable widgets and reports are built in, with card payments through your own Stripe account.\n\nIt suits venues, promoters, meetups, workshops and conferences that would rather not pay a platform a cut of every ticket or hand it their attendee list. This template runs Hi.Events' official all-in-one image (web app, API, queue worker and scheduler in one service) on PostgreSQL, with Redis for its job queue and cache and an S3 store for event images and exports, so the app service keeps nothing on disk. The first person to sign up creates the organizer account.",
+    "Hi.Events is an open-source ticketing and event management platform, in the spirit of Eventbrite and Tito. You create an event, design its page, add tickets with prices, capacity and sale dates, and share the link: buyers check out on your own domain and get tickets with QR codes. On the day, your team checks people in from a phone with the check-in lists. Promo codes, custom questions at checkout, waitlists, recurring events, affiliates, messages to attendees, webhooks, embeddable widgets and reports are built in, with card payments through your own Stripe account.\n\nIt suits venues, promoters, meetups, workshops and conferences that would rather not pay a platform a cut of every ticket or hand it their attendee list. This template runs Hi.Events' official all-in-one image (web app, API, queue worker and scheduler in one service) on PostgreSQL, with Redis for its job queue and cache and an S3 store for event images and exports, so the app service keeps nothing on disk. You sign up as the first organizer on the install's own sign-up page.",
   replaces: [
     {
       name: "Eventbrite",
@@ -42,10 +42,11 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Hi.Events address, shown on the hi-events service in the dashboard, once the deploy finishes. The first start sets up the database, which takes about a minute.",
-    "Choose **Sign up**, enter your name, email and a password, and choose **Register**. This first account owns the install. Hi.Events then asks you to name your organizer, the brand your events are sold under.",
-    "Choose **Create Event**, give it a name, a start date and a description, and choose **Continue**. On the event's **Tickets & Products** page, edit the ticket Hi.Events made or choose **Create Ticket**, and set a price, or leave it free.",
-    "Choose **Go live** on the event's **Getting Started** page (or switch the event's status to **Live**), then open **Event Page** to see the public page. Buy a ticket there as a guest; the order and its ticket with a QR code show on the confirmation page.",
-    "Back in the event, open **Attendees** to see the buyer, and **Check-In Lists** to make a list and open its link on a phone to scan tickets at the door.",
+    "Choose **Sign up**, enter your name, email and a password, and choose **Register**. Hi.Events then asks for your organizer, the brand your events are sold under: enter its name, a contact email, your currency and timezone, and choose **Continue to event creation**.",
+    "Pick a category, name your first event, set its start date and time, and choose **Continue Setup**. The event opens on its **Dashboard**.",
+    "Choose **Add tickets**, name the ticket, pick **Paid** with a price or **Free**, set how many are available and choose **Create Product**.",
+    "Click the **Draft - Click to Publish** badge at the top and confirm **Publish Event**, then open **Preview Event page**. Get a ticket there as a guest: the order page lists each guest, and the ticket icon next to a guest opens the ticket with its QR code.",
+    "Back in the event, **Attendees** lists the buyer. Under **Check-In Lists**, choose **Open Check-In** on the default list, on a phone at the door, to scan tickets or check people in by name.",
   ],
   faqs: [
     {
@@ -54,7 +55,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign up to my Hi.Events?",
-      a: "Anyone with the address, until you turn sign-up off. The first sign-up owns the install; after that, each sign-up creates a separate account with its own events, as on Hi.Events' own cloud. Once you've registered, set `APP_DISABLE_REGISTRATION` to `true` on the hi-events service and deploy, and add your team under **Settings** → **Users** instead. Ticket buyers never need an account. Hi.Events keeps its own accounts, so there's no Ployz login in front of it.",
+      a: "Anyone with the address, until you turn sign-up off. Each sign-up creates a separate account with its own organizers and events, as on Hi.Events' own cloud, so after you've registered, set `APP_DISABLE_REGISTRATION` to `true` on the hi-events service and deploy. Invite your team under **Settings** → **Team**; invitations are sent by email, so set up email first. Ticket buyers never need an account. Hi.Events keeps its own accounts, so there's no Ployz login in front of it.",
     },
     {
       q: "Does Hi.Events email tickets?",
@@ -62,11 +63,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I take card payments?",
-      a: "Hi.Events takes payments through Stripe. Without Stripe keys you can sell free tickets and offer offline payment, such as bank transfer or paying at the door, under the event's **Settings** → **Payment**. To take cards, set `STRIPE_PUBLIC_KEY` and `VITE_STRIPE_PUBLISHABLE_KEY` to your Stripe publishable key, and `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` as Sealed variables, on the hi-events service and deploy. Point a Stripe webhook at `https://<your address>/api/public/webhooks/stripe` for the payment events listed in Hi.Events' docs.",
+      a: "Hi.Events takes payments through Stripe. Without Stripe keys you can sell free tickets and offer offline payment, such as bank transfer or paying at the door, under the event's **Event Settings** → **Payment & Invoicing**. To take cards, set `STRIPE_PUBLIC_KEY` and `VITE_STRIPE_PUBLISHABLE_KEY` to your Stripe publishable key, and `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` as Sealed variables, on the hi-events service and deploy. Point a Stripe webhook at `https://<your address>/api/public/webhooks/stripe` for the payment events listed in Hi.Events' docs.",
     },
     {
       q: "Why does the S3 store have a public address?",
-      a: "Event cover images and organizer logos are shown straight from the S3 store's public `hievents-public` bucket, and exports download through short-lived signed links to the private `hievents-private` bucket, so both have to work from outside your Servers. Only `hievents-public` can be read without a key; everything else needs the store's generated keys or a signed link.",
+      a: "Event cover images and organizer logos are shown straight from the S3 store's public `hievents-public` bucket, and some exports, such as answers to your checkout questions, download through short-lived signed links to the private `hievents-private` bucket, so both have to work from outside your Servers. Only `hievents-public` can be read without a key; everything else needs the store's generated keys or a signed link.",
     },
     {
       q: "Where does Hi.Events keep my data?",
@@ -82,7 +83,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I back up Hi.Events?",
-      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the volumes of the postgres and s3 services to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together. Hi.Events can also export attendees and orders as CSV or Excel from each event.",
+      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the volumes of the postgres and s3 services to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together. Hi.Events can also export attendees and orders as Excel files from each event.",
     },
   ],
   pairsWith: ["listmonk", "umami", "n8n"],

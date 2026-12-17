@@ -7,13 +7,13 @@ Hi.Events is an open-source event ticketing and management platform: event pages
 - **hi-events** (`daveearley/hi.events-all-in-one:v2.2.0`, Hi.Events' official all-in-one image) on port `80`, public. One container runs the web app, the API, the queue worker and the scheduler, and every start runs the database migrations. Ployz checks the API and the server-rendered sign-in page with `curl`.
 - **postgres** (PostgreSQL) for accounts, events, orders, attendees and settings.
 - **redis** (Redis) for the job queue and cache.
-- **s3** (SeaweedFS), an S3 store on its own public address: event images in the `hievents-public` bucket, which anyone can read, and exports in `hievents-private`, downloaded through short-lived signed links.
+- **s3** (SeaweedFS), an S3 store on its own public address: event images in the `hievents-public` bucket, which anyone can read, and some exports, such as answers to checkout questions, in `hievents-private`, downloaded through short-lived signed links.
 
 The hi-events service keeps nothing on disk. The template generates `APP_KEY` and `JWT_SECRET`; keep both.
 
 ## First sign-in
 
-Open your Hi.Events address from the hi-events service in the Ployz dashboard, choose **Sign up** and register. The first account owns the install. Sign-up stays open after that, and each new sign-up gets a separate account with its own events, so once you've registered set `APP_DISABLE_REGISTRATION` to `true` on the hi-events service and deploy. Invite your team from the account's users settings instead.
+Open your Hi.Events address from the hi-events service in the Ployz dashboard, choose **Sign up** and register, then name your organizer. Sign-up stays open after that, and each new sign-up gets a separate account with its own events, so once you've registered set `APP_DISABLE_REGISTRATION` to `true` on the hi-events service and deploy. Invite your team under **Settings** → **Team** once email is set up, since invitations go out by email.
 
 Hi.Events keeps its own accounts, and ticket buyers don't need one, so there's no Ployz login in front of it.
 

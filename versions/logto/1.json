@@ -1,0 +1,237 @@
+{
+  "appVersion": "1.47",
+  "category": "security",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "{\n\tservers {\n\t\ttrusted_proxies static private_ranges\n\t}\n}\n\n:3002 {\n\treverse_proxy {$LOGTO_ADMIN}\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "admin-proxy",
+      "mounts": [
+        {
+          "path": "/etc/caddy",
+          "service": "admin"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source authentication and identity for apps and AI agents, with OIDC, social sign-in, MFA and organizations, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "logto",
+        "admin",
+        "postgres",
+        "redis"
+      ],
+      "name": "Logto"
+    }
+  ],
+  "icon": "logto",
+  "id": "logto",
+  "name": "Logto",
+  "services": [
+    {
+      "env": {
+        "ADMIN_ENDPOINT": {
+          "value": "https://${{ admin.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CI": {
+          "value": "true"
+        },
+        "DB_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "ENDPOINT": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SECRET_VAULT_KEK": {
+          "value": "${{ secret(43, \"A-Za-z0-9+/\") }}"
+        },
+        "TRUST_PROXY_HEADER": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/status",
+        "timeoutSeconds": 120
+      },
+      "key": "logto",
+      "preDeployCommand": "npm run cli db seed -- --swe && npm run alteration deploy latest",
+      "preDeployTimeout": 600,
+      "public": {
+        "port": 3001
+      },
+      "source": {
+        "image": "svhd/logto:1.47",
+        "kind": "image"
+      },
+      "template": {
+        "id": "logto",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "LOGTO_ADMIN": {
+          "value": "${{ logto.PLOYZ_PRIVATE_DOMAIN }}:3002"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:2019/config/"
+        ],
+        "timeoutSeconds": 60
+      },
+      "key": "admin",
+      "public": {
+        "port": 3002
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "logto"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

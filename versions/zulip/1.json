@@ -1,0 +1,398 @@
+{
+  "appVersion": "13.5",
+  "category": "communication",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "import os\n\nfrom zerver.actions.create_realm import do_create_realm\nfrom zerver.actions.create_user import do_create_user\nfrom zerver.models import Realm, UserProfile\n\nif not Realm.objects.filter(string_id=\"\").exists():\n    realm = do_create_realm(string_id=\"\", name=os.environ[\"ZULIP_ORG_NAME\"])\n    do_create_user(\n        os.environ[\"ZULIP_OWNER_EMAIL\"],\n        os.environ[\"ZULIP_OWNER_PASSWORD\"],\n        realm,\n        os.environ[\"ZULIP_OWNER_NAME\"],\n        role=UserProfile.ROLE_REALM_OWNER,\n        realm_creation=True,\n        tos_version=UserProfile.TOS_VERSION_BEFORE_FIRST_LOGIN,\n        acting_user=None,\n    )\n    print(\"Created the organization and its owner\")\n",
+          "name": "create_organization.py"
+        }
+      ],
+      "key": "setup",
+      "mounts": [
+        {
+          "path": "/opt/ployz",
+          "service": "zulip"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source team chat organized into channels and topics, with search, file sharing and apps for every platform, on PostgreSQL, Redis and RabbitMQ.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "zulip",
+        "postgres",
+        "redis",
+        "memcached",
+        "rabbitmq"
+      ],
+      "name": "Zulip"
+    }
+  ],
+  "icon": "zulip",
+  "id": "zulip",
+  "inputs": [
+    {
+      "hint": "Your team or community's name, shown across Zulip. You can change it later in Zulip.",
+      "key": "ORG_NAME",
+      "kind": "string",
+      "label": "Organization name",
+      "maxLength": 40,
+      "required": true
+    },
+    {
+      "hint": "Your name as others see it in Zulip.",
+      "key": "OWNER_NAME",
+      "kind": "string",
+      "label": "Your name",
+      "maxLength": 60,
+      "required": true
+    },
+    {
+      "format": "email",
+      "hint": "You sign in to Zulip with it, as the organization's owner. Zulip also sends its server error reports here once you set up email.",
+      "key": "OWNER_EMAIL",
+      "kind": "string",
+      "label": "Your email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. You sign in with it; change it later in Zulip.",
+      "key": "OWNER_PASSWORD",
+      "kind": "secret",
+      "label": "Your password",
+      "maxLength": 100,
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "Zulip",
+  "requires": [
+    "healthcheck_port",
+    "long_healthcheck",
+    "uuid"
+  ],
+  "services": [
+    {
+      "env": {
+        "AUTO_BACKUP_ENABLED": {
+          "value": "False"
+        },
+        "CONFIG_application_server__queue_workers_multiprocess": {
+          "value": "False"
+        },
+        "LOADBALANCER_IPS": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        },
+        "SECRETS_avatar_salt": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SECRETS_camo_key": {
+          "value": "${{ secret(64, \"a-zA-Z0-9\") }}"
+        },
+        "SECRETS_postgres_password": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SECRETS_rabbitmq_password": {
+          "value": "${{ rabbitmq.RABBITMQ_DEFAULT_PASS }}"
+        },
+        "SECRETS_redis_password": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "SECRETS_secret_key": {
+          "value": "${{ secret(64, \"a-zA-Z0-9\") }}"
+        },
+        "SECRETS_shared_secret": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SECRETS_zulip_org_id": {
+          "value": "${{ uuid() }}"
+        },
+        "SECRETS_zulip_org_key": {
+          "value": "${{ secret(64, \"a-zA-Z0-9\") }}"
+        },
+        "SETTING_EXTERNAL_HOST": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SETTING_MEMCACHED_LOCATION": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "SETTING_RABBITMQ_HOST": {
+          "value": "${{ rabbitmq.RABBITMQ_HOST }}"
+        },
+        "SETTING_RABBITMQ_USERNAME": {
+          "value": "${{ rabbitmq.RABBITMQ_DEFAULT_USER }}"
+        },
+        "SETTING_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "SETTING_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SETTING_REMOTE_POSTGRES_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "SETTING_REMOTE_POSTGRES_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "SETTING_ZULIP_ADMINISTRATOR": {
+          "value": "${{ inputs.OWNER_EMAIL }}"
+        },
+        "ZULIP_ORG_NAME": {
+          "value": "${{ inputs.ORG_NAME }}"
+        },
+        "ZULIP_OWNER_EMAIL": {
+          "value": "${{ inputs.OWNER_EMAIL }}"
+        },
+        "ZULIP_OWNER_NAME": {
+          "value": "${{ inputs.OWNER_NAME }}"
+        },
+        "ZULIP_OWNER_PASSWORD": {
+          "value": "${{ inputs.OWNER_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 80,
+        "timeoutSeconds": 600
+      },
+      "key": "zulip",
+      "preDeployCommand": "set -e\nPGPASSWORD=\"$SECRETS_postgres_password\" psql -h \"$SETTING_REMOTE_POSTGRES_HOST\" -p \"$SETTING_REMOTE_POSTGRES_PORT\" -U zulip -d zulip -c \"CREATE SCHEMA IF NOT EXISTS zulip\"\n/sbin/entrypoint.sh app:init\nsu zulip -c \"/home/zulip/deployments/current/manage.py shell\" < /opt/ployz/create_organization.py",
+      "preDeployTimeout": 1200,
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "ghcr.io/zulip/zulip-server:13.5-0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "zulip",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "zulip"
+        },
+        "POSTGRES_INITDB_ARGS": {
+          "exported": true,
+          "value": "--encoding=UTF8 --locale=C.UTF-8"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "zulip"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "MEMCACHED_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MEMCACHED_PORT": {
+          "exported": true,
+          "value": "11211"
+        }
+      },
+      "healthcheck": {
+        "command": "echo version | nc -w 1 127.0.0.1 11211 | grep -q VERSION"
+      },
+      "key": "memcached",
+      "source": {
+        "image": "memcached:1.6-alpine",
+        "kind": "image"
+      },
+      "startCommand": "memcached -I 1M"
+    },
+    {
+      "env": {
+        "RABBITMQ_DEFAULT_PASS": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "RABBITMQ_DEFAULT_USER": {
+          "exported": true,
+          "value": "zulip"
+        },
+        "RABBITMQ_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "RABBITMQ_NODENAME": {
+          "value": "rabbit@localhost"
+        },
+        "RABBITMQ_PORT": {
+          "exported": true,
+          "value": "5672"
+        },
+        "RABBITMQ_URL": {
+          "exported": true,
+          "value": "amqp://${{ RABBITMQ_DEFAULT_USER }}:${{ RABBITMQ_DEFAULT_PASS }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5672"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "gosu",
+          "rabbitmq",
+          "rabbitmq-diagnostics",
+          "-q",
+          "check_port_connectivity"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "rabbitmq",
+      "source": {
+        "image": "rabbitmq:4.4-management",
+        "kind": "image"
+      },
+      "template": {
+        "id": "rabbitmq",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "zulip"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "rabbitmq-data",
+      "mounts": [
+        {
+          "path": "/var/lib/rabbitmq",
+          "service": "rabbitmq"
+        }
+      ]
+    }
+  ]
+}

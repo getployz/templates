@@ -60,7 +60,7 @@ export default template({
   requires: ["healthcheck_port"],
   appVersion: "4.0",
   name: "ToolJet",
-  description: "A low-code builder for internal tools, with a drag-and-drop editor, 80+ data sources and its own PostgreSQL-backed database, on Redis.",
+  description: "A low-code builder for internal tools, with a drag-and-drop editor, 80+ data sources and its own PostgreSQL-backed database.",
   category: "development",
   icon: "tooljet",
   services: [app, postgrest, db.service, cache.service],
@@ -85,7 +85,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host ToolJet, the low-code internal tool builder",
   summary: "Run ToolJet Community Edition on PostgreSQL and Redis on a server you rent: build admin panels and dashboards on your databases, APIs and its built-in database.",
-  about: "ToolJet is a low-code builder for internal tools. You drag tables, forms, charts and buttons onto a canvas, connect them to queries on PostgreSQL, MySQL, MongoDB, REST and GraphQL APIs and dozens of other data sources, and add logic with JavaScript or Python. ToolJet Database gives you tables to store data without running a database of your own. When an app is ready, you release it to your team or make it public.\n\nThis template runs the **Community Edition**, the AGPL edition of ToolJet, with its apps, users and ToolJet Database in PostgreSQL, PostgREST serving ToolJet Database to the ToolJet server, and Redis for its cache and job queues. The tooljet service keeps nothing on disk. ToolJet keeps its own accounts: the first visit creates the admin.",
+  about: "ToolJet is a low-code builder for internal tools. You drag tables, forms, charts and buttons onto a canvas, connect them to queries on PostgreSQL, MySQL, MongoDB, REST and GraphQL APIs and dozens of other data sources, and add logic with JavaScript or Python. ToolJet Database gives you tables to store data without running a database of your own. When an app is ready, you release it to your team.\n\nThis template runs the **Community Edition**, the AGPL edition of ToolJet, with its apps, users and ToolJet Database in PostgreSQL, PostgREST serving ToolJet Database to the ToolJet server, and Redis for its cache and job queues. The tooljet service keeps nothing on disk. ToolJet keeps its own accounts: the first visit creates the admin. ToolJet publishes its image for x86 (amd64) only, so it needs an x86 Server, not an Arm one.",
   replaces: [
     {
       name: "ToolJet Cloud Pro",
@@ -99,7 +99,7 @@ export const meta: TemplateMeta = {
     },
   ],
   minServer: {
-    memoryGb: 2,
+    memoryGb: 4,
     diskGb: 20,
   },
   monthlyCost: {
@@ -117,7 +117,11 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Who can open my ToolJet?",
-      a: "Anyone with the address reaches ToolJet's sign-in page. ToolJet keeps its own accounts, so there's no Ployz login in front of it: apps you make public must open for people without an account. The first visitor creates the admin account; after that, sign-up is closed and people join only by invitation from **Workspace settings** → **Users**.",
+      a: "Anyone with the address reaches ToolJet's sign-in page. ToolJet keeps its own accounts, so there's no Ployz login in front of it. The first visitor creates the admin account; after that, sign-up is closed and people join only by invitation from **Workspace settings** → **Users**.",
+    },
+    {
+      q: "Which Server does ToolJet need?",
+      a: "An x86 (amd64) Server with at least 4 GB of memory, as ToolJet recommends. ToolJet publishes its image for x86 only, so it doesn't start on Arm Servers such as Hetzner's CAX line.",
     },
     {
       q: "Where does ToolJet keep my data?",
@@ -129,11 +133,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does ToolJet send email?",
-      a: "Not until you set it up. Without SMTP, ToolJet sends no invitations or password-reset emails, and **Forgot password** sends nothing, so share invitation links with **Copy link** and keep your admin password safe. The Community Edition reads SMTP from variables: add `SMTP_DOMAIN`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (Sealed) and `DEFAULT_FROM_EMAIL` to the tooljet service and deploy.",
+      a: "Not until you set it up. Without SMTP, ToolJet sends no invitations or password-reset emails, and **Forgot password** sends nothing, so share invitation links with **Copy link** and keep your admin password safe. The Community Edition has no email settings page; it reads SMTP from the tooljet service's variables `SMTP_DOMAIN`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (Sealed) and `DEFAULT_FROM_EMAIL`.",
     },
     {
       q: "Is self-hosted ToolJet free?",
-      a: "Yes. The Community Edition is open source under the AGPL v3, with no limit on users or apps when you host it yourself. Scheduled workflows, multiple environments, Git sync, audit logs, custom roles and SAML or OIDC sign-in need ToolJet's paid editions, which run from another image. Your hosting provider bills you for the server.",
+      a: "Yes. The Community Edition is open source under the AGPL v3, with no limit on users or apps when you host it yourself. ToolJet's paid editions add more features and run from another image. Your hosting provider bills you for the server.",
     },
   ],
   license: "AGPL-3.0-only",

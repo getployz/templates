@@ -18,7 +18,7 @@
       ]
     }
   ],
-  "description": "A low-code builder for internal tools, with a drag-and-drop editor, 80+ data sources and its own PostgreSQL-backed database, on Redis.",
+  "description": "A low-code builder for internal tools, with a drag-and-drop editor, 80+ data sources and its own PostgreSQL-backed database.",
   "groups": [
     {
       "children": [],

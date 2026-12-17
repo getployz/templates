@@ -56,7 +56,7 @@ const onlyFullVersions: Record<string, string> = {
   "hasura/graphql-engine": "Hasura publishes only full release tags such as v2.51.10-ce, each also per base image (ubuntu, ubi) and with CLI migrations, and latest",
   "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
   "tooljet/tooljet-ce": "ToolJet publishes only full release tags such as v4.0.15-lts, betas, ce-latest and ce-lts-latest",
-  "postgrest/postgrest": "PostgREST published three-part release tags such as v12.2.12 before v13, and ToolJet runs PostgREST 12.2",
+  "postgrest/postgrest": "PostgREST publishes only full release tags (v12.2.12) and latest; ToolJet runs 12.2",
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",

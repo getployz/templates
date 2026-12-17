@@ -10,6 +10,10 @@ IT-Tools is a collection of developer and admin utilities in one web page: JWT, 
 
 Open your IT-Tools address from the it-tools service in the Ployz dashboard. There's no account and no setup: the list of tools opens straight away. Search with the box at the top, and choose the heart on a tool to keep it in your favorites, which are saved in your browser.
 
+## What talks to other servers
+
+Nothing you type. IT-Tools' page-view tracking is off in the image, so it doesn't report visits to plausible.io. The ASCII Art Text tool loads its fonts from unpkg.com, sending only the font name.
+
 ## Who can reach it
 
 Anyone with the address can open IT-Tools, and there's no Ployz login in front of it. IT-Tools has no accounts and stores nothing on the server, so a visitor gets the same empty set of tools you started with and never sees what you typed. A login would protect nothing, and it would stop you sharing a tool's address with someone outside your Ployz organization.

@@ -45,7 +45,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your IT-Tools address, shown on the it-tools service in the Ployz dashboard, once the deploy finishes. There's no sign-up: the list of tools opens straight away.",
-    "Search for a tool with the box at the top, or press **Ctrl + K**, and open it. Try **JWT parser**: paste a token and read its header and claims. The tool works in your browser, so nothing you paste is sent to the server.",
+    "Search for a tool with the box at the top, or press **Ctrl + K** (**⌘K** on a Mac), and open it. Try **JWT parser**: paste a token and read its header and claims. The tool works in your browser, so nothing you paste is sent to the server.",
     "Choose the heart on any tool you use often. Favorites appear at the top of the home page in this browser, and the address of each tool works as a bookmark to share with your team.",
   ],
   faqs: [
@@ -55,7 +55,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is it safe to paste tokens and keys into IT-Tools?",
-      a: "Yes, on your own copy. Every tool runs as JavaScript in your browser, so what you paste into the JWT parser, the hash generator or the Base64 decoder never leaves your machine. The server only sends the page itself and keeps no logs of what you type. The template's image has IT-Tools' page-view tracking off, so the page doesn't contact plausible.io or any other server while you use it.",
+      a: "Yes, on your own copy. Every tool runs as JavaScript in your browser, so what you paste into the JWT parser, the hash generator or the Base64 decoder never leaves your machine. The server only sends the page itself and keeps no logs of what you type. The template's image has IT-Tools' page-view tracking off, so the page doesn't report visits to plausible.io. One tool, ASCII Art Text, loads its fonts from unpkg.com, which sends only the font name, never your text.",
     },
     {
       q: "Who can open my IT-Tools?",
@@ -63,7 +63,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which tools are included?",
-      a: "86 in this release, grouped as Crypto (token, hash, UUID and ULID generators, bcrypt, encryption, BIP39), Converter (Base64, dates, colors, cases, JSON, YAML, TOML, XML, Markdown), Web (URL encoding, JWT parser, HTTP status codes, user-agent parser, Basic auth, OTP codes), Images and videos (QR and Wi-Fi QR codes, SVG placeholders, camera recorder), Development (crontab, regex tester, SQL and JSON formatters, Docker run to compose), Network (IPv4 and IPv6 subnets, MAC lookup), Math, Measurement, Text and Data. The home page lists all of them.",
+      a: "86 in this release, grouped as Crypto (token, hash, UUID and ULID generators, bcrypt, encryption, BIP39), Converter (Base64, dates, colors, cases, JSON, YAML, TOML, XML, Markdown), Web (URL encoding, JWT parser, HTTP status codes, user-agent parser, Basic auth, OTP codes), Images and videos (QR and Wi-Fi QR codes, SVG placeholders, camera recorder), Development (crontab, regex tester, SQL and JSON formatters, Docker run to compose), Network (IPv4 subnets and ranges, IPv6 ULA, MAC lookup), Math, Measurement, Text and Data. The home page lists all of them.",
     },
     {
       q: "Where is my data stored?",

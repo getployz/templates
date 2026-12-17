@@ -46,7 +46,7 @@ export default template({
     }),
     input.secret("REGISTRATION_TOKEN", {
       label: "Registration token",
-      hint: "In your forge, open Site administration → Actions → Runners → Create new runner (or the same page in an organization's or repository's settings) and copy the registration token.",
+      hint: "In your forge, open Site administration → Actions → Runners, then Show registration token on Forgejo or Create new Runner on Gitea, and copy the token. An organization's or repository's settings have the same page.",
       minLength: 20,
     }),
   ],
@@ -119,7 +119,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where do I get the registration token?",
-      a: "Where you make it decides which repositories the runner serves. For every repository on the forge, an admin opens **Site administration** → **Actions** → **Runners** → **Create new runner**. For one organization or user, it's **Settings** → **Actions** → **Runners** there; for one repository, the repository's **Settings** → **Actions** → **Runners**. The runner uses the token once, to register; after that it signs in with its own credentials, saved on the `gitea-runner-data` volume.",
+      a: "Where you make it decides which repositories the runner serves. For every repository on the forge, an admin opens **Site administration** → **Actions** → **Runners**, then **Show registration token** on Forgejo or **Create new Runner** on Gitea. For one organization or user, it's **Settings** → **Actions** → **Runners** there; for one repository, the repository's **Settings** → **Actions** → **Runners**. The runner uses the token once, to register; after that it signs in with its own credentials, saved on the `gitea-runner-data` volume.",
     },
     {
       q: "How do I change the label or run more jobs at once?",

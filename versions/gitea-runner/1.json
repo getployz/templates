@@ -40,7 +40,7 @@
       "required": true
     },
     {
-      "hint": "In your forge, open Site administration → Actions → Runners → Create new runner (or the same page in an organization's or repository's settings) and copy the registration token.",
+      "hint": "In your forge, open Site administration → Actions → Runners, then Show registration token on Forgejo or Create new Runner on Gitea, and copy the token. An organization's or repository's settings have the same page.",
       "key": "REGISTRATION_TOKEN",
       "kind": "secret",
       "label": "Registration token",

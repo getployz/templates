@@ -10,7 +10,7 @@
 ## Inputs
 
 - **Forge address**: your Forgejo or Gitea's address, as in its `ROOT_URL`.
-- **Registration token**: from **Site administration** → **Actions** → **Runners** → **Create new runner** in your forge, or the same page in an organization's, user's or repository's settings. The runner uses it once, on its first start, to register.
+- **Registration token**: from **Site administration** → **Actions** → **Runners** in your forge, under **Show registration token** on Forgejo or **Create new Runner** on Gitea, or the same page in an organization's, user's or repository's settings. The runner uses it once, on its first start, to register.
 
 ## How jobs run
 

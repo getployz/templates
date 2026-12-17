@@ -1,0 +1,100 @@
+{
+  "appVersion": "6",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "log:\n  level: info\nrunner:\n  file: /data/.runner\n  capacity: 2\n  timeout: 3h\n  labels:\n    - \"alpine:host\"\nmetrics:\n  enabled: true\n  addr: \":9101\"\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/gitea-runner",
+          "service": "gitea-runner"
+        }
+      ]
+    }
+  ],
+  "description": "An Actions runner for your Forgejo or Gitea: workflows in each repository run on every push, as shell steps in the runner's container.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "gitea-runner"
+      ],
+      "name": "Gitea Runner"
+    }
+  ],
+  "icon": "gitea-runner",
+  "id": "gitea-runner",
+  "inputs": [
+    {
+      "hint": "The address of your Forgejo or Gitea as you open it in the browser, starting with https://, such as https://git.example.com.",
+      "key": "INSTANCE_URL",
+      "kind": "string",
+      "label": "Forge address",
+      "pattern": "https?://.+",
+      "required": true
+    },
+    {
+      "hint": "In your forge, open Site administration → Actions → Runners → Create new runner (or the same page in an organization's or repository's settings) and copy the registration token.",
+      "key": "REGISTRATION_TOKEN",
+      "kind": "secret",
+      "label": "Registration token",
+      "minLength": 20,
+      "required": true
+    }
+  ],
+  "name": "Gitea Runner",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "CONFIG_FILE": {
+          "value": "/etc/gitea-runner/config.yaml"
+        },
+        "GITEA_INSTANCE_URL": {
+          "value": "${{ inputs.INSTANCE_URL }}"
+        },
+        "GITEA_RUNNER_NAME": {
+          "value": "${{ PLOYZ_SERVICE_NAME }}"
+        },
+        "GITEA_RUNNER_REGISTRATION_TOKEN": {
+          "value": "${{ inputs.REGISTRATION_TOKEN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 9101,
+        "timeoutSeconds": 180
+      },
+      "key": "gitea-runner",
+      "source": {
+        "image": "gitea/runner:6",
+        "kind": "image"
+      },
+      "template": {
+        "id": "gitea-runner",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "gitea-runner-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "gitea-runner"
+        }
+      ],
+      "sizeGb": 1
+    }
+  ]
+}

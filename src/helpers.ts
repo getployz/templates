@@ -910,6 +910,54 @@ export function opensearch(
 }
 
 /**
+ * One Elasticsearch node with security on over plain HTTP, reachable only on the private network. Every request signs
+ * in as `elastic` with a generated password. `heapMb` sets the JVM heap (1024 when unset); without it Elasticsearch
+ * takes half the Server's memory. Machine learning is off, and the index reads files instead of memory-mapping them,
+ * so it runs without raising the Server's `vm.max_map_count`.
+ */
+export function elasticsearch(
+  key = "elasticsearch",
+  opts?: { heapMb?: number; sizeGb?: number; volumeKey?: string },
+): Bundle<"ELASTICSEARCH_URL" | "ELASTICSEARCH_HOST" | "ELASTICSEARCH_PORT" | "ELASTICSEARCH_USER" | "ELASTICSEARCH_PASSWORD"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  const heap = opts?.heapMb ?? 1024;
+  return {
+    service: service(key, {
+      image: "elasticsearch:9.5.8",
+      healthcheck: {
+        command: 'curl -fsS -o /dev/null -u "elastic:$ELASTIC_PASSWORD" "http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=1s"',
+        timeoutSeconds: 300,
+      },
+      env: {
+        ES_SETTING_DISCOVERY_TYPE: "single-node",
+        ES_SETTING_XPACK_SECURITY_ENABLED: "true",
+        ES_SETTING_XPACK_SECURITY_HTTP_SSL_ENABLED: "false",
+        ES_SETTING_XPACK_SECURITY_TRANSPORT_SSL_ENABLED: "false",
+        ES_SETTING_XPACK_ML_ENABLED: "false",
+        ES_SETTING_NODE_STORE_ALLOW__MMAP: "false",
+        ES_JAVA_OPTS: `-Xms${heap}m -Xmx${heap}m`,
+        ELASTIC_PASSWORD: { value: secret(32), exported: true },
+        ...exportedEnv({
+          ELASTICSEARCH_HOST: PRIVATE_HOST,
+          ELASTICSEARCH_PORT: "9200",
+          ELASTICSEARCH_USER: "elastic",
+          ELASTICSEARCH_URL: `http://${PRIVATE_HOST}:9200`,
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/usr/share/elasticsearch/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, {
+      ELASTICSEARCH_URL: "ELASTICSEARCH_URL",
+      ELASTICSEARCH_HOST: "ELASTICSEARCH_HOST",
+      ELASTICSEARCH_PORT: "ELASTICSEARCH_PORT",
+      ELASTICSEARCH_USER: "ELASTICSEARCH_USER",
+      ELASTICSEARCH_PASSWORD: "ELASTIC_PASSWORD",
+    }),
+  };
+}
+
+/**
  * A single NATS server with JetStream, its streams kept on a volume, reachable only on the private network and with no
  * auth. Its monitoring port answers the health check.
  */

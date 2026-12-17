@@ -74,6 +74,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/convex/convex-dashboard": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
   "lobehub/lobehub": "LobeHub publishes only full release tags, canary and nightly builds, a tag per pull request and latest",
   "ghcr.io/khoj-ai/khoj": "Khoj publishes only full release tags, its 2.0 releases as 2.0.0-beta.N, and latest, which still points at 1.42.10 from July 2025",
+  "ghcr.io/zulip/zulip-server": "Zulip publishes only fully pinned tags such as 13.5-0 (Zulip release and image revision) and never floating ones, so a major upgrade is a deliberate template change",
   "chatwoot/chatwoot": "Chatwoot publishes only full release tags, -ce builds, develop and latest",
   "nousresearch/hermes-agent": "Nous Research publishes only full release tags, canary and main builds, stable and latest",
   "ghcr.io/openclaw/openclaw": "OpenClaw publishes only date-versioned release tags (2026.12.7), betas, main and latest",

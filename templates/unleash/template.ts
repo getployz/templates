@@ -57,7 +57,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Unleash feature flags on your own server",
   summary: "Run Unleash with PostgreSQL on a server you rent: turn features on for some users, roll them out gradually and switch them off without a deploy.",
   about:
-    "Unleash is a feature flag service. You wrap new code in a flag, and Unleash decides at runtime who gets it: everyone, nobody, a percentage of users, or people who match rules such as a user ID or a region. Release gradually, run A/B tests with variants, and turn a broken feature off in seconds without shipping code. Official SDKs cover Node.js, Go, Java, Python, Ruby, .NET, PHP, Rust, React, iOS, Android and more, and they evaluate flags locally, so your app keeps working if Unleash is down.\n\nThis template runs the open-source edition on PostgreSQL. It has no seat limit; it comes with one project and two environments, development and production. The admin account is created on the first deploy with a password you choose at install.",
+    "Unleash is a feature flag service. You wrap new code in a flag, and Unleash decides at runtime who gets it: everyone, nobody, a percentage of users, or people who match rules such as a user ID or a region. Release gradually, run A/B tests with variants, and turn a broken feature off in seconds without shipping code. Official SDKs cover Node.js, Go, Java, Python, Ruby, .NET, PHP, Rust, React, iOS, Android and more. Backend SDKs evaluate flags locally, so your app keeps working if Unleash is down.\n\nThis template runs the open-source edition on PostgreSQL. It has no seat limit; it comes with one project and two environments, development and production. The admin account is created on the first deploy with a password you choose at install.",
   replaces: [
     {
       name: "Unleash Pay-As-You-Go",
@@ -74,10 +74,10 @@ export const meta: TemplateMeta = {
     note: "Unleash and its PostgreSQL use about 400 MB of memory between them. A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026.",
   },
   firstSteps: [
-    "Open your Unleash address, shown on the unleash service in the dashboard, and sign in as `admin` with the admin password you chose at install.",
-    "Choose **New feature flag** in the **Default** project, name it, and turn it on in the **development** environment.",
-    "Under **Admin settings** → **API access**, create a **Backend** token for development, and pass it with your Unleash address plus `/api` to an Unleash SDK in your app.",
-    "Invite your team under **Admin settings** → **Users**. Without email set up, Unleash shows each new person's invite link for you to send them.",
+    "Open your Unleash address, shown on the unleash service in the dashboard, and sign in: type `admin` in the **Email** field, with the admin password you chose at install.",
+    "On the home page choose **Create flag manually**, name the flag, then turn it on in the **development** environment.",
+    "Under **Admin settings** → **Access control** → **API access**, choose **New API token**, keep **Backend SDK** and **development**, and give the token and your Unleash address plus `/api` to an Unleash SDK in your app.",
+    "Add your team under **Admin settings** → **User config** → **Users**. Without email set up, Unleash shows each new person's invite link for you to send them.",
   ],
   faqs: [
     {
@@ -86,7 +86,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do my apps connect to Unleash?",
-      a: "Point an Unleash SDK at your Unleash address plus `/api`, such as `https://unleash.example.com/api`, with an API token from **Admin settings** → **API access**. Backend apps use a **Backend** token; browser and mobile apps use a **Frontend** token, which only shows the flags that are on for the user.",
+      a: "Create an API token under **Admin settings** → **Access control** → **API access**. Backend apps use a **Backend SDK** token with your Unleash address plus `/api`, such as `https://unleash.example.com/api`. Browser and mobile apps use a **Frontend SDK** token with your address plus `/api/frontend`, which only returns the flags that are on for that user.",
     },
     {
       q: "Who can open my Unleash?",
@@ -94,7 +94,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What happens if I forget the admin password?",
-      a: "Another admin can make a reset link for you under **Admin settings** → **Users**. Editing `UNLEASH_DEFAULT_ADMIN_PASSWORD` later does nothing, because Unleash reads it only when it has no users yet, so keep the password in a password manager.",
+      a: "Another admin can make a reset link for you under **Admin settings** → **User config** → **Users**. Until you add a second admin, nobody can, and without email set up **Forgot your password?** sends nothing. Editing `UNLEASH_DEFAULT_ADMIN_PASSWORD` later does nothing either, because Unleash reads it only when it has no users yet. Keep the password in a password manager, and give a second person the Admin role early.",
     },
     {
       q: "Does Unleash send email?",

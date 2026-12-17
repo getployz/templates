@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -32,7 +32,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const templatesDir = join(root, "templates");
 
 const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\b[^`\n]*/g;
-const imageTrack = /^v?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
+const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
@@ -40,6 +40,7 @@ const onlyFullVersions: Record<string, string> = {
   "codercom/code-server": "Coder publishes no major or minor tags",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
+  "nfrastack/freescout": "Nfrastack publishes only full release tags such as 2.2.29, each also per PHP and Alpine version, and latest",
   "baserow/baserow": "Baserow publishes only full release tags, latest and develop-latest",
   "appsmith/appsmith-ce": "Appsmith publishes only full release tags since v2.4, plus release, nightly, latest and a tag per commit",
   "ghcr.io/linkwarden/linkwarden": "Linkwarden publishes only full release tags and latest",
@@ -48,6 +49,7 @@ const onlyFullVersions: Record<string, string> = {
   "miniflux/miniflux": "Miniflux publishes only full release tags, each also distroless, plus nightly and latest",
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
+  "daveearley/hi.events-all-in-one": "Hi.Events publishes only full release tags, alphas, betas, release candidates, main and latest",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "twinproduction/gatus": "Gatus publishes only full release tags, stable, experimental and latest",
@@ -76,6 +78,7 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/realtime": "Supabase publishes only full release tags and latest",
   "supabase/storage-api": "Supabase publishes only full release tags and latest",
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
+  "discourse/discourse": "Discourse publishes full release tags (2026.7.7), monthly -latest builds and latest; its esr and stable tags stopped updating before 2026.7",
   "gitlab/gitlab-ce": "GitLab publishes only full release tags such as 19.6.3-ce.0, plus latest, rc and nightly",
   "supabase/edge-runtime": "Supabase publishes only full release tags",
   "authzed/spicedb": "AuthZed publishes only full release tags such as v1.57.1, debug builds and latest",
@@ -145,6 +148,7 @@ const onlyFullVersions: Record<string, string> = {
   "semitechnologies/weaviate": "Weaviate publishes only full release tags such as 1.41.3, plus per-commit, preview and stable-v1.x builds",
   "ghcr.io/advplyr/audiobookshelf": "Audiobookshelf publishes only full release tags such as 2.39.0, edge, latest and a v3 development build",
   "photoprism/photoprism": "PhotoPrism publishes only dated release tags such as 261029, each also -ce, -legacy and -cuda, plus preview builds and latest",
+  elasticsearch: "Elastic publishes only full release tags on Docker Hub and its own registry",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
@@ -194,6 +198,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   typesense: (key) => [typesense(key)],
   ollama: (key) => [ollama(key)],
   opensearch: (key) => [opensearch(key)],
+  elasticsearch: (key) => [elasticsearch(key)],
   nats: (key) => [nats(key)],
   weaviate: (key) => [weaviate(key)],
   temporal: (key) => {
@@ -222,6 +227,7 @@ const helperImages: Record<string, string> = {
   "typesense/typesense": "typesense",
   "ollama/ollama": "ollama",
   "opensearchproject/opensearch": "opensearch",
+  elasticsearch: "elasticsearch",
   nats: "nats",
   "semitechnologies/weaviate": "weaviate",
   "temporalio/server": "temporal",

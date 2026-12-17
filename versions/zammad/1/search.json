@@ -1,0 +1,547 @@
+{
+  "appVersion": "7",
+  "category": "support",
+  "description": "An open-source helpdesk and ticketing system for email, chat, phone and social channels, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "zammad",
+        "railsserver",
+        "websocket",
+        "scheduler",
+        "postgres",
+        "redis",
+        "memcached",
+        "s3",
+        "elasticsearch"
+      ],
+      "name": "Zammad"
+    }
+  ],
+  "icon": "zammad",
+  "id": "zammad",
+  "name": "Zammad",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "NGINX_SERVER_SCHEME": {
+          "value": "https"
+        },
+        "ZAMMAD_RAILSSERVER_HOST": {
+          "value": "${{ railsserver.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "ZAMMAD_WEBSOCKET_HOST": {
+          "value": "${{ websocket.PLOYZ_PRIVATE_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "timeoutSeconds": 300
+      },
+      "key": "zammad",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "ghcr.io/zammad/zammad:7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "zammad-nginx"
+      ],
+      "template": {
+        "id": "zammad",
+        "variant": "search",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "ELASTICSEARCH_ENABLED": {
+          "value": "true"
+        },
+        "ELASTICSEARCH_HOST": {
+          "value": "${{ elasticsearch.ELASTICSEARCH_HOST }}"
+        },
+        "ELASTICSEARCH_PASS": {
+          "value": "${{ elasticsearch.ELASTIC_PASSWORD }}"
+        },
+        "ELASTICSEARCH_PORT": {
+          "value": "${{ elasticsearch.ELASTICSEARCH_PORT }}"
+        },
+        "ELASTICSEARCH_SCHEMA": {
+          "value": "http"
+        },
+        "ELASTICSEARCH_USER": {
+          "value": "${{ elasticsearch.ELASTICSEARCH_USER }}"
+        },
+        "MEMCACHE_SERVERS": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "POSTGRESQL_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRESQL_DB_CREATE": {
+          "value": "false"
+        },
+        "POSTGRESQL_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRESQL_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRESQL_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRESQL_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RAILS_TRUSTED_PROXIES": {
+          "value": "127.0.0.1,::1,10.210.0.0/16,fdcd::/16"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_URL": {
+          "value": "http://${{ s3.AWS_ACCESS_KEY_ID }}:${{ s3.AWS_SECRET_ACCESS_KEY }}@${{ s3.PLOYZ_PRIVATE_DOMAIN }}:8333/zammad?region=${{ s3.S3_REGION }}&force_path_style=true"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "railsserver",
+      "preDeployCommand": [
+        "bash",
+        "-c",
+        "set -e\n/opt/zammad/bin/docker-entrypoint zammad-init\nbundle exec rails r \"Setting.set('storage_provider', 'S3') if Setting.get('storage_provider') == 'DB'\"\n"
+      ],
+      "preDeployTimeout": 1800,
+      "source": {
+        "image": "ghcr.io/zammad/zammad:7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "zammad-railsserver"
+      ]
+    },
+    {
+      "after": [
+        "railsserver"
+      ],
+      "env": {
+        "ELASTICSEARCH_ENABLED": {
+          "value": "true"
+        },
+        "ELASTICSEARCH_HOST": {
+          "value": "${{ elasticsearch.ELASTICSEARCH_HOST }}"
+        },
+        "ELASTICSEARCH_PASS": {
+          "value": "${{ elasticsearch.ELASTIC_PASSWORD }}"
+        },
+        "ELASTICSEARCH_PORT": {
+          "value": "${{ elasticsearch.ELASTICSEARCH_PORT }}"
+        },
+        "ELASTICSEARCH_SCHEMA": {
+          "value": "http"
+        },
+        "ELASTICSEARCH_USER": {
+          "value": "${{ elasticsearch.ELASTICSEARCH_USER }}"
+        },
+        "MEMCACHE_SERVERS": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "POSTGRESQL_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRESQL_DB_CREATE": {
+          "value": "false"
+        },
+        "POSTGRESQL_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRESQL_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRESQL_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRESQL_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RAILS_TRUSTED_PROXIES": {
+          "value": "127.0.0.1,::1,10.210.0.0/16,fdcd::/16"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_URL": {
+          "value": "http://${{ s3.AWS_ACCESS_KEY_ID }}:${{ s3.AWS_SECRET_ACCESS_KEY }}@${{ s3.PLOYZ_PRIVATE_DOMAIN }}:8333/zammad?region=${{ s3.S3_REGION }}&force_path_style=true"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -s -o /dev/null -w '%{http_code}' --max-time 2 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: cGxveXotaGVhbHRoY2hlY2s=' http://127.0.0.1:6042/ | grep -q 101",
+        "timeoutSeconds": 300
+      },
+      "key": "websocket",
+      "source": {
+        "image": "ghcr.io/zammad/zammad:7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "zammad-websocket"
+      ]
+    },
+    {
+      "after": [
+        "railsserver"
+      ],
+      "env": {
+        "ELASTICSEARCH_ENABLED": {
+          "value": "true"
+        },
+        "ELASTICSEARCH_HOST": {
+          "value": "${{ elasticsearch.ELASTICSEARCH_HOST }}"
+        },
+        "ELASTICSEARCH_PASS": {
+          "value": "${{ elasticsearch.ELASTIC_PASSWORD }}"
+        },
+        "ELASTICSEARCH_PORT": {
+          "value": "${{ elasticsearch.ELASTICSEARCH_PORT }}"
+        },
+        "ELASTICSEARCH_SCHEMA": {
+          "value": "http"
+        },
+        "ELASTICSEARCH_USER": {
+          "value": "${{ elasticsearch.ELASTICSEARCH_USER }}"
+        },
+        "MEMCACHE_SERVERS": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "POSTGRESQL_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRESQL_DB_CREATE": {
+          "value": "false"
+        },
+        "POSTGRESQL_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRESQL_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRESQL_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRESQL_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RAILS_TRUSTED_PROXIES": {
+          "value": "127.0.0.1,::1,10.210.0.0/16,fdcd::/16"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_URL": {
+          "value": "http://${{ s3.AWS_ACCESS_KEY_ID }}:${{ s3.AWS_SECRET_ACCESS_KEY }}@${{ s3.PLOYZ_PRIVATE_DOMAIN }}:8333/zammad?region=${{ s3.S3_REGION }}&force_path_style=true"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "grep",
+          "-q",
+          "background-worker",
+          "/proc/1/cmdline"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "scheduler",
+      "source": {
+        "image": "ghcr.io/zammad/zammad:7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "zammad-scheduler"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "zammad"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "startCommand": [
+        "postgres",
+        "-p",
+        "5432",
+        "-c",
+        "listen_addresses=*",
+        "-c",
+        "max_connections=200"
+      ],
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "MEMCACHED_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MEMCACHED_PORT": {
+          "exported": true,
+          "value": "11211"
+        }
+      },
+      "healthcheck": {
+        "command": "echo version | nc -w 1 127.0.0.1 11211 | grep -q VERSION"
+      },
+      "key": "memcached",
+      "source": {
+        "image": "memcached:1.6-alpine",
+        "kind": "image"
+      },
+      "startCommand": "memcached -I 1M"
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "zammad"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "ELASTICSEARCH_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "ELASTICSEARCH_PORT": {
+          "exported": true,
+          "value": "9200"
+        },
+        "ELASTICSEARCH_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:9200"
+        },
+        "ELASTICSEARCH_USER": {
+          "exported": true,
+          "value": "elastic"
+        },
+        "ELASTIC_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ES_JAVA_OPTS": {
+          "value": "-Xms1024m -Xmx1024m"
+        },
+        "ES_SETTING_DISCOVERY_TYPE": {
+          "value": "single-node"
+        },
+        "ES_SETTING_NODE_STORE_ALLOW__MMAP": {
+          "value": "false"
+        },
+        "ES_SETTING_XPACK_ML_ENABLED": {
+          "value": "false"
+        },
+        "ES_SETTING_XPACK_SECURITY_ENABLED": {
+          "value": "true"
+        },
+        "ES_SETTING_XPACK_SECURITY_HTTP_SSL_ENABLED": {
+          "value": "false"
+        },
+        "ES_SETTING_XPACK_SECURITY_TRANSPORT_SSL_ENABLED": {
+          "value": "false"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null -u \"elastic:$ELASTIC_PASSWORD\" \"http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=1s\"",
+        "timeoutSeconds": 300
+      },
+      "key": "elasticsearch",
+      "source": {
+        "image": "elasticsearch:9.5.8",
+        "kind": "image"
+      }
+    }
+  ],
+  "variant": "search",
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "elasticsearch-data",
+      "mounts": [
+        {
+          "path": "/usr/share/elasticsearch/data",
+          "service": "elasticsearch"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

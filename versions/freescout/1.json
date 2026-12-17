@@ -1,0 +1,166 @@
+{
+  "appVersion": "1.8",
+  "category": "support",
+  "description": "A help desk and shared inbox for your support email, like Help Scout, on MariaDB.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "freescout",
+        "mariadb"
+      ],
+      "name": "FreeScout"
+    }
+  ],
+  "icon": "freescout",
+  "id": "freescout",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "The email you sign in to FreeScout with. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. Only used to create the admin account; change it later in FreeScout.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "FreeScout",
+  "services": [
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMIN_PASS": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "APP_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "DB_NAME": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "DB_PASS": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "DB_TYPE": {
+          "value": "mariadb"
+        },
+        "DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "FREESCOUT_APP_TRUSTED_PROXIES": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null -b /tmp/healthcheck-cookie -c /tmp/healthcheck-cookie http://127.0.0.1/login",
+        "timeoutSeconds": 300
+      },
+      "key": "freescout",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "nfrastack/freescout:2.2.29",
+        "kind": "image"
+      },
+      "template": {
+        "id": "freescout",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "freescout"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:12.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0"
+      ]
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "freescout-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "freescout"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    }
+  ]
+}

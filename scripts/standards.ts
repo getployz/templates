@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -99,6 +99,7 @@ const onlyFullVersions: Record<string, string> = {
   "makeplane/plane-backend": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
   "sonarqube": "SonarSource tags Community Build only by full build such as 26.12.0.136340-community, plus the moving community and latest tags",
   "jenkins/jenkins": "Jenkins publishes LTS releases only as full tags such as 2.580.3, plus the moving lts tag",
+  "temporalio/ui": "Temporal publishes only full release tags and latest for its UI",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {
@@ -125,6 +126,10 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   meilisearch: (key) => [meilisearch(key)],
   qdrant: (key) => [qdrant(key)],
   ollama: (key) => [ollama(key)],
+  temporal: (key) => {
+    const built = temporal(key, { db: postgres() });
+    return [built, { ...built, service: built.setup }];
+  },
 };
 const engines = Object.entries(tracks) as [EngineId, Engine][];
 const today = new Date().toISOString().slice(0, 10);
@@ -144,6 +149,8 @@ const helperImages: Record<string, string> = {
   "getmeili/meilisearch": "meilisearch",
   "qdrant/qdrant": "qdrant",
   "ollama/ollama": "ollama",
+  "temporalio/server": "temporal",
+  "temporalio/admin-tools": "temporal",
 };
 /** A single netcat `-z` probe or `/dev/tcp` open, with nothing after it that asks the app anything. */
 function portOnly(command: string): boolean {

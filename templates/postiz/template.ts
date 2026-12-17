@@ -1,62 +1,14 @@
 import type { TemplateMeta } from "../../src/meta.ts";
-import { config, group, hex, postgres, redis, secret, service, template, volume } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, secret, service, template, temporal, volume } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "postiz" });
 const cache = redis();
 const publicUrl = "https://${{ PLOYZ_PUBLIC_DOMAIN }}";
-const temporalVersion = "1.32";
-
-const temporalDb = {
-  DB: "postgres12",
-  DB_PORT: db.env.PGPORT,
-  POSTGRES_SEEDS: db.env.PGHOST,
-  POSTGRES_USER: db.env.PGUSER,
-  POSTGRES_PWD: db.env.PGPASSWORD,
-};
-
-const schemaSetup = [
-  "set -e",
-  "export SQL_PLUGIN=postgres12 SQL_HOST=$POSTGRES_SEEDS SQL_PORT=$DB_PORT SQL_USER=$POSTGRES_USER SQL_PASSWORD=$POSTGRES_PWD",
-  "for db in temporal temporal_visibility; do temporal-sql-tool --db $db create || true; temporal-sql-tool --db $db setup-schema -v 0.0; done",
-  "temporal-sql-tool --db temporal update-schema -d /etc/temporal/schema/postgresql/v12/temporal/versioned",
-  "temporal-sql-tool --db temporal_visibility update-schema -d /etc/temporal/schema/postgresql/v12/visibility/versioned",
-  "touch /tmp/schema-ready",
-  "exec sleep infinity",
-].join("\n");
-
-const temporalAdmin = service("temporal-admin", {
-  image: `temporalio/admin-tools:${temporalVersion}`,
-  startCommand: ["sh", "-c", schemaSetup],
-  replaceEntrypoint: true,
-  healthcheck: { command: ["test", "-f", "/tmp/schema-ready"], timeoutSeconds: 120 },
-  env: temporalDb,
-});
-
-const temporalApi = "http://127.0.0.1:7243/api/v1/namespaces";
-const registerNamespace = `wget -qO /dev/null --header 'Content-Type: application/json' --post-data '{"namespace":"default","workflowExecutionRetentionPeriod":"86400s"}' ${temporalApi}`;
-const serverWithNamespace = [
-  "/etc/temporal/entrypoint.sh & server=$!",
-  "trap 'kill -TERM $server; wait $server' TERM INT",
-  `until wget -qO /dev/null ${temporalApi}/default || ${registerNamespace}; do kill -0 $server || exit 1; sleep 2; done`,
-  "wait $server",
-].join("\n");
-
-const temporal = service("temporal", {
-  image: `temporalio/server:${temporalVersion}`,
-  after: ["temporal-admin"],
-  startCommand: ["sh", "-c", serverWithNamespace],
-  replaceEntrypoint: true,
-  healthcheck: { command: ["wget", "-qO", "/dev/null", `${temporalApi}/default`], timeoutSeconds: 120 },
-  env: {
-    ...temporalDb,
-    BIND_ON_IP: "0.0.0.0",
-    DYNAMIC_CONFIG_FILE_PATH: "/etc/temporal/dynamicconfig/postiz.yaml",
-  },
-});
+const workflows = temporal("temporal", { db });
 
 const app = service("postiz", {
   image: "ghcr.io/gitroomhq/postiz-app:v2.26.3",
-  template: { id: "postiz", version: 3 },
+  template: { id: "postiz", version: 4 },
   healthcheck: { path: "/auth", port: 5000, timeoutSeconds: 300 },
   public: { port: 5000 },
   env: {
@@ -69,7 +21,7 @@ const app = service("postiz", {
     ENCRYPTION_KEY: secret(43, "A-Za-z0-9+/"),
     DATABASE_URL: db.env.DATABASE_URL,
     REDIS_URL: cache.env.REDIS_URL,
-    TEMPORAL_ADDRESS: "${{ temporal.PLOYZ_PRIVATE_DOMAIN }}:7233",
+    TEMPORAL_ADDRESS: workflows.env.TEMPORAL_ADDRESS,
     IS_GENERAL: "true",
     DISABLE_REGISTRATION: "true",
     RUN_CRON: "true",
@@ -176,21 +128,15 @@ export const meta: TemplateMeta = {
 
 export default template({
   id: "postiz",
-  version: 3,
+  version: 4,
   requires: ["healthcheck_port"],
   appVersion: "2",
   name: "Postiz",
   description: "An open-source social media scheduler, the self-hosted Buffer and Hootsuite alternative, with Temporal, PostgreSQL and Redis.",
   category: "marketing",
   icon: "postiz",
-  services: [app, temporal, temporalAdmin, db.service, cache.service],
+  services: [app, workflows.service, workflows.setup, db.service, cache.service],
   volumes: [volume("uploads", [{ service: "postiz", path: "/uploads" }], { sizeGb: 10 }), ...db.volumes, ...cache.volumes],
-  configs: [
-    config(
-      "temporal-dynamic-config",
-      [{ name: "postiz.yaml", content: "limit.maxIDLength:\n  - value: 255\n    constraints: {}\n" }],
-      [{ service: "temporal", path: "/etc/temporal/dynamicconfig" }],
-    ),
-  ],
+  configs: workflows.configs,
   groups: [group("Postiz", ["postiz", "temporal", "temporal-admin", "postgres", "redis"])],
 });

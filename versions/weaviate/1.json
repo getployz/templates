@@ -1,0 +1,102 @@
+{
+  "appVersion": "1.41",
+  "category": "database",
+  "description": "A vector database for RAG, semantic and hybrid search, with REST, GraphQL and gRPC APIs behind an API key you choose.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "weaviate"
+      ],
+      "name": "Weaviate"
+    }
+  ],
+  "icon": "weaviate",
+  "id": "weaviate",
+  "inputs": [
+    {
+      "hint": "Apps send this to reach your data. Use at least 32 characters made of letters, digits, dashes and underscores.",
+      "key": "API_KEY",
+      "kind": "secret",
+      "label": "API key",
+      "maxLength": 256,
+      "minLength": 32,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    }
+  ],
+  "kind": "database",
+  "name": "Weaviate",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED": {
+          "value": "false"
+        },
+        "AUTHENTICATION_APIKEY_ALLOWED_KEYS": {
+          "value": "${{ inputs.API_KEY }}"
+        },
+        "AUTHENTICATION_APIKEY_ENABLED": {
+          "value": "true"
+        },
+        "AUTHENTICATION_APIKEY_USERS": {
+          "value": "admin"
+        },
+        "CLUSTER_HOSTNAME": {
+          "value": "node1"
+        },
+        "DISABLE_TELEMETRY": {
+          "value": "true"
+        },
+        "PERSISTENCE_DATA_PATH": {
+          "value": "/var/lib/weaviate"
+        },
+        "WEAVIATE_API_KEY": {
+          "exported": true,
+          "value": "${{ inputs.API_KEY }}"
+        },
+        "WEAVIATE_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "WEAVIATE_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/v1/.well-known/ready",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "weaviate",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "semitechnologies/weaviate:1.41.3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "weaviate",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "weaviate-data",
+      "mounts": [
+        {
+          "path": "/var/lib/weaviate",
+          "service": "weaviate"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

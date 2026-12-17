@@ -273,12 +273,38 @@ function checkTrackVariants(id: EngineId, exported: TemplateSpec | TemplateVaria
   });
 }
 
+/**
+ * The name each service, volume and config gets when Ployz installs `spec` into an empty environment, as `assign_names`
+ * in ployz-store's template.rs names them at the commit in package.json.
+ */
+function installedNames(spec: TemplateSpec): [member: string, key: string, name: string][] {
+  const id = spec.id ?? spec.services[0]!.key;
+  const single = spec.services.length === 1;
+  const primary = spec.services.some((service) => service.key === spec.id) ? id : spec.services[0]!.key;
+  const strip = (key: string) => (key.startsWith(`${primary}-`) ? key.slice(primary.length + 1) : key);
+  return [
+    ...spec.services.map((service): [string, string, string] => ["service", service.key, single || service.key === primary ? id : `${id}-${service.key}`]),
+    ...(spec.volumes ?? []).map((volume): [string, string, string] => [
+      "volume",
+      volume.key,
+      `${id}-${single ? (volume.key === `${spec.services[0]!.key}-data` ? "data" : volume.key) : strip(volume.key)}`,
+    ]),
+    ...(spec.configs ?? []).map((config): [string, string, string] => ["config", config.key, `${id}-${single ? config.key : strip(config.key)}`]),
+  ];
+}
+
 function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[] {
   const found: string[] = [];
   const keys = spec.services.map((service) => service.key);
 
   if (meta.verified === undefined) {
     found.push("rule 1: meta.verified is missing; deploy the template and set the day you checked it");
+  }
+
+  for (const [member, key, name] of installedNames(spec)) {
+    if (`${name}-`.startsWith(`${spec.id}-${spec.id}-`)) {
+      found.push(`rule 18: ${member} ${key} installs as ${name}, which repeats the template id; drop the id from the key`);
+    }
   }
 
   for (const service of spec.services) {

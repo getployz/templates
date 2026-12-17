@@ -1,0 +1,81 @@
+{
+  "appVersion": "2.39",
+  "category": "media",
+  "description": "Your own audiobook and podcast server, with progress synced across the web player and phone apps.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "audiobookshelf"
+      ],
+      "name": "Audiobookshelf"
+    }
+  ],
+  "icon": "audiobookshelf",
+  "id": "audiobookshelf",
+  "name": "Audiobookshelf",
+  "services": [
+    {
+      "env": {
+        "CONFIG_PATH": {
+          "value": "/data/config"
+        },
+        "METADATA_PATH": {
+          "value": "/data/metadata"
+        },
+        "PORT": {
+          "value": "80"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthcheck",
+        "timeoutSeconds": 120
+      },
+      "key": "audiobookshelf",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "ghcr.io/advplyr/audiobookshelf:2.39.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "audiobookshelf",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "audiobookshelf"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "audiobooks",
+      "mounts": [
+        {
+          "path": "/audiobooks",
+          "service": "audiobookshelf"
+        }
+      ],
+      "sizeGb": 20
+    },
+    {
+      "key": "podcasts",
+      "mounts": [
+        {
+          "path": "/podcasts",
+          "service": "audiobookshelf"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

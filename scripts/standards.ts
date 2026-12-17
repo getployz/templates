@@ -62,11 +62,16 @@ const onlyFullVersions: Record<string, string> = {
   "postgrest/postgrest": "PostgREST publishes only full release tags (v12.2.12) and latest; ToolJet runs 12.2",
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
+  "openobserve/openobserve": "OpenObserve publishes only full release tags (v1.2.0), each also per architecture, simd and debug, release candidates and latest",
+  "signoz/signoz-community": "SigNoz publishes only full release tags (v0.156.0), each also per architecture, and latest",
+  "signoz/signoz-otel-collector": "SigNoz publishes only full collector release tags (v0.144.20), release candidates and latest",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
   "ghcr.io/activepieces/activepieces": "Activepieces publishes only full release tags, hotfixes and latest",
   "ghcr.io/berriai/litellm": "LiteLLM publishes only full release tags, branch builds and latest",
   "ghcr.io/convex/convex-backend": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
   "ghcr.io/convex/convex-dashboard": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
+  "lobehub/lobehub": "LobeHub publishes only full release tags, canary and nightly builds, a tag per pull request and latest",
+  "ghcr.io/khoj-ai/khoj": "Khoj publishes only full release tags, its 2.0 releases as 2.0.0-beta.N, and latest, which still points at 1.42.10 from July 2025",
   "chatwoot/chatwoot": "Chatwoot publishes only full release tags, -ce builds, develop and latest",
   "nousresearch/hermes-agent": "Nous Research publishes only full release tags, canary and main builds, stable and latest",
   "ghcr.io/openclaw/openclaw": "OpenClaw publishes only date-versioned release tags (2026.12.7), betas, main and latest",
@@ -154,6 +159,7 @@ const onlyFullVersions: Record<string, string> = {
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
+  "ghcr.io/khoj-ai/terrarium": "Khoj publishes its Terrarium code sandbox only as latest. It runs each piece of code in a fresh Pyodide sandbox and keeps nothing",
 };
 /** Data stores other services connect to, which Ployz lists under Databases instead of Templates (rule 17). */
 const databases: Record<string, string> = {
@@ -172,7 +178,7 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-lts|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-lts|-beta\.\d+|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;

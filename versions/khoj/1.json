@@ -1,0 +1,317 @@
+{
+  "appVersion": "2.0",
+  "category": "ai",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "use_default_settings: true\nui:\n  static_use_hash: true\nsearch:\n  formats:\n    - html\n    - json\nengines:\n  - name: brave\n    disabled: false\n",
+          "name": "settings.yml"
+        },
+        {
+          "content": "[botdetection]\ntrusted_proxies = [\n  '127.0.0.0/8',\n  '::1',\n  '10.0.0.0/8',\n  '172.16.0.0/12',\n  '192.168.0.0/16',\n  'fd00::/8',\n]\n",
+          "name": "limiter.toml"
+        }
+      ],
+      "key": "searxng-config",
+      "mounts": [
+        {
+          "path": "/etc/searxng",
+          "service": "searxng"
+        }
+      ]
+    }
+  ],
+  "description": "An AI second brain: chat with your notes and documents, search the web and run research, with Ollama models on your server, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "khoj",
+        "postgres",
+        "ollama",
+        "searxng",
+        "sandbox"
+      ],
+      "name": "Khoj"
+    }
+  ],
+  "icon": "khoj",
+  "id": "khoj",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "Your sign-in for Khoj's admin panel at /server/admin, where you add models and API keys. Khoj itself opens without a sign-in, behind your Ployz login.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "The admin panel's password. At least 8 characters; Khoj reads it only on the first start.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    },
+    {
+      "default": "qwen2.5:1.5b",
+      "hint": "The Ollama model Khoj chats with, downloaded before Khoj's first start. Give it with its tag, such as qwen2.5:1.5b or llama3.2:latest.",
+      "key": "CHAT_MODEL",
+      "kind": "string",
+      "label": "Chat model",
+      "pattern": "[A-Za-z0-9._/-]+:[A-Za-z0-9._-]+",
+      "required": true
+    }
+  ],
+  "name": "Khoj",
+  "requires": [
+    "login",
+    "healthcheck_port",
+    "long_healthcheck"
+  ],
+  "services": [
+    {
+      "env": {
+        "FORWARDED_ALLOW_IPS": {
+          "value": "*"
+        },
+        "KHOJ_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "KHOJ_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "KHOJ_DEFAULT_CHAT_MODEL": {
+          "value": "${{ inputs.CHAT_MODEL }}"
+        },
+        "KHOJ_DJANGO_SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "KHOJ_DOMAIN": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "KHOJ_SEARXNG_URL": {
+          "value": "${{ searxng.SEARXNG_URL }}"
+        },
+        "KHOJ_TELEMETRY_DISABLE": {
+          "value": "True"
+        },
+        "KHOJ_TERRARIUM_URL": {
+          "value": "${{ sandbox.TERRARIUM_URL }}"
+        },
+        "OPENAI_BASE_URL": {
+          "value": "${{ ollama.OLLAMA_BASE_URL }}/v1/"
+        },
+        "POSTGRES_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRES_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRES_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRES_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 42110,
+        "timeoutSeconds": 1800
+      },
+      "key": "khoj",
+      "public": {
+        "login": true,
+        "port": 42110
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ghcr.io/khoj-ai/khoj:2.0.0-beta.28",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "python3 -c 'import json, os, time, urllib.request\nurl = os.environ[\"OPENAI_BASE_URL\"].rstrip(\"/\") + \"/models\"\nmodel = os.environ[\"KHOJ_DEFAULT_CHAT_MODEL\"]\nfor _ in range(1800):\n    try:\n        if model in [m[\"id\"] for m in json.load(urllib.request.urlopen(url, timeout=5))[\"data\"]]:\n            break\n    except Exception:\n        pass\n    print(f\"Waiting for Ollama to download {model}\", flush=True)\n    time.sleep(10)' && exec python3 src/khoj/main.py --host=0.0.0.0 --port=42110 --anonymous-mode --non-interactive"
+      ],
+      "template": {
+        "id": "khoj",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "khoj"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "OLLAMA_BASE_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:11434"
+        },
+        "OLLAMA_HOST": {
+          "value": "0.0.0.0:11434"
+        },
+        "PULL_MODELS": {
+          "value": "${{ inputs.CHAT_MODEL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/version",
+        "port": 11434,
+        "timeoutSeconds": 60
+      },
+      "key": "ollama",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ollama/ollama:0.40.21",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "(until ollama list >/dev/null 2>&1; do sleep 1; done; for model in $PULL_MODELS; do ollama pull \"$model\"; done) & exec ollama serve"
+      ],
+      "template": {
+        "id": "ollama",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "SEARXNG_BASE_URL": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080/"
+        },
+        "SEARXNG_CONTACT_URL": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080/"
+        },
+        "SEARXNG_LIMITER": {
+          "value": "false"
+        },
+        "SEARXNG_PORT": {
+          "value": "8080"
+        },
+        "SEARXNG_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SEARXNG_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8080
+      },
+      "key": "searxng",
+      "source": {
+        "image": "searxng/searxng:2026.12.6-410179429",
+        "kind": "image"
+      },
+      "template": {
+        "id": "searxng",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "TERRARIUM_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "sandbox",
+      "source": {
+        "image": "ghcr.io/khoj-ai/terrarium:latest",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "ollama-data",
+      "mounts": [
+        {
+          "path": "/root/.ollama",
+          "service": "ollama"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

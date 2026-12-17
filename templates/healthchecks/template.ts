@@ -94,7 +94,7 @@ export const meta: TemplateMeta = {
   ],
   license: "BSD-3-Clause",
   verified: "2026-12-17",
-  pairsWith: ["ntfy", "uptime-kuma", "n8n"],
+  pairsWith: ["gatus", "ntfy", "uptime-kuma"],
 };
 
 const version = 1;

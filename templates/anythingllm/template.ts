@@ -20,8 +20,8 @@ export const meta: TemplateMeta = {
   replaces: [
     {
       name: "ChatGPT Business",
-      url: "https://chatgpt.com/pricing/",
-      price: "$25 a user a month, billed yearly",
+      url: "https://openai.com/business/pricing/",
+      price: "$20 per seat a month, billed yearly",
     },
   ],
   minServer: {
@@ -29,8 +29,8 @@ export const meta: TemplateMeta = {
     diskGb: 40,
   },
   monthlyCost: {
-    usd: 10,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. It runs built-in models up to about 3B parameters on CPU; with an API provider instead, a 4 GB server is enough.",
+    usd: 14,
+    note: "A Netcup VPS 1000 (4 vCPU, 8 GB memory, 128 GB disk) is €12.18 a month before VAT on a 12-month term, as listed on 17 December 2026. Hetzner's CX33 (€8.99) is cheaper when it's in stock; on 17 December it was listed as not available. It runs built-in models up to about 3B parameters on CPU; with an API provider instead, a 4 GB server is enough.",
   },
   firstSteps: [
     "Open your AnythingLLM address, shown on the service in the dashboard, right after the deploy, and choose **Get Started**.",

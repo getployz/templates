@@ -35,8 +35,8 @@ export const meta: TemplateMeta = {
     diskGb: 80,
   },
   monthlyCost: {
-    usd: 10,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. GitLab runs in 4 GB with the template's tuning, but 8 GB leaves room for CI, imports and other apps.",
+    usd: 14,
+    note: "A Netcup VPS 1000 (4 vCPU, 8 GB memory, 128 GB disk) is €12.18 a month before VAT on a 12-month term, as listed on 17 December 2026. Hetzner's CX33 (€8.99) is cheaper when it's in stock; on 17 December it was listed as not available. GitLab runs in 4 GB with the template's tuning, but 8 GB leaves room for CI, imports and other apps.",
   },
   firstSteps: [
     "Open your GitLab address, shown on the gitlab service in the dashboard, once the deploy finishes. The first deploy takes several minutes while GitLab sets up its database.",

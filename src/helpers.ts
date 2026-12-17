@@ -267,7 +267,8 @@ const VECTORCHORD_TAG = "vectorchord1.5.0-pgvector0.8.7";
  * VectorChord and pgvector extensions (Immich needs them); that build isn't the postgres template, so it carries no stamp.
  * `locale` sets the cluster's collation and character type, with UTF-8, when it's first created (Synapse needs `C`).
  * `databases` creates more databases beside `database` when the cluster is first created, for a second app that keeps
- * its own (Formbricks' SpiceDB); an existing cluster doesn't get them.
+ * its own (Formbricks' SpiceDB and Hub); an existing cluster doesn't get them. Its init config replaces the image's
+ * /docker-entrypoint-initdb.d.
  */
 export function postgres(
   key = "postgres",

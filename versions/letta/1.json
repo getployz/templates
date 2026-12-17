@@ -1,0 +1,269 @@
+{
+  "appVersion": "0.34",
+  "category": "ai",
+  "description": "Stateful AI agents that remember: a Letta App Server for your apps and the Letta SDK, with a chat app to talk to your agent, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "letta",
+        "chat",
+        "postgres"
+      ],
+      "name": "Letta"
+    }
+  ],
+  "icon": "letta",
+  "id": "letta",
+  "inputs": [
+    {
+      "default": "anthropic",
+      "hint": "The provider whose API key you enter below. Letta's agents need a large model with tool calling; local CPU models are too slow for them.",
+      "key": "MODEL_PROVIDER",
+      "kind": "select",
+      "label": "Model provider",
+      "options": [
+        "anthropic",
+        "openai",
+        "gemini",
+        "openrouter"
+      ],
+      "required": true
+    },
+    {
+      "hint": "The API key from your provider's console, such as an Anthropic key starting with sk-ant-.",
+      "key": "MODEL_API_KEY",
+      "kind": "secret",
+      "label": "Provider API key",
+      "minLength": 8,
+      "required": true
+    },
+    {
+      "default": "anthropic/claude-sonnet-4-6",
+      "hint": "The first agent's model as provider/model, from the provider above, in lowercase letters, digits, dots, dashes, colons and slashes, such as anthropic/claude-sonnet-4-6, openai/gpt-5 or google/gemini-2.5-pro.",
+      "key": "MODEL",
+      "kind": "string",
+      "label": "Agent model",
+      "pattern": "[a-z0-9-]+/[a-z0-9._/:-]+",
+      "required": true
+    },
+    {
+      "hint": "The bearer token your apps and the Letta SDK sign in with. At least 32 characters, letters and digits only; keep a copy, since Ployz never shows it again.",
+      "key": "APP_SERVER_TOKEN",
+      "kind": "secret",
+      "label": "App Server token",
+      "minLength": 32,
+      "pattern": "[A-Za-z0-9]+",
+      "required": true
+    }
+  ],
+  "name": "Letta",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "LETTA_APP_SERVER_TOKEN": {
+          "exported": true,
+          "value": "${{ inputs.APP_SERVER_TOKEN }}"
+        },
+        "LETTA_FIRST_AGENT": {
+          "value": "Letta"
+        },
+        "LETTA_FIRST_MODEL": {
+          "value": "${{ inputs.MODEL }}"
+        },
+        "LETTA_OPENAI_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:4500/v1"
+        },
+        "MODEL_API_KEY": {
+          "value": "${{ inputs.MODEL_API_KEY }}"
+        },
+        "MODEL_PROVIDER": {
+          "value": "${{ inputs.MODEL_PROVIDER }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/readyz",
+        "port": 4500,
+        "timeoutSeconds": 120
+      },
+      "key": "letta",
+      "public": {
+        "port": 4500
+      },
+      "source": {
+        "image": "letta/letta:0.34.104",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ncase \"$MODEL_PROVIDER\" in\n  anthropic) export ANTHROPIC_API_KEY=\"$MODEL_API_KEY\" ;;\n  openai) export OPENAI_API_KEY=\"$MODEL_API_KEY\" ;;\n  gemini) export GEMINI_API_KEY=\"$MODEL_API_KEY\" ;;\n  openrouter) export OPENROUTER_API_KEY=\"$MODEL_API_KEY\" ;;\nesac\nunset MODEL_API_KEY\numask 077\nprintf %s \"$LETTA_APP_SERVER_TOKEN\" > /tmp/letta-app-server-token\nif ! letta --backend local agents list --limit 1 | grep -q '\"id\"'; then\n  letta --backend local agents create --name \"$LETTA_FIRST_AGENT\" --model \"$LETTA_FIRST_MODEL\" > /dev/null\nfi\nexec letta server --backend local --listen ws://0.0.0.0:4500 --ws-auth capability-token --ws-token-file /tmp/letta-app-server-token --openai-api"
+      ],
+      "template": {
+        "id": "letta",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DEFAULT_USER_ROLE": {
+          "value": "user"
+        },
+        "ENABLE_AUTOCOMPLETE_GENERATION": {
+          "value": "false"
+        },
+        "ENABLE_FOLLOW_UP_GENERATION": {
+          "value": "false"
+        },
+        "ENABLE_FORWARD_USER_INFO_HEADERS": {
+          "value": "true"
+        },
+        "ENABLE_LOGIN_FORM": {
+          "value": "false"
+        },
+        "ENABLE_OLLAMA_API": {
+          "value": "false"
+        },
+        "ENABLE_OPENAI_API": {
+          "value": "true"
+        },
+        "ENABLE_TAGS_GENERATION": {
+          "value": "false"
+        },
+        "ENABLE_TITLE_GENERATION": {
+          "value": "false"
+        },
+        "OPENAI_API_BASE_URL": {
+          "value": "${{ letta.LETTA_OPENAI_URL }}"
+        },
+        "OPENAI_API_KEY": {
+          "value": "${{ letta.LETTA_APP_SERVER_TOKEN }}"
+        },
+        "WEBUI_AUTH_TRUSTED_EMAIL_HEADER": {
+          "value": "X-Webauth-Email"
+        },
+        "WEBUI_NAME": {
+          "value": "Letta"
+        },
+        "WEBUI_SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WEBUI_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health/db",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "chat",
+      "public": {
+        "login": {
+          "userHeader": "X-Webauth-Email"
+        },
+        "port": 8080
+      },
+      "source": {
+        "image": "ghcr.io/open-webui/open-webui:0.14",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "openwebui"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "letta-state",
+      "mounts": [
+        {
+          "path": "/root/.letta",
+          "service": "letta"
+        }
+      ]
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

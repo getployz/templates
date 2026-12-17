@@ -1,0 +1,160 @@
+{
+  "appVersion": "3",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "set -eu\napi=\"${FORGE_URL%/}/api/v1\"\nauth=\"Authorization: token $FORGE_TOKEN\"\nhost=\"${WOODPECKER_HOST%/}\"\nstate=/var/lib/woodpecker/forge-oauth\nfield() { sed -n \"s/.*\\\"$1\\\":\\\"\\([^\\\"]*\\)\\\".*/\\1/p\"; }\n\nowner=\"$(wget -qO- --header \"$auth\" \"$api/user\" | field login)\"\nif [ -z \"$owner\" ]; then echo \"Couldn't read $api/user with the forge access token. Check the forge address and the token.\" >&2; exit 1; fi\n\napp=\"\" client=\"\" secret=\"\" saved_host=\"\"\nif [ -f \"$state\" ]; then . \"$state\"; fi\nif [ -n \"$app\" ] && [ \"$saved_host\" = \"$host\" ] && wget -q -O /dev/null --header \"$auth\" \"$api/user/applications/oauth2/$app\"; then\n  echo \"Using the OAuth app Woodpecker registered on $FORGE_URL\"\nelse\n  body=\"{\\\"name\\\":\\\"Woodpecker CI ($host)\\\",\\\"redirect_uris\\\":[\\\"$host/authorize\\\"],\\\"confidential_client\\\":true}\"\n  reply=\"$(wget -qO- --header \"$auth\" --header \"Content-Type: application/json\" --post-data \"$body\" \"$api/user/applications/oauth2\")\"\n  app=\"$(printf '%s' \"$reply\" | sed -n 's/.*\"id\":\\([0-9]*\\).*/\\1/p')\"\n  client=\"$(printf '%s' \"$reply\" | field client_id)\"\n  secret=\"$(printf '%s' \"$reply\" | field client_secret)\"\n  if [ -z \"$client\" ] || [ -z \"$secret\" ]; then echo \"Couldn't register an OAuth app on $FORGE_URL\" >&2; exit 1; fi\n  umask 077\n  printf \"app='%s'\\nclient='%s'\\nsecret='%s'\\nsaved_host='%s'\\n\" \"$app\" \"$client\" \"$secret\" \"$host\" > \"$state.new\"\n  mv \"$state.new\" \"$state\"\n  echo \"Registered the OAuth app \\\"Woodpecker CI ($host)\\\" for $owner on $FORGE_URL\"\nfi\n\ncase \"$FORGE\" in\n  gitea) export WOODPECKER_GITEA=true WOODPECKER_GITEA_URL=\"$FORGE_URL\" WOODPECKER_GITEA_CLIENT=\"$client\" WOODPECKER_GITEA_SECRET=\"$secret\" ;;\n  *) export WOODPECKER_FORGEJO=true WOODPECKER_FORGEJO_URL=\"$FORGE_URL\" WOODPECKER_FORGEJO_CLIENT=\"$client\" WOODPECKER_FORGEJO_SECRET=\"$secret\" ;;\nesac\nexport WOODPECKER_ADMIN=\"${WOODPECKER_ADMIN:-$owner}\"\nunset FORGE_TOKEN\nexec /bin/woodpecker-server\n",
+          "name": "start.sh"
+        }
+      ],
+      "key": "woodpecker-start",
+      "mounts": [
+        {
+          "path": "/etc/woodpecker-start",
+          "service": "woodpecker"
+        }
+      ]
+    }
+  ],
+  "description": "A lightweight CI/CD engine for your Forgejo or Gitea: pipelines in a YAML file in each repository run on every push and pull request.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "woodpecker",
+        "agent"
+      ],
+      "name": "Woodpecker CI"
+    }
+  ],
+  "icon": "woodpecker",
+  "id": "woodpecker",
+  "inputs": [
+    {
+      "default": "forgejo",
+      "hint": "The Git forge your repositories live on.",
+      "key": "FORGE",
+      "kind": "select",
+      "label": "Forge",
+      "options": [
+        "forgejo",
+        "gitea"
+      ],
+      "required": true
+    },
+    {
+      "hint": "The https address of your Forgejo or Gitea, such as https://git.example.com, as you open it in the browser.",
+      "key": "FORGE_URL",
+      "kind": "string",
+      "label": "Forge address",
+      "required": true
+    },
+    {
+      "hint": "In your forge, open your avatar → Settings → Applications → New access token, set user to Read and write, and choose Generate token. Woodpecker uses it to register itself as an OAuth app, and your forge account becomes Woodpecker's admin.",
+      "key": "FORGE_TOKEN",
+      "kind": "secret",
+      "label": "Forge access token",
+      "minLength": 20,
+      "required": true
+    }
+  ],
+  "name": "Woodpecker CI",
+  "services": [
+    {
+      "env": {
+        "FORGE": {
+          "value": "${{ inputs.FORGE }}"
+        },
+        "FORGE_TOKEN": {
+          "value": "${{ inputs.FORGE_TOKEN }}"
+        },
+        "FORGE_URL": {
+          "value": "${{ inputs.FORGE_URL }}"
+        },
+        "WOODPECKER_AGENT_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WOODPECKER_GRPC_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "WOODPECKER_HOST": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "WOODPECKER_OPEN": {
+          "value": "false"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "woodpecker",
+      "public": {
+        "port": 8000
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "woodpeckerci/woodpecker-server:v3-alpine",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "/etc/woodpecker-start/start.sh"
+      ],
+      "template": {
+        "id": "woodpecker",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "WOODPECKER_AGENT_SECRET": {
+          "value": "${{ woodpecker.WOODPECKER_AGENT_SECRET }}"
+        },
+        "WOODPECKER_BACKEND": {
+          "value": "local"
+        },
+        "WOODPECKER_MAX_WORKFLOWS": {
+          "value": "2"
+        },
+        "WOODPECKER_SERVER": {
+          "value": "${{ woodpecker.PLOYZ_PRIVATE_DOMAIN }}:9000"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "/bin/woodpecker-agent",
+          "ping"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "agent",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "woodpeckerci/woodpecker-agent:v3-alpine",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "apk add --no-cache git git-lfs && exec /bin/woodpecker-agent"
+      ]
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "woodpecker-data",
+      "mounts": [
+        {
+          "path": "/var/lib/woodpecker",
+          "service": "woodpecker"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

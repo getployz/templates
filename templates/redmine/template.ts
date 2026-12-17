@@ -19,7 +19,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Redmine with Docker, the open-source issue tracker",
   summary: "Run Redmine on PostgreSQL on a server you rent: issues, Gantt charts, wikis and time tracking for every project, with no per-user bill.",
   about:
-    "Redmine is an open-source project management and issue tracking tool that teams have run for nearly two decades. Each project gets its own issue tracker, roadmap, Gantt chart, calendar, wiki, forums, documents and files, with time tracking and custom fields on top. Roles and workflows decide who can do what in each project, so one Redmine can hold internal work, client projects and a public bug tracker side by side.\n\nIt suits a team that wants a stable, no-nonsense tracker it owns, without paying per seat. This template runs the official Redmine image on PostgreSQL, keeps attachments on a volume, and loads Redmine's default trackers, statuses, priorities and roles (in English) on the first deploy, so you can file an issue the moment you sign in.",
+    "Redmine is an open-source project management and issue tracking tool that teams have run since 2006. Each project gets its own issue tracker, roadmap, Gantt chart, calendar, wiki, forums, documents and files, with time tracking and custom fields on top. Roles and workflows decide who can do what in each project, so one Redmine can hold internal work, client projects and a public bug tracker side by side.\n\nIt suits a team that wants a stable, no-nonsense tracker it owns, without paying per seat. This template runs the official Redmine image on PostgreSQL, keeps attachments on a volume, and loads Redmine's default trackers, statuses, priorities and roles (in English) on the first deploy, so you can file an issue the moment you sign in.",
   replaces: [
     {
       name: "Jira Standard",
@@ -39,7 +39,7 @@ export const meta: TemplateMeta = {
     "Open your Redmine address, shown on the redmine service in the dashboard, once the deploy finishes, and choose **Sign in** in the top right.",
     "Sign in as `admin` with the password `admin`. Redmine makes you choose a new password straight away, before it shows anything else.",
     "Open **My account** in the top right, set your own name and email, and choose **Save**.",
-    "Choose **Projects** → **New project**, give it a name and an **Identifier** (lower-case letters, numbers and dashes, used in its URL), and choose **Create**. In the project, choose **New issue**, write a subject and description, attach a file with **Add files**, and choose **Create**.",
+    "Choose **Projects** → **New project**, give it a name and an **Identifier** (lower-case letters, numbers, dashes and underscores, used in its URL). New projects are **Public** unless you untick it, which lets anyone read them. Choose **Create**. In the project, choose **New issue**, write a subject and description, attach a file under **Files**, and choose **Create**.",
     "Add your team under **Administration** → **Users** → **New user**, then add them to the project under its **Settings** → **Members**. Redmine has no mail server set up, so give each person their password yourself.",
   ],
   faqs: [
@@ -53,7 +53,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Redmine?",
-      a: "Anyone with the address sees Redmine's sign-in page and any project you mark as public. Everything else needs a Redmine account. Visitors can ask for one with **Register**, but it stays locked until an admin activates it under **Administration** → **Users**; to remove **Register**, set **Self-registration** to disabled under **Administration** → **Settings** → **Authentication**. To make every page need a sign-in, tick **Authentication required** under **Administration** → **Settings** → **Authentication**. Redmine keeps its own accounts, so there's no Ployz login in front of it.",
+      a: "Anyone with the address sees Redmine's sign-in page and every public project, with its issues, wiki and files. New projects are public unless you untick **Public** when you create them or later under the project's **Settings**. Everything else needs a Redmine account. Visitors can ask for one with **Register**, but it stays locked until an admin activates it under **Administration** → **Users**; to remove **Register**, set **Self-registration** to disabled under **Administration** → **Settings** → **Authentication**. To make every page need a sign-in, tick **Authentication required** under **Administration** → **Settings** → **Authentication**. Redmine keeps its own accounts, so there's no Ployz login in front of it.",
     },
     {
       q: "Why are Bug, Feature and Support already there?",
@@ -65,7 +65,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't emails arrive?",
-      a: "The template doesn't set up email, and without it Redmine sends nothing: no notifications, no account invitations and no password resets, and nothing about them goes to the logs. **Administration** → **Information** says email isn't configured. To send mail, add a config file to the redmine service named `configuration.yml`, mounted at `/usr/src/redmine/config/configuration.yml`, with an `email_delivery` section for your SMTP server, as in Redmine's [email configuration](https://www.redmine.org/projects/redmine/wiki/EmailConfiguration) guide, then deploy.",
+      a: "The template doesn't set up email, and without it Redmine sends nothing: no notifications, no account invitations and no password resets, and nothing about them goes to the logs. **Administration** → **Settings** → **Email notifications** says email delivery isn't configured. To send mail, add a config file to the redmine service named `configuration.yml`, mounted at `/usr/src/redmine/config/configuration.yml`, with an `email_delivery` section for your SMTP server, as in Redmine's [email configuration](https://www.redmine.org/projects/redmine/wiki/EmailConfiguration) guide, then deploy.",
     },
     {
       q: "Can I use my own domain?",

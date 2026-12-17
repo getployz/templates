@@ -13,7 +13,7 @@ The template generates `REDMINE_SECRET_KEY_BASE`, which signs sessions; keep it.
 
 Open your Redmine address from the redmine service in the Ployz dashboard, choose **Sign in**, and sign in as `admin` with the password `admin`. Redmine makes you choose a new password before it shows anything else, so do this right after the deploy finishes. Then set your name and email under **My account**.
 
-Redmine keeps its own accounts, so there's no Ployz login in front of it. Visitors can ask for an account with **Register**, but it stays locked until an admin activates it under **Administration** → **Users**.
+Redmine keeps its own accounts, so there's no Ployz login in front of it. Visitors can ask for an account with **Register**, but it stays locked until an admin activates it under **Administration** → **Users**. New projects are **Public** by default, so anyone with the address can read them; untick **Public** when you create a project, or tick **Authentication required** under **Administration** → **Settings** → **Authentication**.
 
 ## Email
 

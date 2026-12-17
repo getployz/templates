@@ -40,15 +40,16 @@ export type CheckedService = TemplateService & { healthcheck: TemplateHealthchec
 
 /** Brackets the call number `pnpm check` appends to each generated value while tracing (rule 19). */
 export const generatedMark = "\u2063";
-let generatedCalls: number | null = null;
+let generatedCalls = 0;
+let tracing = false;
 
 /** While on, each generated value carries its own call number, so `pnpm check` can tell one value used twice from two. */
 export function traceGenerated(on: boolean): void {
-  generatedCalls = on ? (generatedCalls ?? 0) : null;
+  tracing = on;
 }
 
 function generated(value: string): string {
-  return generatedCalls === null ? value : `${value}${generatedMark}${++generatedCalls}${generatedMark}`;
+  return tracing ? `${value}${generatedMark}${++generatedCalls}${generatedMark}` : value;
 }
 
 export function secret(length: number, charset = "a-zA-Z0-9"): string {

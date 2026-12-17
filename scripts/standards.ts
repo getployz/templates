@@ -512,22 +512,19 @@ function checkKind(id: string, specs: TemplateSpec[]): string[] {
   return [listed ? `rule 17: ${id} is in databases in scripts/standards.ts; set kind: "database"` : `rule 17: kind: "database" is only for a data store listed in databases in scripts/standards.ts`];
 }
 
-/** Rule 19: one generated value, by its traced call number, in the env of more than one service. */
+/** Rule 19: one generated value, by its traced call number, in more than one env var. */
 function sharedGenerated(spec: TemplateSpec): string[] {
-  const uses = new Map<string, { services: Set<string>; vars: string[] }>();
+  const uses = new Map<string, string[]>();
   for (const service of spec.services) {
     for (const [name, entry] of Object.entries(service.env)) {
       for (const [, call] of entry.value.matchAll(traceMark)) {
-        const use = uses.get(call!) ?? { services: new Set(), vars: [] };
-        use.services.add(service.key);
-        use.vars.push(`env ${name} on ${service.key}`);
-        uses.set(call!, use);
+        uses.set(call!, [...(uses.get(call!) ?? []), `env ${name} on ${service.key}`]);
       }
     }
   }
   return [...uses.values()]
-    .filter((use) => use.services.size > 1)
-    .map((use) => `rule 19: ${use.vars.join(" and ")} share one generated value, which Ployz generates separately for each service; generate it on one service as { value, exported: true } and ref() it from the others`);
+    .filter((vars) => vars.length > 1)
+    .map((vars) => `rule 19: ${vars.join(" and ")} share one generated value, which Ployz generates separately for each variable; generate it in one variable as { value, exported: true } and reference it from the others`);
 }
 
 /** Drops the call numbers traceGenerated() added, so every other rule sees the spec Ployz gets. */

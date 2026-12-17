@@ -1,0 +1,145 @@
+{
+  "appVersion": "8",
+  "category": "development",
+  "description": "Feature flags for gradual rollouts, kill switches and A/B tests, with SDKs for every major language, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "unleash",
+        "postgres"
+      ],
+      "name": "Unleash"
+    }
+  ],
+  "icon": "unleash",
+  "id": "unleash",
+  "inputs": [
+    {
+      "hint": "At least 12 characters, any letters, numbers or symbols. You sign in to Unleash as admin with this password, so save it in your password manager.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Unleash",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "UNLEASH_DEFAULT_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "UNLEASH_DEFAULT_ADMIN_USERNAME": {
+          "value": "admin"
+        },
+        "UNLEASH_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 4242,
+        "timeoutSeconds": 120
+      },
+      "key": "unleash",
+      "public": {
+        "port": 4242
+      },
+      "source": {
+        "image": "unleashorg/unleash-server:8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "unleash",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "unleash"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

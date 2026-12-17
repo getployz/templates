@@ -43,6 +43,17 @@ export const tracks = {
       { version: "8.4", endOfSupport: "2032-04-30" },
     ],
   },
+  mariadb: {
+    name: "MariaDB",
+    image: "mariadb",
+    source: "https://mariadb.org/about/#maintenance-policy",
+    lines: [
+      { version: "12.3", endOfSupport: "2029-06-12" },
+      { version: "11.8", endOfSupport: "2028-06-04" },
+      { version: "11.4", endOfSupport: "2029-05-29" },
+      { version: "10.11", endOfSupport: "2028-02-16" },
+    ],
+  },
   mongodb: {
     name: "MongoDB",
     image: "mongo",

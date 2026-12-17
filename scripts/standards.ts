@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -75,6 +75,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/gitroomhq/postiz-app": "Postiz publishes only full release tags, per-architecture builds and latest",
   "ghcr.io/element-hq/synapse": "Element publishes Synapse only as full release tags, release candidates, develop and latest",
   "ghcr.io/element-hq/element-web": "Element publishes Element Web only as full release tags, release candidates, develop and latest",
+  "ghcr.io/browserless/chromium": "Browserless publishes only full release tags such as v2.66.0, betas and latest",
   "chromadb/chroma": "Chroma publishes only full release tags, dev builds and latest",
   "ghcr.io/mealie-recipes/mealie": "Mealie publishes only full release tags such as v3.33.0, nightly and latest",
   "actualbudget/actual-server": "Actual publishes only monthly full release tags such as 26.12.0, edge, nightly and latest",
@@ -115,6 +116,7 @@ const onlyFullVersions: Record<string, string> = {
   "appflowyinc/gotrue": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
   "appflowyinc/admin_frontend": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
   "appflowyinc/appflowy_web": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
+  "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {
@@ -133,7 +135,7 @@ const databases: Record<string, string> = {
   opensearch: "a search and analytics store apps index into; OpenSearch Dashboards is incidental",
   neo4j: "a graph store apps connect to over Bolt; Neo4j Browser is incidental",
 };
-const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40})$/;
+const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
@@ -145,6 +147,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   redis: (key) => tracks.redis.lines.map((line) => redis(key, { version: line.version })),
   valkey: (key) => tracks.valkey.lines.map((line) => valkey(key, { version: line.version })),
   mysql: (key) => tracks.mysql.lines.map((line) => mysql(key, { version: line.version })),
+  mariadb: (key) => tracks.mariadb.lines.map((line) => mariadb(key, { version: line.version })),
   mongodb: (key) => tracks.mongodb.lines.flatMap((line) => [false, true].map((replicaSet) => mongodb(key, { version: line.version, replicaSet }))),
   memcached: (key) => [memcached(key)],
   clickhouse: (key) => tracks.clickhouse.lines.map((line) => clickhouse(key, { version: line.version })),
@@ -168,6 +171,7 @@ const helperImages: Record<string, string> = {
   redis: "redis",
   valkey: "valkey",
   mysql: "mysql",
+  mariadb: "mariadb",
   mongo: "mongodb",
   memcached: "memcached",
   "clickhouse/clickhouse-server": "clickhouse",

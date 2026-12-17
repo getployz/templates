@@ -17,7 +17,7 @@ None of the four Zammad services keeps a volume.
 
 ## Install
 
-In the Ployz dashboard, choose **Create**, pick Zammad from the templates, then **Stage template** and **Deploy**. There's nothing to fill in. Pick **With Elasticsearch** under **Customize** for full-text search; it needs about 2 GB more memory. The first deploy creates the database before Zammad starts, which takes about five minutes.
+In the Ployz dashboard, choose **Create**, pick Zammad from the templates, then **Stage template** and **Deploy**. There's nothing to fill in. Pick **With Elasticsearch** under **Customize** for full-text search; it needs a server with 8 GB of memory. The first deploy creates the database before Zammad starts, which takes about five minutes.
 
 ## First sign-in
 

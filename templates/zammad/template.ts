@@ -6,7 +6,7 @@ const image = "ghcr.io/zammad/zammad:7";
 
 /**
  * The image's entrypoint creates or migrates the database (`zammad-init`). Attachments then go to the S3 store: a fresh
- * install starts on the Database method, so it switches once and keeps any other method someone picks later.
+ * install starts on the Database method, so each deploy switches Database to S3.
  */
 const init = `set -e
 /opt/zammad/bin/docker-entrypoint zammad-init
@@ -111,7 +111,7 @@ export default variants({
     },
     search: {
       name: "With Elasticsearch",
-      description: "Adds Elasticsearch for fast full-text search across tickets, articles and attachments, and for Zammad's reporting. Asks for 8 GB of memory.",
+      description: "Adds Elasticsearch for fast full-text search across tickets, articles and attachments, and for Zammad's reporting. Fits a server with 8 GB of memory.",
       spec: zammad({ search: true }),
     },
   },
@@ -180,7 +180,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Do I need Elasticsearch?",
-      a: "Not to start. Without it, Zammad searches tickets, users and organizations in PostgreSQL, which is fine for a small team. Elasticsearch adds fast full-text search across every article and attachment, search-based overviews and Zammad's reporting. Pick **With Elasticsearch** under **Customize** when you add the template; it runs Elasticsearch 9 with its own password on the private network and asks for about 2 GB more memory. Zammad doesn't support OpenSearch.",
+      a: "Not to start. Without it, Zammad searches tickets, users and organizations in PostgreSQL, which is fine for a small team. Elasticsearch adds fast full-text search across every article and attachment, search-based overviews and Zammad's reporting. Pick **With Elasticsearch** under **Customize** when you add the template; it runs Elasticsearch 9 with its own password on the private network and needs a server with 8 GB of memory. Zammad doesn't support OpenSearch.",
     },
     {
       q: "Why don't password-reset and notification emails arrive?",
@@ -188,7 +188,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does Zammad keep my data?",
-      a: "Tickets, users, settings and the search index without Elasticsearch live in the PostgreSQL service. Attachments, avatars and inline images go to the S3 store in the template, which the first deploy picks as Zammad's storage method. Redis holds web socket sessions and background jobs, and Memcached is Zammad's cache. The four Zammad services keep nothing on disk.",
+      a: "Tickets, users, settings and the search index without Elasticsearch live in the PostgreSQL service. Attachments, avatars and inline images go to the S3 store in the template, which each deploy sets as Zammad's storage method if it's on Database. Keep it on S3: the Zammad services have no volume, so the File system method would lose attachments on the next deploy. Redis holds web socket sessions and background jobs, and Memcached is Zammad's cache. The four Zammad services keep nothing on disk.",
     },
     {
       q: "How do updates work?",

@@ -169,11 +169,11 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Mastodon's web app, Sidekiq, streaming server, PostgreSQL and Redis use about 2 GB of memory together.",
   },
   firstSteps: [
-    "Pick the mastodon service's public domain at install if you want your own: Mastodon writes it into every account's handle, and it can't change once people follow you.",
+    "Pick the mastodon service's public domain at install if you want your own: Mastodon writes it into every handle, as in `@you@social.example.com`, and it can't change once people follow you.",
     "Open your Mastodon address, shown on the mastodon service in the dashboard, once the deploy finishes. The first deploy prepares the database first, which takes a few minutes.",
-    "Choose **Login** and sign in with the email and password you gave at install. That account is the server's owner.",
-    "Write your first post in the composer and choose **Post**. Search for someone's handle, such as `@Mastodon@mastodon.social`, and choose **Follow** to bring their posts into your home feed.",
-    "Open **Preferences** → **Administration** → **Server settings** to name your server, write its rules, and choose under **Registrations** whether others may sign up.",
+    "Choose **Log in** and sign in with the email and password you gave at install. That account is the server's **Owner**, and Mastodon opens on **Follow people to get started**.",
+    "Search for a handle there, such as `@Mastodon@mastodon.social`, and choose **Follow** to bring their posts into your home feed. Then choose **New Post**, write your first post and choose **Publish**.",
+    "Choose **Administration** → **Server settings** to name your server, write its rules, and choose under **Registrations** whether others may sign up.",
   ],
   faqs: [
     {

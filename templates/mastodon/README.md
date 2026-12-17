@@ -22,9 +22,9 @@ Pick the mastodon service's **Public domain** at install too, if you want your o
 
 ## First run
 
-1. Open your Mastodon address, shown on the mastodon service in the Ployz dashboard, choose **Login** and sign in with the email and password you gave at install.
-2. Write your first post and choose **Post**, then search for a handle such as `@Mastodon@mastodon.social` and follow it.
-3. Under **Preferences** → **Administration** → **Server settings**, name your server, write its rules and choose who may sign up.
+1. Open your Mastodon address, shown on the mastodon service in the Ployz dashboard, choose **Log in** and sign in with the email and password you gave at install.
+2. Search for a handle such as `@Mastodon@mastodon.social` and follow it, then choose **New Post**, write your first post and choose **Publish**.
+3. Under **Administration** → **Server settings**, name your server, write its rules and choose who may sign up.
 
 ## Logins
 

@@ -42,13 +42,13 @@ export const meta: TemplateMeta = {
     "When you add the template, enter the admin email and password. Seafile creates that account on its first start, which takes a minute or two after MySQL is up.",
     "Open your Seafile address, shown on the seafile service in the dashboard, and sign in with that email and password.",
     "Seafile opens on **Libraries**, with **My Library** made for you. Open it, choose **+** next to its name → **Upload Files**, and pick a file.",
-    "Install the Seafile desktop client, add an account with your Seafile address, email and password, then choose **Sync this library** on My Library to keep it in a folder on your computer.",
+    "Install the Seafile desktop client, add an account with your Seafile address (with `https://`), email and password, then choose **Sync this library** on My Library to keep it in a folder on your computer.",
     "Add people from your avatar → **System Admin** → **Users**, or share a file or folder with a link from its **Share** button.",
   ],
   faqs: [
     {
       q: "Is self-hosted Seafile free?",
-      a: "Yes. Seafile Community Edition is open source: the server core under the AGPL-3.0 and the Seahub web interface under the Apache-2.0 license, with no limit on users or storage. You pay your hosting provider for the server. Seafile Ltd. sells a Professional Edition with extras such as full-text search, S3 storage and online office editing, which is free for up to three users.",
+      a: "Yes. Seafile Community Edition is open source: the server core under the AGPL-3.0 and the Seahub web interface under the Apache-2.0 license, with no limit on users or storage. You pay your hosting provider for the server. Seafile Ltd. sells a Professional Edition with extras such as full-text search and S3 storage, which is free for up to three users.",
     },
     {
       q: "Seafile or Nextcloud?",

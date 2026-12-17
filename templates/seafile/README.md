@@ -5,7 +5,7 @@ Seafile is an open-source file sync and sharing server: libraries that the deskt
 ## What gets deployed
 
 - **seafile** (`seafileltd/seafile-mc:14.0-latest`) exposed on port `80`, with its own sign-in. It serves the web interface, the sync file server (`/seafhttp`) and the API on one address.
-- **seafile-data** volume (20 GB) for `/shared`: file blocks, Seafile's settings and its logs.
+- **seafile-data** volume (20 GB) for `/shared`: file blocks and Seafile's settings. Seafile's own logs go to the service's logs in the dashboard.
 - **mysql** (MySQL 9.7) with Seafile's three databases, `ccnet_db`, `seafile_db` and `seahub_db`, which Seafile creates on its first start with its own generated MySQL user.
 - **redis** as Seafile's cache.
 

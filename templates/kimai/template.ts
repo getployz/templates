@@ -101,11 +101,11 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Kimai free?",
-      a: "Yes. Kimai is open source under the AGPL-3.0, with no limit on users, customers or projects. You pay your hosting provider for the server. Kimai's marketplace sells optional plugins, such as expenses or a task list, which you install yourself.",
+      a: "Yes. Kimai is open source under the AGPL-3.0, with no limit on users, customers or projects. You pay your hosting provider for the server. Kimai's marketplace also sells optional plugins, such as expenses or a task list; this template doesn't include them, since a plugin is copied into Kimai's files on the server.",
     },
     {
       q: "What is the default Kimai login?",
-      a: "There isn't one. Kimai's image has no built-in account, and this template creates the admin, with the username `admin`, from the email and password you enter at install, on Kimai's first start. Sign in with that email (or `admin`) and the password. Change them later under your name in the top right, in **Edit** and **Password**; the install values are only used once.",
+      a: "There isn't one. Kimai's image has no built-in account, and this template creates the admin, with the username `admin`, from the email and password you enter at install, on Kimai's first start. Sign in with that email (or `admin`) and the password. Change them later under your name in the top right, in **Edit** and **Password**; the install values are used only while there's no `admin` user.",
     },
     {
       q: "Who can open my Kimai?",

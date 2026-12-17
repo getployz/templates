@@ -21,7 +21,7 @@ Then **Stage template** and **Deploy**.
 
 ## First sign-in
 
-Open your Kimai address from the kimai service in the Ployz dashboard and sign in with the admin email (or the username `admin`) and the password you chose, then step through the welcome wizard. The install values are used once, so change your email or password later in Kimai, under your name → **Edit** and **Password**.
+Open your Kimai address from the kimai service in the Ployz dashboard and sign in with the admin email (or the username `admin`) and the password you chose, then step through the welcome wizard. The install values are used only while there's no `admin` user, so change your email or password later in Kimai, under your name → **Edit** and **Password**.
 
 Kimai keeps its own accounts, so there's no Ployz login in front of it. Sign-up is off; add people under **System** → **Users**.
 

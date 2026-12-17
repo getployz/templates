@@ -534,6 +534,7 @@ const CLICKHOUSE_LOGS = `<clickhouse>
     <text_log remove="remove" />
     <trace_log remove="remove" />
     <background_schedule_pool_log remove="remove" />
+    <opentelemetry_span_log remove="remove" />
 ${["query_log", "query_thread_log", "query_views_log", "part_log", "error_log"]
   .map((table) => `    <${table}>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </${table}>\n`)
   .join("")}</clickhouse>

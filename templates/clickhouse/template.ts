@@ -69,7 +69,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why are some system log tables missing?",
-      a: "ClickHouse keeps its own logs, such as `system.trace_log` and `system.metric_log`, forever by default, and they slowly fill the volume. Following ClickHouse's advice for servers under 16 GB of memory, the template turns off `metric_log`, `asynchronous_metric_log`, `query_metric_log`, `text_log`, `trace_log` and `background_schedule_pool_log`, and keeps `query_log`, `query_thread_log`, `query_views_log`, `part_log` and `error_log` for 30 days. An install from before this change keeps its old rows: ClickHouse renames those tables to names ending in `_0` or stops writing to them, and `DROP TABLE system.trace_log` (or any `system.*_0` table) in the `/play` console frees the space.",
+      a: "ClickHouse keeps its own logs, such as `system.trace_log` and `system.metric_log`, forever by default, and they slowly fill the volume. Following ClickHouse's advice for servers under 16 GB of memory, the template turns off `metric_log`, `asynchronous_metric_log`, `query_metric_log`, `text_log`, `trace_log`, `background_schedule_pool_log` and `opentelemetry_span_log`, and keeps `query_log`, `query_thread_log`, `query_views_log`, `part_log` and `error_log` for 30 days. An install from before this change keeps its old rows: ClickHouse renames those tables to names ending in `_0` or stops writing to them, and `DROP TABLE system.trace_log` (or any `system.*_0` table) in the `/play` console frees the space.",
     },
     {
       q: "Does my data survive a redeploy?",
@@ -77,7 +77,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "Apache-2.0",
-  verified: "2026-12-16",
+  verified: "2026-12-17",
   pairsWith: [
     "grafana",
     "metabase",

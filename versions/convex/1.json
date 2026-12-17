@@ -203,7 +203,7 @@
       "startCommand": [
         "node",
         "-e",
-        "require('http').createServer((req, res) => require('child_process').execFile('./generate_key', [process.env.INSTANCE_NAME, process.env.INSTANCE_SECRET], (err, out) => res.writeHead(err ? 500 : 200).end(err ? '' : out.trim()))).listen(3212)"
+        "process.on('SIGTERM', () => process.exit(0)); require('http').createServer((req, res) => require('child_process').execFile('./generate_key', [process.env.INSTANCE_NAME, process.env.INSTANCE_SECRET], (err, out) => res.writeHead(err ? 500 : 200).end(err ? '' : out.trim()))).listen(3212)"
       ]
     },
     {

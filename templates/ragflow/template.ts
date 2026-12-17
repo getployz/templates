@@ -65,7 +65,7 @@ deepdoc:
 
 const confDir = "/etc/ragflow-conf";
 
-// MySQL 9 dropped MD5(), which RAGFlow's migration lock calls, so RAGFlow runs on the 8.4 line.
+// MySQL 9.6 dropped MD5(), which RAGFlow's migration lock calls, so RAGFlow runs on the 8.4 line.
 const db = mysql("mysql", { version: "8.4", database: "rag_flow" });
 const cache = redis("redis");
 const queue = nats("nats");
@@ -165,9 +165,9 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your RAGFlow address, shown on the ragflow service in the dashboard, and choose **Sign up**. Enter your email, a nickname and a password, then sign in with them. Anyone with the address can sign up, so make your account right after the deploy.",
-    "Open **Integrations** → **Models** and choose **Ollama**. Give it an instance name such as `ollama`, set the base URL to the `OLLAMA_BASE_URL` shown on the ollama service under Variables, choose **List models**, then **Save**. Ollama shows both models once it has downloaded them; its logs show the progress.",
+    "Open **Integrations** → **Models** and choose **Ollama**. Give it an instance name such as `ollama`, set the base URL to `http://ragflow-ollama.internal:11434` (the ragflow-ollama service's `PLOYZ_PRIVATE_DOMAIN` under Variables, then `:11434`), choose **List models**, then **Save**. Ollama shows both models once it has downloaded them; its logs show the progress.",
     "Choose **Set default models** and pick `qwen2.5:1.5b` as the **LLM** and `nomic-embed-text` as the **Embedding** model.",
-    "Open **Context** → **Create dataset**, name it, then **+** → **Upload file**, turn on **Parse on creation** and upload a document. Its **Chunks** count fills in once it's parsed.",
+    "Open **Context** → **Create dataset**, name it, then **+** → **Upload file**, turn on **Parse on creation** and upload a document. Its **Chunks** count fills in once it's parsed. If the file still shows the ▶ parse button and no chunks after a minute, choose ▶ to parse it.",
     "Open **Application** → **Create chat**, open the chat, pick your dataset under **Configuration** → **Datasets** and **Save**. Choose **New conversation** and ask a question about the document: the answer cites the chunks it used as [1], [2] and so on.",
   ],
   faqs: [
@@ -177,7 +177,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign in to my RAGFlow?",
-      a: "Anyone who opens the address can sign up for an account, which gets its own datasets and chats. Once your team has its accounts, stop new sign-ups: set `ENABLE_REGISTER` to `false` on the ragflow service under Variables and deploy. RAGFlow keeps its own accounts, so there's no Ployz login in front of it.",
+      a: "Anyone who opens the address can sign up for an account, which gets its own datasets and chats. Once your team has its accounts, stop new sign-ups: add the variable `ENABLE_REGISTER` with the value `false` on the ragflow service under Variables and deploy. RAGFlow keeps its own accounts, so there's no Ployz login in front of it.",
     },
     {
       q: "What is the admin console?",
@@ -185,7 +185,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which models can I use?",
-      a: "Any chat and embedding model Ollama runs that fits your server's memory: add its name to `PULL_MODELS` on the ollama service and deploy, then choose **List models** on the Ollama instance in RAGFlow. On a CPU server, a model up to about 3B parameters answers in under a minute or two. Under **Integrations** → **Models** you can also add OpenAI, Anthropic, Gemini, OpenRouter or any OpenAI-compatible API with your key.",
+      a: "Any chat and embedding model Ollama runs that fits your server's memory: add its name to `PULL_MODELS` on the ragflow-ollama service and deploy, then choose **List models** on the Ollama instance in RAGFlow. On a CPU server, a model up to about 3B parameters answers in under a minute or two. Under **Integrations** → **Models** you can also add OpenAI, Anthropic, Gemini, OpenRouter or any OpenAI-compatible API with your key.",
     },
     {
       q: "Why does a document take a while to parse?",
@@ -193,7 +193,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my documents and chats kept?",
-      a: "Uploaded files are in the S3 store (the s3 service), chunks and their vectors in OpenSearch, and accounts, datasets, chats and settings in MySQL. Each has its own volume, so they all survive redeploys. The ragflow service itself keeps nothing, so it can be redeployed or moved freely.",
+      a: "Uploaded files are in the S3 store (the ragflow-s3 service), chunks and their vectors in OpenSearch, and accounts, datasets, chats and settings in MySQL. Each has its own volume, so they all survive redeploys. The ragflow service itself keeps nothing, so it can be redeployed or moved freely.",
     },
     {
       q: "Is OpenSearch reachable from outside?",

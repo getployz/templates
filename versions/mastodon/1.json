@@ -5,7 +5,7 @@
     {
       "files": [
         {
-          "content": "username = ENV.fetch(\"OWNER_USERNAME\")\nunless Account.find_local(username)\n  user = User.new(\n    email: ENV.fetch(\"OWNER_EMAIL\"),\n    password: ENV.fetch(\"OWNER_PASSWORD\"),\n    agreement: true,\n    approved: true,\n    role: UserRole.find_by!(name: \"Owner\"),\n    confirmed_at: Time.now.utc,\n    bypass_registration_checks: true,\n    account: Account.new(username: username)\n  )\n  user.define_singleton_method(:validate_email_dns?) { false }\n  user.save!\n  user.confirmed_at = nil\n  user.mark_email_as_confirmed!\n  user.approve!\n  puts \"Created the owner account @#{username}\"\nend\n",
+          "content": "username = ENV.fetch(\"OWNER_USERNAME\")\nunless Account.find_local(username)\n  user = User.new(\n    email: ENV.fetch(\"OWNER_EMAIL\"),\n    password: ENV.fetch(\"OWNER_PASSWORD\"),\n    agreement: true,\n    approved: true,\n    role: UserRole.find_by!(name: \"Owner\"),\n    confirmed_at: Time.now.utc,\n    bypass_registration_checks: true,\n    account: Account.new(username: username)\n  )\n  user.define_singleton_method(:validate_email_dns?) { false }\n  user.save!\n  user.confirmed_at = nil\n  user.mark_email_as_confirmed!\n  user.approve!\n  Setting.media_cache_retention_period = 14\n  puts \"Created the owner account @#{username}\"\nend\n",
           "name": "owner.rb"
         }
       ],
@@ -20,7 +20,7 @@
     {
       "files": [
         {
-          "content": "{\"identities\":[{\"name\":\"anonymous\",\"actions\":[\"Read:mastodon/*\"]}]}",
+          "content": "{\"identities\":[{\"name\":\"anonymous\",\"actions\":[\"Read:mastodon/accounts/*\",\"Read:mastodon/cache/*\",\"Read:mastodon/custom_emojis/*\",\"Read:mastodon/media_attachments/*\",\"Read:mastodon/preview_card_providers/*\",\"Read:mastodon/preview_cards/*\",\"Read:mastodon/site_uploads/*\"]}]}",
           "name": "s3.json"
         }
       ],

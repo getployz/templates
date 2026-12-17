@@ -6,7 +6,8 @@ const version = 1;
 
 const db = postgres("postgres", { database: "mastodon" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "mastodon", public: true, publicRead: ["mastodon/*"] });
+const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "mastodon", public: true, publicRead: ["accounts", "cache", "custom_emojis", "media_attachments", "preview_card_providers", "preview_cards", "site_uploads"].map((dir) => `mastodon/${dir}/*`),
+});
 
 const owner = `username = ENV.fetch("OWNER_USERNAME")
 unless Account.find_local(username)
@@ -25,6 +26,7 @@ unless Account.find_local(username)
   user.confirmed_at = nil
   user.mark_email_as_confirmed!
   user.approve!
+  Setting.media_cache_retention_period = 14
   puts "Created the owner account @#{username}"
 end
 `;
@@ -169,7 +171,6 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Mastodon's web app, Sidekiq, streaming server, PostgreSQL and Redis use about 2 GB of memory together.",
   },
   firstSteps: [
-    "Pick the mastodon service's public domain at install if you want your own: Mastodon writes it into every handle, as in `@you@social.example.com`, and it can't change once people follow you.",
     "Open your Mastodon address, shown on the mastodon service in the dashboard, once the deploy finishes. The first deploy prepares the database first, which takes a few minutes.",
     "Choose **Log in** and sign in with the email and password you gave at install. That account is the server's **Owner**, and Mastodon opens on **Follow people to get started**.",
     "Search for a handle there, such as `@Mastodon@mastodon.social`, and choose **Follow** to bring their posts into your home feed. Then choose **New Post**, write your first post and choose **Publish**.",
@@ -186,7 +187,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Mastodon?",
-      a: "Anyone with the address sees your public profile and posts, and other fediverse servers must reach it to federate, so there's no Ployz login in front of it. Mastodon keeps its own accounts. New sign-ups need your approval by default; choose **Nobody can sign up** under **Server settings** → **Registrations** for a single-user server, and add `SINGLE_USER_MODE=true` to the mastodon service to make your profile the home page.",
+      a: "Anyone with the address sees your public profile and posts, and other fediverse servers must reach it to federate, so there's no Ployz login in front of it. Mastodon keeps its own accounts, and nobody else can sign up until you open registrations under **Administration** → **Server settings** → **Registrations**, with or without your approval. For a single-user server, leave them closed and add `SINGLE_USER_MODE=true` to the mastodon service to make your profile the home page.",
     },
     {
       q: "Does Mastodon send email?",
@@ -194,11 +195,19 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why does the S3 store have a public address?",
-      a: "Mastodon serves images, videos and avatars straight from the S3 store, so browsers and other servers fetch them from the s3 service's address. Anyone may read files in the `mastodon` bucket, which only holds media that Mastodon shows publicly or links from posts; listing and writing still need the generated keys.",
+      a: "Mastodon serves images, videos and avatars straight from the S3 store, so browsers and other servers fetch them from the s3 service's address. As on any Mastodon server, anyone with a media file's link can read it, including media in followers-only posts and direct messages, though the links are long and random. Listing, writing and reading account archives still need the generated keys.",
     },
     {
       q: "Where does Mastodon keep my data?",
       a: "Accounts, posts, follows and settings are in the postgres service. Uploaded media, avatars and the cached copies of other servers' media are in the S3 store. Redis holds Sidekiq's job queue and the home feeds. The mastodon, sidekiq and streaming services keep nothing on disk.",
+    },
+    {
+      q: "Will the S3 store fill up?",
+      a: "Mastodon keeps copies of other servers' media it shows you, so the store grows as you follow people. The template sets **Media cache retention period** to 14 days on the first deploy, after which Mastodon deletes cached copies and fetches them again when someone looks. Change it under **Administration** → **Server settings** → **Content retention**. The s3 volume starts at 10 GB.",
+    },
+    {
+      q: "Do push notifications work?",
+      a: "Not yet. Browser and mobile push notifications need a P-256 key pair (`VAPID_PRIVATE_KEY` and `VAPID_PUBLIC_KEY`), which Ployz can't generate at install yet. Notifications still show in Mastodon whenever it's open, and mobile apps fetch them when you open them.",
     },
     {
       q: "Is full-text search included?",

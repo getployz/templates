@@ -9,7 +9,7 @@ Mastodon is open-source social networking software, the best-known server in the
 - **streaming** (`ghcr.io/mastodon/mastodon-streaming:v5.0`) runs the streaming server on port `4000` with its own public address, which pushes new posts and notifications to open browsers and apps.
 - **postgres**: PostgreSQL from the shared `postgres()` block, with a generated password.
 - **redis**: Redis from the shared `redis()` block, for Sidekiq's queue and the home feeds.
-- **s3**: SeaweedFS from the shared `seaweedfs()` block, holding uploads, avatars and cached remote media in the `mastodon` bucket (10 GB to start). It has its own public address, and anyone may read the `mastodon` bucket, because browsers and other servers load media straight from it.
+- **s3**: SeaweedFS from the shared `seaweedfs()` block, holding uploads, avatars and cached remote media in the `mastodon` bucket (10 GB to start). It has its own public address, because browsers and other servers load media straight from it: anyone with a media file's link can read it, as on any Mastodon server. Account archives stay private. Cached copies of other servers' media are deleted after 14 days, a setting the first deploy makes under **Administration** → **Server settings** → **Content retention**.
 
 None of the Mastodon services keeps a volume, so each can move between Servers or run more replicas. Mastodon's secret key and Active Record encryption keys are generated at install and shared by the web app and Sidekiq.
 
@@ -28,7 +28,7 @@ Pick the mastodon service's **Public domain** at install too, if you want your o
 
 ## Logins
 
-Mastodon keeps its own accounts, and other fediverse servers and Mastodon's apps must reach it, so there's no Ployz login in front of it. New sign-ups need your approval by default. For a single-user server, choose **Nobody can sign up** under **Server settings** → **Registrations**, and to make your profile the home page add `SINGLE_USER_MODE=true` to the mastodon service and deploy.
+Mastodon keeps its own accounts, and other fediverse servers and Mastodon's apps must reach it, so there's no Ployz login in front of it. Nobody else can sign up until you open registrations under **Administration** → **Server settings** → **Registrations**. For a single-user server, leave them closed and add `SINGLE_USER_MODE=true` to the mastodon service to make your profile the home page.
 
 ## Email
 
@@ -37,6 +37,8 @@ The template doesn't set up email. Mastodon then can't send password resets, not
 ## What isn't included
 
 - **Full-text search.** Mastodon searches full post text only with Elasticsearch or OpenSearch. Without it, search finds handles, hashtags and posts you wrote, bookmarked, favourited or were mentioned in.
+- **Push notifications.** They need a P-256 key pair (`VAPID_PRIVATE_KEY` and `VAPID_PUBLIC_KEY`), which Ployz can't generate at install yet.
+- **Account archive downloads.** Mastodon links the archive to the S3 store's private address, which a browser can't reach.
 - **Translation and video transcoding services** that Mastodon can call out to, such as LibreTranslate or DeepL.
 
 ## Links

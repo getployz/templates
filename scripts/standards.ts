@@ -141,6 +141,8 @@ const onlyFullVersions: Record<string, string> = {
   "itzcrazykns1337/vane": "Vane publishes only full release tags (v1.12.2), each also as slim- and full- builds, plus main and latest",
   "infiniflow/ragflow": "InfiniFlow publishes only full release tags such as v1.1.0, nightly and latest",
   "semitechnologies/weaviate": "Weaviate publishes only full release tags such as 1.41.3, plus per-commit, preview and stable-v1.x builds",
+  "ghcr.io/advplyr/audiobookshelf": "Audiobookshelf publishes only full release tags such as 2.39.0, edge, latest and a v3 development build",
+  "photoprism/photoprism": "PhotoPrism publishes only dated release tags such as 261029, each also -ce, -legacy and -cuda, plus preview builds and latest",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */

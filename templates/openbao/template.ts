@@ -111,5 +111,5 @@ export const meta: TemplateMeta = {
   ],
   license: "MPL-2.0",
   verified: "2026-12-18",
-  pairsWith: ["keycloak", "postgres"],
+  pairsWith: ["keycloak", "postgres", "passbolt"],
 };

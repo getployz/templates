@@ -35,7 +35,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Wiki.js asks for at least 1 GB of memory and 2 CPU cores for its background workers.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Wiki.js needs at least 1 GB of memory, with 2 CPU cores recommended for its background workers.",
   },
   firstSteps: [
     "Open your Wiki.js address, shown on the wikijs service in the Ployz dashboard, once the deploy finishes.",
@@ -63,7 +63,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why does the Administration dashboard warn about a wildcard hostname?",
-      a: "A new Wiki.js answers on any address, which its dashboard flags in red with **Fix now**. Behind Ployz only your Wiki.js address reaches it from outside, so the practical effect is that Wiki.js won't send mail until it knows its address. Choose **Fix now** and put your Wiki.js address (without `https://`) in **Site Hostname** when you set up mail, and change it again if you move Wiki.js to another domain.",
+      a: "A new Wiki.js answers on any address, which its dashboard flags in red with **Fix Now**. Behind Ployz only your Wiki.js address reaches it from outside, so the practical effect is that Wiki.js won't send password resets, welcome messages or notifications until it knows its address. Choose **Fix Now** and put your Wiki.js address (without `https://`) in **Site Hostname** when you set up mail, and change it again if you move Wiki.js to another domain.",
     },
     {
       q: "Where does Wiki.js keep my data?",

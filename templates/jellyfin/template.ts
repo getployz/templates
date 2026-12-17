@@ -95,8 +95,8 @@ export const meta: TemplateMeta = {
     diskGb: 80,
   },
   monthlyCost: {
-    usd: 10,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. Jellyfin itself needs about 1 GB of memory; the CPU matters when Jellyfin has to convert a video a device can't play. Pick a server with more disk, or attach a bigger one, for a real library.",
+    usd: 14,
+    note: "A Netcup VPS 1000 (4 vCPU, 8 GB memory, 128 GB disk) is €12.18 a month before VAT on a 12-month term, as listed on 17 December 2026. Hetzner's CX33 (€8.99) is cheaper when it's in stock; on 17 December it was listed as not available. Jellyfin itself needs about 1 GB of memory; the CPU matters when Jellyfin has to convert a video a device can't play. Pick a server with more disk, or attach a bigger one, for a real library.",
   },
   firstSteps: [
     "Open your Jellyfin address, shown on the jellyfin service in the dashboard, and go through Jellyfin's setup wizard. Create the admin user; whoever finishes the wizard first becomes the admin, so do it right after the deploy.",

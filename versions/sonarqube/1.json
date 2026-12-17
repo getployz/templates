@@ -1,0 +1,162 @@
+{
+  "appVersion": "26.12",
+  "category": "development",
+  "description": "SonarQube Community Build: code quality and security checks for 20+ languages, fed by your CI, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "sonarqube",
+        "postgres"
+      ],
+      "name": "SonarQube"
+    }
+  ],
+  "icon": "sonarqube",
+  "id": "sonarqube",
+  "name": "SonarQube",
+  "requires": [
+    "long_healthcheck"
+  ],
+  "services": [
+    {
+      "env": {
+        "SONAR_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SONAR_JDBC_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SONAR_JDBC_URL": {
+          "value": "jdbc:postgresql://${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "SONAR_JDBC_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SONAR_SEARCH_JAVAADDITIONALOPTS": {
+          "value": "-Dnode.store.allow_mmap=false"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS http://127.0.0.1:9000/api/system/status | grep -Eq '\"status\":\"(UP|DB_MIGRATION_NEEDED|DB_MIGRATION_RUNNING)\"'",
+        "timeoutSeconds": 600
+      },
+      "key": "sonarqube",
+      "public": {
+        "port": 9000
+      },
+      "source": {
+        "image": "sonarqube:26.12.0.136340-community",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "exec /opt/sonarqube/docker/entrypoint.sh \"-Dsonar.core.serverBaseURL=$SONAR_BASE_URL\""
+      ],
+      "template": {
+        "id": "sonarqube",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "sonarqube"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/opt/sonarqube/data",
+          "service": "sonarqube"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "extensions",
+      "mounts": [
+        {
+          "path": "/opt/sonarqube/extensions",
+          "service": "sonarqube"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

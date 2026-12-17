@@ -34,13 +34,17 @@ type RepositorySource = Omit<Extract<TemplateSource, { kind: "repository" }>, "k
 
 /** A service runs an `image`, or builds a `repository` (a public one, or one connected through GitHub) with `build`. */
 export type ServiceOptions = Omit<TemplateService, "key" | "source" | "build" | "healthcheck" | "public" | "env"> & {
-  healthcheck: TemplateHealthcheck;
+  /**
+   * The app's own check (rule 4). `"none"` only for an image that can run no check at all, listed with why in
+   * `noHealthcheck` in scripts/standards.ts.
+   */
+  healthcheck: TemplateHealthcheck | "none";
   public?: PublicOptions;
   env?: Record<string, EnvInput>;
 } & ({ image: string; repository?: never; build?: never } | { image?: never; repository: RepositorySource; build?: TemplateBuild });
 
-/** A Service with a health check; `template()` takes only these. */
-export type CheckedService = TemplateService & { healthcheck: TemplateHealthcheck };
+/** A Service made by `service()`, with a health check unless its image can't run one, which `pnpm check` enforces (rule 4). */
+export type CheckedService = TemplateService & { healthcheck?: TemplateHealthcheck };
 
 /** Brackets the call number `pnpm check` appends to each generated value while tracing (rule 19). */
 export const generatedMark = "\u2063";
@@ -129,7 +133,7 @@ export const input = {
 };
 
 export function service(key: string, opts: ServiceOptions): CheckedService {
-  const { image, repository, build, env: authored, public: publicOptions, ...settings } = opts;
+  const { image, repository, build, env: authored, public: publicOptions, healthcheck, ...settings } = opts;
   const env: Record<string, TemplateEnvEntry> = {};
   for (const [envKey, entry] of Object.entries(authored ?? {})) {
     env[envKey] = typeof entry === "string" ? { value: entry } : entry;
@@ -143,7 +147,15 @@ export function service(key: string, opts: ServiceOptions): CheckedService {
         },
       };
   const source: TemplateSource = image !== undefined ? { kind: "image", image } : { kind: "repository", ...repository };
-  return { key, source, ...(build !== undefined ? { build } : {}), ...settings, ...published, env };
+  return {
+    key,
+    source,
+    ...(build !== undefined ? { build } : {}),
+    ...settings,
+    ...(healthcheck === "none" ? {} : { healthcheck }),
+    ...published,
+    env,
+  };
 }
 
 export function volume(key: string, mounts: TemplateMount[], opts?: { sizeGb?: number; sharedWrites?: boolean }): TemplateVolume {

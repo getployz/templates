@@ -1,0 +1,142 @@
+{
+  "appVersion": "2.51",
+  "category": "development",
+  "description": "An instant GraphQL API over your PostgreSQL tables, with role-based permissions, subscriptions and event triggers.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "hasura",
+        "postgres"
+      ],
+      "name": "Hasura"
+    }
+  ],
+  "icon": "hasura",
+  "id": "hasura",
+  "inputs": [
+    {
+      "hint": "At least 16 characters, any letters, numbers or symbols. You type it to open the Hasura console, and admin tools send it as the x-hasura-admin-secret header, so save it in your password manager.",
+      "key": "ADMIN_SECRET",
+      "kind": "secret",
+      "label": "Admin secret",
+      "minLength": 16,
+      "required": true
+    }
+  ],
+  "name": "Hasura GraphQL Engine",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "HASURA_GRAPHQL_ADMIN_SECRET": {
+          "value": "${{ inputs.ADMIN_SECRET }}"
+        },
+        "HASURA_GRAPHQL_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "HASURA_GRAPHQL_ENABLE_CONSOLE": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "hasura",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "hasura/graphql-engine:v2.51.10-ce",
+        "kind": "image"
+      },
+      "template": {
+        "id": "hasura",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "hasura"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

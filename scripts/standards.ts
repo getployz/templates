@@ -116,6 +116,7 @@ const databases: Record<string, string> = {
   qdrant: "a vector store apps connect to with an API key; its web dashboard is incidental",
   chroma: "a vector store apps connect to with a token",
   opensearch: "a search and analytics store apps index into; OpenSearch Dashboards is incidental",
+  neo4j: "a graph store apps connect to over Bolt; Neo4j Browser is incidental",
 };
 const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40})$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;

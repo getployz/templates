@@ -52,7 +52,7 @@ type Access = "private" | "public" | "internal";
  */
 export function searxngService(
   key: string,
-  opts: { access: Access; configKey: string; cache?: Bundle<"REDIS_URL">; template?: { id: string; version: number } },
+  opts: { access: Access; configKey: string; cache?: Bundle<"REDIS_URL"> },
 ): { service: CheckedService; configs: TemplateConfig[] } {
   const baseUrl = opts.access === "internal" ? `${privateUrl}/` : publicUrl;
   const limiterEnv: Record<string, EnvInput> = opts.access === "public"
@@ -61,7 +61,7 @@ export function searxngService(
   return {
     service: service(key, {
       image: "searxng/searxng:2026.12.6-410179429",
-      ...(opts.template !== undefined ? { template: opts.template } : {}),
+      template: { id: "searxng", version },
       healthcheck: { path: "/healthz", ...(opts.access === "internal" ? { port: 8080 } : {}) },
       ...(opts.access === "public"
         ? { public: { port: 8080 } }
@@ -98,7 +98,7 @@ export function searxngService(
 export function searxng(opts: { access: "private" | "public" }): TemplateSpec {
   const open = opts.access === "public";
   const cache = valkey("valkey");
-  const app = searxngService("searxng", { access: opts.access, configKey: "config", cache, template: { id: "searxng", version } });
+  const app = searxngService("searxng", { access: opts.access, configKey: "config", cache });
 
   return template({
     id: "searxng",

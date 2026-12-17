@@ -5,8 +5,8 @@
 ## What gets deployed
 
 - **vane** (`itzcrazykns1337/vane`, the slim build of 1.12) on port `3000` with the public address, behind the Ployz login. Its settings, its SQLite database of chats and uploaded files live on the **vane-data** volume.
-- **searxng** (`searxng/searxng`, a dated build): SearXNG with JSON results on, reachable only on the private network. Its settings are in the **vane-searxng-config** config, with Brave added to SearXNG's default engines.
-- **ollama**: the chat and embedding models you name in **Models to download** (`qwen2.5:1.5b` and `nomic-embed-text` by default), on its own volume.
+- **vane-searxng** (`searxng/searxng`, a dated build): SearXNG with JSON results on, reachable only on the private network. Its settings are in the **vane-searxng-config** config, with Brave added to SearXNG's default engines.
+- **vane-ollama**: the chat and embedding models you name in **Models to download** (`qwen2.5:3b` and `nomic-embed-text` by default), on its own volume.
 
 Vane reads SearXNG's private address and Ollama's address from its variables, so both are connected on the first start. The slim image is used because the full image bundles its own SearXNG.
 
@@ -17,8 +17,8 @@ Vane has no accounts or sign-in, so the template puts the Ployz login in front o
 ## First run
 
 1. Open the address on the **vane** service and choose **Continue with Ployz**.
-2. Vane opens on its setup. Ollama is already listed under **Manage Connections**; choose **Next**.
-3. Pick `qwen2.5:1.5b` as the chat model and `nomic-embed-text` as the embedding model, then **Finish**.
-4. Ask a question. The answer cites the pages it read, and the sources are listed above it.
+2. Vane opens on its setup. Ollama is already listed under **Manage Connections**. Its models show only after the **vane-ollama** logs say both downloads finished; wait for that, reload the page, then choose **Next**.
+3. Pick `qwen2.5:3b` as the chat model and `nomic-embed-text:latest` as the embedding model (Vane preselects the first model in each list), then **Finish**.
+4. Ask a question. The answer cites the pages it read, and the sources are listed above it. On a CPU server an answer takes about five minutes, and the page can stay on **Brainstorming…** until you reload it or open the chat from **Library**: Ployz's proxy gives up on a response that sends nothing for 60 seconds, while Vane keeps working and saves the answer.
 
 To add OpenAI, Anthropic, Gemini or Groq, open **Settings** → **Models** in Vane and add a connection with your API key. Vane saves it on its volume.

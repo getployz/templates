@@ -34,8 +34,8 @@ export default template({
   inputs: [
     input.string("MODELS", {
       label: "Models to download",
-      hint: "Space-separated Ollama model names: a chat model and an embedding model, such as qwen2.5:1.5b nomic-embed-text. Ollama downloads them when it starts.",
-      default: "qwen2.5:1.5b nomic-embed-text",
+      hint: "Space-separated Ollama model names: a chat model and an embedding model, such as qwen2.5:3b nomic-embed-text. Ollama downloads them when it starts.",
+      default: "qwen2.5:3b nomic-embed-text",
     }),
   ],
   services: [app, search.service, llm.service],
@@ -75,13 +75,13 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 14,
-    note: "A Netcup VPS 1000 (4 vCPU, 8 GB memory, 128 GB disk) is €12.18 a month before VAT on a 12-month term, as listed on 17 December 2026. Vane and SearXNG use well under 1 GB of memory together; the rest goes to Ollama, which runs models up to about 3B parameters on CPU.",
+    note: "A Netcup VPS 1000 (4 vCPU, 8 GB memory, 128 GB disk) is €12.18 a month before VAT on a 12-month term, as listed on 17 December 2026. Vane and SearXNG use well under 1 GB of memory together; the rest goes to Ollama, which holds qwen2.5:3b in about 3.5 GB while it answers.",
   },
   firstSteps: [
     "Open your Vane address, shown on the vane service in the dashboard, and choose **Continue with Ployz**.",
-    "Vane opens on its setup. Under **Manage Connections**, Ollama is already connected; its models show once Ollama has downloaded them, which its logs show. Choose **Next**.",
-    "Pick `qwen2.5:1.5b` as the chat model and `nomic-embed-text` as the embedding model, then **Finish**.",
-    "Ask a question in the search box, such as `Who won the 2022 FIFA World Cup?`. Vane searches the web, lists the sources it read, and writes an answer with numbered citations you can open.",
+    "Vane opens on its setup. Under **Manage Connections**, Ollama is already connected. Its models show only once the vane-ollama service's logs say both downloads finished, so wait for that and reload the page before you choose **Next**.",
+    "Pick `qwen2.5:3b` as the chat model and `nomic-embed-text:latest` as the embedding model, then **Finish**. Vane preselects the first model in the list, which may be the embedding model, so check both.",
+    "Ask a question in the search box, such as `When did the James Webb Space Telescope launch?`. Vane searches the web, lists the sources it read, and writes an answer with numbered citations you can open. On a CPU server this takes about five minutes, and the page can stay on **Brainstorming…** the whole time: reload it after a few minutes, or open the chat from **Library**, to see the answer.",
   ],
   faqs: [
     {
@@ -98,7 +98,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I get faster or better answers?",
-      a: "A bigger model writes better answers, but on a CPU server a model up to about 3B parameters answers in under a minute or two. For quick, strong answers, open **Settings** (the gear at the bottom left) → **Models**, add an OpenAI, Anthropic, Gemini or Groq connection with your API key, and pick one of its models. To add an Ollama model instead, add its name to `PULL_MODELS` on the ollama service and deploy.",
+      a: "On a CPU server Ollama's small models take about five minutes per answer, and because Vane sends nothing to your browser until its first research step is done, the page can stay on **Brainstorming…** until you reload it. For quick answers that stream live, open **Settings** (the gear at the bottom left) → **Models**, add an OpenAI, Anthropic, Gemini or Groq connection with your API key, and pick one of its models. To add an Ollama model instead, add its name to `PULL_MODELS` on the vane-ollama service and deploy, then pick it from the model menu beside the search box.",
     },
     {
       q: "Can I use SearXNG on its own?",
@@ -106,11 +106,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my searches and settings kept?",
-      a: "On the data volume of the vane service: Vane's settings file, its SQLite database of chats and the files you upload. They survive redeploys. Ollama keeps its models on its own volume.",
+      a: "On the vane-data volume: Vane's settings file, its SQLite database of chats and the files you upload. They survive redeploys. Ollama keeps its models on the vane-ollama-data volume.",
     },
     {
       q: "Why do some searches find few results?",
-      a: "SearXNG asks Google, Brave, DuckDuckGo and other engines from your server's address, and an engine sometimes slows down or blocks a server that searches a lot. Vane still answers from the engines that respond. To pick SearXNG's engines, edit `settings.yml` in the searxng-config config and deploy.",
+      a: "SearXNG asks Google, Brave, DuckDuckGo and other engines from your server's address, and an engine sometimes slows down or blocks a server that searches a lot. Vane still answers from the engines that respond. To pick SearXNG's engines, edit `settings.yml` in the vane-searxng-config config and deploy.",
     },
   ],
   license: "MIT",

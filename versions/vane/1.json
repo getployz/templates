@@ -38,8 +38,8 @@
   "id": "vane",
   "inputs": [
     {
-      "default": "qwen2.5:1.5b nomic-embed-text",
-      "hint": "Space-separated Ollama model names: a chat model and an embedding model, such as qwen2.5:1.5b nomic-embed-text. Ollama downloads them when it starts.",
+      "default": "qwen2.5:3b nomic-embed-text",
+      "hint": "Space-separated Ollama model names: a chat model and an embedding model, such as qwen2.5:3b nomic-embed-text. Ollama downloads them when it starts.",
       "key": "MODELS",
       "kind": "string",
       "label": "Models to download",
@@ -109,6 +109,10 @@
       "source": {
         "image": "searxng/searxng:2026.12.6-410179429",
         "kind": "image"
+      },
+      "template": {
+        "id": "searxng",
+        "version": 1
       }
     },
     {

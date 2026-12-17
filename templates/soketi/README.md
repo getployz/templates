@@ -5,7 +5,7 @@ Soketi is an open-source WebSocket server that speaks the Pusher Channels protoc
 ## What gets deployed
 
 - **soketi** (`quay.io/soketi/soketi:1.6-16-alpine`) on port `6001`, public, serving WebSocket connections and the Pusher HTTP API on one https address. Its health check is Soketi's `/ready`. It keeps nothing on disk.
-- **redis** (Redis), which Soketi uses to share connections, presence, its cache and rate limits between replicas, and to queue webhooks.
+- **soketi-redis** (Redis), which Soketi uses to share channels, presence members, its cache and rate limits between replicas, and to queue webhooks.
 
 ## Install inputs
 

@@ -103,7 +103,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Your Soketi address is on the **soketi** service in the dashboard. Soketi has no web interface or sign-in: opening the address shows `OK`, and clients connect with the app key you chose at install.",
-    "In your web app, point the Pusher client at it: for pusher-js or Laravel Echo set `wsHost` to the address, `wsPort` and `wssPort` to `443`, `forceTLS: true`, `enabledTransports: ['ws', 'wss']`, the app key, and any `cluster` value, which Soketi ignores.",
+    "In your web app, point the Pusher client at it: for pusher-js or Laravel Echo set `wsHost` to the address's hostname, without `https://`, `wsPort` and `wssPort` to `443`, `forceTLS: true`, `enabledTransports: ['ws', 'wss']`, the app key, and any `cluster` value, which Soketi ignores.",
     "On your server, configure the Pusher library with the app ID `app`, the app key and the app secret, host set to the address, port `443` and scheme `https`. In Laravel that's `PUSHER_APP_ID`, `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`, `PUSHER_HOST`, `PUSHER_PORT` and `PUSHER_SCHEME` with `BROADCAST_CONNECTION=pusher`.",
     "Subscribe a page to a channel, trigger an event on it from your server, and it arrives in the browser at once.",
   ],
@@ -122,7 +122,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I change the app key or secret later?",
-      a: "Yes. Edit `SOKETI_DEFAULT_APP_KEY` or `SOKETI_DEFAULT_APP_SECRET` on the soketi service and deploy, then update your app and web pages to match. Clients connected with the old key are dropped and reconnect with the new one.",
+      a: "Yes. On the soketi service under Variables, edit `SOKETI_DEFAULT_APP_KEY`, or for the secret delete `SOKETI_DEFAULT_APP_SECRET` and add it again as Sealed and Exported with the new value, then deploy. Apps that reference them get the new values when they deploy. Pages that are already open keep the old key and stay disconnected until they're reloaded with the new one.",
     },
     {
       q: "Does Soketi send webhooks?",
@@ -130,7 +130,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I run more than one Soketi?",
-      a: "Yes. Raise the soketi service's replicas in the dashboard. Every copy shares connections, presence members and rate limits through the redis service, so an event published to any copy reaches clients on all of them.",
+      a: "Yes. Raise the soketi service's replicas in the dashboard. Every copy shares channels, presence members and rate limits through the soketi-redis service, so an event published to any copy reaches clients on all of them.",
     },
     {
       q: "Is Soketi still maintained?",

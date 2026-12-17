@@ -1,0 +1,192 @@
+{
+  "appVersion": "3.0",
+  "category": "database",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "listen-client-urls: http://127.0.0.1:2379\nadvertise-client-urls: http://127.0.0.1:2379\nlisten-peer-urls: http://127.0.0.1:2380\nquota-backend-bytes: 4294967296\nauto-compaction-mode: revision\nauto-compaction-retention: \"1000\"\n",
+          "name": "embedEtcd.yaml"
+        }
+      ],
+      "key": "etcd",
+      "mounts": [
+        {
+          "path": "/etc/milvus-etcd",
+          "service": "milvus"
+        }
+      ]
+    }
+  ],
+  "description": "A vector database for RAG, semantic and hybrid search, standalone with its data in S3 and a root password you choose.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "milvus",
+        "s3"
+      ],
+      "name": "Milvus"
+    }
+  ],
+  "icon": "milvus",
+  "id": "milvus",
+  "inputs": [
+    {
+      "hint": "Apps sign in to Milvus as root with this. Use 12 to 72 letters, digits, dashes and underscores.",
+      "key": "ROOT_PASSWORD",
+      "kind": "secret",
+      "label": "Root password",
+      "maxLength": 72,
+      "minLength": 12,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    }
+  ],
+  "kind": "database",
+  "name": "Milvus",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "COMMON_SECURITY_AUTHORIZATIONENABLED": {
+          "value": "true"
+        },
+        "COMMON_SECURITY_DEFAULTROOTPASSWORD": {
+          "value": "${{ inputs.ROOT_PASSWORD }}"
+        },
+        "DEPLOY_MODE": {
+          "value": "STANDALONE"
+        },
+        "ETCD_CONFIG_PATH": {
+          "value": "/etc/milvus-etcd/embedEtcd.yaml"
+        },
+        "ETCD_DATA_DIR": {
+          "value": "/var/lib/milvus/etcd"
+        },
+        "ETCD_USE_EMBED": {
+          "value": "true"
+        },
+        "LOG_LEVEL": {
+          "value": "warn"
+        },
+        "MILVUS_PASSWORD": {
+          "exported": true,
+          "value": "${{ inputs.ROOT_PASSWORD }}"
+        },
+        "MILVUS_URI": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:19530"
+        },
+        "MILVUS_USER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MINIO_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "MINIO_ADDRESS": {
+          "value": "${{ s3.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MINIO_BUCKETNAME": {
+          "value": "milvus"
+        },
+        "MINIO_PORT": {
+          "value": "8333"
+        },
+        "MINIO_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "MINIO_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "MQ_TYPE": {
+          "value": "woodpecker"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 9091,
+        "timeoutSeconds": 300
+      },
+      "key": "milvus",
+      "public": {
+        "port": 19530
+      },
+      "source": {
+        "image": "milvusdb/milvus:v3.0.8",
+        "kind": "image"
+      },
+      "startCommand": [
+        "milvus",
+        "run",
+        "standalone"
+      ],
+      "template": {
+        "id": "milvus",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "milvus"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "milvus-data",
+      "mounts": [
+        {
+          "path": "/var/lib/milvus",
+          "service": "milvus"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

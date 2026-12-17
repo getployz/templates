@@ -46,7 +46,7 @@
   "inputs": [
     {
       "default": "admin",
-      "hint": "The Nextcloud account created at install, with full admin rights.",
+      "hint": "The Nextcloud account created at install, with full admin rights. Use letters a-z and A-Z, digits, spaces and the characters _ . @ - ' only.",
       "key": "ADMIN_USER",
       "kind": "string",
       "label": "Admin username",

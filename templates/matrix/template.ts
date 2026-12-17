@@ -218,8 +218,6 @@ const admin = service("admin", {
   startCommand: ["sh", "-c", "cp /etc/ketesa/config.json /var/public/config.json && exec static-web-server"],
   healthcheck: { path: "/health", port: 8080, timeoutSeconds: 60 },
   public: { port: 8080 },
-  env: {
-  },
 });
 
 export default template({

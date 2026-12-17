@@ -18,12 +18,11 @@
   "id": "prefect",
   "inputs": [
     {
-      "hint": "At least 12 characters, with no colon. Prefect asks for admin: followed by this password, and so does your Prefect client.",
+      "hint": "At least 12 characters. Prefect asks for admin: followed by this password, and so does your Prefect client.",
       "key": "PASSWORD",
       "kind": "secret",
       "label": "Password",
       "minLength": 12,
-      "pattern": "[^:]+",
       "required": true
     }
   ],

@@ -7,7 +7,7 @@ const image = "prefecthq/prefect:3.9-python3.13";
 
 /**
  * Prefect's server (API, UI and background services) on PostgreSQL, with Redis carrying its events and coordinating
- * the background services, so more server replicas can run side by side without scheduling a run twice. A process
+ * the background services, as Prefect's scaling guide sets them up. A process
  * worker polls the `default` work pool over the private network. The API and UI ask for the auth string
  * `admin:<password>`, which the worker and your own Prefect client send too.
  */
@@ -61,9 +61,8 @@ export default template({
   inputs: [
     input.secret("PASSWORD", {
       label: "Password",
-      hint: "At least 12 characters, with no colon. Prefect asks for admin: followed by this password, and so does your Prefect client.",
+      hint: "At least 12 characters. Prefect asks for admin: followed by this password, and so does your Prefect client.",
       minLength: 12,
-      pattern: "[^:]+",
     }),
   ],
   services: [server, worker, db.service, cache.service],
@@ -135,7 +134,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I run more flows at once?",
-      a: "Raise the replica count of the prefect-worker service in the dashboard and deploy. Every worker polls the same `default` work pool, and none keeps anything on disk. The prefect service can run more replicas too, since its events and background services coordinate through Redis.",
+      a: "Raise the replica count of the prefect-worker service in the dashboard and deploy. Every worker polls the same `default` work pool, and none keeps anything on disk.",
     },
     {
       q: "Does Prefect send email?",
@@ -144,5 +143,5 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-17",
-  pairsWith: ["kestra", "airflow", "metabase"],
+  pairsWith: ["airflow", "metabase", "grafana"],
 };

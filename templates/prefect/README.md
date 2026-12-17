@@ -5,15 +5,15 @@ Prefect turns Python functions into flows you can schedule, retry and watch. Thi
 ## What gets deployed
 
 - **prefect** (`prefecthq/prefect:3.9-python3.13`, `prefect server start`): the public address on port `4200`, with the UI, the REST API and the background services (the scheduler, automations, late-run detection). Its health check is `/api/health`.
-- **worker** (same image, `prefect worker start --type process`): polls the `default` work pool, which it creates on its first start, over the private network, and runs each flow run as a process in its own container. Raise its replicas to run more flows at once.
+- **worker** (same image, `prefect worker start --type process`): polls the `default` work pool, which it creates on its first start, over the private network, and runs each flow run as a process inside the worker's container. Raise its replicas to run more flows at once.
 - **postgres** (`postgres()`): flows, deployments, runs, logs and events, on the **prefect-postgres-data** volume.
-- **redis** (`redis()`): Prefect's event stream and the lock that keeps background services from scheduling a run twice, so you can raise the prefect service's replicas too.
+- **redis** (`redis()`): Prefect's event stream and the coordination of its background services, as Prefect's scaling guide sets them up.
 
 The prefect and worker services keep nothing on disk, so both can run on any Server.
 
 ## Inputs
 
-- `PASSWORD` (secret): at least 12 characters, with no colon. Prefect's open-source server has one shared login, the auth string `admin:<password>`.
+- `PASSWORD` (secret): at least 12 characters. Prefect's open-source server has one shared login, the auth string `admin:<password>`.
 
 ## First sign-in
 

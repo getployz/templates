@@ -74,7 +74,7 @@ const onlyFullVersions: Record<string, string> = {
   "chatwoot/chatwoot": "Chatwoot publishes only full release tags, -ce builds, develop and latest",
   "nousresearch/hermes-agent": "Nous Research publishes only full release tags, canary and main builds, stable and latest",
   "ghcr.io/openclaw/openclaw": "OpenClaw publishes only date-versioned release tags (2026.12.7), betas, main and latest",
-  "passbolt/passbolt": "Passbolt publishes only full release tags with a package revision per edition (5.19.0-1-ce-non-root), and latest-ce",
+  "passbolt/passbolt": "Passbolt publishes only full release tags with a package revision per edition (5.19.0-1-ce-non-root), and latest-ce, latest-ce-non-root and latest-ce-openshift",
   "supabase/postgres": "Supabase publishes only full builds such as 17.6.1.136",
   "supabase/gotrue": "Supabase publishes only full release tags and release candidates",
   "stirlingtools/stirling-pdf": "Stirling publishes only full release tags, latest and alpha",

@@ -9,8 +9,9 @@ const db = mariadb("mariadb", { database: "passbolt" });
 
 /**
  * Passbolt's Docker image installs itself with no admin, and upstream makes the first admin with `register_user` in a
- * shell. start.sh runs the image's own entrypoint and, once Passbolt answers, registers the admin from the install
- * inputs, so Passbolt emails the setup link. The link is never written to the logs. The OpenPGP server key and the JWT
+ * shell. start.sh runs the image's own entrypoint and, on the first start, registers the admin from the install inputs
+ * once Passbolt answers, so Passbolt emails the setup link. A marker on the passbolt-gpg volume keeps a later start
+ * from making a deleted admin again. The link is never written to the logs. The OpenPGP server key and the JWT
  * keys for the mobile apps are made by the entrypoint on first start and kept on volumes, as upstream's compose does.
  */
 const app = service("passbolt", {

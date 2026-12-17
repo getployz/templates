@@ -33,7 +33,7 @@ The template turns on STARTTLS (`EMAIL_TRANSPORT_DEFAULT_TLS=true`), which port 
 
 ## Keys and backups
 
-Passbolt makes its server OpenPGP key on the first start and keeps it on the passbolt-gpg volume. Keep Ployz backups of passbolt-gpg and passbolt-mariadb-data together: a database backup can't be read by a new server key, and every user's browser extension checks that the key hasn't changed.
+Passbolt makes its server OpenPGP key on the first start and keeps it on the passbolt-gpg volume. Keep Ployz backups of passbolt-gpg and passbolt-mariadb-data together: every browser extension checks the server key on each sign-in, so a database restored without its key makes everyone recover their account.
 
 ## Install via CLI
 

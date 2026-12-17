@@ -208,12 +208,15 @@ export function trackVariants<E extends EngineId>(engine: E, build: (version: Ve
 /**
  * A catalog template. Ployz ignores fields it doesn't know, so an optional field needs nothing more; a field whose
  * meaning a reader must implement goes with its feature in `requires`, and a Ployz without that feature hides the
- * template.
+ * template. Its own services' stamps take its version, so a helper's stamp follows a bump of the helper's template.
  */
 export function template(
   spec: Omit<TemplateSpec, "id" | "version" | "services"> & { id: string; version: number; services: CheckedService[] },
 ): TemplateSpec {
-  return spec;
+  const services = spec.services.map((service) =>
+    service.template?.id === spec.id ? { ...service, template: { ...service.template, version: spec.version } } : service,
+  );
+  return { ...spec, services };
 }
 
 /**

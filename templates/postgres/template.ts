@@ -79,10 +79,11 @@ export default trackVariants("postgres", (version) => {
   const db = postgres("postgres", { version });
   return template({
     id: "postgres",
-    version: 4,
+    version: 5,
     appVersion: version,
     name: "PostgreSQL",
     description: "A relational database for most web apps, with SSL on by default.",
+    kind: "database",
     category: "database",
     icon: "postgres",
     services: [db.service],

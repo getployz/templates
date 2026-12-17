@@ -119,7 +119,7 @@ export const meta: TemplateMeta = {
     "Open your Mealie address, shown on the mealie service in the dashboard, once the deploy finishes.",
     "Sign in with the admin email and password you chose at install. Choose your name at the top of the sidebar, then **Manage User Profile**, to put your own name in place of **Change Me**.",
     "Choose **Create** → **Import** in the sidebar, paste the address of a recipe from any cooking site and choose **Create**. Mealie fills in the ingredients, steps and photo, then offers to parse the ingredients into amounts and foods, which you can review or cancel.",
-    "Open **Meal Planner**, open the week's menu (⋮) and choose **New**. Pick a day in the calendar, choose your recipe on the right and choose **Create**.",
+    "Open **Meal Planner**, open a day's menu (⋮) and choose **New**. Choose your recipe on the right and choose **Create**.",
     "Invite your household: choose your name at the top of the sidebar, then **Get Invite Link**, and send them the link yourself, since Mealie has no mail server set up.",
   ],
   faqs: [
@@ -146,6 +146,10 @@ export const meta: TemplateMeta = {
     {
       q: "Why don't emails arrive?",
       a: "The template doesn't set up email, so Mealie sends none: invitations, password resets and notifications don't go out, and Mealie doesn't write the reset links to its logs. Generate an invitation link and send it yourself, and reset a member's password under **Settings** → **Admin Settings** → **Users**. To send mail, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM_EMAIL`, `SMTP_USER` and `SMTP_PASSWORD` (as a Sealed variable) on the mealie service and deploy: see Mealie's [email settings](https://docs.mealie.io/documentation/getting-started/installation/backend-config/#email).",
+    },
+    {
+      q: "I forgot my Mealie password. How do I get back in?",
+      a: "With no email set up, Mealie can't send you a reset link, so keep the admin password in a password manager. Another admin can make you one under **Settings** → **Admin Settings** → **Users**: open your user and choose **Generate Password Reset Link**, then send you the link it shows. Make a second admin for your household early, so someone always can.",
     },
     {
       q: "Can I use Mealie on my phone?",

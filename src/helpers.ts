@@ -30,13 +30,17 @@ export type PublicOptions = { port?: number } & (
 
 export interface ServiceOptions extends Omit<TemplateService, "key" | "source" | "build" | "healthcheck" | "public" | "env"> {
   image: string;
-  healthcheck: TemplateHealthcheck;
+  /**
+   * The app's own check (rule 4). `"none"` only for an image that can run no check at all, listed with why in
+   * `noHealthcheck` in scripts/standards.ts.
+   */
+  healthcheck: TemplateHealthcheck | "none";
   public?: PublicOptions;
   env?: Record<string, EnvInput>;
 }
 
-/** A Service with a health check; `template()` takes only these. */
-export type CheckedService = TemplateService & { healthcheck: TemplateHealthcheck };
+/** A Service made by `service()`, with a health check unless its image can't run one; `template()` takes only these. */
+export type CheckedService = TemplateService & { healthcheck?: TemplateHealthcheck };
 
 /** Brackets the call number `pnpm check` appends to each generated value while tracing (rule 19). */
 export const generatedMark = "\u2063";
@@ -125,7 +129,7 @@ export const input = {
 };
 
 export function service(key: string, opts: ServiceOptions): CheckedService {
-  const { image, env: authored, public: publicOptions, ...settings } = opts;
+  const { image, env: authored, public: publicOptions, healthcheck, ...settings } = opts;
   const env: Record<string, TemplateEnvEntry> = {};
   for (const [envKey, entry] of Object.entries(authored ?? {})) {
     env[envKey] = typeof entry === "string" ? { value: entry } : entry;
@@ -138,7 +142,7 @@ export function service(key: string, opts: ServiceOptions): CheckedService {
           ...(publicOptions.login !== undefined ? { login: publicOptions.login } : {}),
         },
       };
-  return { key, source: { kind: "image", image }, ...settings, ...published, env };
+  return { key, source: { kind: "image", image }, ...settings, ...(healthcheck === "none" ? {} : { healthcheck }), ...published, env };
 }
 
 export function volume(key: string, mounts: TemplateMount[], opts?: { sizeGb?: number; sharedWrites?: boolean }): TemplateVolume {

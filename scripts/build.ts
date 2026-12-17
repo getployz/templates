@@ -56,14 +56,14 @@ function checkMeta(dirName: string, meta: TemplateMeta): void {
   }
 }
 
-/** `template()` types cover these; this catches a default export built without it. */
+/** A service with no check at all is rule 4's (`pnpm check`); this catches a check that probes nothing. */
 function checkHealthchecks(dirName: string, spec: TemplateSpec): void {
   for (const service of spec.services) {
     const where = `templates/${dirName}/template.ts: service "${service.key}"`;
     const check = service.healthcheck as { path?: unknown; command?: unknown } | null | undefined;
     const set = (probe: unknown) => typeof probe === "string" && probe.trim() !== "";
     const argv = (probe: unknown) => Array.isArray(probe) && set(probe[0]);
-    if (!set(check?.path) && !set(check?.command) && !argv(check?.command)) {
+    if (check !== undefined && !set(check?.path) && !set(check?.command) && !argv(check?.command)) {
       throw new Error(`${where} has no healthcheck; set a path or a command`);
     }
     if (check?.path !== undefined && check.command !== undefined) {

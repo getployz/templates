@@ -11,7 +11,7 @@ This is Budibase's own split deployment, the one its Docker Compose file runs, w
 - **worker** (`budibase/worker`) on `4003`: users, sign-in, settings and email. Checked at `/health`.
 - **couchdb** (`budibase/database`), Budibase's CouchDB build with its SQL search service, for users, apps and built-in tables, on a 10 GB volume. Checked at `/_up`.
 - **redis** (`redis:8.2`) for sessions, locks and job queues.
-- **s3** (SeaweedFS), private, for uploads and published app files.
+- **s3** (SeaweedFS) for uploads and published app files. It has no address of its own; browsers reach files through the budibase proxy, with signed links.
 
 The apps, worker and budibase services keep nothing on disk. The template generates the CouchDB password, the S3 keys and Budibase's `JWT_SECRET`, `API_ENCRYPTION_KEY` and `INTERNAL_API_KEY`.
 

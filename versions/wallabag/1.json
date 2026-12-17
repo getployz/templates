@@ -80,7 +80,7 @@
         "timeoutSeconds": 300
       },
       "key": "wallabag",
-      "preDeployCommand": "set -e; cd /var/www/wallabag; envsubst < /etc/wallabag/parameters.template.yml > app/config/parameters.yml; installed=$(psql -v ON_ERROR_STOP=1 -tAc \"select to_regclass('wallabag_user') is not null\"); if [ \"$installed\" != t ]; then php bin/console wallabag:install --env=prod --no-interaction && php bin/console fos:user:change-password --env=prod wallabag \"$WALLABAG_ADMIN_PASSWORD\"; fi; php bin/console doctrine:migrations:migrate --env=prod --no-interaction",
+      "preDeployCommand": "set -e; cd /var/www/wallabag; envsubst < /etc/wallabag/parameters.template.yml > app/config/parameters.yml; installed=$(psql -v ON_ERROR_STOP=1 -tAc \"select to_regclass('wallabag_user') is not null\"); if [ \"$installed\" != t ]; then php bin/console wallabag:install --env=prod --no-interaction; php bin/console fos:user:change-password --env=prod -- wallabag \"$WALLABAG_ADMIN_PASSWORD\"; fi; php bin/console doctrine:migrations:migrate --env=prod --no-interaction",
       "public": {
         "port": 80
       },

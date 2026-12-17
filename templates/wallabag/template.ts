@@ -10,7 +10,7 @@ const setup = [
   "cd /var/www/wallabag",
   "envsubst < /etc/wallabag/parameters.template.yml > app/config/parameters.yml",
   `installed=$(psql -v ON_ERROR_STOP=1 -tAc "select to_regclass('wallabag_user') is not null")`,
-  `if [ "$installed" != t ]; then php bin/console wallabag:install --env=prod --no-interaction && php bin/console fos:user:change-password --env=prod wallabag "$WALLABAG_ADMIN_PASSWORD"; fi`,
+  `if [ "$installed" != t ]; then php bin/console wallabag:install --env=prod --no-interaction; php bin/console fos:user:change-password --env=prod -- wallabag "$WALLABAG_ADMIN_PASSWORD"; fi`,
   "php bin/console doctrine:migrations:migrate --env=prod --no-interaction",
 ].join("; ");
 
@@ -90,7 +90,7 @@ export const meta: TemplateMeta = {
     diskGb: 20,
   },
   monthlyCost: {
-    usd: 5,
+    usd: 7,
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, and runs wallabag with room for other apps. wallabag and PostgreSQL use about 300 MB of memory together.",
   },
   firstSteps: [
@@ -117,7 +117,7 @@ export const meta: TemplateMeta = {
       a: "Not by default: an article shows its images from the original site. To keep a copy, set **Download images locally** to `1` under **Internal Settings** → **Misc** and choose **Apply**. wallabag then saves each new article's images on the `wallabag-images` volume.",
     },
     {
-      q: "Why does Forgot password show an error?",
+      q: "Why does Forgot your password show an error?",
       a: "The template doesn't set up email, so **Reset password** ends on a 500 error page that says wallabag couldn't connect to a mail server, and wallabag can't send two-factor codes by email. It doesn't write reset links to its logs. Keep your password in a password manager, and use an authenticator app, not email, for two-factor sign-in. To send mail, set `SYMFONY__ENV__MAILER_DSN` (an SMTP URL such as `smtp://user:pass@smtp.example.com:587`, as a Sealed variable) and `SYMFONY__ENV__FROM_EMAIL` on the wallabag service and deploy.",
     },
     {

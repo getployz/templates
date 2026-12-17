@@ -1,0 +1,306 @@
+{
+  "appVersion": "2026.7",
+  "category": "communication",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "set_real_ip_from 10.0.0.0/8;\nset_real_ip_from 172.16.0.0/12;\nset_real_ip_from 192.168.0.0/16;\nset_real_ip_from fc00::/7;\nreal_ip_header X-Forwarded-For;\nreal_ip_recursive on;\n",
+          "name": "real-ip.conf"
+        }
+      ],
+      "key": "nginx",
+      "mounts": [
+        {
+          "path": "/etc/nginx/sites-enabled",
+          "service": "discourse"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source community forum with categories, threaded discussions, search, chat, moderation and email notifications, on PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "discourse",
+        "postgres",
+        "redis"
+      ],
+      "name": "Discourse"
+    }
+  ],
+  "icon": "discourse",
+  "id": "discourse",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "Sign up on your forum with this email to become its admin. Put your own: Discourse emails it a link to activate the account.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "Discourse emails sign-up links and notifications, so it needs a mail server, such as smtp.resend.com or smtp-relay.brevo.com. Letters, digits, dots and dashes only.",
+      "key": "SMTP_HOST",
+      "kind": "string",
+      "label": "SMTP server",
+      "pattern": "[A-Za-z0-9.-]+",
+      "required": true
+    },
+    {
+      "default": 587,
+      "hint": "587 for STARTTLS, which most providers offer.",
+      "key": "SMTP_PORT",
+      "kind": "number",
+      "label": "SMTP port",
+      "max": 65535,
+      "min": 1,
+      "required": true
+    },
+    {
+      "hint": "Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_USERNAME",
+      "kind": "string",
+      "label": "SMTP username",
+      "required": false
+    },
+    {
+      "hint": "Your SMTP password or API key. Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_PASSWORD",
+      "kind": "secret",
+      "label": "SMTP password",
+      "required": false
+    },
+    {
+      "format": "email",
+      "hint": "The address Discourse's emails come from, which your SMTP provider must accept, such as forum@yourdomain.com.",
+      "key": "SMTP_FROM",
+      "kind": "string",
+      "label": "Sender address",
+      "required": true
+    }
+  ],
+  "name": "Discourse",
+  "requires": [
+    "healthcheck_port",
+    "long_healthcheck"
+  ],
+  "services": [
+    {
+      "env": {
+        "DISCOURSE_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DISCOURSE_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DISCOURSE_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DISCOURSE_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DISCOURSE_DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DISCOURSE_DEVELOPER_EMAILS": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "DISCOURSE_HOSTNAME": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DISCOURSE_NOTIFICATION_EMAIL": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "DISCOURSE_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "DISCOURSE_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "DISCOURSE_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "DISCOURSE_SECRET_KEY_BASE": {
+          "value": "${{ secret(128, \"0-9a-f\") }}"
+        },
+        "DISCOURSE_SMTP_ADDRESS": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "DISCOURSE_SMTP_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "DISCOURSE_SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "DISCOURSE_SMTP_USER_NAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        },
+        "MIGRATE_ON_BOOT": {
+          "value": "0"
+        }
+      },
+      "healthcheck": {
+        "path": "/srv/status",
+        "port": 80,
+        "timeoutSeconds": 900
+      },
+      "key": "discourse",
+      "preDeployCommand": "set -e; mkdir -p /shared/log/rails; chown -R discourse:www-data /shared/log/rails; cd /var/www/discourse; su discourse -c 'bundle exec rake db:migrate'; su discourse -c 'bundle exec rails runner \"SiteSetting.force_https = true\"'",
+      "preDeployTimeout": 1200,
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "discourse/discourse:2026.7.7",
+        "kind": "image"
+      },
+      "template": {
+        "id": "discourse",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "discourse"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "shared",
+      "mounts": [
+        {
+          "path": "/shared",
+          "service": "discourse"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

@@ -190,5 +190,5 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-17",
-  pairsWith: ["prefect", "airflow", "metabase"],
+  pairsWith: ["prefect", "airflow", "metabase", "dagster"],
 };

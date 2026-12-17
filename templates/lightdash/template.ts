@@ -104,17 +104,12 @@ export const meta: TemplateMeta = {
   title: "Self-host Lightdash, open-source BI on your dbt project",
   summary: "Run Lightdash on a server you rent: turn your dbt models into tables anyone can explore, build charts and dashboards, and schedule deliveries.",
   about:
-    "Lightdash is an open-source business intelligence tool built on dbt. It reads your dbt project, turns each model into a table people can explore, and uses the dimensions and metrics you define in your dbt YAML as its semantic layer, so the numbers in charts match the ones your data team already tests. People pick fields and filters to build charts without writing SQL, arrange them into dashboards, and schedule them to email or Slack.\n\nIt suits a team that already models its data in dbt and wants a Looker-style tool without per-seat pricing. This template runs the Lightdash web app and its scheduler worker on PostgreSQL, keeps query results and exports in an S3 store, and runs a headless Chromium for chart images in scheduled deliveries and exports. None of the Lightdash services keeps a volume.",
+    "Lightdash is an open-source business intelligence tool built on dbt. It reads your dbt project, turns each model into a table people can explore, and uses the dimensions and metrics you define in your dbt YAML as its semantic layer, so the numbers in charts match the ones your data team already tests. People pick fields and filters to build charts without writing SQL, arrange them into dashboards, and schedule them to email or Slack.\n\nIt suits a team that already models its data in dbt and wants a Looker-style tool without per-seat pricing. This template runs the Lightdash web app and its scheduler worker on PostgreSQL, keeps query results and exports in an S3 store, and runs a headless Chromium for chart images in scheduled deliveries and exports. None of the Lightdash services keeps a volume. Lightdash publishes its image for x86 (amd64) only, so it needs an x86 Server, not an Arm one.",
   replaces: [
     {
-      name: "Lightdash Cloud Starter",
+      name: "Lightdash Cloud Pro",
       url: "https://www.lightdash.com/pricing",
-      price: "$800 a month",
-    },
-    {
-      name: "Looker Standard",
-      url: "https://cloud.google.com/looker/pricing",
-      price: "about $5,000 a month, quoted by Google sales",
+      price: "from $3,000 a month",
     },
   ],
   minServer: {
@@ -129,7 +124,7 @@ export const meta: TemplateMeta = {
     "Open your Lightdash address, shown on the lightdash service in the dashboard, once the deploy finishes.",
     "Lightdash opens on its sign-up form. The first account you create becomes the admin of your organization, so create it before you share the address, then name your organization.",
     "Pick your warehouse and enter its connection details, then choose **Test & save**.",
-    "Under **Connect your repo**, pick GitHub, GitLab, Bitbucket or Azure DevOps, choose **Personal Access Token**, and enter a token that can read your dbt project's repository, then the repository, branch and the folder holding `dbt_project.yml`. Choose **Connect repo**, and Lightdash compiles the project.",
+    "Under **Connect your repo**, pick GitHub, GitLab, Bitbucket or Azure DevOps (for GitHub, choose **Personal Access Token**), and enter a token that can read your dbt project's repository, then the repository, branch and the folder holding `dbt_project.yml`. Choose **Connect repo**, and Lightdash compiles the project.",
     "Choose **New** → **Chart** and pick one of your dbt models. Pick a metric and a dimension, select **Run query**, then **Save chart** and add it to a dashboard.",
   ],
   faqs: [
@@ -140,6 +135,10 @@ export const meta: TemplateMeta = {
     {
       q: "Who can sign in to Lightdash?",
       a: "People with a Lightdash account. The address is public, and the first account created there becomes the organization's admin, so create yours right after the deploy. After that, nobody can join without an invite: add people under **Settings** → **Users & groups**, which gives you an invite link to send them, and pick their role.",
+    },
+    {
+      q: "Which Server does Lightdash need?",
+      a: "An x86 (amd64) Server with at least 4 GB of memory. Lightdash publishes its image for x86 only, so it doesn't start on Arm Servers such as Hetzner's CAX line.",
     },
     {
       q: "Does Lightdash need dbt?",
@@ -155,7 +154,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't invite and password-reset emails arrive?",
-      a: "The template doesn't set up email, so Lightdash sends none: **Forgot your password?** sends no link, and inviting someone gives you an invite link to send them yourself. It writes no reset links to its logs. To send email, and scheduled deliveries by email, add `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_SMTP_SENDER_EMAIL` and `EMAIL_SMTP_SENDER_NAME` on both the lightdash and lightdash-scheduler services, then deploy.",
+      a: "The template doesn't set up email, so Lightdash sends none: **Forgot your password?** sends no link, and inviting someone gives you an invite link to send them yourself. It writes no reset links to its logs. To send email, and scheduled deliveries by email, add `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_SMTP_SENDER_EMAIL` and `EMAIL_SMTP_SENDER_NAME` on both the lightdash and lightdash-scheduler services, then deploy. Lightdash uses TLS from the start unless `EMAIL_SMTP_SECURE=false`, so set that too when your server uses STARTTLS on port 587.",
     },
     {
       q: "What does the scheduler service do?",

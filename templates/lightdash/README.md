@@ -10,15 +10,19 @@ Lightdash is open-source BI built on dbt: it turns your dbt models into tables a
 - **lightdash-postgres** with its volume: accounts, projects, charts and dashboards.
 - **lightdash-s3** with its volume: a private S3 store for query results and exported files. Lightdash streams downloads to people itself.
 
+## Server
+
+Lightdash publishes its image for x86 (amd64) only, so deploy it on an x86 Server, not an Arm one.
+
 ## First run
 
-Open the address on the lightdash service. Lightdash opens on its sign-up form, and the first account becomes the organization's admin, so create it right away. Then connect your project: your warehouse's connection details, and your dbt project's repository with an access token that can read it. Once Lightdash compiles the project, your dbt models appear under **New** → **Query from tables**.
+Open the address on the lightdash service. Lightdash opens on its sign-up form, and the first account becomes the organization's admin, so create it right away. Then connect your project: your warehouse's connection details, and your dbt project's repository with an access token that can read it. Once Lightdash compiles the project, your dbt models appear under **New** → **Chart**.
 
 Lightdash keeps its own accounts instead of the Ployz login. After the first account, people join only through an invite from **Settings** → **Users & groups**.
 
 ## Email
 
-The template doesn't set up email, so Lightdash sends none: a password reset sends no link, and invites give you a link to share yourself. To send email, add `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_SMTP_SENDER_EMAIL` and `EMAIL_SMTP_SENDER_NAME` on both the lightdash and lightdash-scheduler services.
+The template doesn't set up email, so Lightdash sends none: a password reset sends no link, and invites give you a link to share yourself. To send email, add `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_SMTP_SENDER_EMAIL` and `EMAIL_SMTP_SENDER_NAME` on both the lightdash and lightdash-scheduler services, plus `EMAIL_SMTP_SECURE=false` for a STARTTLS server on port 587.
 
 ## Links
 

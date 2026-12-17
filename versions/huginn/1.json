@@ -35,11 +35,13 @@
       "required": true
     },
     {
-      "hint": "At least 8 characters. You sign in to Huginn with it.",
+      "hint": "8 to 128 characters, with no spaces. You sign in to Huginn with it.",
       "key": "ADMIN_PASSWORD",
       "kind": "secret",
       "label": "Admin password",
+      "maxLength": 128,
       "minLength": 8,
+      "pattern": "[^\\s]+",
       "required": true
     }
   ],

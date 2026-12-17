@@ -60,7 +60,13 @@ export default template({
       maxLength: 190,
     }),
     input.string("ADMIN_EMAIL", { label: "Admin email", required: true, format: "email" }),
-    input.secret("ADMIN_PASSWORD", { label: "Admin password", hint: "At least 8 characters. You sign in to Huginn with it.", minLength: 8 }),
+    input.secret("ADMIN_PASSWORD", {
+      label: "Admin password",
+      hint: "8 to 128 characters, with no spaces. You sign in to Huginn with it.",
+      minLength: 8,
+      maxLength: 128,
+      pattern: "[^\\s]+",
+    }),
   ],
   services: [app, worker, db.service],
   volumes: db.volumes,
@@ -95,7 +101,7 @@ export const meta: TemplateMeta = {
     {
       name: "IFTTT Pro",
       url: "https://ifttt.com/plans",
-      price: "$3.49 a month, billed yearly",
+      price: "$5.49 a month, billed yearly",
     },
   ],
   minServer: {
@@ -103,7 +109,7 @@ export const meta: TemplateMeta = {
     diskGb: 20,
   },
   monthlyCost: {
-    usd: 5,
+    usd: 7,
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Huginn's two services use about 600 MB of memory together.",
   },
   firstSteps: [

@@ -1,0 +1,213 @@
+{
+  "appVersion": "26.11",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "{\n  \"instanceSettings\": [\n    {\n      \"name\": \"instance/settings/STORAGE\",\n      \"storageSetting\": {\n        \"storages\": [\n          {\n            \"id\": \"s3\",\n            \"name\": \"SeaweedFS\",\n            \"type\": \"S3\",\n            \"s3Config\": {\n              \"endpoint\": \"${env:S3_ENDPOINT}\",\n              \"region\": \"${env:S3_REGION}\",\n              \"bucket\": \"${env:S3_BUCKET}\",\n              \"accessKeyId\": \"${env:S3_ACCESS_KEY_ID}\",\n              \"accessKeySecret\": \"${env:S3_SECRET_ACCESS_KEY}\",\n              \"usePathStyle\": true\n            }\n          }\n        ],\n        \"defaultStorageId\": \"s3\"\n      }\n    }\n  ]\n}",
+          "name": "storage.json"
+        }
+      ],
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/etc/memos/config",
+          "service": "memos"
+        }
+      ]
+    }
+  ],
+  "description": "A lightweight, open-source note-taking app for quick memos, with Markdown, tags and attachments, on PostgreSQL and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "memos",
+        "postgres",
+        "s3"
+      ],
+      "name": "Memos"
+    }
+  ],
+  "icon": "memos",
+  "id": "memos",
+  "name": "Memos",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "MEMOS_DRIVER": {
+          "value": "postgres"
+        },
+        "MEMOS_DSN": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "MEMOS_INSTANCE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_BUCKET": {
+          "value": "memos"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 5230,
+        "timeoutSeconds": 120
+      },
+      "key": "memos",
+      "public": {
+        "port": 5230
+      },
+      "source": {
+        "image": "ghcr.io/usememos/memos:26.11",
+        "kind": "image"
+      },
+      "template": {
+        "id": "memos",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "memos"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "memos"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

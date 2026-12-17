@@ -436,6 +436,47 @@ export function valkey(
 }
 
 /**
+ * Dragonfly, a multi-threaded Redis-compatible store, with a generated password and a snapshot of its data written to
+ * its volume every minute and on shutdown. Its flags come from `DFLY_` variables, so the image's entrypoint runs as
+ * shipped. `env` has the same names as `redis()`'s, so a template switches by swapping the helper.
+ */
+export function dragonfly(
+  key = "dragonfly",
+  opts?: { sizeGb?: number; volumeKey?: string },
+): Bundle<"REDIS_URL" | "REDISHOST" | "REDISPORT" | "REDISUSER" | "REDISPASSWORD"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "ghcr.io/dragonflydb/dragonfly:v2.2.1",
+      template: { id: "dragonfly", version: 1 },
+      healthcheck: { command: `redis-cli -h 127.0.0.1 -a "$DRAGONFLY_PASSWORD" --no-auth-warning ping | grep -q PONG` },
+      env: {
+        DFLY_requirepass: "${{ DRAGONFLY_PASSWORD }}",
+        DFLY_dir: "/data",
+        DFLY_dbfilename: "dump",
+        DFLY_snapshot_cron: "* * * * *",
+        ...exportedEnv({
+          DRAGONFLY_PASSWORD: DATABASE_PASSWORD,
+          DRAGONFLYUSER: "default",
+          DRAGONFLYHOST: PRIVATE_HOST,
+          DRAGONFLYPORT: "6379",
+          DRAGONFLY_URL: "redis://${{ DRAGONFLYUSER }}:${{ DRAGONFLY_PASSWORD }}@${{ DRAGONFLYHOST }}:${{ DRAGONFLYPORT }}",
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, {
+      REDIS_URL: "DRAGONFLY_URL",
+      REDISHOST: "DRAGONFLYHOST",
+      REDISPORT: "DRAGONFLYPORT",
+      REDISUSER: "DRAGONFLYUSER",
+      REDISPASSWORD: "DRAGONFLY_PASSWORD",
+    }),
+  };
+}
+
+/**
  * MongoDB on `version`, a line in src/tracks.ts (its default when unset), with a generated root password.
  * `replicaSet` runs it as a one-member replica set named `rs0`, for apps that need change streams or transactions
  * (Rocket.Chat). The health check initiates the set on the first start and passes once this member is primary. The member
@@ -961,22 +1002,74 @@ export function elasticsearch(
   };
 }
 
+type NatsEnv = "NATS_HOST" | "NATS_PORT" | "NATS_URL";
+type NatsOptions = { sizeGb?: number; volumeKey?: string };
+
+/** NATS's server config with password auth: values written as `$NAME` come from the service's variables. */
+const natsConfig = (websocket: boolean) => `port: 4222
+http_port: 8222
+jetstream {
+  store_dir: "/data"
+}
+authorization {
+  user: $NATS_USER
+  password: $NATS_PASSWORD
+}
+${websocket ? "websocket {\n  port: 8080\n  no_tls: true\n}\n" : ""}`;
+
 /**
- * A single NATS server with JetStream, its streams kept on a volume, reachable only on the private network and with no
- * auth. Its monitoring port answers the health check.
+ * A single NATS server with JetStream, its streams kept on a volume, reachable on the private network. Without
+ * `password` it has no auth. With `password`, such as a secret input reference, every client signs in as `admin` with
+ * it, and `public` also serves NATS over WebSocket on the service's public domain, where Ployz ends TLS. NATS reads the
+ * password through its config file, which parses it as a config value, so a secret input should take only a letter
+ * followed by letters, digits, `-` and `_`: an all-digit value crashes it. Its monitoring port answers the health check.
  */
-export function nats(key = "nats", opts?: { sizeGb?: number; volumeKey?: string }): Bundle<"NATS_HOST" | "NATS_PORT" | "NATS_URL"> {
+export function nats(key?: string, opts?: NatsOptions & { password?: undefined; public?: undefined; configKey?: undefined }): Bundle<NatsEnv>;
+export function nats(
+  key: string,
+  opts: NatsOptions & { password: string; public?: boolean; configKey?: string },
+): Bundle<NatsEnv | "NATS_USER" | "NATS_PASSWORD">;
+export function nats(
+  key = "nats",
+  opts?: NatsOptions & { password?: string; public?: boolean; configKey?: string },
+): Bundle<NatsEnv> | Bundle<NatsEnv | "NATS_USER" | "NATS_PASSWORD"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
+  const volumes = [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))];
+  const healthcheck = { path: "/healthz?js-enabled-only=true", port: 8222, timeoutSeconds: 60 };
+  const parts = { NATS_HOST: "NATS_HOST", NATS_PORT: "NATS_PORT", NATS_URL: "NATS_URL" };
+  if (opts?.password === undefined) {
+    return {
+      service: service(key, {
+        image: "nats:2.15",
+        template: { id: "nats", version: 1 },
+        startCommand: ["-js", "-sd", "/data", "--http_port", "8222"],
+        healthcheck,
+        env: exportedEnv({ NATS_HOST: PRIVATE_HOST, NATS_PORT: "4222", NATS_URL: `nats://${PRIVATE_HOST}:4222` }),
+      }),
+      volumes,
+      configs: [],
+      env: refs(key, parts),
+    };
+  }
+  const websocket = opts.public === true;
   return {
     service: service(key, {
       image: "nats:2.15",
-      startCommand: ["-js", "-sd", "/data", "--http_port", "8222"],
-      healthcheck: { path: "/healthz?js-enabled-only=true", port: 8222, timeoutSeconds: 60 },
-      env: exportedEnv({ NATS_HOST: PRIVATE_HOST, NATS_PORT: "4222", NATS_URL: `nats://${PRIVATE_HOST}:4222` }),
+      template: { id: "nats", version: 1 },
+      startCommand: ["-c", "/etc/nats/nats.conf"],
+      healthcheck,
+      ...(websocket ? { public: { port: 8080 } } : {}),
+      env: exportedEnv({
+        NATS_USER: "admin",
+        NATS_PASSWORD: opts.password,
+        NATS_HOST: PRIVATE_HOST,
+        NATS_PORT: "4222",
+        NATS_URL: `nats://\${{ NATS_USER }}:\${{ NATS_PASSWORD }}@${PRIVATE_HOST}:4222`,
+      }),
     }),
-    volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
-    configs: [],
-    env: refs(key, { NATS_HOST: "NATS_HOST", NATS_PORT: "NATS_PORT", NATS_URL: "NATS_URL" }),
+    volumes,
+    configs: [config(opts.configKey ?? `${key}-config`, [{ name: "nats.conf", content: natsConfig(websocket) }], [{ service: key, path: "/etc/nats" }])],
+    env: refs(key, { ...parts, NATS_USER: "NATS_USER", NATS_PASSWORD: "NATS_PASSWORD" }),
   };
 }
 

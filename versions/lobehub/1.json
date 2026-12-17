@@ -1,0 +1,436 @@
+{
+  "appVersion": "2.3",
+  "category": "ai",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "import { checkPrimeSync, createHmac, createPrivateKey } from \"node:crypto\";\n\nconst seed = process.env.JWKS_SEED;\nconst bytes = (label, length) =>\n  Buffer.concat(Array.from({ length: Math.ceil(length / 32) }, (_, i) => createHmac(\"sha256\", seed).update(`${label}/${i}`).digest())).subarray(0, length);\nconst e = 65537n;\nconst prime = (label) => {\n  for (let i = 0; ; i++) {\n    const candidate = bytes(`${label}/${i}`, 128);\n    candidate[0] |= 0xc0;\n    candidate[127] |= 1;\n    const p = BigInt(`0x${candidate.toString(\"hex\")}`);\n    if ((p - 1n) % e !== 0n && checkPrimeSync(p, { checks: 64 })) return p;\n  }\n};\nconst inverse = (a, m) => {\n  let [r0, r1, s0, s1] = [a % m, m, 1n, 0n];\n  while (r1 !== 0n) {\n    const q = r0 / r1;\n    [r0, r1, s0, s1] = [r1, r0 - q * r1, s1, s0 - q * s1];\n  }\n  return ((s0 % m) + m) % m;\n};\nconst b64 = (n) => {\n  const hex = n.toString(16);\n  return Buffer.from(hex.length % 2 ? `0${hex}` : hex, \"hex\").toString(\"base64url\");\n};\nconst p = prime(\"p\");\nconst q = prime(\"q\");\nconst d = inverse(e, (p - 1n) * (q - 1n));\nconst key = { kty: \"RSA\", n: b64(p * q), e: b64(e), d: b64(d), p: b64(p), q: b64(q), dp: b64(d % (p - 1n)), dq: b64(d % (q - 1n)), qi: b64(inverse(q, p)) };\ncreatePrivateKey({ key, format: \"jwk\" });\nprocess.env.JWKS_KEY = JSON.stringify({ keys: [{ ...key, alg: \"RS256\", use: \"sig\", kid: bytes(\"kid\", 8).toString(\"hex\") }] });\ndelete process.env.JWKS_SEED;\nawait import(\"/app/startServer.js\");\n",
+          "name": "start.mjs"
+        }
+      ],
+      "key": "start",
+      "mounts": [
+        {
+          "path": "/etc/lobehub",
+          "service": "lobehub"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "use_default_settings: true\nui:\n  static_use_hash: true\nsearch:\n  formats:\n    - html\n    - json\nengines:\n  - name: brave\n    disabled: false\n",
+          "name": "settings.yml"
+        },
+        {
+          "content": "[botdetection]\ntrusted_proxies = [\n  '127.0.0.0/8',\n  '::1',\n  '10.0.0.0/8',\n  '172.16.0.0/12',\n  '192.168.0.0/16',\n  'fd00::/8',\n]\n",
+          "name": "limiter.toml"
+        }
+      ],
+      "key": "searxng-config",
+      "mounts": [
+        {
+          "path": "/etc/searxng",
+          "service": "searxng"
+        }
+      ]
+    }
+  ],
+  "description": "LobeChat's server-database edition: a polished AI chat and agent workspace with Ollama, a knowledge base, web search and S3 file storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "lobehub",
+        "postgres",
+        "redis",
+        "s3",
+        "ollama",
+        "searxng"
+      ],
+      "name": "LobeHub"
+    }
+  ],
+  "icon": "lobehub",
+  "id": "lobehub",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "Only this address can create an account, so strangers who find the address can't sign up and use your models; sign up soon after it deploys. Add teammates later in AUTH_ALLOWED_EMAILS, separated by commas.",
+      "key": "OWNER_EMAIL",
+      "kind": "string",
+      "label": "Your email",
+      "required": true
+    },
+    {
+      "default": "qwen2.5:1.5b",
+      "hint": "The Ollama model new chats start with, downloaded after Ollama starts. Letters, digits, dots, dashes, underscores, colons and slashes only.",
+      "key": "CHAT_MODEL",
+      "kind": "string",
+      "label": "Chat model",
+      "pattern": "[A-Za-z0-9._:/-]+",
+      "required": false
+    }
+  ],
+  "name": "LobeHub (LobeChat)",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "APP_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "AUTH_ALLOWED_EMAILS": {
+          "value": "${{ inputs.OWNER_EMAIL }}"
+        },
+        "AUTH_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DEFAULT_AGENT_CONFIG": {
+          "value": "model=${{ inputs.CHAT_MODEL }};provider=ollama"
+        },
+        "DEFAULT_FILES_CONFIG": {
+          "value": "embedding_model=ollama/bge-m3"
+        },
+        "FTS_SEARCH_PROVIDER": {
+          "value": "pg_like"
+        },
+        "INTERNAL_APP_URL": {
+          "value": "http://localhost:3210"
+        },
+        "JWKS_SEED": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "KEY_VAULTS_SECRET": {
+          "value": "${{ secret(32, \"A-Za-z0-9+/\") }}"
+        },
+        "LLM_VISION_IMAGE_USE_BASE64": {
+          "value": "1"
+        },
+        "OLLAMA_MODEL_LIST": {
+          "value": "+${{ inputs.CHAT_MODEL }}"
+        },
+        "OLLAMA_PROXY_URL": {
+          "value": "${{ ollama.OLLAMA_BASE_URL }}"
+        },
+        "REDIS_PREFIX": {
+          "value": "lobehub"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_BUCKET": {
+          "value": "lobehub"
+        },
+        "S3_ENABLE_PATH_STYLE": {
+          "value": "1"
+        },
+        "S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_INTERNAL_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "S3_SET_ACL": {
+          "value": "0"
+        },
+        "SEARXNG_URL": {
+          "value": "${{ searxng.SEARXNG_URL }}"
+        },
+        "SYSTEM_AGENT": {
+          "value": "default=ollama/${{ inputs.CHAT_MODEL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/auth/ok",
+        "port": 3210,
+        "timeoutSeconds": 300
+      },
+      "key": "lobehub",
+      "public": {
+        "port": 3210
+      },
+      "source": {
+        "image": "lobehub/lobehub:2.3.9",
+        "kind": "image"
+      },
+      "startCommand": [
+        "/etc/lobehub/start.mjs"
+      ],
+      "template": {
+        "id": "lobehub",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "lobehub"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "lobehub"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "OLLAMA_BASE_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:11434"
+        },
+        "OLLAMA_HOST": {
+          "value": "0.0.0.0:11434"
+        },
+        "PULL_MODELS": {
+          "value": "bge-m3 ${{ inputs.CHAT_MODEL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/version",
+        "port": 11434,
+        "timeoutSeconds": 60
+      },
+      "key": "ollama",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ollama/ollama:0.40.21",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "(until ollama list >/dev/null 2>&1; do sleep 1; done; for model in $PULL_MODELS; do ollama pull \"$model\"; done) & exec ollama serve"
+      ],
+      "template": {
+        "id": "ollama",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "SEARXNG_BASE_URL": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080/"
+        },
+        "SEARXNG_CONTACT_URL": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080/"
+        },
+        "SEARXNG_LIMITER": {
+          "value": "false"
+        },
+        "SEARXNG_PORT": {
+          "value": "8080"
+        },
+        "SEARXNG_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SEARXNG_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8080
+      },
+      "key": "searxng",
+      "source": {
+        "image": "searxng/searxng:2026.12.6-410179429",
+        "kind": "image"
+      },
+      "template": {
+        "id": "searxng",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "ollama-data",
+      "mounts": [
+        {
+          "path": "/root/.ollama",
+          "service": "ollama"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

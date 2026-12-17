@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -63,11 +63,16 @@ const onlyFullVersions: Record<string, string> = {
   "postgrest/postgrest": "PostgREST publishes only full release tags (v12.2.12) and latest; ToolJet runs 12.2",
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
+  "openobserve/openobserve": "OpenObserve publishes only full release tags (v1.2.0), each also per architecture, simd and debug, release candidates and latest",
+  "signoz/signoz-community": "SigNoz publishes only full release tags (v0.156.0), each also per architecture, and latest",
+  "signoz/signoz-otel-collector": "SigNoz publishes only full collector release tags (v0.144.20), release candidates and latest",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
   "ghcr.io/activepieces/activepieces": "Activepieces publishes only full release tags, hotfixes and latest",
   "ghcr.io/berriai/litellm": "LiteLLM publishes only full release tags, branch builds and latest",
   "ghcr.io/convex/convex-backend": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
   "ghcr.io/convex/convex-dashboard": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
+  "lobehub/lobehub": "LobeHub publishes only full release tags, canary and nightly builds, a tag per pull request and latest",
+  "ghcr.io/khoj-ai/khoj": "Khoj publishes only full release tags, its 2.0 releases as 2.0.0-beta.N, and latest, which still points at 1.42.10 from July 2025",
   "chatwoot/chatwoot": "Chatwoot publishes only full release tags, -ce builds, develop and latest",
   "nousresearch/hermes-agent": "Nous Research publishes only full release tags, canary and main builds, stable and latest",
   "ghcr.io/openclaw/openclaw": "OpenClaw publishes only date-versioned release tags (2026.12.7), betas, main and latest",
@@ -148,12 +153,14 @@ const onlyFullVersions: Record<string, string> = {
   "semitechnologies/weaviate": "Weaviate publishes only full release tags such as 1.41.3, plus per-commit, preview and stable-v1.x builds",
   "ghcr.io/advplyr/audiobookshelf": "Audiobookshelf publishes only full release tags such as 2.39.0, edge, latest and a v3 development build",
   "photoprism/photoprism": "PhotoPrism publishes only dated release tags such as 261029, each also -ce, -legacy and -cuda, plus preview builds and latest",
+  "ghcr.io/dragonflydb/dragonfly": "Dragonfly publishes only full release tags such as v2.2.1, per-architecture Ubuntu builds and latest",
   elasticsearch: "Elastic publishes only full release tags on Docker Hub and its own registry",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
+  "ghcr.io/khoj-ai/terrarium": "Khoj publishes its Terrarium code sandbox only as latest. It runs each piece of code in a fresh Pyodide sandbox and keeps nothing",
 };
 /**
  * Images that can run no health check: no shell, no client and no HTTP endpoint. A `*` in the tag stands for the track.
@@ -169,6 +176,7 @@ const databases: Record<string, string> = {
   mongodb: "apps connect with MONGO_URL",
   redis: "apps connect with REDIS_URL",
   valkey: "a Redis-compatible store apps connect with REDIS_URL",
+  dragonfly: "a Redis-compatible store apps connect with REDIS_URL",
   clickhouse: "a columnar store apps write to; its SQL console is incidental",
   qdrant: "a vector store apps connect to with an API key; its web dashboard is incidental",
   weaviate: "a vector store apps connect to with an API key",
@@ -178,7 +186,7 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-lts|-self-hosted|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-lts|-beta\.\d+|-self-hosted|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;
@@ -195,6 +203,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   mysql: (key) => tracks.mysql.lines.map((line) => mysql(key, { version: line.version })),
   mariadb: (key) => tracks.mariadb.lines.map((line) => mariadb(key, { version: line.version })),
   mongodb: (key) => tracks.mongodb.lines.flatMap((line) => [false, true].map((replicaSet) => mongodb(key, { version: line.version, replicaSet }))),
+  dragonfly: (key) => [dragonfly(key)],
   memcached: (key) => [memcached(key)],
   clickhouse: (key) => tracks.clickhouse.lines.map((line) => clickhouse(key, { version: line.version })),
   kafka: (key) => [kafka(key)],
@@ -224,6 +233,7 @@ const helperImages: Record<string, string> = {
   mysql: "mysql",
   mariadb: "mariadb",
   mongo: "mongodb",
+  "ghcr.io/dragonflydb/dragonfly": "dragonfly",
   memcached: "memcached",
   "clickhouse/clickhouse-server": "clickhouse",
   "apache/kafka": "kafka",

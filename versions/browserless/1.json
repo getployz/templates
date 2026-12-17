@@ -1,0 +1,69 @@
+{
+  "appVersion": "2.66",
+  "category": "development",
+  "description": "Headless Chromium as a service: connect Puppeteer or Playwright over a secure WebSocket, or take screenshots and PDFs with one HTTP request.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "browserless"
+      ],
+      "name": "Browserless"
+    }
+  ],
+  "icon": "browserless",
+  "id": "browserless",
+  "inputs": [
+    {
+      "hint": "At least 24 characters: letters, numbers, dashes (-) and underscores (_) only. Your scripts connect with it, so save it in your password manager.",
+      "key": "TOKEN",
+      "kind": "secret",
+      "label": "API token",
+      "minLength": 24,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    }
+  ],
+  "name": "Browserless",
+  "services": [
+    {
+      "env": {
+        "CONCURRENT": {
+          "value": "5"
+        },
+        "DEBUG": {
+          "value": "browserless*,-**:trace,-**:verbose"
+        },
+        "EXTERNAL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "QUEUED": {
+          "value": "10"
+        },
+        "TIMEOUT": {
+          "value": "60000"
+        },
+        "TOKEN": {
+          "value": "${{ inputs.TOKEN }}"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null -H \"Authorization: Bearer $TOKEN\" http://127.0.0.1:3000/active",
+        "timeoutSeconds": 120
+      },
+      "key": "browserless",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/browserless/chromium:v2.66.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "browserless",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

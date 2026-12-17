@@ -75,6 +75,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/gitroomhq/postiz-app": "Postiz publishes only full release tags, per-architecture builds and latest",
   "ghcr.io/element-hq/synapse": "Element publishes Synapse only as full release tags, release candidates, develop and latest",
   "ghcr.io/element-hq/element-web": "Element publishes Element Web only as full release tags, release candidates, develop and latest",
+  "ghcr.io/browserless/chromium": "Browserless publishes only full release tags such as v2.66.0, betas and latest",
   "chromadb/chroma": "Chroma publishes only full release tags, dev builds and latest",
   "ghcr.io/mealie-recipes/mealie": "Mealie publishes only full release tags such as v3.33.0, nightly and latest",
   "actualbudget/actual-server": "Actual publishes only monthly full release tags such as 26.12.0, edge, nightly and latest",

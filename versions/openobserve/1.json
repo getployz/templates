@@ -1,0 +1,243 @@
+{
+  "appVersion": "1.2",
+  "category": "observability",
+  "configs": [],
+  "description": "Self-hosted OpenObserve, the open-source Elasticsearch and Datadog alternative: logs, metrics and traces stored as Parquet in S3, with SQL search, dashboards and alerts.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "openobserve",
+        "postgres",
+        "s3"
+      ],
+      "name": "OpenObserve"
+    }
+  ],
+  "icon": "openobserve",
+  "id": "openobserve",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to OpenObserve with this email. Use lowercase letters only.",
+      "key": "ROOT_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "pattern": "[a-z0-9_+]([a-z0-9_+.-]*[a-z0-9_+])?@[a-z0-9]+([.-][a-z0-9]+)*\\.[a-z]{2,}",
+      "required": true
+    },
+    {
+      "hint": "8 to 128 characters, with an uppercase letter, a lowercase letter, a digit and a symbol such as ! or #. Only used to create the admin; change it later in OpenObserve.",
+      "key": "ROOT_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 128,
+      "minLength": 8,
+      "pattern": ".*[a-z].*[A-Z].*[0-9].*[^a-zA-Z0-9].*|.*[a-z].*[A-Z].*[^a-zA-Z0-9].*[0-9].*|.*[a-z].*[0-9].*[A-Z].*[^a-zA-Z0-9].*|.*[a-z].*[0-9].*[^a-zA-Z0-9].*[A-Z].*|.*[a-z].*[^a-zA-Z0-9].*[A-Z].*[0-9].*|.*[a-z].*[^a-zA-Z0-9].*[0-9].*[A-Z].*|.*[A-Z].*[a-z].*[0-9].*[^a-zA-Z0-9].*|.*[A-Z].*[a-z].*[^a-zA-Z0-9].*[0-9].*|.*[A-Z].*[0-9].*[a-z].*[^a-zA-Z0-9].*|.*[A-Z].*[0-9].*[^a-zA-Z0-9].*[a-z].*|.*[A-Z].*[^a-zA-Z0-9].*[a-z].*[0-9].*|.*[A-Z].*[^a-zA-Z0-9].*[0-9].*[a-z].*|.*[0-9].*[a-z].*[A-Z].*[^a-zA-Z0-9].*|.*[0-9].*[a-z].*[^a-zA-Z0-9].*[A-Z].*|.*[0-9].*[A-Z].*[a-z].*[^a-zA-Z0-9].*|.*[0-9].*[A-Z].*[^a-zA-Z0-9].*[a-z].*|.*[0-9].*[^a-zA-Z0-9].*[a-z].*[A-Z].*|.*[0-9].*[^a-zA-Z0-9].*[A-Z].*[a-z].*|.*[^a-zA-Z0-9].*[a-z].*[A-Z].*[0-9].*|.*[^a-zA-Z0-9].*[a-z].*[0-9].*[A-Z].*|.*[^a-zA-Z0-9].*[A-Z].*[a-z].*[0-9].*|.*[^a-zA-Z0-9].*[A-Z].*[0-9].*[a-z].*|.*[^a-zA-Z0-9].*[0-9].*[a-z].*[A-Z].*|.*[^a-zA-Z0-9].*[0-9].*[A-Z].*[a-z].*",
+      "required": true
+    }
+  ],
+  "name": "OpenObserve",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ZO_DATA_DIR": {
+          "value": "/data"
+        },
+        "ZO_LOCAL_MODE_STORAGE": {
+          "value": "s3"
+        },
+        "ZO_META_POSTGRES_DSN": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "ZO_META_STORE": {
+          "value": "postgres"
+        },
+        "ZO_ROOT_USER_EMAIL": {
+          "value": "${{ inputs.ROOT_EMAIL }}"
+        },
+        "ZO_ROOT_USER_PASSWORD": {
+          "value": "${{ inputs.ROOT_PASSWORD }}"
+        },
+        "ZO_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "ZO_S3_BUCKET_NAME": {
+          "value": "openobserve"
+        },
+        "ZO_S3_PROVIDER": {
+          "value": "s3"
+        },
+        "ZO_S3_REGION_NAME": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "ZO_S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "ZO_S3_SERVER_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "ZO_WEB_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 5080,
+        "timeoutSeconds": 180
+      },
+      "key": "openobserve",
+      "public": {
+        "port": 5080
+      },
+      "source": {
+        "image": "openobserve/openobserve:v1.2.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "openobserve",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "openobserve"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "openobserve"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "openobserve-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "openobserve"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

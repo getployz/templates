@@ -76,6 +76,7 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/realtime": "Supabase publishes only full release tags and latest",
   "supabase/storage-api": "Supabase publishes only full release tags and latest",
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
+  "discourse/discourse": "Discourse publishes full release tags (2026.7.7), monthly -latest builds and latest; its esr and stable tags stopped updating before 2026.7",
   "gitlab/gitlab-ce": "GitLab publishes only full release tags such as 19.6.3-ce.0, plus latest, rc and nightly",
   "supabase/edge-runtime": "Supabase publishes only full release tags",
   "authzed/spicedb": "AuthZed publishes only full release tags such as v1.57.1, debug builds and latest",

@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Teable, the Airtable alternative built on PostgreSQL",
   summary: "Run Teable Community on PostgreSQL, Redis and S3 storage on a server you rent: spreadsheet-style bases with typed fields, views, forms and a REST API.",
-  about: "Teable is a no-code database with a spreadsheet interface, in the spirit of Airtable, built on PostgreSQL. You build bases of tables with typed fields such as attachments, links to other tables, formulas, ratings and dates, look at them as grids, kanbans, galleries, calendars and forms, and edit them with your team in real time. Every table gets a REST API, and because the data is plain PostgreSQL tables, it stays fast with a million rows.\n\nThis template runs **Teable Community**, the AGPL edition, from Teable's community image. It keeps the data in PostgreSQL, the cache and job queue in Redis, and attachments in an S3 store, so the Teable service keeps nothing on disk. Teable keeps its own accounts: the first person to sign up becomes the instance admin.",
+  about: "Teable is a no-code database with a spreadsheet interface, in the spirit of Airtable, built on PostgreSQL. You build bases of tables with typed fields such as attachments, links to other tables, formulas, ratings and dates, look at them as grids, kanbans, galleries, calendars and forms, and edit them with your team in real time. Every table gets a REST API, and the records live in plain PostgreSQL tables.\n\nThis template runs **Teable Community**, the AGPL edition, from Teable's community image. It keeps the data in PostgreSQL, the cache and job queue in Redis, and attachments in an S3 store, so the Teable service keeps nothing on disk. Teable keeps its own accounts: the first person to sign up becomes the instance admin.",
   replaces: [
     {
       name: "Airtable Team",
@@ -42,7 +42,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Who can open my Teable?",
-      a: "Anyone with the address reaches Teable's sign-in page. Teable keeps its own accounts, so there's no Ployz login in front of it: shared views and forms must open for people without an account, and scripts call the API with their own tokens. The first person to sign up becomes the instance admin. To stop others signing up, open **System Admin** → **Instance settings** and turn off **Allow creating new accounts**, then invite your team to your space instead.",
+      a: "Anyone with the address reaches Teable's sign-in and sign-up pages. Teable keeps its own accounts, so there's no Ployz login in front of it: shared views and forms must open for people without an account, and scripts call the API with their own tokens. The first person to sign up becomes the instance admin. To stop others signing up, open **System Admin** → **Instance settings** and turn off **Allow creating new accounts**, then invite your team to your space instead.",
     },
     {
       q: "Where does Teable keep my data?",
@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do updates work?",
-      a: "Teable publishes only dated release builds, so the template pins one. Before the new version starts, each deploy runs Teable's database migrations. To update, change the image on the teable service to a newer `release.` tag from Teable's package page and deploy.",
+      a: "Teable has no version line to follow, only dated release builds, so the template pins one. Before the new version starts, each deploy runs Teable's database migrations. To update, change the image on the teable service to a newer `release.` tag from Teable's package page and deploy.",
     },
   ],
   license: "AGPL-3.0-only",
@@ -114,7 +114,7 @@ export default template({
   appVersion: "release.2026-12-17",
   name: "Teable",
   description: "A no-code database and Airtable alternative on PostgreSQL, with grid, kanban, form and calendar views and a REST API, with attachments in S3.",
-  category: "database",
+  category: "productivity",
   icon: "teable",
   services: [app, db.service, cache.service, s3.service],
   volumes: [...db.volumes, ...cache.volumes, ...s3.volumes],

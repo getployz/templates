@@ -1,6 +1,6 @@
 {
   "appVersion": "release.2026-12-17",
-  "category": "database",
+  "category": "productivity",
   "configs": [
     {
       "files": [
@@ -75,6 +75,9 @@
         },
         "BACKEND_STORAGE_S3_SECRET_KEY": {
           "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "LOG_LEVEL": {
+          "value": "warn"
         },
         "PRISMA_DATABASE_URL": {
           "value": "${{ postgres.DATABASE_URL }}"

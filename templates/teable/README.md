@@ -25,7 +25,7 @@ The template doesn't set up email. Until you add an SMTP server under **System A
 
 ## Updates
 
-Teable publishes only dated release builds, so the image is pinned to one. To update, set the teable service's image to a newer `release.` tag of `ghcr.io/teableio/teable-community` and deploy; the pre-deploy step migrates the database first.
+Teable has no version line to follow, only dated release builds, so the image is pinned to one. To update, set the teable service's image to a newer `release.` tag of `ghcr.io/teableio/teable-community` and deploy; the pre-deploy step migrates the database first.
 
 ## Links
 

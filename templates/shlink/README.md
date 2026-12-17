@@ -11,14 +11,14 @@ Shlink is an open-source URL shortener: short links on your own domain, with cus
 
 ## Install inputs
 
-- **API key**: the key the web client and your other apps use. Pick a random value of at least 32 letters, digits, dashes or underscores and keep it in your password manager. Shlink creates it on first start; it's Sealed.
+- **API key**: the key the web client and your other apps use. Pick a random value of at least 32 letters, digits, dashes or underscores and keep it in your password manager. Shlink creates it on first start; it's Sealed. Shlink reads it only once, when it has no keys yet, so changing `INITIAL_API_KEY` later doesn't change Shlink's key and the web client stops connecting. Keep the key you chose.
 - **MaxMind GeoLite2 license key** (optional): a free key from [maxmind.com](https://www.maxmind.com/en/geolite2/signup) lets Shlink locate each visit by country and city. Without it, visits still record referrer, browser and operating system.
 
 ## First run
 
 1. Open the shlink-web service's address once the deploy finishes and choose **Continue with Ployz**.
 2. Choose **Shlink** on the welcome page. It opens on your server, already connected.
-3. Paste a long URL under **Create a short URL**, optionally add a custom slug, and choose **Save**.
+3. Choose **Create short URL**, paste a long URL, optionally add a custom slug, and choose **Save**.
 4. Open the short URL: it redirects, and the visit shows under the link's visits.
 
 ## Email and data

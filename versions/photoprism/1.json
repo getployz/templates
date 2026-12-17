@@ -1,0 +1,185 @@
+{
+  "appVersion": "261029",
+  "category": "media",
+  "description": "Your own photo library that sorts pictures by place, face and subject, a Google Photos alternative.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "photoprism",
+        "mariadb"
+      ],
+      "name": "PhotoPrism"
+    }
+  ],
+  "icon": "photoprism",
+  "id": "photoprism",
+  "inputs": [
+    {
+      "hint": "You sign in to PhotoPrism as admin with this password. 8 to 72 characters. Only used on the first start; change it later in PhotoPrism.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 72,
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "PhotoPrism",
+  "services": [
+    {
+      "env": {
+        "PHOTOPRISM_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "PHOTOPRISM_ADMIN_USER": {
+          "value": "admin"
+        },
+        "PHOTOPRISM_AUTH_MODE": {
+          "value": "password"
+        },
+        "PHOTOPRISM_BACKUP_ALBUMS": {
+          "value": "true"
+        },
+        "PHOTOPRISM_BACKUP_DATABASE": {
+          "value": "true"
+        },
+        "PHOTOPRISM_DATABASE_DRIVER": {
+          "value": "mysql"
+        },
+        "PHOTOPRISM_DATABASE_NAME": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "PHOTOPRISM_DATABASE_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "PHOTOPRISM_DATABASE_SERVER": {
+          "value": "${{ mariadb.MARIADBHOST }}:${{ mariadb.MARIADBPORT }}"
+        },
+        "PHOTOPRISM_DATABASE_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "PHOTOPRISM_DEFAULT_TLS": {
+          "value": "false"
+        },
+        "PHOTOPRISM_DISABLE_TLS": {
+          "value": "true"
+        },
+        "PHOTOPRISM_SITE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/status",
+        "timeoutSeconds": 300
+      },
+      "key": "photoprism",
+      "public": {
+        "port": 2342
+      },
+      "source": {
+        "image": "photoprism/photoprism:261029",
+        "kind": "image"
+      },
+      "template": {
+        "id": "photoprism",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "photoprism"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:12.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0",
+        "--innodb-buffer-pool-size=512M",
+        "--transaction-isolation=READ-COMMITTED",
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci",
+        "--max-connections=512",
+        "--innodb-rollback-on-timeout=OFF",
+        "--innodb-lock-wait-timeout=120"
+      ]
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "originals",
+      "mounts": [
+        {
+          "path": "/photoprism/originals",
+          "service": "photoprism"
+        }
+      ],
+      "sizeGb": 20
+    },
+    {
+      "key": "storage",
+      "mounts": [
+        {
+          "path": "/photoprism/storage",
+          "service": "photoprism"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    }
+  ]
+}

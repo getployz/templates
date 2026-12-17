@@ -1,0 +1,308 @@
+{
+  "appVersion": "26.9",
+  "category": "analytics",
+  "description": "Query your databases in SQL, turn the results into charts and share them on dashboards, with scheduled refreshes and alerts.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "redash",
+        "scheduler",
+        "worker",
+        "postgres",
+        "redis"
+      ],
+      "name": "Redash"
+    }
+  ],
+  "icon": "redash",
+  "id": "redash",
+  "name": "Redash",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "PYTHONUNBUFFERED": {
+          "value": "0"
+        },
+        "REDASH_COOKIES_SECURE": {
+          "value": "true"
+        },
+        "REDASH_COOKIE_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "REDASH_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "REDASH_ENFORCE_CSRF": {
+          "value": "true"
+        },
+        "REDASH_HOST": {
+          "exported": true,
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "REDASH_LOG_LEVEL": {
+          "value": "INFO"
+        },
+        "REDASH_REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}/0"
+        },
+        "REDASH_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 5000,
+        "timeoutSeconds": 120
+      },
+      "key": "redash",
+      "preDeployCommand": [
+        "sh",
+        "-c",
+        "/app/manage.py database create_tables && /app/manage.py db upgrade"
+      ],
+      "preDeployTimeout": 600,
+      "public": {
+        "port": 5000
+      },
+      "source": {
+        "image": "redash/redash:26.9.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "redash",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "redash"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": {
+          "value": "0"
+        },
+        "REDASH_COOKIE_SECRET": {
+          "value": "${{ redash.REDASH_COOKIE_SECRET }}"
+        },
+        "REDASH_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "REDASH_HOST": {
+          "value": "${{ redash.REDASH_HOST }}"
+        },
+        "REDASH_LOG_LEVEL": {
+          "value": "INFO"
+        },
+        "REDASH_REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}/0"
+        },
+        "REDASH_SECRET_KEY": {
+          "value": "${{ redash.REDASH_SECRET_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python",
+          "-c",
+          "import sys; from redash import rq_redis_connection as r; sys.exit(0 if r.keys('rq:scheduler_instance:*') else 1)"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "scheduler",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "redash/redash:26.9.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "scheduler"
+      ]
+    },
+    {
+      "after": [
+        "redash"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": {
+          "value": "0"
+        },
+        "QUEUES": {
+          "value": "queries,scheduled_queries,schemas,periodic,emails,default"
+        },
+        "REDASH_COOKIE_SECRET": {
+          "value": "${{ redash.REDASH_COOKIE_SECRET }}"
+        },
+        "REDASH_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "REDASH_HOST": {
+          "value": "${{ redash.REDASH_HOST }}"
+        },
+        "REDASH_LOG_LEVEL": {
+          "value": "INFO"
+        },
+        "REDASH_REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}/0"
+        },
+        "REDASH_SECRET_KEY": {
+          "value": "${{ redash.REDASH_SECRET_KEY }}"
+        },
+        "WORKERS_COUNT": {
+          "value": "2"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "/app/bin/docker-entrypoint",
+          "workers_healthcheck"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "worker",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "redash/redash:26.9.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "worker"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "redash"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

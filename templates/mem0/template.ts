@@ -87,7 +87,7 @@ import { base64, group, input, inputRef, postgres, ref, service, template, volum
 const db = postgres("postgres", { database: "mem0", vectorchord: true });
 
 const api = service("mem0", {
-  repository: { repository: "mem0ai/mem0", branch: "main", rootDir: "server" },
+  repository: { repository: "mem0ai/mem0", branch: "main", rootDir: "/server" },
   build: { method: "dockerfile" },
   template: { id: "mem0", version: 1 },
   startCommand: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"],
@@ -111,7 +111,7 @@ const api = service("mem0", {
 });
 
 const dashboard = service("dashboard", {
-  repository: { repository: "mem0ai/mem0", branch: "main", rootDir: "server/dashboard" },
+  repository: { repository: "mem0ai/mem0", branch: "main", rootDir: "/server/dashboard" },
   build: { method: "dockerfile" },
   healthcheck: { path: "/api/health", port: 3000, timeoutSeconds: 120 },
   public: { port: 3000 },

@@ -86,7 +86,7 @@
         "branch": "main",
         "kind": "repository",
         "repository": "mem0ai/mem0",
-        "rootDir": "server"
+        "rootDir": "/server"
       },
       "startCommand": [
         "uvicorn",
@@ -129,7 +129,7 @@
         "branch": "main",
         "kind": "repository",
         "repository": "mem0ai/mem0",
-        "rootDir": "server/dashboard"
+        "rootDir": "/server/dashboard"
       }
     },
     {

@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, typesense, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -141,6 +141,7 @@ const databases: Record<string, string> = {
   chroma: "a vector store apps connect to with a token",
   opensearch: "a search and analytics store apps index into; OpenSearch Dashboards is incidental",
   neo4j: "a graph store apps connect to over Bolt; Neo4j Browser is incidental",
+  typesense: "a search store apps index into and query with an API key",
 };
 const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
@@ -163,6 +164,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   seaweedfs: (key) => [seaweedfs(key)],
   meilisearch: (key) => [meilisearch(key)],
   qdrant: (key) => [qdrant(key)],
+  typesense: (key) => [typesense(key)],
   ollama: (key) => [ollama(key)],
   temporal: (key) => {
     const built = temporal(key, { db: postgres() });
@@ -187,6 +189,7 @@ const helperImages: Record<string, string> = {
   "chrislusf/seaweedfs": "seaweedfs",
   "getmeili/meilisearch": "meilisearch",
   "qdrant/qdrant": "qdrant",
+  "typesense/typesense": "typesense",
   "ollama/ollama": "ollama",
   "temporalio/server": "temporal",
   "temporalio/admin-tools": "temporal",

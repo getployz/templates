@@ -804,6 +804,34 @@ export function qdrant(
 }
 
 /**
+ * Typesense, a search engine, with an admin API key that every request but `/health` needs: `apiKey`, such as a secret
+ * input reference, or a generated one. Services in the project read `TYPESENSE_URL` and `TYPESENSE_API_KEY`; `public`
+ * also gives it a public address for its HTTP API.
+ */
+export function typesense(
+  key = "typesense",
+  opts?: { apiKey?: string; public?: boolean; sizeGb?: number; volumeKey?: string },
+): Bundle<"TYPESENSE_URL" | "TYPESENSE_API_KEY"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "typesense/typesense:30.2",
+      template: { id: "typesense", version: 1 },
+      healthcheck: { path: "/health", port: 8108, timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 8108 } } : {}),
+      env: {
+        TYPESENSE_DATA_DIR: "/data",
+        TYPESENSE_API_KEY: { value: opts?.apiKey ?? secret(32, "a-zA-Z0-9"), exported: true },
+        ...exportedEnv({ TYPESENSE_URL: `http://${PRIVATE_HOST}:8108` }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, { TYPESENSE_URL: "TYPESENSE_URL", TYPESENSE_API_KEY: "TYPESENSE_API_KEY" }),
+  };
+}
+
+/**
  * Ollama serving local models on the private network, with no auth. `models` is a space-separated list, such as an
  * input reference, that Ollama downloads after it starts; an empty or dropped value downloads nothing.
  */

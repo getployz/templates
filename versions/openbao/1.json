@@ -1,0 +1,149 @@
+{
+  "appVersion": "2.7",
+  "category": "security",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "ui            = true\ndisable_mlock = true\n\nlistener \"tcp\" {\n  address     = \"[::]:8200\"\n  tls_disable = true\n}\n\nstorage \"postgresql\" {\n  max_connect_retries = 0\n}\n\nseal \"static\" {\n  current_key_id = \"ployz-1\"\n  current_key    = \"env://BAO_SEAL_KEY\"\n}\n",
+          "name": "openbao.hcl"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/openbao",
+          "service": "openbao"
+        }
+      ]
+    }
+  ],
+  "description": "An open-source secrets store forked from HashiCorp Vault, with a web UI and auto-unseal, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "openbao",
+        "postgres"
+      ],
+      "name": "OpenBao"
+    }
+  ],
+  "icon": "openbao",
+  "id": "openbao",
+  "name": "OpenBao",
+  "services": [
+    {
+      "env": {
+        "BAO_API_ADDR": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "BAO_PG_CONNECTION_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "BAO_SEAL_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/v1/sys/health?uninitcode=200",
+        "timeoutSeconds": 120
+      },
+      "key": "openbao",
+      "public": {
+        "port": 8200
+      },
+      "source": {
+        "image": "openbao/openbao:2.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "server",
+        "-config=/etc/openbao"
+      ],
+      "template": {
+        "id": "openbao",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "openbao"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

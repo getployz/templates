@@ -61,6 +61,7 @@ const onlyFullVersions: Record<string, string> = {
   "postgrest/postgrest": "PostgREST publishes only full release tags (v12.2.12) and latest; ToolJet runs 12.2",
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
+  "openobserve/openobserve": "OpenObserve publishes only full release tags (v1.2.0), each also per architecture, simd and debug, release candidates and latest",
   "signoz/signoz-community": "SigNoz publishes only full release tags (v0.156.0), each also per architecture, and latest",
   "signoz/signoz-otel-collector": "SigNoz publishes only full collector release tags (v0.144.20), release candidates and latest",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",

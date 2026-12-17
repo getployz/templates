@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026.",
   },
   firstSteps: [
-    "Open the Temporal UI address, shown on the ui service in the dashboard, once the deploy finishes. The first start creates Temporal's schema and the `default` namespace, which takes about a minute.",
+    "Open the Temporal UI address, shown on the temporal-ui service in the dashboard, once the deploy finishes. The first start creates Temporal's schema and the `default` namespace, which takes about a minute.",
     "Choose **Continue with Ployz** and sign in. The Web UI opens on the **Workflows** list of the `default` namespace.",
     "Add your worker to the same project as a service from your repository or image, and set its `TEMPORAL_ADDRESS` variable to `${{ temporal.TEMPORAL_ADDRESS }}`, which is the Temporal server's private gRPC address, and its namespace to `default`.",
     "Start a workflow from your worker or app. It shows up in the **Workflows** list, where you can open its event history, see each activity and retry, and cancel or terminate it.",
@@ -102,7 +102,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I upgrade Temporal?",
-      a: "Temporal is on the 1.32 line, and each deploy picks up its latest patch release. To move to a newer line, change the container image of both the temporal and admin services to the same new version, such as `temporalio/server:1.33` and `temporalio/admin-tools:1.33`, and deploy. The admin service upgrades the schema before the server starts. Temporal supports upgrading one minor version at a time, so step through each line in turn.",
+      a: "Temporal is on the 1.32 line, and each deploy picks up its latest patch release. To move to a newer line, change the container image of both the temporal and temporal-admin services to the same new version, such as `temporalio/server:1.33` and `temporalio/admin-tools:1.33`, and deploy. The temporal-admin service upgrades the schema before the server starts. Temporal supports upgrading one minor version at a time, so step through each line in turn.",
     },
   ],
   license: "MIT",

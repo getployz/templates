@@ -94,7 +94,7 @@ const worker = service("worker", {
 const search = service("search", {
   image: "appflowyinc/appflowy_search:0.23.0",
   healthcheck: { path: "/health", port: 4002, timeoutSeconds: 300 },
-  startCommand: ["bash", "-c", "until appflowy_search; do sleep 5; done"],
+  startCommand: ["bash", "-c", 'trap "kill $!; wait $!; exit" TERM; until appflowy_search & wait $!; do sleep 5 & wait $!; done'],
   env: {
     RUST_LOG: "info",
     APPFLOWY_SEARCH_HOST: "[::]",

@@ -1,7 +1,7 @@
 {
-  "appVersion": "2.5",
+  "appVersion": "3",
   "category": "productivity",
-  "description": "An open-source wiki with Markdown and visual editors, page history and search, on PostgreSQL.",
+  "description": "An open-source wiki with Markdown and visual editors, live co-editing, page history and search, on PostgreSQL.",
   "groups": [
     {
       "children": [],
@@ -14,6 +14,24 @@
   ],
   "icon": "wikijs",
   "id": "wikijs",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Wiki.js with this email. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. Only used to set up the admin account; change it later in Wiki.js.",
+      "key": "ADMIN_PASS",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
   "name": "Wiki.js",
   "requires": [
     "healthcheck_port"
@@ -21,6 +39,12 @@
   "services": [
     {
       "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMIN_PASS": {
+          "value": "${{ inputs.ADMIN_PASS }}"
+        },
         "DB_HOST": {
           "value": "${{ postgres.PGHOST }}"
         },
@@ -33,27 +57,21 @@
         "DB_PORT": {
           "value": "${{ postgres.PGPORT }}"
         },
-        "DB_TYPE": {
-          "value": "postgres"
-        },
         "DB_USER": {
           "value": "${{ postgres.PGUSER }}"
-        },
-        "HA_ACTIVE": {
-          "value": "true"
         }
       },
       "healthcheck": {
-        "path": "/healthz",
+        "path": "/_ready",
         "port": 3000,
-        "timeoutSeconds": 180
+        "timeoutSeconds": 300
       },
       "key": "wikijs",
       "public": {
         "port": 3000
       },
       "source": {
-        "image": "ghcr.io/requarks/wiki:2.5",
+        "image": "ghcr.io/requarks/wiki:3",
         "kind": "image"
       },
       "template": {

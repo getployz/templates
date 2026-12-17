@@ -68,6 +68,8 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
   "gitlab/gitlab-ce": "GitLab publishes only full release tags such as 19.6.3-ce.0, plus latest, rc and nightly",
   "supabase/edge-runtime": "Supabase publishes only full release tags",
+  "authzed/spicedb": "AuthZed publishes only full release tags such as v1.57.1, debug builds and latest",
+  "ghcr.io/formbricks/cube": "Formbricks publishes its Cube build only as full tags such as 1.8.35-2, and pins one per Formbricks release",
   "supabase/supavisor": "Supabase publishes only full release tags",
   "ghcr.io/getsentry/sentry": "Sentry publishes only full release tags, and its components must run the same release",
   "budibase/apps": "Budibase publishes only full release tags, stable and latest, and its apps, worker and proxy must run the same release",
@@ -150,8 +152,10 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community|-\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
+/** On/off switches and identifiers whose names look like a credential's. */
+const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
@@ -385,7 +389,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       if (adminPasswordName.test(name) && generated.test(value)) {
         found.push(`rule 2: env ${name} on ${service.key} generates an admin password the user can't read`);
       }
-      if (credentialName.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{") && !/^(?:true|false)$/.test(value)) {
+      if (credentialName.test(name) && !notCredential.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{") && !/^(?:true|false)$/.test(value)) {
         found.push(`rule 7: env ${name} on ${service.key} is a literal credential`);
       }
       const literal = value.replace(/\$\{\{[^}]*\}\}/g, "\0");

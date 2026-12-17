@@ -16,7 +16,7 @@ Harbor is an open-source container registry from the CNCF. You push and pull Doc
 
 None of the Harbor services keeps anything on disk. Every secret Harbor's install generates (the core, jobservice and registry secrets, the CSRF key, the key that encrypts stored passwords, and the registry credential core uses) is generated at install and sealed.
 
-Trivy image scanning is left out to keep the template small; Harbor shows **Scan** as unavailable until a scanner is added.
+Trivy image scanning is left out to keep the template small; until a scanner is added, artifacts show **Unsupported** under **Vulnerabilities**.
 
 ## First run
 

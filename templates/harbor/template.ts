@@ -6,7 +6,7 @@ const version = 1;
 const release = "v2.16.0";
 const file = (name: string) => readFileSync(new URL(`./files/${name}`, import.meta.url), "utf8");
 
-const db = postgres("postgres", { database: "registry" });
+const db = postgres("postgres", { database: "registry", settings: { max_connections: "900" } });
 const cache = redis("redis");
 const s3 = seaweedfs("s3", { buckets: "harbor", sizeGb: 10 });
 

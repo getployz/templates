@@ -514,10 +514,20 @@
         ]
       },
       "key": "postgres",
+      "replaceEntrypoint": false,
       "source": {
         "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
         "kind": "image"
       },
+      "startCommand": [
+        "postgres",
+        "-p",
+        "5432",
+        "-c",
+        "listen_addresses=*",
+        "-c",
+        "max_connections=900"
+      ],
       "template": {
         "id": "postgres",
         "variant": "18",

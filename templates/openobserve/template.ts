@@ -135,7 +135,7 @@ export default template({
       hint: "You sign in to OpenObserve with this email. Use lowercase letters only.",
       required: true,
       format: "email",
-      pattern: "[a-z0-9_+]([a-z0-9_+.-]*[a-z0-9_+])?@[a-z0-9]+([.-][a-z0-9]+)*\\.[a-z]{2,6}",
+      pattern: "[a-z0-9_+]([a-z0-9_+.-]*[a-z0-9_+])?@[a-z0-9]+([.-][a-z0-9]+)*\\.[a-z]{2,}",
     }),
     input.secret("ROOT_PASSWORD", {
       label: "Admin password",

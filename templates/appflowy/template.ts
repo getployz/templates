@@ -98,6 +98,7 @@ const search = service("search", {
     APPFLOWY_SEARCH_HOST: "[::]",
     APPFLOWY_SEARCH_PORT: "4002",
     APPFLOWY_SEARCH_DATABASE_URL: db.env.DATABASE_URL,
+    APPFLOWY_SEARCH_REDIS_URL: cache.env.REDIS_URL,
     APPFLOWY_WEB_URL: publicUrl,
     APPFLOWY_GOTRUE_JWT_SECRET: ref("gotrue", "GOTRUE_JWT_SECRET"),
     ...storage,
@@ -156,13 +157,13 @@ export default template({
   inputs: [
     input.string("ADMIN_EMAIL", {
       label: "Admin email",
-      hint: "You sign in to AppFlowy and its admin console with this email. It doesn't need to receive mail.",
+      hint: "You sign in to AppFlowy's admin console at /console with this email, then create your own AppFlowy account there. It doesn't need to receive mail.",
       required: true,
       format: "email",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "8 to 72 characters. You sign in to AppFlowy and its admin console with it.",
+      hint: "8 to 72 characters. You sign in to the admin console with it.",
       minLength: 8,
       maxLength: 72,
     }),
@@ -173,12 +174,89 @@ export default template({
   groups: [group("AppFlowy", ["appflowy", "cloud", "gotrue", "worker", "search", "admin", "web", "postgres", "redis", "s3"])],
 });
 
+
 export const meta: TemplateMeta = {
   tags: ["appflowy", "notion alternative", "notes", "wiki", "docs", "kanban", "knowledge base", "postgres"],
   website: "https://appflowy.com",
   repository: "https://github.com/AppFlowy-IO/AppFlowy-SelfHost-Commercial",
   docs: "https://appflowy.com/docs/Step-by-step-Self-Hosting-Guide---From-Zero-to-Production",
   author: "getployz",
+  primaryKeyword: "appflowy self hosted",
+  secondaryKeywords: ["self host appflowy", "appflowy cloud self hosted", "appflowy docker", "appflowy docker compose", "notion alternative self hosted", "deploy appflowy"],
+  title: "Self-host AppFlowy Cloud, the Notion alternative, on your own server",
+  summary: "Run AppFlowy Cloud with its web app and admin console on a server you rent: docs, wikis, databases and boards that sync live to every browser and device.",
+  about:
+    "AppFlowy is a workspace for notes, docs, wikis and projects, in the spirit of Notion. Pages hold rich text, to-do lists, code, images and files, and databases show the same rows as a grid, a kanban board or a calendar. It has desktop apps for macOS, Windows and Linux and mobile apps for iOS and Android, which sync with your server in real time and keep working offline.\n\nThis template runs AppFlowy Cloud, AppFlowy's server, with AppFlowy Web in the browser and the admin console at `/console`. Its auth service, background worker and search service run beside it, on PostgreSQL with pgvector, Redis for queues and an S3 store for images and files. A small Caddy front service puts them all on one https address, as AppFlowy's own nginx setup does. None of the app services keeps anything on disk except the search index.",
+  replaces: [
+    {
+      name: "AppFlowy Cloud Pro",
+      url: "https://appflowy.com/pricing",
+      price: "$12 per member a month billed yearly",
+    },
+    {
+      name: "Notion Plus",
+      url: "https://www.notion.com/pricing",
+      price: "$10 per seat a month",
+    },
+  ],
+  minServer: {
+    cpus: 2,
+    memoryGb: 4,
+    diskGb: 40,
+  },
+  monthlyCost: {
+    usd: 7,
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Pick more disk for a workspace with many images and files.",
+  },
+  firstSteps: [
+    "Once the deploy finishes, open your AppFlowy address, shown on the appflowy service in the dashboard, and add `/console` to it. Sign in to the admin console with the admin email and password you chose at install. That account manages the server; it doesn't take a seat and can't open the web app.",
+    "In **Users**, choose **Create User**, enter your own email and choose **Create**. Open the **⋯** menu on your new user, choose **Create Password**, and set a password with a lowercase and an uppercase letter, a number and a special character.",
+    "Open your AppFlowy address, enter your email, choose **Continue with password** and sign in. AppFlowy opens **My Workspace** with a **Getting started** page.",
+    "Choose **New page**, pick **General** and **Add**, type a title, then type `/image` to upload a picture. Your page saves to your server as you type, and every browser and app signed in to it sees your edits live.",
+  ],
+  faqs: [
+    {
+      q: "Is self-hosted AppFlowy free?",
+      a: "Yes, for one member. AppFlowy's self-hosted server is free for one user seat with up to three guest editors, unlimited workspaces and pages, and page publishing. More members, SSO and other team features need a paid self-hosted license, which you buy from **Upgrade Plan** in the admin console. The server images are AppFlowy's own commercial build, not open source; AppFlowy Web and the desktop and mobile apps are open source under the AGPL. You pay your hosting provider for the server.",
+    },
+    {
+      q: "Why can't I sign in to the web app with the admin account?",
+      a: "The admin account from your install inputs is AppFlowy's system admin. It signs in to the admin console at `/console` to manage users and settings, takes no seat, and gets no workspace, so the web app sends it back to the sign-in page. Create your own user in the console under **Users** → **Create User**, give it a password from its **⋯** menu with **Create Password**, and sign in to the web app with that.",
+    },
+    {
+      q: "Who can open my AppFlowy?",
+      a: "Anyone with the address reaches AppFlowy's sign-in page, but new sign-ups are turned off, so only users you create in the admin console can sign in. AppFlowy keeps its own accounts, so there's no Ployz login in front of it, and the desktop and mobile apps sign in with the same accounts. To let people sign up themselves, set `GOTRUE_DISABLE_SIGNUP` to `false` on the appflowy-gotrue service and deploy; each new member still needs a free seat.",
+    },
+    {
+      q: "Does AppFlowy send email?",
+      a: "Not as set up here. There's no mail server, so **Continue with email** (a magic link) and **Forgot password?** send nothing, and nothing with a sign-in link shows up in the logs. Sign in with **Continue with password**, and set a forgotten password from the user's **⋯** menu in the admin console. To send mail, set the `GOTRUE_SMTP_*` variables on the appflowy-gotrue service and the `APPFLOWY_MAILER_SMTP_*` variables on the appflowy-cloud and appflowy-worker services, as the README lists.",
+    },
+    {
+      q: "Can I use the AppFlowy desktop and mobile apps with my server?",
+      a: "Yes. In the desktop app, open **Settings** → **Cloud Settings**, pick **AppFlowy Cloud Self-hosted** under **Cloud server**, enter your AppFlowy address with `https://`, and sign in with your user. On the sign-in screen of a fresh install, start with **Quick Start** first to reach the settings. The mobile apps have the same option. Your pages then sync between the apps and the web.",
+    },
+    {
+      q: "How do I invite people?",
+      a: "The free tier has one member seat and up to three guest editors. Share a page with **Share** at the top of the page to invite a guest editor to it. Without email, create the person's user in the admin console first and give them a password, so they can sign in. Adding more members needs a paid license from **Upgrade Plan** in the admin console.",
+    },
+    {
+      q: "Where does AppFlowy keep my data?",
+      a: "Pages, databases, users and settings live in the PostgreSQL service, with large documents moved into the S3 store. Images and files go to the S3 store's `appflowy` bucket, and Redis holds AppFlowy's job queues. The appflowy-search service keeps its keyword index on the `appflowy-search-index` volume and can rebuild it. The template generates the key that signs sign-in tokens, so keep `GOTRUE_JWT_SECRET` on the appflowy-gotrue service as it is.",
+    },
+    {
+      q: "Why is there a Caddy service in front?",
+      a: "AppFlowy expects its web app, server, auth service, admin console and file links on one address, split by path, which AppFlowy's own setup does with nginx. The appflowy service is a small Caddy proxy that does the same: `/api` and `/ws` go to the server, `/gotrue` to the auth service, `/console` to the admin console, `/minio-api` to the private S3 store, and everything else to the web app.",
+    },
+    {
+      q: "Does AI work?",
+      a: "No. AppFlowy's AI features need AppFlowy's AI service and an OpenAI key, which this template doesn't include, so AI is turned off. Keyword search across your pages works without it.",
+    },
+    {
+      q: "How do I back up AppFlowy?",
+      a: "Back up the postgres service and the `appflowy-s3-data` volume. Ployz takes automatic snapshots of volumes, but they stay on the same server; keep a copy somewhere else. You can also export pages from AppFlowy itself.",
+    },
+  ],
+  pairsWith: ["affine", "outline", "excalidraw"],
   license: "LicenseRef-AppFlowy-Self-Hosted",
   licenseNote: "The server images are AppFlowy's own self-hosted build under its commercial license, free for one member with up to three guest editors; AppFlowy Web and the desktop and mobile apps are AGPL-3.0.",
   verified: "2026-12-17",

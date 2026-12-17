@@ -42,14 +42,14 @@
   "inputs": [
     {
       "format": "email",
-      "hint": "You sign in to AppFlowy and its admin console with this email. It doesn't need to receive mail.",
+      "hint": "You sign in to AppFlowy's admin console at /console with this email, then create your own AppFlowy account there. It doesn't need to receive mail.",
       "key": "ADMIN_EMAIL",
       "kind": "string",
       "label": "Admin email",
       "required": true
     },
     {
-      "hint": "8 to 72 characters. You sign in to AppFlowy and its admin console with it.",
+      "hint": "8 to 72 characters. You sign in to the admin console with it.",
       "key": "ADMIN_PASSWORD",
       "kind": "secret",
       "label": "Admin password",
@@ -357,6 +357,9 @@
         },
         "APPFLOWY_SEARCH_PORT": {
           "value": "4002"
+        },
+        "APPFLOWY_SEARCH_REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
         },
         "APPFLOWY_WEB_URL": {
           "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}"

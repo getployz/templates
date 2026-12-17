@@ -27,7 +27,7 @@ Point any NATS client that speaks WebSocket at `wss://<your address>`, the addre
 nats context save ployz --server wss://<your address> --user admin --password <your password> --select
 nats stream add jobs --subjects 'jobs.*' --defaults
 nats pub jobs.email 'hello'
-nats stream view jobs
+nats stream get jobs --last-for jobs.email
 ```
 
 ## Links

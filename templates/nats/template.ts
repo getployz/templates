@@ -67,7 +67,7 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "NATS shows Online on the nats service in the dashboard once it answers its health check. Its address on the service is for NATS clients over WebSocket, not a web page, so a browser shows only an error there.",
     "On your laptop, install the NATS command-line tool (`nats`, from [github.com/nats-io/natscli](https://github.com/nats-io/natscli)) and save your server: `nats context save ployz --server wss://<your address> --user admin --password <your password> --select`, with the address from the dashboard and the password you chose at install.",
-    "Create a stream that keeps every message sent to `jobs.*`: `nats stream add jobs --subjects 'jobs.*' --defaults`. Publish one with `nats pub jobs.email 'hello'`, then read it back with `nats stream view jobs`. The message stays in the stream until you delete it.",
+    "Create a stream that keeps every message sent to `jobs.*`: `nats stream add jobs --subjects 'jobs.*' --defaults`. Publish one with `nats pub jobs.email 'hello'`, then read it back with `nats stream get jobs --last-for jobs.email`. The message stays in the stream until you delete it.",
     "Connect your app. Apps in the same project add a variable such as `NATS_URL` with the value `${{ nats.NATS_URL }}`, a `nats://` URL with the username, password and NATS's private address, then deploy.",
   ],
   faqs: [

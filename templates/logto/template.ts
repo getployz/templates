@@ -67,7 +67,7 @@ export const meta: TemplateMeta = {
     "Logto is an open-source identity platform for app developers, a self-hosted alternative to Auth0, Clerk or Firebase Auth. Your web, mobile and backend apps hand sign-in to it over OpenID Connect and OAuth 2.0 with Logto's SDKs, and it gives them ready-made sign-in and sign-up pages, passwords, passwordless codes, passkeys and two-factor login, social and enterprise sign-in (Google, GitHub, Apple, SAML and OIDC providers), roles and API permissions, and organizations for B2B apps. You set it all up in the Logto admin console.\n\nThis template runs Logto's official image on PostgreSQL, with Redis as its cache. Logto serves its two apps on two ports, so the template gives each its own https address, as Logto asks: the **logto** service is the sign-in endpoint your apps and users talk to, and the **admin** service is the admin console. The database is set up and upgraded before Logto starts, and the Logto service keeps nothing on disk, so it can move between servers.",
   replaces: [
     { name: "Auth0 Essentials", url: "https://auth0.com/pricing", price: "from $35 a month" },
-    { name: "Logto Cloud Pro", url: "https://logto.io/pricing", price: "from $16 a month" },
+    { name: "Logto Cloud Pro", url: "https://logto.io/pricing", price: "from $24 a month" },
   ],
   minServer: { memoryGb: 2, diskGb: 20 },
   monthlyCost: {
@@ -83,7 +83,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Who can create the admin account?",
-      a: "Whoever opens the admin service's address first. Logto's admin console starts on a welcome page that creates the first admin, then closes sign-up, so later visitors only see a sign-in form. Create yours right after the deploy finishes. To add more admins later, open **Tenant** → **Settings** → **Members**.",
+      a: "Whoever opens the admin service's address first. Logto's admin console starts on a welcome page that creates the first admin, then closes sign-up, so later visitors only see a sign-in form. Create yours right after the deploy finishes. Self-hosted Logto has this one console admin; inviting more under **Tenant** → **Settings** → **Members** needs a paid Logto self-hosted license.",
     },
     {
       q: "What are the two addresses for?",
@@ -111,7 +111,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is self-hosted Logto free?",
-      a: "Yes. Logto is open source under the Mozilla Public License 2.0, with no limit on users or apps in the self-hosted version, so you pay only for the server. Logto Cloud adds hosting, multiple tenants and support as paid plans.",
+      a: "Yes. Logto is open source under the Mozilla Public License 2.0, with no limit on users or OIDC apps in the self-hosted version, so you pay only for the server. An optional paid self-hosted license adds more console admins, unlimited SAML apps and removes the Logto branding, and Logto Cloud offers hosted plans.",
     },
     {
       q: "Logto, ZITADEL or Keycloak: which should I pick?",

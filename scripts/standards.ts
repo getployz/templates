@@ -41,6 +41,7 @@ const onlyFullVersions: Record<string, string> = {
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "baserow/baserow": "Baserow publishes only full release tags, latest and develop-latest",
+  "appsmith/appsmith-ce": "Appsmith publishes only full release tags since v2.4, plus release, nightly, latest and a tag per commit",
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",

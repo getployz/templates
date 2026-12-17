@@ -1,0 +1,179 @@
+{
+  "appVersion": "2.8",
+  "category": "development",
+  "description": "An open source low-code builder for internal tools, admin panels and dashboards on your databases and APIs, on MongoDB and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "appsmith",
+        "mongodb",
+        "redis"
+      ],
+      "name": "Appsmith"
+    }
+  ],
+  "icon": "appsmith",
+  "id": "appsmith",
+  "name": "Appsmith",
+  "services": [
+    {
+      "env": {
+        "APPSMITH_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "APPSMITH_DB_URL": {
+          "value": "${{ mongodb.MONGO_URL }}/appsmith?directConnection=true&authSource=admin"
+        },
+        "APPSMITH_ENCRYPTION_PASSWORD": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "APPSMITH_ENCRYPTION_SALT": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "APPSMITH_REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/health",
+        "timeoutSeconds": 300
+      },
+      "key": "appsmith",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "appsmith/appsmith-ce:v2.8.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "appsmith",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MONGOHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MONGOPASSWORD": {
+          "exported": true,
+          "value": "${{ MONGO_INITDB_ROOT_PASSWORD }}"
+        },
+        "MONGOPORT": {
+          "exported": true,
+          "value": "27017"
+        },
+        "MONGOUSER": {
+          "exported": true,
+          "value": "${{ MONGO_INITDB_ROOT_USERNAME }}"
+        },
+        "MONGO_INITDB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MONGO_INITDB_ROOT_USERNAME": {
+          "exported": true,
+          "value": "mongo"
+        },
+        "MONGO_REPLICA_KEY": {
+          "value": "${{ secret(256, \"a-zA-Z0-9\") }}"
+        },
+        "MONGO_URL": {
+          "exported": true,
+          "value": "mongodb://${{ MONGO_INITDB_ROOT_USERNAME }}:${{ MONGO_INITDB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:27017"
+        }
+      },
+      "healthcheck": {
+        "command": "mongosh --quiet --host 127.0.0.1 -u \"$MONGO_INITDB_ROOT_USERNAME\" -p \"$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval 'try { rs.status() } catch (e) { rs.initiate({ _id: \"rs0\", members: [{ _id: 0, host: \"127.0.0.1:27017\" }] }) } db.hello().isWritablePrimary' | grep -q true",
+        "timeoutSeconds": 120
+      },
+      "key": "mongodb",
+      "source": {
+        "image": "mongo:9.0",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'rm -f /tmp/mongo-keyfile && printf %s \"$MONGO_REPLICA_KEY\" > /tmp/mongo-keyfile && chown mongodb:mongodb /tmp/mongo-keyfile && chmod 400 /tmp/mongo-keyfile && exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /tmp/mongo-keyfile --setParameter diagnosticDataCollectionEnabled=false'",
+      "template": {
+        "id": "mongodb",
+        "variant": "9-0",
+        "version": 5
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "stacks",
+      "mounts": [
+        {
+          "path": "/appsmith-stacks",
+          "service": "appsmith"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "mongodb-data",
+      "mounts": [
+        {
+          "path": "/data/db",
+          "service": "mongodb"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

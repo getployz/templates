@@ -957,22 +957,74 @@ export function elasticsearch(
   };
 }
 
+type NatsEnv = "NATS_HOST" | "NATS_PORT" | "NATS_URL";
+type NatsOptions = { sizeGb?: number; volumeKey?: string };
+
+/** NATS's server config with password auth: values written as `$NAME` come from the service's variables. */
+const natsConfig = (websocket: boolean) => `port: 4222
+http_port: 8222
+jetstream {
+  store_dir: "/data"
+}
+authorization {
+  user: $NATS_USER
+  password: $NATS_PASSWORD
+}
+${websocket ? "websocket {\n  port: 8080\n  no_tls: true\n}\n" : ""}`;
+
 /**
- * A single NATS server with JetStream, its streams kept on a volume, reachable only on the private network and with no
- * auth. Its monitoring port answers the health check.
+ * A single NATS server with JetStream, its streams kept on a volume, reachable on the private network. Without
+ * `password` it has no auth. With `password`, such as a secret input reference, every client signs in as `admin` with
+ * it, and `public` also serves NATS over WebSocket on the service's public domain, where Ployz ends TLS. NATS reads the
+ * password through its config file, which parses it as a config value, so a secret input should take only a letter
+ * followed by letters, digits, `-` and `_`: an all-digit value crashes it. Its monitoring port answers the health check.
  */
-export function nats(key = "nats", opts?: { sizeGb?: number; volumeKey?: string }): Bundle<"NATS_HOST" | "NATS_PORT" | "NATS_URL"> {
+export function nats(key?: string, opts?: NatsOptions & { password?: undefined; public?: undefined; configKey?: undefined }): Bundle<NatsEnv>;
+export function nats(
+  key: string,
+  opts: NatsOptions & { password: string; public?: boolean; configKey?: string },
+): Bundle<NatsEnv | "NATS_USER" | "NATS_PASSWORD">;
+export function nats(
+  key = "nats",
+  opts?: NatsOptions & { password?: string; public?: boolean; configKey?: string },
+): Bundle<NatsEnv> | Bundle<NatsEnv | "NATS_USER" | "NATS_PASSWORD"> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
+  const volumes = [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))];
+  const healthcheck = { path: "/healthz?js-enabled-only=true", port: 8222, timeoutSeconds: 60 };
+  const parts = { NATS_HOST: "NATS_HOST", NATS_PORT: "NATS_PORT", NATS_URL: "NATS_URL" };
+  if (opts?.password === undefined) {
+    return {
+      service: service(key, {
+        image: "nats:2.15",
+        template: { id: "nats", version: 1 },
+        startCommand: ["-js", "-sd", "/data", "--http_port", "8222"],
+        healthcheck,
+        env: exportedEnv({ NATS_HOST: PRIVATE_HOST, NATS_PORT: "4222", NATS_URL: `nats://${PRIVATE_HOST}:4222` }),
+      }),
+      volumes,
+      configs: [],
+      env: refs(key, parts),
+    };
+  }
+  const websocket = opts.public === true;
   return {
     service: service(key, {
       image: "nats:2.15",
-      startCommand: ["-js", "-sd", "/data", "--http_port", "8222"],
-      healthcheck: { path: "/healthz?js-enabled-only=true", port: 8222, timeoutSeconds: 60 },
-      env: exportedEnv({ NATS_HOST: PRIVATE_HOST, NATS_PORT: "4222", NATS_URL: `nats://${PRIVATE_HOST}:4222` }),
+      template: { id: "nats", version: 1 },
+      startCommand: ["-c", "/etc/nats/nats.conf"],
+      healthcheck,
+      ...(websocket ? { public: { port: 8080 } } : {}),
+      env: exportedEnv({
+        NATS_USER: "admin",
+        NATS_PASSWORD: opts.password,
+        NATS_HOST: PRIVATE_HOST,
+        NATS_PORT: "4222",
+        NATS_URL: `nats://\${{ NATS_USER }}:\${{ NATS_PASSWORD }}@${PRIVATE_HOST}:4222`,
+      }),
     }),
-    volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
-    configs: [],
-    env: refs(key, { NATS_HOST: "NATS_HOST", NATS_PORT: "NATS_PORT", NATS_URL: "NATS_URL" }),
+    volumes,
+    configs: [config(opts.configKey ?? `${key}-config`, [{ name: "nats.conf", content: natsConfig(websocket) }], [{ service: key, path: "/etc/nats" }])],
+    env: refs(key, { ...parts, NATS_USER: "NATS_USER", NATS_PASSWORD: "NATS_PASSWORD" }),
   };
 }
 

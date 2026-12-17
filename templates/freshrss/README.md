@@ -11,7 +11,7 @@ On the first start, the image's own installer (`FRESHRSS_INSTALL`) sets FreshRSS
 
 ## Install inputs
 
-- **Admin username** and **Admin password**: FreshRSS creates this admin account on its first start. The image passes the password through a shell, so it can't contain spaces, backslashes, `*`, `?` or `[`, or start with a dash. Change it later under ⚙️ → **Profile**.
+- **Admin username** and **Admin password**: FreshRSS creates this admin account on its first start. The image passes the password through a shell, so it's limited to letters A to Z, numbers and symbols, and can't contain spaces, backslashes, `*`, `?` or `[`, or start with a dash. Change it later under ⚙️ → **Profile**.
 
 ## First sign-in
 

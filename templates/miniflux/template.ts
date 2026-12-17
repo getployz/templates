@@ -103,7 +103,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "I forgot my password. How do I reset it?",
-      a: "Miniflux sends no email, so there's no reset link. Another admin can set a new password for you under **Settings** → **Users**. If you're the only admin, change `ADMIN_USERNAME` on the miniflux service to a new name and deploy: Miniflux creates a second admin from it with the password you chose at install, and you can reset the first account from there. Once signed in, change your own password under **Settings** → **Authentication**.",
+      a: "Miniflux sends no email, so there's no reset link. Another admin can set a new password for you under **Settings** → **Users**. If you're the only admin, set `ADMIN_USERNAME` on the miniflux service to a new name and `ADMIN_PASSWORD` to a new password, and deploy: Miniflux creates a second admin from them, and you can reset the first account from there. Once signed in, change your own password under **Settings** → **Authentication**.",
     },
     {
       q: "Which mobile and desktop apps work with Miniflux?",
@@ -111,7 +111,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How often does Miniflux check my feeds?",
-      a: "Every feed about once an hour, a batch at a time, in the background. **Refresh all feeds** on the **Feeds** page fetches them now. To change the interval, set `POLLING_FREQUENCY` (minutes) on the miniflux service and deploy; see Miniflux's [configuration](https://miniflux.app/docs/configuration.html).",
+      a: "About once an hour per feed, up to 100 feeds per run, in the background. **Refresh all feeds in the background** on the **Feeds** page starts a refresh of every feed. To check more often, set both `POLLING_FREQUENCY` and `SCHEDULER_ROUND_ROBIN_MIN_INTERVAL` (minutes) on the miniflux service, for example to `15`, and deploy; see Miniflux's [configuration](https://miniflux.app/docs/configuration.html).",
     },
     {
       q: "Can I import my feeds from Feedly, Inoreader or another reader?",

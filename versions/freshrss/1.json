@@ -25,13 +25,13 @@
       "required": true
     },
     {
-      "hint": "7 to 72 characters, with no spaces, backslashes, *, ? or [, and not starting with a dash. You can change it in FreshRSS later.",
+      "hint": "7 to 72 characters: letters A to Z, numbers and symbols, with no spaces, backslashes, *, ? or [, and not starting with a dash. You can change it in FreshRSS later.",
       "key": "ADMIN_PASSWORD",
       "kind": "secret",
       "label": "Admin password",
       "maxLength": 72,
       "minLength": 7,
-      "pattern": "[^\\s\\\\*?\\[-][^\\s\\\\*?\\[]*",
+      "pattern": "[!-)+,.->@-Z\\]-~][!-)+->@-Z\\]-~]*",
       "required": true
     }
   ],

@@ -43,10 +43,10 @@ export default template({
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "7 to 72 characters, with no spaces, backslashes, *, ? or [, and not starting with a dash. You can change it in FreshRSS later.",
+      hint: "7 to 72 characters: letters A to Z, numbers and symbols, with no spaces, backslashes, *, ? or [, and not starting with a dash. You can change it in FreshRSS later.",
       minLength: 7,
       maxLength: 72,
-      pattern: "[^\\s\\\\*?\\[-][^\\s\\\\*?\\[]*",
+      pattern: "[!-)+,.->@-Z\\]-~][!-)+->@-Z\\]-~]*",
     }),
   ],
   services: [app, db.service],
@@ -72,7 +72,7 @@ export const meta: TemplateMeta = {
   title: "Self-host FreshRSS with Docker, an RSS feed aggregator",
   summary: "Run FreshRSS on PostgreSQL on a server you rent: follow RSS and Atom feeds in one place, with several users, filters and sync for mobile feed apps.",
   about:
-    "FreshRSS collects the RSS and Atom feeds you follow into one reader, refreshed in the background. Sort feeds into categories, read in a normal, list or reading view, star and label articles, and write search filters that mark or hide articles for you. It can follow sites with no feed by scraping them with XPath or CSS selectors, takes a share bar to dozens of services, and grows with extensions.\n\nEach person gets their own account and feeds, and mobile and desktop apps such as Reeder, NetNewsWire, Readrops and FeedMe sync with it through its Google Reader and Fever APIs. This template runs FreshRSS with PostgreSQL for feeds and articles, and a small volume for its configuration, refreshing every feed twice an hour.",
+    "FreshRSS collects the RSS and Atom feeds you follow into one reader, refreshed in the background. Sort feeds into categories, read in a normal, list or reading view, star and label articles, and write search filters that mark or hide articles for you. It can follow sites with no feed by scraping them with XPath, takes a share bar to dozens of services, and grows with extensions.\n\nEach person gets their own account and feeds, and mobile and desktop apps such as Reeder, NetNewsWire, Readrops and FeedMe sync with it through its Google Reader and Fever APIs. This template runs FreshRSS with PostgreSQL for feeds and articles, and a small volume for its configuration, refreshing every feed twice an hour.",
   replaces: [
     {
       name: "Feedly Pro",
@@ -125,7 +125,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I follow a site that has no feed?",
-      a: "Yes. When you add a feed, set **Type of feed source** to **HTML + XPath (Web scraping)** or **HTML + CSS selector**, and tell FreshRSS where each article's title, link and text are on the page. It then checks the page like any other feed.",
+      a: "Yes. When you add a feed, set **Type of feed source** to **HTML + XPath (Web scraping)** and tell FreshRSS, with XPath expressions, where each article's title, link and text are on the page. It then checks the page like any other feed.",
     },
     {
       q: "Can I use my own domain?",

@@ -1,0 +1,271 @@
+{
+  "appVersion": "4",
+  "category": "productivity",
+  "configs": [],
+  "description": "Open-source scheduling polls, a Doodle alternative: share a link, collect votes and pick a time, on PostgreSQL and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "rallly",
+        "postgres",
+        "s3"
+      ],
+      "name": "Rallly"
+    }
+  ],
+  "icon": "rallly",
+  "id": "rallly",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "Sign in with this address to claim Rallly's admin role. Rallly also shows it to users as the support contact.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "Rallly emails sign-in codes, so it needs a mail server, such as smtp.resend.com or smtp-relay.brevo.com. Letters, digits, dots and dashes only.",
+      "key": "SMTP_HOST",
+      "kind": "string",
+      "label": "SMTP server",
+      "pattern": "[A-Za-z0-9.-]+",
+      "required": true
+    },
+    {
+      "default": 587,
+      "hint": "587 for STARTTLS, which most providers offer.",
+      "key": "SMTP_PORT",
+      "kind": "number",
+      "label": "SMTP port",
+      "max": 65535,
+      "min": 1,
+      "required": true
+    },
+    {
+      "hint": "Fill in both the username and the password, or leave both empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_USERNAME",
+      "kind": "string",
+      "label": "SMTP username",
+      "required": false
+    },
+    {
+      "hint": "Your SMTP password or API key. Fill in both the username and the password, or leave both empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_PASSWORD",
+      "kind": "secret",
+      "label": "SMTP password",
+      "required": false
+    },
+    {
+      "format": "email",
+      "hint": "The address Rallly's emails come from, which your SMTP provider must accept, such as polls@yourdomain.com.",
+      "key": "SMTP_FROM",
+      "kind": "string",
+      "label": "Sender address",
+      "required": true
+    }
+  ],
+  "name": "Rallly",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "INITIAL_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "NEXT_PUBLIC_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "NOREPLY_EMAIL": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_BUCKET_NAME": {
+          "value": "rallly"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "SECRET_PASSWORD": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SMTP_HOST": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "SMTP_PWD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "SMTP_REJECT_UNAUTHORIZED": {
+          "value": "true"
+        },
+        "SMTP_USER": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        },
+        "SUPPORT_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/status",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "rallly",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "lukevella/rallly:4",
+        "kind": "image"
+      },
+      "template": {
+        "id": "rallly",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "rallly"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "rallly"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

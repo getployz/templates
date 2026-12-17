@@ -1,0 +1,253 @@
+{
+  "appVersion": "2.17",
+  "category": "productivity",
+  "description": "A collaborative bookmark manager that saves a screenshot, PDF and readable copy of every link, on PostgreSQL, Meilisearch and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "linkwarden",
+        "postgres",
+        "meilisearch",
+        "s3"
+      ],
+      "name": "Linkwarden"
+    }
+  ],
+  "icon": "linkwarden",
+  "id": "linkwarden",
+  "name": "Linkwarden",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "MEILI_HOST": {
+          "value": "${{ meilisearch.MEILI_URL }}"
+        },
+        "MEILI_MASTER_KEY": {
+          "value": "${{ meilisearch.MEILI_MASTER_KEY }}"
+        },
+        "NEXTAUTH_SECRET": {
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "NEXTAUTH_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/api/v1/auth"
+        },
+        "SPACES_BUCKET_NAME": {
+          "value": "linkwarden"
+        },
+        "SPACES_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "SPACES_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "SPACES_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "SPACES_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "SPACES_SECRET": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/logins",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "linkwarden",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/linkwarden/linkwarden:v2.17.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "linkwarden",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "linkwarden"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "MEILI_DB_PATH": {
+          "value": "/meili_data/data.ms"
+        },
+        "MEILI_ENV": {
+          "value": "production"
+        },
+        "MEILI_MASTER_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "MEILI_NO_ANALYTICS": {
+          "value": "true"
+        },
+        "MEILI_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:7700"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 7700,
+        "timeoutSeconds": 60
+      },
+      "key": "meilisearch",
+      "source": {
+        "image": "getmeili/meilisearch:v1.60",
+        "kind": "image"
+      },
+      "template": {
+        "id": "meilisearch",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "linkwarden"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "meilisearch-data",
+      "mounts": [
+        {
+          "path": "/meili_data",
+          "service": "meilisearch"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

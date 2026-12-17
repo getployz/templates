@@ -1,0 +1,61 @@
+{
+  "appVersion": "0.8.8",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "# Glance reads this file on start. Edit it in the dashboard and deploy.\n# Every widget and option: https://github.com/glanceapp/glance/blob/main/docs/configuration.md\npages:\n  - name: Home\n    columns:\n      - size: small\n        widgets:\n          - type: calendar\n            first-day-of-week: monday\n\n          - type: rss\n            limit: 10\n            collapse-after: 3\n            cache: 12h\n            feeds:\n              - url: https://selfh.st/rss/\n                title: selfh.st\n                limit: 4\n              - url: https://ciechanow.ski/atom.xml\n              - url: https://www.joshwcomeau.com/rss.xml\n                title: Josh Comeau\n              - url: https://samwho.dev/rss.xml\n\n      - size: full\n        widgets:\n          - type: group\n            widgets:\n              - type: hacker-news\n              - type: lobsters\n\n          - type: videos\n            channels:\n              - UCsBjURrPoezykLs9EqgamOA # Fireship\n              - UCR-DXc1voovS8nhAvccRZhg # Jeff Geerling\n              - UCHnyfMqiRRG1u-2MsSQLbXA # Veritasium\n\n      - size: small\n        widgets:\n          - type: weather\n            location: London, United Kingdom\n            units: metric\n            hour-format: 24h\n\n          - type: markets\n            markets:\n              - symbol: SPY\n                name: S&P 500\n              - symbol: BTC-USD\n                name: Bitcoin\n              - symbol: NVDA\n                name: NVIDIA\n\n          - type: releases\n            cache: 1d\n            repositories:\n              - glanceapp/glance\n              - immich-app/immich\n              - go-gitea/gitea\n",
+          "name": "glance.yml"
+        }
+      ],
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/app/config",
+          "service": "glance"
+        }
+      ]
+    }
+  ],
+  "description": "A fast, self-hosted dashboard that puts your RSS feeds, news, videos, weather and markets on one page.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "glance"
+      ],
+      "name": "Glance"
+    }
+  ],
+  "icon": "glance",
+  "id": "glance",
+  "name": "Glance",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/api/healthz",
+        "port": 8080
+      },
+      "key": "glance",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "source": {
+        "image": "glanceapp/glance:v0.8.8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "glance",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

@@ -815,6 +815,105 @@ export function qdrant(
   };
 }
 
+const OPENSEARCH_START = `set -eo pipefail
+tools=plugins/opensearch-security/tools
+if ! bash $tools/install_demo_configuration.sh -y -i -s > /tmp/security-setup.log 2>&1; then
+  if grep -q "failed validation" /tmp/security-setup.log; then
+    echo "OpenSearch refused the admin password as too easy to guess. Set OPENSEARCH_INITIAL_ADMIN_PASSWORD to a longer one that mixes uppercase and lowercase letters, digits and symbols, then deploy again." >&2
+  else
+    echo "OpenSearch's security setup failed before the first start." >&2
+  fi
+  rm -f /tmp/security-setup.log
+  exit 1
+fi
+rm -f /tmp/security-setup.log
+admin=$($tools/hash.sh -env OPENSEARCH_INITIAL_ADMIN_PASSWORD | tail -n 1)
+dashboards=$($tools/hash.sh -env DASHBOARDS_PASSWORD | tail -n 1)
+cat > config/opensearch-security/internal_users.yml <<EOF
+_meta:
+  type: internalusers
+  config_version: 2
+admin:
+  hash: "$admin"
+  reserved: true
+  backend_roles: [admin]
+  description: Admin user
+kibanaserver:
+  hash: "$dashboards"
+  reserved: true
+  description: OpenSearch Dashboards server user
+EOF
+export DISABLE_INSTALL_DEMO_CONFIG=true
+exec ./opensearch-docker-entrypoint.sh opensearch -Ediscovery.type=single-node -Eplugins.security.ssl.http.enabled=false -Ecluster.default_number_of_replicas=0 -Etransport.host=127.0.0.1
+`;
+
+type OpensearchEnv = "OPENSEARCH_URL" | "OPENSEARCH_DASHBOARDS_PASSWORD";
+type OpensearchOptions = { public?: boolean; sizeGb?: number; volumeKey?: string };
+
+/**
+ * One OpenSearch node with the security plugin on. Before the first start it replaces the demo users with `admin`,
+ * signed in with `adminPassword`, and `kibanaserver`, with a generated password that OpenSearch Dashboards and the
+ * health check use. `adminPassword` is a secret input a person signs in with; without it the admin password is
+ * generated, prefixed so it always has the uppercase letter, digit and symbol OpenSearch asks for, and exported as
+ * `OPENSEARCH_PASSWORD` for an app that indexes as admin. `public` serves the REST API on the service's public domain.
+ */
+export function opensearch(key?: string, opts?: OpensearchOptions & { adminPassword?: undefined }): Bundle<OpensearchEnv | "OPENSEARCH_PASSWORD">;
+export function opensearch(key: string, opts: OpensearchOptions & { adminPassword: string }): Bundle<OpensearchEnv>;
+export function opensearch(
+  key = "opensearch",
+  opts?: OpensearchOptions & { adminPassword?: string },
+): Bundle<OpensearchEnv | "OPENSEARCH_PASSWORD"> | Bundle<OpensearchEnv> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  const generated = opts?.adminPassword === undefined;
+  const parts = { OPENSEARCH_URL: "OPENSEARCH_URL", OPENSEARCH_DASHBOARDS_PASSWORD: "DASHBOARDS_PASSWORD" };
+  return {
+    service: service(key, {
+      image: "opensearchproject/opensearch:3",
+      template: { id: "opensearch", version: 2 },
+      replaceEntrypoint: true,
+      startCommand: ["bash", "-c", OPENSEARCH_START],
+      healthcheck: {
+        command: 'curl -fsS -o /dev/null -u "kibanaserver:$DASHBOARDS_PASSWORD" "http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=1s"',
+        timeoutSeconds: 300,
+      },
+      ...(opts?.public === true ? { public: { port: 9200 } } : {}),
+      env: {
+        ...(generated
+          ? {
+              OPENSEARCH_ADMIN_KEY: secret(32),
+              OPENSEARCH_INITIAL_ADMIN_PASSWORD: { value: "Os1-${{ OPENSEARCH_ADMIN_KEY }}", exported: true },
+            }
+          : { OPENSEARCH_INITIAL_ADMIN_PASSWORD: opts.adminPassword! }),
+        DASHBOARDS_PASSWORD: { value: secret(32), exported: true },
+        OPENSEARCH_URL: { value: `http://${PRIVATE_HOST}:9200`, exported: true },
+        DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI: "true",
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/usr/share/opensearch/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: generated ? refs(key, { ...parts, OPENSEARCH_PASSWORD: "OPENSEARCH_INITIAL_ADMIN_PASSWORD" }) : refs(key, parts),
+  };
+}
+
+/**
+ * A single NATS server with JetStream, its streams kept on a volume, reachable only on the private network and with no
+ * auth. Its monitoring port answers the health check.
+ */
+export function nats(key = "nats", opts?: { sizeGb?: number; volumeKey?: string }): Bundle<"NATS_HOST" | "NATS_PORT" | "NATS_URL"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "nats:2.15",
+      startCommand: ["-js", "-sd", "/data", "--http_port", "8222"],
+      healthcheck: { path: "/healthz?js-enabled-only=true", port: 8222, timeoutSeconds: 60 },
+      env: exportedEnv({ NATS_HOST: PRIVATE_HOST, NATS_PORT: "4222", NATS_URL: `nats://${PRIVATE_HOST}:4222` }),
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, { NATS_HOST: "NATS_HOST", NATS_PORT: "NATS_PORT", NATS_URL: "NATS_URL" }),
+  };
+}
+
 /**
  * Typesense, a search engine, with an admin API key that every request but `/health` needs: `apiKey`, such as a secret
  * input reference, or a generated one. Services in the project read `TYPESENSE_URL` and `TYPESENSE_API_KEY`; `public`

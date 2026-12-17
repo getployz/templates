@@ -42,7 +42,7 @@ export const meta: TemplateMeta = {
   tags: ["browserless", "headless chrome", "chromium", "puppeteer", "playwright", "web scraping", "screenshots", "pdf"],
   website: "https://www.browserless.io",
   repository: "https://github.com/browserless/browserless",
-  docs: "https://docs.browserless.io/enterprise/docker/quickstart",
+  docs: "https://docs.browserless.io/enterprise/docker/overview",
   author: "getployz",
   primaryKeyword: "browserless self hosted",
   secondaryKeywords: [
@@ -56,7 +56,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Browserless: headless Chromium for Puppeteer and Playwright",
   summary: "Run Browserless on a server you rent: a headless Chromium your Puppeteer and Playwright scripts connect to over wss, with screenshot, PDF and scrape APIs.",
   about:
-    "Browserless runs headless Chromium as a service. Instead of installing Chrome next to every script, your Puppeteer or Playwright code connects to Browserless over a WebSocket and drives a fresh browser there, which closes when the script disconnects. It also has REST APIs that do common jobs in one request: `/screenshot`, `/pdf`, `/content` for the rendered HTML, `/scrape` and `/function` to run your own code. Automation tools such as n8n, Flowise and Firecrawl can use it as their browser.\n\nThis template runs the official `ghcr.io/browserless/chromium` image on an https address, locked with an API token you choose at install. It keeps nothing on disk, runs up to 5 browsers at once and queues 10 more, and ends a session after 60 seconds.",
+    "Browserless runs headless Chromium as a service. Instead of installing Chrome next to every script, your Puppeteer or Playwright code connects to Browserless over a WebSocket and drives a fresh browser there, which closes when the script disconnects. It also has REST APIs that do common jobs in one request: `/screenshot`, `/pdf`, `/content` for the rendered HTML, `/scrape` and `/function` to run your own code. Automation tools such as n8n can call its REST APIs over https.\n\nThis template runs the official `ghcr.io/browserless/chromium` image on an https address, locked with an API token you choose at install. It keeps nothing on disk, runs up to 5 browsers at once and queues 10 more, and ends a session after 60 seconds.",
   replaces: [
     {
       name: "Browserless Prototyping",
@@ -82,7 +82,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Browserless free?",
-      a: "Browserless is source-available under the Server Side Public License (SSPL) or a commercial license. You can run it for free for your own scripts and products. If you offer Browserless itself as a service to others, the SSPL asks you to publish the source of everything you run it with, or to buy Browserless's commercial license. You pay your hosting provider for the server.",
+      a: "Browserless is source-available under the Server Side Public License (SSPL) or a commercial license. Browserless says it's free for personal use and for open-source projects. Using it in closed-source commercial sites, apps or CI needs Browserless's commercial license, as does offering Browserless itself as a service without publishing the source of everything you run it with. You pay your hosting provider for the server.",
     },
     {
       q: "Where do I find my token?",
@@ -90,7 +90,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can use my Browserless?",
-      a: "Only requests that carry your token, as `?token=` in the URL or an `Authorization: Bearer` header. Everything else, including the API, the WebSocket and the debugger's sessions, answers 401. Browserless has its own token auth because scripts connect to it, so there's no Ployz login in front of it. Anyone with the token can make your server open any website, so keep it as secret as a password.",
+      a: "The browser WebSocket and the REST APIs need your token, as `?token=` in the URL or an `Authorization: Bearer` header, and answer 401 without it. The `/docs` and `/debugger` pages load for anyone, but the debugger needs the token to run anything. Browserless has its own token auth because scripts connect to it, so there's no Ployz login in front of it. Anyone with the token can make your server open any website, including addresses on your Servers' private network, so keep it as secret as a password.",
     },
     {
       q: "How do I connect Puppeteer?",
@@ -113,8 +113,8 @@ export const meta: TemplateMeta = {
       a: "Yes. Apps on your Servers can use the public `wss://` address with the token, as any script does. n8n's Browserless and Puppeteer community nodes, Flowise and LangChain's Browserless loader all take a WebSocket address or a base URL and a token.",
     },
   ],
-  pairsWith: ["n8n", "firecrawl", "langflow"],
+  pairsWith: ["n8n"],
   license: "SSPL-1.0",
-  licenseNote: "Browserless is source-available under the Server Side Public License or a commercial license: free to self-host for your own use, but offering it as a service to others needs the commercial license or publishing your whole stack's source.",
+  licenseNote: "Browserless is source-available under the Server Side Public License or a commercial license: free for personal use and open-source projects; closed-source commercial use needs Browserless's commercial license.",
   verified: "2026-12-17",
 };

@@ -10,7 +10,7 @@ It runs up to 5 browsers at once (`CONCURRENT`), queues 10 more (`QUEUED`) and e
 
 ## Your API token
 
-You choose the API token at install: at least 24 characters, using letters, numbers, `-` and `_`. Save it in your password manager, because Ployz seals it and the dashboard can't show it again. Every request needs it, as `?token=<token>` or an `Authorization: Bearer <token>` header; without it Browserless answers 401. To change it, set a new `TOKEN` on the browserless service and deploy.
+You choose the API token at install: at least 24 characters, using letters, numbers, `-` and `_`. Save it in your password manager, because Ployz seals it and the dashboard can't show it again. The browser WebSocket and the REST APIs need it, as `?token=<token>` or an `Authorization: Bearer <token>` header; without it they answer 401. To change it, set a new `TOKEN` on the browserless service and deploy.
 
 Browserless checks the token itself, so there's no Ployz login in front of it.
 
@@ -50,7 +50,7 @@ Playwright's own protocol works too, at `wss://<your address>/chromium/playwrigh
 
 ## License
 
-Browserless is source-available under the Server Side Public License (SSPL-1.0) or Browserless's commercial license. Self-hosting it for your own scripts and products is free; offering Browserless itself as a service to others needs the commercial license or publishing the source of your whole stack.
+Browserless is source-available under the Server Side Public License (SSPL-1.0) or Browserless's commercial license. Browserless says it's free for personal use and open-source projects; closed-source commercial sites, apps and CI need Browserless's commercial license.
 
 ## Links
 

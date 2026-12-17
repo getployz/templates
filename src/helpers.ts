@@ -837,3 +837,76 @@ export function seaweedfs(
     }),
   };
 }
+
+/**
+ * Temporal's server on `db`'s PostgreSQL, with its `temporal` and `temporal_visibility` databases, and a `<key>-admin`
+ * service (or `adminKey`) on Temporal's admin-tools image that creates and upgrades both schemas before the server starts. The server
+ * registers the `default` namespace with `retentionDays` of history the first time it starts. Its gRPC frontend
+ * (`TEMPORAL_ADDRESS`) and HTTP API on 7243 are private and have no auth of their own.
+ */
+export function temporal(
+  key = "temporal",
+  opts: { db: Bundle<"PGHOST" | "PGPORT" | "PGUSER" | "PGPASSWORD">; adminKey?: string; retentionDays?: number },
+): Bundle<"TEMPORAL_ADDRESS"> & { setup: CheckedService } {
+  const version = "1.32";
+  const adminKey = opts.adminKey ?? `${key}-admin`;
+  const configDir = "/etc/temporal/dynamicconfig";
+  const sqlEnv = {
+    DB: "postgres12",
+    DB_PORT: opts.db.env.PGPORT,
+    POSTGRES_SEEDS: opts.db.env.PGHOST,
+    POSTGRES_USER: opts.db.env.PGUSER,
+    POSTGRES_PWD: opts.db.env.PGPASSWORD,
+  };
+  const schemas = "/etc/temporal/schema/postgresql/v12";
+  const schemaSetup = [
+    "set -e",
+    "export SQL_PLUGIN=postgres12 SQL_HOST=$POSTGRES_SEEDS SQL_PORT=$DB_PORT SQL_USER=$POSTGRES_USER SQL_PASSWORD=$POSTGRES_PWD",
+    "for db in temporal temporal_visibility; do temporal-sql-tool --db $db create || true; temporal-sql-tool --db $db setup-schema -v 0.0; done",
+    `temporal-sql-tool --db temporal update-schema -d ${schemas}/temporal/versioned`,
+    `temporal-sql-tool --db temporal_visibility update-schema -d ${schemas}/visibility/versioned`,
+    "touch /tmp/schema-ready",
+    "exec sleep infinity",
+  ].join("\n");
+  const api = "http://127.0.0.1:7243/api/v1/namespaces";
+  const retention = `${(opts.retentionDays ?? 1) * 86400}s`;
+  const register = `wget -qO /dev/null --header 'Content-Type: application/json' --post-data '{"namespace":"default","workflowExecutionRetentionPeriod":"${retention}"}' ${api}`;
+  const serverWithNamespace = [
+    "/etc/temporal/entrypoint.sh & server=$!",
+    "trap 'kill -TERM $server; wait $server' TERM INT",
+    `until wget -qO /dev/null ${api}/default || ${register}; do kill -0 $server || exit 1; sleep 2; done`,
+    "wait $server",
+  ].join("\n");
+  return {
+    service: service(key, {
+      image: `temporalio/server:${version}`,
+      template: { id: "temporal", version: 1 },
+      after: [adminKey],
+      startCommand: ["sh", "-c", serverWithNamespace],
+      replaceEntrypoint: true,
+      healthcheck: { path: "/api/v1/namespaces/default", port: 7243, timeoutSeconds: 120 },
+      env: {
+        ...sqlEnv,
+        BIND_ON_IP: "0.0.0.0",
+        DYNAMIC_CONFIG_FILE_PATH: `${configDir}/dynamic.yaml`,
+        ...exportedEnv({ TEMPORAL_ADDRESS: `${PRIVATE_HOST}:7233` }),
+      },
+    }),
+    setup: service(adminKey, {
+      image: `temporalio/admin-tools:${version}`,
+      startCommand: ["sh", "-c", schemaSetup],
+      replaceEntrypoint: true,
+      healthcheck: { command: ["test", "-f", "/tmp/schema-ready"], timeoutSeconds: 120 },
+      env: sqlEnv,
+    }),
+    volumes: [],
+    configs: [
+      config(
+        `${key}-dynamic-config`,
+        [{ name: "dynamic.yaml", content: "limit.maxIDLength:\n  - value: 255\n    constraints: {}\n" }],
+        [{ service: key, path: configDir }],
+      ),
+    ],
+    env: refs(key, { TEMPORAL_ADDRESS: "TEMPORAL_ADDRESS" }),
+  };
+}

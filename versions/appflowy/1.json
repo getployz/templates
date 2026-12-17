@@ -381,7 +381,7 @@
       "startCommand": [
         "bash",
         "-c",
-        "trap \"kill $!; wait $!; exit\" TERM; until appflowy_search & wait $!; do sleep 5 & wait $!; done"
+        "trap 'kill $!; wait $!; exit' TERM; until appflowy_search & wait $!; do sleep 5 & wait $!; done"
       ]
     },
     {

@@ -48,6 +48,8 @@ const onlyFullVersions: Record<string, string> = {
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
   "ghcr.io/activepieces/activepieces": "Activepieces publishes only full release tags, hotfixes and latest",
   "ghcr.io/berriai/litellm": "LiteLLM publishes only full release tags, branch builds and latest",
+  "ghcr.io/convex/convex-backend": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
+  "ghcr.io/convex/convex-dashboard": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
   "chatwoot/chatwoot": "Chatwoot publishes only full release tags, -ce builds, develop and latest",
   "nousresearch/hermes-agent": "Nous Research publishes only full release tags, canary and main builds, stable and latest",
   "ghcr.io/openclaw/openclaw": "OpenClaw publishes only date-versioned release tags (2026.12.7), betas, main and latest",
@@ -100,7 +102,7 @@ const onlyFullVersions: Record<string, string> = {
 const onlyLatest: Record<string, string> = {
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
 };
-const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+)$/;
+const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40})$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;

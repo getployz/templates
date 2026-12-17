@@ -804,6 +804,45 @@ export function qdrant(
 }
 
 /**
+ * Weaviate, a vector database, with API-key auth on and anonymous access off: `apiKey`, such as a secret input
+ * reference, or a generated one, signs in as `admin`, which may do everything. Services in the project read
+ * `WEAVIATE_URL` (REST), `WEAVIATE_HOST` (REST on 8080 and gRPC on 50051) and `WEAVIATE_API_KEY`; `public` also gives
+ * it a public address for its REST and GraphQL API. The node name is fixed, so a new container keeps its Raft state.
+ */
+export function weaviate(
+  key = "weaviate",
+  opts?: { apiKey?: string; public?: boolean; sizeGb?: number; volumeKey?: string },
+): Bundle<"WEAVIATE_URL" | "WEAVIATE_HOST" | "WEAVIATE_API_KEY"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  const apiKey = opts?.apiKey ?? secret(32, "a-zA-Z0-9");
+  return {
+    service: service(key, {
+      image: "semitechnologies/weaviate:1.41.3",
+      template: { id: "weaviate", version: 1 },
+      healthcheck: { path: "/v1/.well-known/ready", port: 8080, timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 8080 } } : {}),
+      env: {
+        PERSISTENCE_DATA_PATH: "/var/lib/weaviate",
+        CLUSTER_HOSTNAME: "node1",
+        DISABLE_TELEMETRY: "true",
+        AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "false",
+        AUTHENTICATION_APIKEY_ENABLED: "true",
+        AUTHENTICATION_APIKEY_ALLOWED_KEYS: opts?.apiKey ?? "${{ WEAVIATE_API_KEY }}",
+        AUTHENTICATION_APIKEY_USERS: "admin",
+        ...exportedEnv({
+          WEAVIATE_API_KEY: apiKey,
+          WEAVIATE_URL: `http://${PRIVATE_HOST}:8080`,
+          WEAVIATE_HOST: PRIVATE_HOST,
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/weaviate" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, { WEAVIATE_URL: "WEAVIATE_URL", WEAVIATE_HOST: "WEAVIATE_HOST", WEAVIATE_API_KEY: "WEAVIATE_API_KEY" }),
+  };
+}
+
+/**
  * Ollama serving local models on the private network, with no auth. `models` is a space-separated list, such as an
  * input reference, that Ollama downloads after it starts; an empty or dropped value downloads nothing.
  */

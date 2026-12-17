@@ -39,7 +39,7 @@ To send mail, set these and deploy:
 
 ## Desktop and mobile apps
 
-In the desktop app, open **Settings** → **Cloud Settings**, pick **AppFlowy Cloud Self-hosted** under **Cloud server**, and enter your AppFlowy address with `https://`. On a fresh install, start with **Quick Start** to reach the settings. Then sign in with your user.
+In the desktop app, open **Settings** → **Cloud Settings**, pick **AppFlowy Cloud Self-hosted** under **Cloud server**, and enter your AppFlowy address with `https://`. Then sign in with your user.
 
 ## AI
 

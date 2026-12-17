@@ -32,13 +32,16 @@
 	handle_path /minio-api/* {
 		reverse_proxy {$S3} {
 			header_up Host {$S3}
+			header_up -X-Forwarded-Host
 		}
 	}
-	@form path_regexp ^/form(/|$)
+	@form path_regexp (?i)^/form(/|$)
 	handle @form {
+		header Referrer-Policy no-referrer
 		rewrite * /app
 		reverse_proxy {$WEB} {
 			import app
+			header_up -Referer
 		}
 	}
 	handle {

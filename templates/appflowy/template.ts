@@ -163,7 +163,7 @@ export default template({
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "8 to 72 characters. You sign in to the admin console with it.",
+      hint: "8 to 72 characters. You sign in to the admin console with it. Changing it later doesn't change the admin's password.",
       minLength: 8,
       maxLength: 72,
     }),
@@ -233,7 +233,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use the AppFlowy desktop and mobile apps with my server?",
-      a: "Yes. In the desktop app, open **Settings** → **Cloud Settings**, pick **AppFlowy Cloud Self-hosted** under **Cloud server**, enter your AppFlowy address with `https://`, and sign in with your user. On the sign-in screen of a fresh install, start with **Quick Start** first to reach the settings. The mobile apps have the same option. Your pages then sync between the apps and the web.",
+      a: "Yes. In the desktop app, open **Settings** → **Cloud Settings**, pick **AppFlowy Cloud Self-hosted** under **Cloud server**, enter your AppFlowy address with `https://`, and sign in with your user. The mobile apps have the same option. Your pages then sync between the apps and the web.",
     },
     {
       q: "How do I invite people?",

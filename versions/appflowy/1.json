@@ -5,7 +5,7 @@
     {
       "files": [
         {
-          "content": "(app) {\n\theader_up X-Forwarded-Proto https\n\theader_up X-Scheme https\n}\n\n:8080 {\n\thandle_path /gotrue/* {\n\t\treverse_proxy {$GOTRUE} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /ws* {\n\t\treverse_proxy {$CLOUD} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /api/youtube-audio {\n\t\treverse_proxy {$WEB} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /api* {\n\t\treverse_proxy {$CLOUD} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /console* {\n\t\treverse_proxy {$ADMIN} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle_path /minio-api/* {\n\t\treverse_proxy {$S3} {\n\t\t\theader_up Host {$S3}\n\t\t}\n\t}\n\t@form path_regexp ^/form(/|$)\n\thandle @form {\n\t\trewrite * /app\n\t\treverse_proxy {$WEB} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle {\n\t\treverse_proxy {$WEB} {\n\t\t\timport app\n\t\t}\n\t}\n}\n",
+          "content": "(app) {\n\theader_up X-Forwarded-Proto https\n\theader_up X-Scheme https\n}\n\n:8080 {\n\thandle_path /gotrue/* {\n\t\treverse_proxy {$GOTRUE} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /ws* {\n\t\treverse_proxy {$CLOUD} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /api/youtube-audio {\n\t\treverse_proxy {$WEB} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /api* {\n\t\treverse_proxy {$CLOUD} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /console* {\n\t\treverse_proxy {$ADMIN} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle_path /minio-api/* {\n\t\treverse_proxy {$S3} {\n\t\t\theader_up Host {$S3}\n\t\t\theader_up -X-Forwarded-Host\n\t\t}\n\t}\n\t@form path_regexp (?i)^/form(/|$)\n\thandle @form {\n\t\theader Referrer-Policy no-referrer\n\t\trewrite * /app\n\t\treverse_proxy {$WEB} {\n\t\t\timport app\n\t\t\theader_up -Referer\n\t\t}\n\t}\n\thandle {\n\t\treverse_proxy {$WEB} {\n\t\t\timport app\n\t\t}\n\t}\n}\n",
           "name": "Caddyfile"
         }
       ],
@@ -49,7 +49,7 @@
       "required": true
     },
     {
-      "hint": "8 to 72 characters. You sign in to the admin console with it.",
+      "hint": "8 to 72 characters. You sign in to the admin console with it. Changing it later doesn't change the admin's password.",
       "key": "ADMIN_PASSWORD",
       "kind": "secret",
       "label": "Admin password",

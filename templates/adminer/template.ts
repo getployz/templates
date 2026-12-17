@@ -69,7 +69,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Add Adminer to the environment that runs your database, from **Create** → **Template** on its canvas, and deploy.",
-    "Hand Adminer your database: on the adminer service's **Variables**, choose **New Variable**, enter `DATABASE_URL_POSTGRES` as the key and `${{ postgres.DATABASE_URL }}` as the value, then **Deploy**. Use your database service's name in place of `postgres`, and `MYSQL_URL` in place of `DATABASE_URL` for a MySQL or MariaDB service.",
+    "Hand Adminer your database: on the adminer service's **Variables**, choose **New Variable**, enter `DATABASE_URL_POSTGRES` as the key and `${{ postgres.DATABASE_URL }}` as the value, then **Deploy** and **Confirm** that Adminer may read the database's password. Use your database service's name in place of `postgres`, with `${{ mysql.MYSQL_URL }}` for a MySQL service or `${{ mariadb.MARIADB_URL }}` for a MariaDB one.",
     "Open the address shown on the adminer service in the dashboard, choose **Continue with Ployz** and sign in as you do to Ployz.",
     "Adminer lists your database under **Database server**. Pick it and choose **Login**, then open a table to browse its rows, or choose **SQL command**, type `select version();` and choose **Execute**.",
   ],
@@ -84,15 +84,15 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Adminer?",
-      a: "Members of your Ployz organization, and each of them can open every database you've added, with that database's own user. To let someone in, invite them to your Ployz organization. Add only databases everyone in your organization may open.",
+      a: "Members of your Ployz organization, and each of them can open every database you've added, with that database's own user. To let someone in, invite them to your Ployz organization. Add only databases everyone in your organization may open. The Ployz login guards Adminer's address, but any service on your servers can reach Adminer's private address and open those databases through it without a password, so run only services you trust there.",
     },
     {
       q: "How do I connect Adminer to my database?",
-      a: "A database's generated password is sealed, so the dashboard never shows it and you couldn't type it into Adminer. Hand it over by reference instead: put Adminer in the same environment as the database, and add a variable to the adminer service named `DATABASE_URL_<NAME>` whose value is the database's URL, such as `DATABASE_URL_POSTGRES` = `${{ postgres.DATABASE_URL }}` or `DATABASE_URL_MYSQL` = `${{ mysql.MYSQL_URL }}`. After a deploy, Adminer lists it as `<name>` in lower case. Add one variable per database. A URL with your own host, user and password works too, for a database outside the environment.",
+      a: "A database's generated password is sealed, so the dashboard never shows it and you couldn't type it into Adminer. Hand it over by reference instead: put Adminer in the same environment as the database, and add a variable to the adminer service named `DATABASE_URL_<NAME>` whose value is the database's URL, such as `DATABASE_URL_POSTGRES` = `${{ postgres.DATABASE_URL }}`, `DATABASE_URL_MYSQL` = `${{ mysql.MYSQL_URL }}` or `DATABASE_URL_MARIADB` = `${{ mariadb.MARIADB_URL }}`. After a deploy, Adminer lists it as `<name>` in lower case. Add one variable per database. A URL with your own host, user and password works too, for a database outside the environment.",
     },
     {
       q: "Which databases does Adminer work with here?",
-      a: "PostgreSQL, MySQL and MariaDB, from URLs starting with `postgres://`, `postgresql://`, `mysql://` or `mariadb://`. Adminer also supports SQLite, SQL Server and Oracle, but the template lists only network databases it can reach by URL, and its image has no drivers for MongoDB or Redis.",
+      a: "PostgreSQL, MySQL and MariaDB, from URLs starting with `postgres://`, `postgresql://`, `mysql://` or `mariadb://`. Adminer itself also supports SQLite, SQL Server and Oracle, but the template's list takes only PostgreSQL, MySQL and MariaDB URLs, and its image has no drivers for MongoDB or Redis.",
     },
     {
       q: "Can Adminer connect to any host I type?",

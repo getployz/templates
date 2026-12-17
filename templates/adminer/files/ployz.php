@@ -23,8 +23,8 @@ class AdminerPloyzDatabases extends Adminer\Plugin {
 			);
 		}
 		ksort($this->databases);
-		if ($_POST["auth"]) {
-			$database = $this->databases[$_POST["auth"]["server"]] ?? null;
+		if (is_array($_POST["auth"] ?? null)) {
+			$database = $this->databases[(string) ($_POST["auth"]["server"] ?? "")] ?? null;
 			$_POST["auth"]["driver"] = $database["driver"] ?? "";
 			$_POST["auth"]["username"] = $database["username"] ?? "";
 			$_POST["auth"]["password"] = "";
@@ -46,10 +46,6 @@ class AdminerPloyzDatabases extends Adminer\Plugin {
 
 	function login($login, $password) {
 		return ($this->selected() !== null);
-	}
-
-	function serverName($server) {
-		return Adminer\h($server);
 	}
 
 	function loginFormField($name, $heading, $value) {

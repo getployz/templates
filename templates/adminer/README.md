@@ -15,6 +15,8 @@ Adminer sits behind the Ployz login: choose **Continue with Ployz** and sign in 
 
 Adminer's usual login form asks for any host, user and password, which would let anyone who opens it reach other services on your private network. The template's plugin replaces that form with a list of the databases you've handed it, and refuses any other server.
 
+The Ployz login guards Adminer's public address. Adminer's private address is reachable from every service on your Servers, and through it they can open each listed database without its password, so run only services you trust there.
+
 ## Connecting to your databases
 
 A database's generated password is sealed: the dashboard never shows it, so you can't type it into a form. Instead, each variable on the adminer service named `DATABASE_URL_<NAME>` holding a database URL becomes an entry `<name>` (in lower case) in Adminer's **Database server** list, and Adminer signs in with that URL's user and password.
@@ -23,6 +25,7 @@ A database's generated password is sealed: the dashboard never shows it, so you 
 | --- | --- |
 | PostgreSQL service `postgres` | `DATABASE_URL_POSTGRES` = `${{ postgres.DATABASE_URL }}` |
 | MySQL service `mysql` | `DATABASE_URL_MYSQL` = `${{ mysql.MYSQL_URL }}` |
+| MariaDB service `mariadb` | `DATABASE_URL_MARIADB` = `${{ mariadb.MARIADB_URL }}` |
 | A database outside the environment | `DATABASE_URL_REPORTS` = `postgresql://user:password@host:5432/reports` |
 
 URLs starting with `postgres://`, `postgresql://`, `mysql://` and `mariadb://` work; others are skipped. Names use letters, digits and underscores. Leave **Database** empty on the login page to open the URL's database, or type another one on the same server.

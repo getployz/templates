@@ -22,8 +22,8 @@ export const meta: TemplateMeta = {
     diskGb: 40,
   },
   monthlyCost: {
-    usd: 10,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. It runs models up to about 3B parameters on CPU.",
+    usd: 14,
+    note: "A Netcup VPS 1000 (4 vCPU, 8 GB memory, 128 GB disk) is €12.18 a month before VAT on a 12-month term, as listed on 17 December 2026. Hetzner's CX33 (€8.99) is cheaper when it's in stock; on 17 December it was listed as not available. It runs models up to about 3B parameters on CPU.",
   },
   firstSteps: [
     "Name the models to download in **Models to download** when you install, such as `gemma3:1b` or `llama3.2:3b`. Ollama downloads them after it starts; the service's logs show the progress.",

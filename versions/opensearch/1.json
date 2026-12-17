@@ -1,0 +1,114 @@
+{
+  "appVersion": "3",
+  "category": "search",
+  "description": "A search and analytics engine with a REST API, and OpenSearch Dashboards to explore your data, both behind the security plugin's own sign-in.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "opensearch",
+        "dashboards"
+      ],
+      "name": "OpenSearch"
+    }
+  ],
+  "icon": "opensearch",
+  "id": "opensearch",
+  "inputs": [
+    {
+      "hint": "You sign in to OpenSearch Dashboards and the REST API as admin with this. Use at least 12 characters with no spaces, mixing uppercase and lowercase letters, digits and symbols such as - ! or #. OpenSearch refuses a password that's easy to guess.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 128,
+      "minLength": 12,
+      "pattern": "[!-~]+",
+      "required": true
+    }
+  ],
+  "name": "OpenSearch",
+  "services": [
+    {
+      "env": {
+        "DASHBOARDS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI": {
+          "value": "true"
+        },
+        "OPENSEARCH_INITIAL_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "OPENSEARCH_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:9200"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null -u \"kibanaserver:$DASHBOARDS_PASSWORD\" \"http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=1s\"",
+        "timeoutSeconds": 300
+      },
+      "key": "opensearch",
+      "public": {
+        "port": 9200
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "opensearchproject/opensearch:3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bash",
+        "-c",
+        "set -eo pipefail\ntools=plugins/opensearch-security/tools\nif ! bash $tools/install_demo_configuration.sh -y -i -s > /tmp/security-setup.log 2>&1; then\n  if grep -q \"failed validation\" /tmp/security-setup.log; then\n    echo \"OpenSearch refused the admin password as too easy to guess. Set OPENSEARCH_INITIAL_ADMIN_PASSWORD to a longer one that mixes uppercase and lowercase letters, digits and symbols, then deploy again.\" >&2\n  else\n    echo \"OpenSearch's security setup failed before the first start.\" >&2\n  fi\n  rm -f /tmp/security-setup.log\n  exit 1\nfi\nrm -f /tmp/security-setup.log\nadmin=$($tools/hash.sh -env OPENSEARCH_INITIAL_ADMIN_PASSWORD | tail -n 1)\ndashboards=$($tools/hash.sh -env DASHBOARDS_PASSWORD | tail -n 1)\ncat > config/opensearch-security/internal_users.yml <<EOF\n_meta:\n  type: internalusers\n  config_version: 2\nadmin:\n  hash: \"$admin\"\n  reserved: true\n  backend_roles: [admin]\n  description: Admin user\nkibanaserver:\n  hash: \"$dashboards\"\n  reserved: true\n  description: OpenSearch Dashboards server user\nEOF\nexport DISABLE_INSTALL_DEMO_CONFIG=true\nexec ./opensearch-docker-entrypoint.sh opensearch -Ediscovery.type=single-node -Eplugins.security.ssl.http.enabled=false -Ecluster.default_number_of_replicas=0 -Etransport.host=127.0.0.1\n"
+      ],
+      "template": {
+        "id": "opensearch",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "OPENSEARCH_HOSTS": {
+          "value": "[\"${{ opensearch.OPENSEARCH_URL }}\"]"
+        },
+        "OPENSEARCH_PASSWORD": {
+          "value": "${{ opensearch.DASHBOARDS_PASSWORD }}"
+        },
+        "OPENSEARCH_USERNAME": {
+          "value": "kibanaserver"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null -u \"kibanaserver:$OPENSEARCH_PASSWORD\" http://127.0.0.1:5601/api/status",
+        "timeoutSeconds": 300
+      },
+      "key": "dashboards",
+      "public": {
+        "port": 5601
+      },
+      "source": {
+        "image": "opensearchproject/opensearch-dashboards:3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "opensearch-dashboards",
+        "--opensearch_security.cookie.secure=true"
+      ]
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "opensearch-data",
+      "mounts": [
+        {
+          "path": "/usr/share/opensearch/data",
+          "service": "opensearch"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

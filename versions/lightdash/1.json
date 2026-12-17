@@ -1,0 +1,366 @@
+{
+  "appVersion": "3.553",
+  "category": "analytics",
+  "configs": [],
+  "description": "Open-source BI on your dbt project: explore models as tables, build charts and dashboards, and schedule deliveries, with PostgreSQL and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "lightdash",
+        "scheduler",
+        "browser",
+        "postgres",
+        "s3"
+      ],
+      "name": "Lightdash"
+    }
+  ],
+  "icon": "lightdash",
+  "id": "lightdash",
+  "name": "Lightdash",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "HEADLESS_BROWSER_HOST": {
+          "value": "${{ browser.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "HEADLESS_BROWSER_PORT": {
+          "value": "3000"
+        },
+        "HEADLESS_BROWSER_TOKEN": {
+          "value": "${{ browser.TOKEN }}"
+        },
+        "INTERNAL_LIGHTDASH_HOST": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "LIGHTDASH_INSTALL_TYPE": {
+          "value": "docker_image"
+        },
+        "LIGHTDASH_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "PERSISTENT_DOWNLOAD_URLS_ENABLED": {
+          "value": "true"
+        },
+        "PGDATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "PGHOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "PGPASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "PGUSER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RUDDERSTACK_ANALYTICS_DISABLED": {
+          "value": "true"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_BUCKET": {
+          "value": "lightdash"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "SCHEDULER_ENABLED": {
+          "value": "false"
+        },
+        "SECURE_COOKIES": {
+          "value": "true"
+        },
+        "SITE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "TRUST_PROXY": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/health",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "lightdash",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "lightdash/lightdash:3.553.9",
+        "kind": "image"
+      },
+      "template": {
+        "id": "lightdash",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "HEADLESS_BROWSER_HOST": {
+          "value": "${{ browser.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "HEADLESS_BROWSER_PORT": {
+          "value": "3000"
+        },
+        "HEADLESS_BROWSER_TOKEN": {
+          "value": "${{ browser.TOKEN }}"
+        },
+        "INTERNAL_LIGHTDASH_HOST": {
+          "value": "http://${{ lightdash.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "LIGHTDASH_INSTALL_TYPE": {
+          "value": "docker_image"
+        },
+        "LIGHTDASH_SECRET": {
+          "value": "${{ lightdash.LIGHTDASH_SECRET }}"
+        },
+        "PERSISTENT_DOWNLOAD_URLS_ENABLED": {
+          "value": "true"
+        },
+        "PGDATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "PGHOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "PGPASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "PGUSER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "PORT": {
+          "value": "8081"
+        },
+        "RUDDERSTACK_ANALYTICS_DISABLED": {
+          "value": "true"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_BUCKET": {
+          "value": "lightdash"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "SCHEDULER_ENABLED": {
+          "value": "true"
+        },
+        "SECURE_COOKIES": {
+          "value": "true"
+        },
+        "SITE_URL": {
+          "value": "https://${{ lightdash.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "TRUST_PROXY": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/health",
+        "port": 8081,
+        "timeoutSeconds": 300
+      },
+      "key": "scheduler",
+      "source": {
+        "image": "lightdash/lightdash:3.553.9",
+        "kind": "image"
+      },
+      "startCommand": [
+        "node",
+        "dist/scheduler.js"
+      ]
+    },
+    {
+      "env": {
+        "CONCURRENT": {
+          "value": "5"
+        },
+        "DEBUG": {
+          "value": "browserless*,-**:trace,-**:verbose"
+        },
+        "PORT": {
+          "value": "3000"
+        },
+        "QUEUED": {
+          "value": "10"
+        },
+        "TIMEOUT": {
+          "value": "180000"
+        },
+        "TOKEN": {
+          "exported": true,
+          "value": "${{ secret(48, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null -H \"Authorization: Bearer $TOKEN\" http://127.0.0.1:3000/active",
+        "timeoutSeconds": 120
+      },
+      "key": "browser",
+      "source": {
+        "image": "ghcr.io/browserless/chromium:v2.66.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "lightdash"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "lightdash"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

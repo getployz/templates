@@ -157,6 +157,8 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/dragonflydb/dragonfly": "Dragonfly publishes only full release tags such as v2.2.1, per-architecture Ubuntu builds and latest",
   elasticsearch: "Elastic publishes only full release tags on Docker Hub and its own registry",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
+  "lightdash/lightdash": "Lightdash publishes only full release tags such as 3.553.9, several a day, and latest",
+  "ghcr.io/huginn/huginn-single-process": "Huginn publishes only dated release tags such as v2026.11.30, a tag per commit, master and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {

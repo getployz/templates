@@ -24,7 +24,7 @@ OpenBao keeps its own sign-in instead of the Ployz login, because apps, CI jobs 
 
 ## Auto-unseal
 
-OpenBao starts sealed and normally needs a quorum of unseal keys typed in after every restart. This template turns on its static seal instead, with a 32-byte key generated at install as the Sealed `BAO_SEAL_KEY` variable, so OpenBao unseals itself on every start and can move between Servers. The keys from the first run are recovery keys, used to generate a new root token or rotate keys.
+OpenBao starts sealed and normally needs a quorum of unseal keys typed in after every restart. This template turns on its static seal instead, with a 32-byte key generated at install as the Sealed `BAO_SEAL_KEY` variable, so OpenBao unseals itself on every start and can move between Servers. PostgreSQL also holds OpenBao's lock, so during a deploy the new copy waits as a standby until the old one stops. Keep the openbao service at one replica: a second copy would only stand by. The keys from the first run are recovery keys, used to generate a new root token or rotate keys.
 
 Don't edit or delete `BAO_SEAL_KEY`, and don't remove the openbao service to reinstall it: the data in PostgreSQL can't be read without that key. Keep Ployz backups of the postgres volume; they're only useful with the same key, on this install.
 

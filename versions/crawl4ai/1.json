@@ -1,0 +1,156 @@
+{
+  "appVersion": "0.9",
+  "category": "ai",
+  "description": "An open-source crawler API that turns web pages into clean markdown for LLMs, with a headless browser, a playground and an API token.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "crawl4ai",
+        "redis"
+      ],
+      "name": "Crawl4AI"
+    }
+  ],
+  "icon": "crawl4ai",
+  "id": "crawl4ai",
+  "inputs": [
+    {
+      "hint": "At least 24 characters: letters, numbers, dashes (-) and underscores (_) only. Your apps and the playground send it, so save it in your password manager.",
+      "key": "API_TOKEN",
+      "kind": "secret",
+      "label": "API token",
+      "minLength": 24,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    },
+    {
+      "hint": "Optional. Turns on LLM extraction and the /llm question endpoint, written as provider/model, such as openai/gpt-6-luna or anthropic/claude-haiku-4-5.",
+      "key": "LLM_PROVIDER",
+      "kind": "string",
+      "label": "LLM provider and model",
+      "pattern": "[A-Za-z0-9_.:-]+/[A-Za-z0-9_./:-]+",
+      "required": false
+    },
+    {
+      "hint": "Optional. The API key for that provider.",
+      "key": "LLM_API_KEY",
+      "kind": "secret",
+      "label": "LLM API key",
+      "required": false
+    },
+    {
+      "hint": "Optional. For an OpenAI-compatible server other than the provider's own, such as https://openrouter.ai/api/v1.",
+      "key": "LLM_BASE_URL",
+      "kind": "string",
+      "label": "LLM base URL",
+      "pattern": "https?://.+",
+      "required": false
+    }
+  ],
+  "name": "Crawl4AI",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "CRAWL4AI_API_TOKEN": {
+          "value": "${{ inputs.API_TOKEN }}"
+        },
+        "CRAWL4AI_NO_CLOUD_NOTICE": {
+          "value": "1"
+        },
+        "LLM_API_KEY": {
+          "value": "${{ inputs.LLM_API_KEY }}"
+        },
+        "LLM_BASE_URL": {
+          "value": "${{ inputs.LLM_BASE_URL }}"
+        },
+        "LLM_PROVIDER": {
+          "value": "${{ inputs.LLM_PROVIDER }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 11235,
+        "timeoutSeconds": 180
+      },
+      "key": "crawl4ai",
+      "public": {
+        "port": 11235
+      },
+      "source": {
+        "image": "unclecode/crawl4ai:0.9",
+        "kind": "image"
+      },
+      "template": {
+        "id": "crawl4ai",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

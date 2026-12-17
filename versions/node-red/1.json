@@ -1,0 +1,86 @@
+{
+  "appVersion": "5",
+  "category": "automation",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "const defaults = require(\"/usr/src/node-red/node_modules/node-red/settings.js\");\n\nmodule.exports = {\n  ...defaults,\n  uiPort: 1880,\n  httpNodeRoot: \"/api\",\n  credentialSecret: process.env.NODE_RED_CREDENTIAL_SECRET,\n};\n",
+          "name": "settings.js"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/config",
+          "service": "node-red"
+        }
+      ]
+    }
+  ],
+  "description": "Low-code flows for APIs, devices and online services, with the editor behind your Ployz login and HTTP endpoints open under /api.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "node-red"
+      ],
+      "name": "Node-RED"
+    }
+  ],
+  "icon": "node-red",
+  "id": "node-red",
+  "name": "Node-RED",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "NODE_RED_CREDENTIAL_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/settings",
+        "port": 1880,
+        "timeoutSeconds": 120
+      },
+      "key": "node-red",
+      "public": {
+        "login": {
+          "open": [
+            "/api/*"
+          ]
+        },
+        "port": 1880
+      },
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "nodered/node-red:5",
+        "kind": "image"
+      },
+      "startCommand": [
+        "--settings",
+        "/config/settings.js"
+      ],
+      "template": {
+        "id": "node-red",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "node-red-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "node-red"
+        }
+      ]
+    }
+  ]
+}

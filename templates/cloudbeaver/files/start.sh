@@ -6,13 +6,24 @@ if [ ! -e workspace/.data/.cloudbeaver.runtime.conf ]; then
   install -m 0644 /etc/cloudbeaver-ployz/runtime.conf workspace/.data/.cloudbeaver.runtime.conf
 fi
 
-decode() { local s="${1//+/%2B}"; printf '%b' "${s//%/\\x}"; }
+decode() {
+  local s="$1" out="" hex
+  while [[ "$s" =~ ^([^%]*)%([0-9A-Fa-f]{2})(.*)$ ]]; do
+    printf -v hex '%b' "\\x${BASH_REMATCH[2]}"
+    out+="${BASH_REMATCH[1]}$hex"
+    s="${BASH_REMATCH[3]}"
+  done
+  printf '%s' "$out$s"
+}
 json() { local s="${1//\\/\\\\}"; s="${s//\"/\\\"}"; printf '"%s"' "$s"; }
 
 entries=""
 for var in $(compgen -e | grep '^DATABASE_URL_' | sort); do
   name="${var#DATABASE_URL_}"
-  [[ "$name" =~ ^[A-Za-z0-9_]+$ ]] || continue
+  if [[ ! "$name" =~ ^[A-Z0-9_]+$ ]]; then
+    echo "Skipping $var: use capital letters, digits and underscores in the name." >&2
+    continue
+  fi
   re='^(postgres|postgresql|mysql|mariadb)://([^:@/]+)(:([^@/]*))?@([^:/?@]+)(:([0-9]+))?(/([^?]*))?'
   if [[ ! "${!var}" =~ $re ]]; then
     echo "Skipping $var: not a PostgreSQL, MySQL or MariaDB URL." >&2

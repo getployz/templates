@@ -1,6 +1,6 @@
 # CloudBeaver
 
-CloudBeaver is the web edition of DBeaver: a database navigator, an SQL editor with autocompletion and saved scripts, a spreadsheet-style data editor, ER diagrams and data export, in your browser. This template runs CloudBeaver Community from its official Docker image, behind your Ployz login.
+CloudBeaver is the web edition of DBeaver: a database navigator, an SQL editor with autocompletion and saved scripts, a spreadsheet-style data editor and data export, in your browser. This template runs CloudBeaver Community from its official Docker image, behind your Ployz login.
 
 ## What gets deployed
 
@@ -26,20 +26,21 @@ A database's generated password is sealed: the dashboard never shows it, so you 
 | --- | --- |
 | PostgreSQL service `postgres` | `DATABASE_URL_POSTGRES` = `${{ postgres.DATABASE_URL }}` |
 | MySQL service `mysql` | `DATABASE_URL_MYSQL` = `${{ mysql.MYSQL_URL }}` |
+| MariaDB service `mariadb` | `DATABASE_URL_MARIADB` = `${{ mariadb.MARIADB_URL }}` |
 | A database outside the environment | `DATABASE_URL_REPORTS` = `postgresql://user:password@host:5432/reports` |
 
-URLs starting with `postgres://`, `postgresql://`, `mysql://` and `mariadb://` work; others are skipped with a line in the service's logs. Names use letters, digits and underscores.
+URLs starting with `postgres://`, `postgresql://`, `mysql://` and `mariadb://` work; others are skipped with a line in the service's logs. Names use capital letters, digits and underscores.
 
 `start.sh` rebuilds these connections at every start, in `data-sources-ployz.json`, with only the host, port and database written down. CloudBeaver reads each user and password from the environment when it connects, so they're never saved on the volume. Change a connection by changing its variable: edits made in CloudBeaver to these connections don't survive a restart, and removing a variable removes its connection.
 
-Connections you add in CloudBeaver with **New Connection** live in its workspace as usual, with any password you save encrypted there.
+Connections you add in CloudBeaver with **New Connection** live in its workspace as usual, with any password you save kept there on the volume.
 
 ## First run
 
 1. Add CloudBeaver to the environment that runs your database, from **Create** → **Template** on its canvas, and deploy.
 2. On the cloudbeaver service's **Variables**, choose **New Variable**: key `DATABASE_URL_POSTGRES`, value `${{ postgres.DATABASE_URL }}` (with your database service's name in place of `postgres`). Deploy.
 3. Open the cloudbeaver service's address in the Ployz dashboard and choose **Continue with Ployz**.
-4. Select your database under **Shared**, choose **SQL** in the top bar, and run `select version();` with **Ctrl+Enter**.
+4. Select your database under **Shared**, choose the **SQL** button in the top bar (**Open SQL Editor**), and run `select version();` with **Ctrl+Enter**.
 
 ## Mail
 

@@ -1,0 +1,254 @@
+{
+  "appVersion": "0.156",
+  "category": "observability",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "<clickhouse>\n    <listen_host>::</listen_host>\n    <listen_host>0.0.0.0</listen_host>\n    <listen_try>1</listen_try>\n</clickhouse>\n",
+          "name": "docker_related_config.xml"
+        },
+        {
+          "content": "<clickhouse>\n    <logger>\n        <level>warning</level>\n        <console>true</console>\n    </logger>\n    <metric_log remove=\"remove\" />\n    <asynchronous_metric_log remove=\"remove\" />\n    <query_metric_log remove=\"remove\" />\n    <text_log remove=\"remove\" />\n    <trace_log remove=\"remove\" />\n    <background_schedule_pool_log remove=\"remove\" />\n    <opentelemetry_span_log remove=\"remove\" />\n    <query_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_log>\n    <query_thread_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_thread_log>\n    <query_views_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_views_log>\n    <part_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </part_log>\n    <error_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </error_log>\n</clickhouse>\n",
+          "name": "logs.xml"
+        },
+        {
+          "content": "<clickhouse>\n    <keeper_server>\n        <tcp_port>9181</tcp_port>\n        <server_id>1</server_id>\n        <log_storage_path>/var/lib/clickhouse/coordination/log</log_storage_path>\n        <snapshot_storage_path>/var/lib/clickhouse/coordination/snapshots</snapshot_storage_path>\n        <coordination_settings>\n            <operation_timeout_ms>10000</operation_timeout_ms>\n            <session_timeout_ms>30000</session_timeout_ms>\n            <raft_logs_level>warning</raft_logs_level>\n        </coordination_settings>\n        <raft_configuration>\n            <server>\n                <id>1</id>\n                <hostname>localhost</hostname>\n                <port>9234</port>\n            </server>\n        </raft_configuration>\n    </keeper_server>\n    <zookeeper>\n        <node>\n            <host>localhost</host>\n            <port>9181</port>\n        </node>\n    </zookeeper>\n    <distributed_ddl>\n        <path>/clickhouse/task_queue/ddl</path>\n    </distributed_ddl>\n    <remote_servers>\n        <cluster>\n            <shard>\n                <replica>\n                    <host>localhost</host>\n                    <port>9000</port>\n                    <user from_env=\"CLICKHOUSE_USER\"/>\n                    <password from_env=\"CLICKHOUSE_PASSWORD\"/>\n                </replica>\n            </shard>\n        </cluster>\n    </remote_servers>\n    <macros>\n        <shard>01</shard>\n        <replica>01</replica>\n    </macros>\n    <user_scripts_path>/var/lib/clickhouse/user_scripts/</user_scripts_path>\n    <user_defined_executable_functions_config>/docker-entrypoint-initdb.d/*_function.xml</user_defined_executable_functions_config>\n</clickhouse>\n",
+          "name": "server.xml"
+        }
+      ],
+      "key": "clickhouse-config",
+      "mounts": [
+        {
+          "path": "/etc/clickhouse-server/config.d",
+          "service": "clickhouse"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "(\n    target=/var/lib/clickhouse/user_scripts/histogramQuantile\n    [ -x \"$target\" ] && exit 0\n    case \"$(uname -m)\" in\n        x86_64) arch=amd64 sum=33997073eb6d82b7be4f27f9fc8ec9e28a395e0f20674d5d54bb2fa28a75488d ;;\n        aarch64) arch=arm64 sum=e5605ebffa82a450ebbcdf6cf19dad546e1e40d52dbf3e03cfd2d2d5b7394211 ;;\n        *) echo \"histogramQuantile has no build for $(uname -m)\" >&2; exit 1 ;;\n    esac\n    tmp=$(mktemp -d)\n    wget -q -O \"$tmp/hq.tar.gz\" \"https://github.com/SigNoz/signoz/releases/download/histogram-quantile%2Fv0.0.1/histogram-quantile_linux_${arch}.tar.gz\"\n    echo \"$sum  $tmp/hq.tar.gz\" | sha256sum -c -\n    tar -xzf \"$tmp/hq.tar.gz\" -C \"$tmp\" histogram-quantile\n    mkdir -p \"$(dirname \"$target\")\"\n    install -m 755 \"$tmp/histogram-quantile\" \"$target\"\n    rm -rf \"$tmp\"\n)\n",
+          "name": "histogram-quantile.sh"
+        },
+        {
+          "content": "<functions>\n    <function>\n        <type>executable</type>\n        <name>histogramQuantile</name>\n        <return_type>Float64</return_type>\n        <argument>\n            <type>Array(Float64)</type>\n            <name>buckets</name>\n        </argument>\n        <argument>\n            <type>Array(Float64)</type>\n            <name>counts</name>\n        </argument>\n        <argument>\n            <type>Float64</type>\n            <name>quantile</name>\n        </argument>\n        <format>CSV</format>\n        <command>./histogramQuantile</command>\n    </function>\n</functions>\n",
+          "name": "histogram_quantile_function.xml"
+        }
+      ],
+      "key": "clickhouse-functions",
+      "mounts": [
+        {
+          "path": "/docker-entrypoint-initdb.d",
+          "service": "clickhouse"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "connectors:\n  signozmeter:\n    dimensions:\n      - name: service.name\n      - name: deployment.environment\n      - name: host.name\n    metrics_flush_interval: 1h\nexporters:\n  clickhouselogsexporter:\n    dsn: ${env:CLICKHOUSE_DSN}/signoz_logs\n    sending_queue:\n      enabled: false\n    timeout: 45s\n    use_new_schema: true\n  clickhousetraces:\n    datasource: ${env:CLICKHOUSE_DSN}/signoz_traces\n    low_cardinal_exception_grouping: ${env:LOW_CARDINAL_EXCEPTION_GROUPING}\n    sending_queue:\n      enabled: false\n    timeout: 45s\n    use_new_schema: true\n  metadataexporter:\n    cache:\n      provider: in_memory\n    dsn: ${env:CLICKHOUSE_DSN}/signoz_metadata\n    enabled: true\n    timeout: 45s\n  signozclickhousemeter:\n    dsn: ${env:CLICKHOUSE_DSN}/signoz_meter\n    sending_queue:\n      enabled: false\n    timeout: 45s\n  signozclickhousemetrics:\n    dsn: ${env:CLICKHOUSE_DSN}/signoz_metrics\n    sending_queue:\n      enabled: false\n    timeout: 45s\nextensions:\n  signoz_health_check:\n    endpoint: 0.0.0.0:13133\nprocessors:\n  batch:\n    send_batch_max_size: 55000\n    send_batch_size: 50000\n    timeout: 5s\n  batch/meter:\n    send_batch_max_size: 25000\n    send_batch_size: 20000\n    timeout: 5s\n  filter/drop_stale:\n    error_mode: ignore\n    logs:\n      log_record:\n        - time_unix_nano != 0 and time < Now() - Duration(\"360h\")\n        - time_unix_nano == 0 and observed_time_unix_nano != 0 and observed_time < Now() - Duration(\"360h\")\n    metrics:\n      datapoint:\n        - time_unix_nano != 0 and time < Now() - Duration(\"360h\")\n    traces:\n      span:\n        - start_time_unix_nano != 0 and start_time < Now() - Duration(\"360h\")\n  signozllmpricing:\n    attrs:\n      cache_read: gen_ai.usage.cache_read.input_tokens\n      cache_write: gen_ai.usage.cache_creation.input_tokens\n      in: gen_ai.usage.input_tokens\n      model: gen_ai.request.model\n      out: gen_ai.usage.output_tokens\n    default_pricing:\n      rules: []\n    output_attrs:\n      cache_read: signoz.gen_ai.usage.cache_read.input_tokens.cost\n      cache_write: signoz.gen_ai.usage.cache_write.input_tokens.cost\n      in: signoz.gen_ai.usage.input_tokens.cost\n      out: signoz.gen_ai.usage.output_tokens.cost\n      total: signoz.gen_ai.usage.tokens.cost\n  signozlogsnormalizer: {}\n  signozspanmapper:\n    groups: []\n  signozspanmetrics/delta:\n    aggregation_temporality: AGGREGATION_TEMPORALITY_DELTA\n    dimensions:\n      - default: default\n        name: service.namespace\n      - default: default\n        name: deployment.environment\n      - name: signoz.collector.id\n      - name: service.version\n    dimensions_cache_size: 100000\n    enable_exp_histogram: true\n    latency_histogram_buckets: [100us, 1ms, 2ms, 6ms, 10ms, 50ms, 100ms, 250ms, 500ms, 1000ms, 1400ms, 2000ms, 5s, 10s, 20s, 40s, 60s]\n    metrics_exporter: signozclickhousemetrics\n    metrics_flush_interval: 60s\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\nservice:\n  extensions:\n    - signoz_health_check\n  pipelines:\n    logs:\n      receivers: [otlp]\n      processors: [signozlogsnormalizer, filter/drop_stale, batch]\n      exporters: [clickhouselogsexporter, signozmeter, metadataexporter]\n    metrics:\n      receivers: [otlp]\n      processors: [filter/drop_stale, batch]\n      exporters: [signozclickhousemetrics, signozmeter, metadataexporter]\n    metrics/meter:\n      receivers: [signozmeter]\n      processors: [batch/meter]\n      exporters: [signozclickhousemeter]\n    traces:\n      receivers: [otlp]\n      processors: [signozspanmetrics/delta, signozspanmapper, signozllmpricing, filter/drop_stale, batch]\n      exporters: [clickhousetraces, signozmeter, metadataexporter]\n  telemetry:\n    logs:\n      encoding: json\n",
+          "name": "ingester.yaml"
+        },
+        {
+          "content": "server_endpoint: ws://${{ signoz.PLOYZ_PRIVATE_DOMAIN }}:4320/v1/opamp\n",
+          "name": "opamp.yaml"
+        }
+      ],
+      "key": "ingester-config",
+      "mounts": [
+        {
+          "path": "/etc/signoz",
+          "service": "ingester"
+        }
+      ]
+    }
+  ],
+  "description": "Self-hosted SigNoz, the open-source Datadog alternative built on OpenTelemetry: APM, traces, logs, metrics and alerts on ClickHouse.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "signoz",
+        "ingester",
+        "clickhouse"
+      ],
+      "name": "SigNoz"
+    }
+  ],
+  "icon": "signoz",
+  "id": "signoz",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to SigNoz with this email.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 12 characters, with an uppercase letter, a lowercase letter, a digit and one of these symbols: ~ ! @ # $ % ^ & * ( ) _ + ` - = { } | [ ] \\ : \" < > ? , . /",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "pattern": ".*[a-z].*[A-Z].*[0-9].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*|.*[a-z].*[A-Z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[0-9].*|.*[a-z].*[0-9].*[A-Z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*|.*[a-z].*[0-9].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[A-Z].*|.*[a-z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[A-Z].*[0-9].*|.*[a-z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[0-9].*[A-Z].*|.*[A-Z].*[a-z].*[0-9].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*|.*[A-Z].*[a-z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[0-9].*|.*[A-Z].*[0-9].*[a-z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*|.*[A-Z].*[0-9].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[a-z].*|.*[A-Z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[a-z].*[0-9].*|.*[A-Z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[0-9].*[a-z].*|.*[0-9].*[a-z].*[A-Z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*|.*[0-9].*[a-z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[A-Z].*|.*[0-9].*[A-Z].*[a-z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*|.*[0-9].*[A-Z].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[a-z].*|.*[0-9].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[a-z].*[A-Z].*|.*[0-9].*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[A-Z].*[a-z].*|.*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[a-z].*[A-Z].*[0-9].*|.*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[a-z].*[0-9].*[A-Z].*|.*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[A-Z].*[a-z].*[0-9].*|.*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[A-Z].*[0-9].*[a-z].*|.*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[0-9].*[a-z].*[A-Z].*|.*[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-].*[0-9].*[A-Z].*[a-z].*",
+      "required": true
+    }
+  ],
+  "name": "SigNoz",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "SIGNOZ_ALERTMANAGER_SIGNOZ_EXTERNAL__URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SIGNOZ_GLOBAL_EXTERNAL__URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SIGNOZ_GLOBAL_INGESTION__URL": {
+          "value": "http://${{ ingester.PLOYZ_PRIVATE_DOMAIN }}:4318"
+        },
+        "SIGNOZ_TELEMETRYSTORE_CLICKHOUSE_DSN": {
+          "value": "tcp://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "SIGNOZ_TELEMETRYSTORE_PROVIDER": {
+          "value": "clickhouse"
+        },
+        "SIGNOZ_USER_ROOT_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "SIGNOZ_USER_ROOT_ENABLED": {
+          "value": "true"
+        },
+        "SIGNOZ_USER_ROOT_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/health",
+        "port": 8080,
+        "timeoutSeconds": 180
+      },
+      "key": "signoz",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "signoz/signoz-community:v0.156.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "signoz",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "CLICKHOUSE_DSN": {
+          "value": "${{ SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_DSN }}"
+        },
+        "LOW_CARDINAL_EXCEPTION_GROUPING": {
+          "value": "false"
+        },
+        "SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_DSN": {
+          "value": "tcp://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "SIGNOZ_OTEL_COLLECTOR_TIMEOUT": {
+          "value": "10m"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 13133,
+        "timeoutSeconds": 300
+      },
+      "key": "ingester",
+      "preDeployCommand": "/signoz-otel-collector migrate ready && /signoz-otel-collector migrate bootstrap && /signoz-otel-collector migrate sync up && /signoz-otel-collector migrate async up",
+      "preDeployTimeout": 1800,
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "signoz/signoz-otel-collector:v0.144.20",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "/signoz-otel-collector migrate sync check && exec /signoz-otel-collector --config=/etc/signoz/ingester.yaml --manager-config=/etc/signoz/opamp.yaml --copy-path=/var/tmp/collector-config.yaml"
+      ]
+    },
+    {
+      "env": {
+        "CLICKHOUSE_ALWAYS_RUN_INITDB_SCRIPTS": {
+          "value": "1"
+        },
+        "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": {
+          "exported": true,
+          "value": "1"
+        },
+        "CLICKHOUSE_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "exported": true,
+          "value": "8123"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "exported": true,
+          "value": "9000"
+        },
+        "CLICKHOUSE_USER": {
+          "exported": true,
+          "value": "default"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 8123,
+        "timeoutSeconds": 120
+      },
+      "key": "clickhouse",
+      "source": {
+        "image": "clickhouse/clickhouse-server:26.8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "clickhouse",
+        "variant": "26-8",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "signoz-data",
+      "mounts": [
+        {
+          "path": "/var/lib/signoz",
+          "service": "signoz"
+        }
+      ],
+      "sizeGb": 2
+    },
+    {
+      "key": "clickhouse-data",
+      "mounts": [
+        {
+          "path": "/var/lib/clickhouse",
+          "service": "clickhouse"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

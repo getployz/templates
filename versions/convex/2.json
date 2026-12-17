@@ -1,0 +1,337 @@
+{
+  "appVersion": "fa68909",
+  "category": "database",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": ":3211 {\n\treverse_proxy {$CONVEX_SITE_PROXY}\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "site-config",
+      "mounts": [
+        {
+          "path": "/etc/caddy",
+          "service": "site"
+        }
+      ]
+    }
+  ],
+  "description": "The open-source reactive backend: a realtime database, server functions and file storage, with its dashboard behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "convex",
+        "site",
+        "dashboard",
+        "admin-key",
+        "postgres",
+        "s3"
+      ],
+      "name": "Convex"
+    }
+  ],
+  "icon": "convex",
+  "id": "convex",
+  "name": "Convex",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "CONVEX_CLOUD_ORIGIN": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CONVEX_SITE_ORIGIN": {
+          "value": "https://${{ site.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DOCUMENT_RETENTION_DELAY": {
+          "value": "172800"
+        },
+        "DO_NOT_REQUIRE_SSL": {
+          "value": "1"
+        },
+        "INSTANCE_NAME": {
+          "exported": true,
+          "value": "convex-self-hosted"
+        },
+        "INSTANCE_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "PORT": {
+          "value": "3210"
+        },
+        "POSTGRES_URL": {
+          "value": "postgresql://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}?sslmode=disable"
+        },
+        "S3_ENDPOINT_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_STORAGE_EXPORTS_BUCKET": {
+          "value": "convex-exports"
+        },
+        "S3_STORAGE_FILES_BUCKET": {
+          "value": "convex-files"
+        },
+        "S3_STORAGE_MODULES_BUCKET": {
+          "value": "convex-modules"
+        },
+        "S3_STORAGE_SEARCH_BUCKET": {
+          "value": "convex-search"
+        },
+        "S3_STORAGE_SNAPSHOT_IMPORTS_BUCKET": {
+          "value": "convex-imports"
+        }
+      },
+      "healthcheck": {
+        "path": "/version",
+        "timeoutSeconds": 120
+      },
+      "key": "convex",
+      "public": {
+        "port": 3210
+      },
+      "source": {
+        "image": "ghcr.io/convex/convex-backend:fa68909b90cbb3d19f59ba9155bc9b86dbc54008",
+        "kind": "image"
+      },
+      "stopSignal": "SIGINT",
+      "template": {
+        "id": "convex",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "CONVEX_SITE_PROXY": {
+          "value": "${{ convex.PLOYZ_PRIVATE_DOMAIN }}:3211"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:2019/config/"
+        ],
+        "timeoutSeconds": 60
+      },
+      "key": "site",
+      "public": {
+        "port": 3211
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      }
+    },
+    {
+      "after": [
+        "admin-key"
+      ],
+      "env": {
+        "CONVEX_ADMIN_KEY_URL": {
+          "value": "http://${{ admin-key.PLOYZ_PRIVATE_DOMAIN }}:3212"
+        },
+        "NEXT_PUBLIC_DEPLOYMENT_URL": {
+          "value": "https://${{ convex.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PORT": {
+          "value": "6791"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "timeoutSeconds": 120
+      },
+      "key": "dashboard",
+      "public": {
+        "login": true,
+        "port": 6791
+      },
+      "source": {
+        "image": "ghcr.io/convex/convex-dashboard:fa68909b90cbb3d19f59ba9155bc9b86dbc54008",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "NEXT_PUBLIC_ADMIN_KEY=\"$(curl -fsS --retry 30 --retry-delay 2 --retry-all-errors \"$CONVEX_ADMIN_KEY_URL\")\" || exit 1; export NEXT_PUBLIC_ADMIN_KEY; exec node ./server.js"
+      ]
+    },
+    {
+      "env": {
+        "INSTANCE_NAME": {
+          "value": "${{ convex.INSTANCE_NAME }}"
+        },
+        "INSTANCE_SECRET": {
+          "value": "${{ convex.INSTANCE_SECRET }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "curl",
+          "-fsS",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:3212/"
+        ]
+      },
+      "key": "admin-key",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ghcr.io/convex/convex-backend:fa68909b90cbb3d19f59ba9155bc9b86dbc54008",
+        "kind": "image"
+      },
+      "startCommand": [
+        "node",
+        "-e",
+        "process.on('SIGTERM', () => process.exit(0)); require('http').createServer((req, res) => require('child_process').execFile('./generate_key', [process.env.INSTANCE_NAME, process.env.INSTANCE_SECRET], (err, out) => res.writeHead(err ? 500 : 200).end(err ? '' : out.trim()))).listen(3212)"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "convex_self_hosted"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "convex-exports,convex-imports,convex-modules,convex-files,convex-search"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

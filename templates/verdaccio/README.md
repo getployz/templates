@@ -11,7 +11,7 @@ Verdaccio is a lightweight private npm registry. Publish your own packages to it
 
 In the Ployz dashboard, choose **Create**, pick Verdaccio from the templates, fill in **Username** and **Password**, then **Stage template** and **Deploy**.
 
-Before Verdaccio starts, the deploy adds that account to Verdaccio's htpasswd file if it isn't there yet. Later deploys leave it alone, so changing the fields afterwards changes nothing; change your password with `npm profile set password`.
+Before Verdaccio starts, the deploy adds that account to Verdaccio's htpasswd file if it isn't there yet. Later deploys leave an existing account alone, so a new password in `VERDACCIO_ADMIN_PASSWORD` changes nothing; change your password with `npm profile set password`. A new name in `VERDACCIO_ADMIN_USERNAME` adds another account on the next deploy, which is also the way back in if you forget your password.
 
 ## Use it
 

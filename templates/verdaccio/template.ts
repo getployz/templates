@@ -46,7 +46,10 @@ log:
 `;
 
 const addAdmin = `const fs = require("fs");
-const bcrypt = require("/usr/local/lib/node_modules/verdaccio/node_modules/bcryptjs");
+const path = require("path");
+const verdaccio = "/usr/local/lib/node_modules/verdaccio";
+const htpasswd = path.dirname(require.resolve("verdaccio-htpasswd", { paths: [verdaccio] }));
+const bcrypt = require(require.resolve("bcryptjs", { paths: [htpasswd, verdaccio] }));
 const file = "/verdaccio/storage/htpasswd";
 const user = process.env.VERDACCIO_ADMIN_USERNAME;
 const lines = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\\n").filter(Boolean) : [];
@@ -177,7 +180,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "I forgot my password. How do I get back in?",
-      a: "The install password is used once, to create your account on the first deploy, so changing it later does nothing. Verdaccio has no email reset. While npm is still signed in, `npm profile set password` changes it. If you're locked out, raise `max_users` in the `verdaccio-settings` config by one, deploy, and make a new account with `npm adduser`; your packages stay where they are.",
+      a: "Verdaccio has no email reset. While npm is still signed in, `npm profile set password` changes it. If you're locked out, set `VERDACCIO_ADMIN_USERNAME` to a new name and `VERDACCIO_ADMIN_PASSWORD` to a new password on the verdaccio service in the dashboard and deploy: the deploy adds that account, and your packages stay where they are. Changing only the password does nothing, because the deploy never touches an account that already exists.",
     },
     {
       q: "Where does Verdaccio keep my packages?",
@@ -194,5 +197,5 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-18",
-  pairsWith: ["woodpecker", "forgejo", "gitea"],
+  pairsWith: ["forgejo", "gitea"],
 };

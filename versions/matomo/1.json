@@ -1,0 +1,176 @@
+{
+  "appVersion": "6",
+  "category": "analytics",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "; <?php exit; ?> DO NOT REMOVE THIS LINE\n[General]\nassume_secure_protocol = 1\nforce_ssl = 1\nproxy_client_headers[] = HTTP_X_FORWARDED_FOR\nproxy_host_headers[] = HTTP_X_FORWARDED_HOST\n",
+          "name": "common.config.ini.php"
+        },
+        {
+          "content": "<?php\nreturn [\n    'path.geoip2' => '/var/www/html/config/ployz/geoip/',\n    'fileintegrity.ignore' => Piwik\\DI::add(['config/ployz/*', 'matomo-plugins/*']),\n];\n",
+          "name": "config.php"
+        },
+        {
+          "content": "#!/bin/sh\nset -e\ncd /var/www/html\nmkdir -p config/ployz/plugins config/ployz/geoip config/ployz/user\ncp -n misc/user/index.html config/ployz/user/\ncp /etc/matomo/common.config.ini.php /etc/matomo/config.php config/\nrm -rf matomo-plugins misc/user\nln -s config/ployz/plugins matomo-plugins\nln -s ../config/ployz/user misc/user\nchown -R www-data:www-data config\nsu -s /bin/sh www-data -c \"php console core:create-security-files\" >/dev/null\ncp plugins/.htaccess config/ployz/plugins/.htaccess\ninstalled() { grep -qs '^\\[database\\]' config/config.ini.php; }\nif installed; then su -s /bin/sh www-data -c \"php console core:update --yes\" || true; fi\n(while true; do if installed; then su -s /bin/sh www-data -c \"php console core:archive\" || true; fi; sleep 3600; done) &\nexec apache2-foreground\n",
+          "name": "start.sh"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/matomo",
+          "service": "matomo"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source web analytics, the Google Analytics alternative you own, on MariaDB with hourly report archiving.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "matomo",
+        "mariadb"
+      ],
+      "name": "Matomo"
+    }
+  ],
+  "icon": "matomo",
+  "id": "matomo",
+  "name": "Matomo",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "MATOMO_DATABASE_DBNAME": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "MATOMO_DATABASE_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "MATOMO_DATABASE_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "MATOMO_DATABASE_SCHEMA": {
+          "value": "Mariadb"
+        },
+        "MATOMO_DATABASE_USERNAME": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "MATOMO_PLUGIN_COPY_DIR": {
+          "value": "/var/www/html/matomo-plugins/"
+        },
+        "MATOMO_PLUGIN_DIRS": {
+          "value": "/var/www/html/matomo-plugins;matomo-plugins"
+        },
+        "PHP_MEMORY_LIMIT": {
+          "value": "512M"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 80,
+        "timeoutSeconds": 300
+      },
+      "key": "matomo",
+      "public": {
+        "port": 80
+      },
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "matomo:6-apache",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "/etc/matomo/start.sh"
+      ],
+      "template": {
+        "id": "matomo",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "matomo"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:12.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0",
+        "--max-allowed-packet=64M"
+      ]
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "matomo-data",
+      "mounts": [
+        {
+          "path": "/var/www/html/config",
+          "service": "matomo"
+        }
+      ]
+    },
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@ Lightdash keeps its own accounts instead of the Ployz login. After the first acc
 
 ## Email
 
-The template doesn't set up email, so Lightdash hides the password-reset link and gives you invite links to share yourself. To send email, add `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_SMTP_SENDER_EMAIL` and `EMAIL_SMTP_SENDER_NAME` on both the lightdash and lightdash-scheduler services.
+The template doesn't set up email, so Lightdash sends none: a password reset sends no link, and invites give you a link to share yourself. To send email, add `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_SMTP_SENDER_EMAIL` and `EMAIL_SMTP_SENDER_NAME` on both the lightdash and lightdash-scheduler services.
 
 ## Links
 

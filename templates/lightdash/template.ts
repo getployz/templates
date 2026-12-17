@@ -155,7 +155,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't invite and password-reset emails arrive?",
-      a: "The template doesn't set up email, so Lightdash hides **Forgot your password** and gives you invite links to send yourself. To send email, and scheduled deliveries by email, add `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_SMTP_SENDER_EMAIL` and `EMAIL_SMTP_SENDER_NAME` on both the lightdash and lightdash-scheduler services, then deploy.",
+      a: "The template doesn't set up email, so Lightdash sends none: **Forgot your password?** sends no link, and inviting someone gives you an invite link to send them yourself. It writes no reset links to its logs. To send email, and scheduled deliveries by email, add `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, a Sealed `EMAIL_SMTP_PASSWORD`, `EMAIL_SMTP_SENDER_EMAIL` and `EMAIL_SMTP_SENDER_NAME` on both the lightdash and lightdash-scheduler services, then deploy.",
     },
     {
       q: "What does the scheduler service do?",

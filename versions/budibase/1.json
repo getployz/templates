@@ -1,0 +1,338 @@
+{
+  "appVersion": "4.5",
+  "category": "productivity",
+  "configs": [],
+  "description": "An open-source low-code builder for internal tools: forms, admin panels and approval apps on its built-in database or your own PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "budibase",
+        "apps",
+        "worker",
+        "couchdb",
+        "redis",
+        "s3"
+      ],
+      "name": "Budibase"
+    }
+  ],
+  "icon": "budibase",
+  "id": "budibase",
+  "name": "Budibase",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "APPS_UPSTREAM_URL": {
+          "value": "http://${{ apps.PLOYZ_PRIVATE_DOMAIN }}:4002"
+        },
+        "COUCHDB_UPSTREAM_URL": {
+          "value": "http://${{ couchdb.PLOYZ_PRIVATE_DOMAIN }}:5984"
+        },
+        "MINIO_UPSTREAM_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "WORKER_UPSTREAM_URL": {
+          "value": "http://${{ worker.PLOYZ_PRIVATE_DOMAIN }}:4003"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 10000,
+        "timeoutSeconds": 120
+      },
+      "key": "budibase",
+      "public": {
+        "port": 10000
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "budibase/proxy:v4.5.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "export RESOLVER=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf) && sed -i 's|proxy_set_header Host minio-service;|&\\n      proxy_set_header X-Forwarded-Host \"\";|' /etc/nginx/templates/nginx.conf.template && exec /docker-entrypoint.sh nginx -g 'daemon off;'"
+      ],
+      "template": {
+        "id": "budibase",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "API_ENCRYPTION_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "BLACKLIST_IPS": {
+          "value": "127.0.0.0/8,169.254.0.0/16,0.0.0.0/8,::1/128,fe80::/10"
+        },
+        "BUDIBASE_ENVIRONMENT": {
+          "value": "PRODUCTION"
+        },
+        "COUCH_DB_URL": {
+          "value": "${{ couchdb.COUCH_DB_URL }}"
+        },
+        "INTERNAL_API_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "JWT_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "MINIO_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "MINIO_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "MINIO_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "PORT": {
+          "value": "4002"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SELF_HOSTED": {
+          "value": "1"
+        },
+        "WORKER_URL": {
+          "value": "http://${{ worker.PLOYZ_PRIVATE_DOMAIN }}:4003"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 4002,
+        "timeoutSeconds": 300
+      },
+      "key": "apps",
+      "source": {
+        "image": "budibase/apps:v4.5.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "API_ENCRYPTION_KEY": {
+          "value": "${{ apps.API_ENCRYPTION_KEY }}"
+        },
+        "APPS_URL": {
+          "value": "http://${{ apps.PLOYZ_PRIVATE_DOMAIN }}:4002"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "BLACKLIST_IPS": {
+          "value": "127.0.0.0/8,169.254.0.0/16,0.0.0.0/8,::1/128,fe80::/10"
+        },
+        "BUDIBASE_ENVIRONMENT": {
+          "value": "PRODUCTION"
+        },
+        "COUCH_DB_PASSWORD": {
+          "value": "${{ couchdb.COUCHDB_PASSWORD }}"
+        },
+        "COUCH_DB_URL": {
+          "value": "${{ couchdb.COUCH_DB_URL }}"
+        },
+        "COUCH_DB_USERNAME": {
+          "value": "${{ couchdb.COUCHDB_USER }}"
+        },
+        "INTERNAL_API_KEY": {
+          "value": "${{ apps.INTERNAL_API_KEY }}"
+        },
+        "JWT_SECRET": {
+          "value": "${{ apps.JWT_SECRET }}"
+        },
+        "MINIO_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "MINIO_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "MINIO_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "PLATFORM_URL": {
+          "value": "https://${{ budibase.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PORT": {
+          "value": "4003"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SELF_HOSTED": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 4003,
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "budibase/worker:v4.5.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "COUCHDB_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "COUCHDB_USER": {
+          "exported": true,
+          "value": "budibase"
+        },
+        "COUCH_DB_URL": {
+          "exported": true,
+          "value": "http://${{ COUCHDB_USER }}:${{ COUCHDB_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5984"
+        },
+        "DATA_DIR": {
+          "value": "/data"
+        },
+        "TARGETBUILD": {
+          "value": "docker-compose"
+        }
+      },
+      "healthcheck": {
+        "path": "/_up",
+        "port": 5984,
+        "timeoutSeconds": 120
+      },
+      "key": "couchdb",
+      "source": {
+        "image": "budibase/database:2.1.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "couchdb-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "couchdb"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

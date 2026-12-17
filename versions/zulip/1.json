@@ -16,24 +16,9 @@
           "service": "zulip"
         }
       ]
-    },
-    {
-      "files": [
-        {
-          "content": "{\"identities\":[{\"name\":\"anonymous\",\"actions\":[\"Read:zulip-avatars/*\"]}]}",
-          "name": "s3.json"
-        }
-      ],
-      "key": "s3-config",
-      "mounts": [
-        {
-          "path": "/etc/seaweedfs-s3",
-          "service": "s3"
-        }
-      ]
     }
   ],
-  "description": "Open-source team chat organized into channels and topics, with search, file sharing and apps for every platform, on PostgreSQL, Redis, RabbitMQ and S3 storage.",
+  "description": "Open-source team chat organized into channels and topics, with search, file sharing and apps for every platform, on PostgreSQL, Redis and RabbitMQ.",
   "groups": [
     {
       "children": [],
@@ -42,8 +27,7 @@
         "postgres",
         "redis",
         "memcached",
-        "rabbitmq",
-        "s3"
+        "rabbitmq"
       ],
       "name": "Zulip"
     }
@@ -118,12 +102,6 @@
         "SECRETS_redis_password": {
           "value": "${{ redis.REDIS_PASSWORD }}"
         },
-        "SECRETS_s3_key": {
-          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
-        },
-        "SECRETS_s3_secret_key": {
-          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
-        },
         "SECRETS_secret_key": {
           "value": "${{ secret(64, \"a-zA-Z0-9\") }}"
         },
@@ -138,9 +116,6 @@
         },
         "SETTING_EXTERNAL_HOST": {
           "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
-        },
-        "SETTING_LOCAL_UPLOADS_DIR": {
-          "value": "None"
         },
         "SETTING_MEMCACHED_LOCATION": {
           "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
@@ -162,24 +137,6 @@
         },
         "SETTING_REMOTE_POSTGRES_PORT": {
           "value": "${{ postgres.PGPORT }}"
-        },
-        "SETTING_S3_ADDRESSING_STYLE": {
-          "value": "path"
-        },
-        "SETTING_S3_AUTH_UPLOADS_BUCKET": {
-          "value": "zulip-uploads"
-        },
-        "SETTING_S3_AVATAR_BUCKET": {
-          "value": "zulip-avatars"
-        },
-        "SETTING_S3_AVATAR_PUBLIC_URL_PREFIX": {
-          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/zulip-avatars/"
-        },
-        "SETTING_S3_ENDPOINT_URL": {
-          "value": "${{ s3.S3_ENDPOINT }}"
-        },
-        "SETTING_S3_REGION": {
-          "value": "${{ s3.S3_REGION }}"
         },
         "SETTING_ZULIP_ADMINISTRATOR": {
           "value": "${{ inputs.OWNER_EMAIL }}"
@@ -396,54 +353,20 @@
         "id": "rabbitmq",
         "version": 1
       }
-    },
-    {
-      "env": {
-        "AWS_ACCESS_KEY_ID": {
-          "exported": true,
-          "value": "${{ secret(20, \"A-Z0-9\") }}"
-        },
-        "AWS_SECRET_ACCESS_KEY": {
-          "exported": true,
-          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
-        },
-        "S3_BUCKET": {
-          "value": "zulip-uploads,zulip-avatars"
-        },
-        "S3_ENDPOINT": {
-          "exported": true,
-          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
-        },
-        "S3_EXTERNAL_URL": {
-          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
-        },
-        "S3_REGION": {
-          "exported": true,
-          "value": "us-east-1"
-        }
-      },
-      "healthcheck": {
-        "path": "/healthz",
-        "port": 8333,
-        "timeoutSeconds": 120
-      },
-      "key": "s3",
-      "public": {
-        "port": 8333
-      },
-      "source": {
-        "image": "chrislusf/seaweedfs:4.57_large_disk",
-        "kind": "image"
-      },
-      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false -s3.config=/etc/seaweedfs-s3/s3.json",
-      "template": {
-        "id": "seaweedfs",
-        "version": 3
-      }
     }
   ],
   "version": 1,
   "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "zulip"
+        }
+      ],
+      "sizeGb": 10
+    },
     {
       "key": "postgres-data",
       "mounts": [
@@ -470,16 +393,6 @@
           "service": "rabbitmq"
         }
       ]
-    },
-    {
-      "key": "s3-data",
-      "mounts": [
-        {
-          "path": "/data",
-          "service": "s3"
-        }
-      ],
-      "sizeGb": 10
     }
   ]
 }

@@ -9,9 +9,9 @@ Zulip is open-source team chat with channels, direct messages, search, file shar
 - **redis**: Redis from the shared `redis()` block, for rate limits and caches.
 - **memcached**: memcached from the shared `memcached()` block, for Zulip's main cache.
 - **rabbitmq**: RabbitMQ from the shared `rabbitmq()` block, for Zulip's work queues.
-- **s3**: SeaweedFS from the shared `seaweedfs()` block, with the private `zulip-uploads` bucket for files shared in messages and the `zulip-avatars` bucket for avatars, logos and custom emoji, which anyone may read. The s3 service has its own public address so browsers can load avatars from it.
+- **zulip-data** volume (10 GB) at `/data`: files shared in messages, avatars, logos and custom emoji.
 
-The zulip service keeps no volume. Zulip's secret key and its other keys are generated at install as `SECRETS_*` variables, so a redeploy keeps everyone signed in. Zulip's own nightly database backup is off, since it would write to the container; back up the postgres volume instead.
+Zulip's S3 backend isn't used: Zulip only talks to S3 over `https://` and proxies every download through its own nginx over https, and the shared S3 store in a template is reachable over plain HTTP on the private network. Files stay on the volume, as in Zulip's default install. Zulip's secret key and its other keys are generated at install as `SECRETS_*` variables, so a redeploy keeps everyone signed in. Zulip's own nightly database dump is off, since it would keep a copy of the database on the data volume each night and never delete one; Ployz snapshots the postgres and data volumes instead.
 
 Zulip publishes only fully pinned image tags such as `13.5-0`, so the template pins one and moves to new releases in template updates.
 

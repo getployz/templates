@@ -1,4 +1,4 @@
-import { config, group, hex, input, inputRef, memcached, postgres, rabbitmq, redis, ref, seaweedfs, secret, service, template, uuid } from "../../src/helpers.ts";
+import { config, group, hex, input, inputRef, memcached, postgres, rabbitmq, redis, secret, service, template, uuid, volume } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
 const version = 1;
@@ -7,7 +7,6 @@ const db = postgres("postgres", { database: "zulip", user: "zulip", locale: "C.U
 const cache = redis("redis");
 const memc = memcached("memcached");
 const mq = rabbitmq("rabbitmq", { user: "zulip" });
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "zulip-uploads,zulip-avatars", public: true, publicRead: ["zulip-avatars/*"] });
 
 const manage = "/home/zulip/deployments/current/manage.py";
 
@@ -62,15 +61,6 @@ const app = service("zulip", {
     SETTING_REDIS_HOST: cache.env.REDISHOST,
     SETTING_REDIS_PORT: cache.env.REDISPORT,
     SECRETS_redis_password: cache.env.REDISPASSWORD,
-    SETTING_LOCAL_UPLOADS_DIR: "None",
-    SETTING_S3_AUTH_UPLOADS_BUCKET: "zulip-uploads",
-    SETTING_S3_AVATAR_BUCKET: "zulip-avatars",
-    SETTING_S3_ENDPOINT_URL: s3.env.S3_ENDPOINT,
-    SETTING_S3_REGION: s3.env.S3_REGION,
-    SETTING_S3_ADDRESSING_STYLE: "path",
-    SETTING_S3_AVATAR_PUBLIC_URL_PREFIX: `https://${ref("s3", "PLOYZ_PUBLIC_DOMAIN")}/zulip-avatars/`,
-    SECRETS_s3_key: s3.env.S3_ACCESS_KEY_ID,
-    SECRETS_s3_secret_key: s3.env.S3_SECRET_ACCESS_KEY,
     SECRETS_secret_key: secret(64),
     SECRETS_avatar_salt: hex(32),
     SECRETS_shared_secret: hex(32),
@@ -90,7 +80,7 @@ export default template({
   requires: ["healthcheck_port", "long_healthcheck", "uuid"],
   appVersion: "13.5",
   name: "Zulip",
-  description: "Open-source team chat organized into channels and topics, with search, file sharing and apps for every platform, on PostgreSQL, Redis, RabbitMQ and S3 storage.",
+  description: "Open-source team chat organized into channels and topics, with search, file sharing and apps for every platform, on PostgreSQL, Redis and RabbitMQ.",
   category: "communication",
   icon: "zulip",
   inputs: [
@@ -119,13 +109,12 @@ export default template({
       maxLength: 100,
     }),
   ],
-  services: [app, db.service, cache.service, memc.service, mq.service, s3.service],
-  volumes: [...db.volumes, ...cache.volumes, ...mq.volumes, ...s3.volumes],
+  services: [app, db.service, cache.service, memc.service, mq.service],
+  volumes: [volume("data", [{ service: "zulip", path: "/data" }], { sizeGb: 10 }), ...db.volumes, ...cache.volumes, ...mq.volumes],
   configs: [
     config("setup", [{ name: "create_organization.py", content: createOrganization }], [{ service: "zulip", path: "/opt/ployz" }]),
-    ...s3.configs,
   ],
-  groups: [group("Zulip", ["zulip", "postgres", "redis", "memcached", "rabbitmq", "s3"])],
+  groups: [group("Zulip", ["zulip", "postgres", "redis", "memcached", "rabbitmq"])],
 });
 
 export const meta: TemplateMeta = {
@@ -143,9 +132,9 @@ export const meta: TemplateMeta = {
     "self hosted team chat",
   ],
   title: "Self-host Zulip, the open-source team chat with topics",
-  summary: "Run a Zulip server on PostgreSQL, Redis, RabbitMQ and S3 storage on a server you rent: team chat in channels and topics, with no per-user fees.",
+  summary: "Run a Zulip server on PostgreSQL, Redis and RabbitMQ on a server you rent: team chat in channels and topics, with no per-user fees.",
   about:
-    "Zulip is open-source team chat. Like Slack, it has channels, direct messages, mentions, reactions, file sharing, search and apps for the web, desktop, iOS and Android. Unlike Slack, every message in a channel belongs to a topic, so several conversations run side by side without getting mixed up, and you can catch up on a busy channel one topic at a time.\n\nIt suits a team, an open-source project or a community that wants its chat on its own server, with no per-user fees and its full history searchable. This template runs Zulip's official Docker image on PostgreSQL, Redis, memcached, RabbitMQ and an S3 store for uploads and avatars, so the zulip service keeps nothing on disk. It creates your organization and your owner account from what you enter at install.",
+    "Zulip is open-source team chat. Like Slack, it has channels, direct messages, mentions, reactions, file sharing, search and apps for the web, desktop, iOS and Android. Unlike Slack, every message in a channel belongs to a topic, so several conversations run side by side without getting mixed up, and you can catch up on a busy channel one topic at a time.\n\nIt suits a team, an open-source project or a community that wants its chat on its own server, with no per-user fees and its full history searchable. This template runs Zulip's official Docker image on PostgreSQL, Redis, memcached and RabbitMQ, with uploaded files on a volume. It creates your organization and your owner account from what you enter at install.",
   replaces: [
     {
       name: "Slack Pro",
@@ -168,7 +157,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Zulip address, shown on the zulip service in the dashboard, once the deploy finishes. The first deploy sets up Zulip and its database first, which takes several minutes.",
-    "Sign in with the email and password you gave at install. You're the owner of the organization the template created; Zulip asks once who may see your email address.",
+    "Sign in with the email and password you gave at install. You're the owner of the organization the template created. Zulip shows once who can see your email address; choose **Continue**.",
     "Open **#general**, pick a topic such as `hello`, and send your first message. Every message in a channel goes to a topic, so each conversation keeps its own thread.",
     "Choose the gear icon → **Invite users**, enter your teammates' emails or choose **Generate invite link**, and send them the link. Once email is set up, Zulip emails invitations itself.",
   ],
@@ -186,12 +175,8 @@ export const meta: TemplateMeta = {
       a: "Not until you add an SMTP server. You signed in with a password, so you don't need email to start, and invite links work without it. For emailed invitations, password resets and missed-message notifications, add `SETTING_EMAIL_HOST`, `SETTING_EMAIL_HOST_USER`, `SETTING_EMAIL_PORT=587`, `SETTING_EMAIL_USE_TLS=True`, `SETTING_NOREPLY_EMAIL_ADDRESS` and a Sealed `SECRETS_email_password` to the zulip service and deploy. Until then Zulip drops outgoing mail without logging it.",
     },
     {
-      q: "Why does the S3 store have a public address?",
-      a: "Zulip serves avatars, organization logos and custom emoji straight from the S3 store, so browsers load them from the s3 service's address, and anyone may read the `zulip-avatars` bucket. Files people share in messages are in the private `zulip-uploads` bucket, and Zulip hands them only to people signed in who may see the message.",
-    },
-    {
       q: "Where does Zulip keep my data?",
-      a: "Messages, users, channels and settings are in the postgres service. Uploaded files and avatars are in the S3 store. Redis, memcached and RabbitMQ hold caches, rate limits and Zulip's work queues. The zulip service keeps nothing on disk, and Zulip's generated keys are install variables, so a redeploy keeps everyone signed in.",
+      a: "Messages, users, channels and settings are in the postgres service. Uploaded files, avatars and custom emoji are on the `zulip-data` volume, and Zulip hands a shared file only to people signed in who may see its message. Redis, memcached and RabbitMQ hold caches, rate limits and Zulip's work queues. Zulip's generated keys are install variables, so a redeploy keeps everyone signed in.",
     },
     {
       q: "Can I use my own domain?",

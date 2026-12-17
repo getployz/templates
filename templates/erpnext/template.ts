@@ -38,7 +38,7 @@ export const meta: TemplateMeta = {
     "Sign in as **Administrator** with the admin password you chose at install.",
     "ERPNext opens its setup wizard. Pick your country, which fills in the time zone and currency, then create your own account with your name, email and a password; that's your sign-in from now on. Answer a few questions about your work, enter your company name and choose **Complete Setup**. ERPNext creates your company, its chart of accounts and fiscal year.",
     "Create your first customer: search for **Customer** in the awesome bar, choose **+ Add Customer**, enter a name and save.",
-    "Bill them: open **Sales Invoice** → **+ Add Sales Invoice**, pick the customer, add an item row with a quantity and rate, save and choose **Submit**. The invoice posts to your ledger, and **Print** shows the PDF.",
+    "Bill them: open **Sales Invoice** → **+ Add Sales Invoice**, pick the customer, add an item row with a quantity and rate, save and choose **Submit**. The invoice posts to your ledger; choose **Print**, then **PDF** to download it.",
   ],
   faqs: [
     {
@@ -175,10 +175,13 @@ const scheduler = service("scheduler", {
 const startFrontend = [
   "set -e",
   'bench --site "$FRAPPE_SITE_NAME_HEADER" set-config host_name "$PUBLIC_URL"',
+  "grep -q '^exec nginx' /usr/local/bin/nginx-entrypoint.sh",
   "sed '/^exec nginx/d' /usr/local/bin/nginx-entrypoint.sh > /tmp/nginx-config.sh",
   "bash /tmp/nginx-config.sh",
   "resolver=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)",
   `sed -i -e '/^upstream /,/^}/d' -e "s|^server {|server {\\n\\tresolver $resolver valid=10s ipv6=off;\\n\\tset \\$backend_server $BACKEND;\\n\\tset \\$socketio_server $SOCKETIO;|" -e 's|http://backend-server;|http://$backend_server;|' -e 's|http://socketio-server;|http://$socketio_server;|' /etc/nginx/conf.d/frappe.conf`,
+  "grep -q 'http://[$]backend_server;' /etc/nginx/conf.d/frappe.conf",
+  "grep -q 'http://[$]socketio_server;' /etc/nginx/conf.d/frappe.conf",
   'exec nginx -g "daemon off; worker_shutdown_timeout ${NGINX_WORKER_SHUTDOWN_TIMEOUT:-8s};"',
 ].join("\n");
 

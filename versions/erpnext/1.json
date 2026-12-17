@@ -75,7 +75,7 @@
       "startCommand": [
         "bash",
         "-c",
-        "set -e\nbench --site \"$FRAPPE_SITE_NAME_HEADER\" set-config host_name \"$PUBLIC_URL\"\nsed '/^exec nginx/d' /usr/local/bin/nginx-entrypoint.sh > /tmp/nginx-config.sh\nbash /tmp/nginx-config.sh\nresolver=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)\nsed -i -e '/^upstream /,/^}/d' -e \"s|^server {|server {\\n\\tresolver $resolver valid=10s ipv6=off;\\n\\tset \\$backend_server $BACKEND;\\n\\tset \\$socketio_server $SOCKETIO;|\" -e 's|http://backend-server;|http://$backend_server;|' -e 's|http://socketio-server;|http://$socketio_server;|' /etc/nginx/conf.d/frappe.conf\nexec nginx -g \"daemon off; worker_shutdown_timeout ${NGINX_WORKER_SHUTDOWN_TIMEOUT:-8s};\""
+        "set -e\nbench --site \"$FRAPPE_SITE_NAME_HEADER\" set-config host_name \"$PUBLIC_URL\"\ngrep -q '^exec nginx' /usr/local/bin/nginx-entrypoint.sh\nsed '/^exec nginx/d' /usr/local/bin/nginx-entrypoint.sh > /tmp/nginx-config.sh\nbash /tmp/nginx-config.sh\nresolver=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)\nsed -i -e '/^upstream /,/^}/d' -e \"s|^server {|server {\\n\\tresolver $resolver valid=10s ipv6=off;\\n\\tset \\$backend_server $BACKEND;\\n\\tset \\$socketio_server $SOCKETIO;|\" -e 's|http://backend-server;|http://$backend_server;|' -e 's|http://socketio-server;|http://$socketio_server;|' /etc/nginx/conf.d/frappe.conf\ngrep -q 'http://[$]backend_server;' /etc/nginx/conf.d/frappe.conf\ngrep -q 'http://[$]socketio_server;' /etc/nginx/conf.d/frappe.conf\nexec nginx -g \"daemon off; worker_shutdown_timeout ${NGINX_WORKER_SHUTDOWN_TIMEOUT:-8s};\""
       ],
       "stopSignal": "SIGQUIT",
       "template": {

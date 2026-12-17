@@ -67,6 +67,12 @@
         },
         "PHOTOPRISM_SITE_URL": {
           "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "PHOTOPRISM_TRUSTED_PROXY": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        },
+        "PHOTOPRISM_UPLOAD_ARCHIVES": {
+          "value": "true"
         }
       },
       "healthcheck": {

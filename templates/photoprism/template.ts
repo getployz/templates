@@ -33,6 +33,8 @@ const photoprism = service("photoprism", {
     PHOTOPRISM_SITE_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}/",
     PHOTOPRISM_DISABLE_TLS: "true",
     PHOTOPRISM_DEFAULT_TLS: "false",
+    PHOTOPRISM_TRUSTED_PROXY: "10.210.0.0/16,fdcd::/16",
+    PHOTOPRISM_UPLOAD_ARCHIVES: "true",
     PHOTOPRISM_BACKUP_DATABASE: "true",
     PHOTOPRISM_BACKUP_ALBUMS: "true",
     PHOTOPRISM_DATABASE_DRIVER: "mysql",
@@ -110,7 +112,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your PhotoPrism address, shown on the photoprism service in the dashboard, and sign in with the name `admin` and the admin password you chose when you deployed.",
-    "Open the menu (⋮) at the top right and choose **Upload…**, or press Ctrl-U. Choose **Choose Files**, pick a few photos and choose **Upload**. PhotoPrism imports and indexes them; they show up in **Search** within a minute, with the place and camera they were taken with.",
+    "Open the menu (⋮) at the top right and choose **Upload…**, or press Ctrl-U. Drag a few photos into the dialog or choose **Browse Files**, then choose **Upload**. PhotoPrism imports and indexes them; they show up in **Search** within a minute, with the place and camera they were taken with.",
     "Pictures with no camera details, such as screenshots or images from the web, wait under **Review** in the sidebar. Choose ✓ on a picture to move it into your library.",
     "Search for what's in a picture, such as `dog` or `beach`, or open **Places** to see your photos on a map. Change the admin password under **Settings** → **Account** → **Change Password**.",
   ],
@@ -133,7 +135,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign in?",
-      a: "The admin account, with the name `admin` and the password you chose when you deployed. The free Community Edition has no page for adding more users, so it's a library for one person. To show photos to family or friends, open an album, choose **Share** and send the link; it needs no account. There's no Ployz login in front of PhotoPrism, because share links and WebDAV apps have to reach it directly.",
+      a: "The admin account, with the name `admin` and the password you chose when you deployed. The free Community Edition has no page for adding more users, so it's a library for one person. To show photos to family or friends, open an album, choose **Share** in its menu (⋮) and send the link; it needs no account. There's no Ployz login in front of PhotoPrism, because share links and WebDAV apps have to reach it directly.",
     },
     {
       q: "What if I change or forget the admin password?",

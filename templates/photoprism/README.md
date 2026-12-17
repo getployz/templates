@@ -24,11 +24,11 @@ PhotoPrism publishes dated release tags such as `261029` (29 October 2026) and n
 
 ## Logins
 
-PhotoPrism keeps its own login, which share links and WebDAV apps such as PhotoSync rely on, so there's no Ployz login in front of it. The Community Edition has one admin account and no page for more users; share albums with links instead. It sends no email and has no password reset, so keep the admin password in a password manager.
+PhotoPrism keeps its own login, which share links and WebDAV apps such as PhotoSync rely on, so there's no Ployz login in front of it. PhotoPrism trusts `X-Forwarded-For` only from your Servers' private network (`10.210.0.0/16`, `fdcd::/16`), where HTTPS ends, so its limit on failed sign-ins counts each visitor apart instead of locking everyone out at once. A cluster enrolled on another private network needs its range added to `PHOTOPRISM_TRUSTED_PROXY` on the photoprism service. The Community Edition has one admin account and no page for more users; share albums with links instead. It sends no email and has no password reset, so keep the admin password in a password manager.
 
 ## Storage
 
-Ployz gives services volumes, not folders on the server's own disk, so your photos live on the `photoprism-originals` volume. Upload them from PhotoPrism's web page, or over WebDAV at `https://<your address>/originals/`. Grow a volume in the dashboard under its **Settings** → **Storage limit** → **Grow**.
+Ployz gives services volumes, not folders on the server's own disk, so your photos live on the `photoprism-originals` volume. Upload them from PhotoPrism's web page (ZIP archives are unpacked), or over WebDAV at `https://<your address>/originals/`. Grow a volume in the dashboard under its **Settings** → **Storage limit** → **Grow**.
 
 ## Links
 

@@ -50,7 +50,7 @@ Playwright's own protocol works too, at `wss://<your address>/chromium/playwrigh
 
 ## License
 
-Browserless is source-available under the Server Side Public License (SSPL-1.0) or Browserless's commercial license. Browserless says it's free for personal use and open-source projects; closed-source commercial sites, apps and CI need Browserless's commercial license.
+Browserless is source-available under the Server Side Public License (SSPL-1.0) or Browserless's commercial license. Browserless offers the free image for open-source projects, prototyping and evaluation; closed-source commercial sites, apps and CI need Browserless's commercial license.
 
 ## Links
 

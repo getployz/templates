@@ -82,7 +82,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Browserless free?",
-      a: "Browserless is source-available under the Server Side Public License (SSPL) or a commercial license. Browserless says it's free for personal use and for open-source projects. Using it in closed-source commercial sites, apps or CI needs Browserless's commercial license, as does offering Browserless itself as a service without publishing the source of everything you run it with. You pay your hosting provider for the server.",
+      a: "Browserless is source-available under the Server Side Public License (SSPL) or a commercial license. Browserless offers the free image for open-source projects, prototyping and evaluation. Using it in closed-source commercial sites, apps or CI needs Browserless's commercial license, as does offering Browserless itself as a service without publishing the source of everything you run it with. You pay your hosting provider for the server.",
     },
     {
       q: "Where do I find my token?",
@@ -110,11 +110,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can n8n or other apps use it?",
-      a: "Yes. Apps on your Servers can use the public `wss://` address with the token, as any script does. n8n's Browserless and Puppeteer community nodes, Flowise and LangChain's Browserless loader all take a WebSocket address or a base URL and a token.",
+      a: "Yes. Apps on your Servers can use the public `wss://` address with the token, as any script does. In n8n, an **HTTP Request** node can call `/screenshot`, `/pdf` or `/content` with the token. A tool that only talks to Browserless's own cloud, with no address setting, can't use your server.",
     },
   ],
   pairsWith: ["n8n"],
   license: "SSPL-1.0",
-  licenseNote: "Browserless is source-available under the Server Side Public License or a commercial license: free for personal use and open-source projects; closed-source commercial use needs Browserless's commercial license.",
+  licenseNote: "Browserless is source-available under the Server Side Public License or a commercial license: free for open-source projects, prototyping and evaluation; closed-source commercial use needs Browserless's commercial license.",
   verified: "2026-12-17",
 };

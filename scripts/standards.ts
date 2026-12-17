@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, dragonfly, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -40,6 +40,7 @@ const onlyFullVersions: Record<string, string> = {
   "codercom/code-server": "Coder publishes no major or minor tags",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
+  "nfrastack/freescout": "Nfrastack publishes only full release tags such as 2.2.29, each also per PHP and Alpine version, and latest",
   "baserow/baserow": "Baserow publishes only full release tags, latest and develop-latest",
   "appsmith/appsmith-ce": "Appsmith publishes only full release tags since v2.4, plus release, nightly, latest and a tag per commit",
   "ghcr.io/linkwarden/linkwarden": "Linkwarden publishes only full release tags and latest",
@@ -145,6 +146,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/advplyr/audiobookshelf": "Audiobookshelf publishes only full release tags such as 2.39.0, edge, latest and a v3 development build",
   "photoprism/photoprism": "PhotoPrism publishes only dated release tags such as 261029, each also -ce, -legacy and -cuda, plus preview builds and latest",
   "ghcr.io/dragonflydb/dragonfly": "Dragonfly publishes only full release tags such as v2.2.1, per-architecture Ubuntu builds and latest",
+  elasticsearch: "Elastic publishes only full release tags on Docker Hub and its own registry",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
@@ -196,6 +198,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   typesense: (key) => [typesense(key)],
   ollama: (key) => [ollama(key)],
   opensearch: (key) => [opensearch(key)],
+  elasticsearch: (key) => [elasticsearch(key)],
   nats: (key) => [nats(key)],
   weaviate: (key) => [weaviate(key)],
   temporal: (key) => {
@@ -225,6 +228,7 @@ const helperImages: Record<string, string> = {
   "typesense/typesense": "typesense",
   "ollama/ollama": "ollama",
   "opensearchproject/opensearch": "opensearch",
+  elasticsearch: "elasticsearch",
   nats: "nats",
   "semitechnologies/weaviate": "weaviate",
   "temporalio/server": "temporal",

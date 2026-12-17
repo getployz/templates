@@ -74,7 +74,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does Firefly III keep my data?",
-      a: "Accounts, transactions, budgets, users and settings are in the postgres service. Attachments you add to transactions are on the `firefly-iii-upload` volume. The template generates `APP_KEY`, which encrypts attachments, the API's signing keys and saved secrets; keep it, or attachments and API tokens stop working.",
+      a: "Accounts, transactions, budgets, users, settings and sign-in sessions are in the postgres service, so a redeploy doesn't sign you out. Attachments you add to transactions are on the `firefly-iii-upload` volume. The template generates `APP_KEY`, which encrypts attachments, the API's signing keys and saved secrets; keep it, or attachments and API tokens stop working.",
     },
     {
       q: "Can I use my own domain?",
@@ -114,6 +114,7 @@ const app = service("firefly-iii", {
     APP_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     TRUSTED_PROXIES: "10.210.0.0/16,fdcd::/16",
     COOKIE_SECURE: "true",
+    SESSION_DRIVER: "database",
     TZ: inputRef("TZ"),
     DB_CONNECTION: "pgsql",
     DB_HOST: db.env.PGHOST,

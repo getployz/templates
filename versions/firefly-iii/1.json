@@ -71,6 +71,9 @@
         "MAIL_MAILER": {
           "value": "array"
         },
+        "SESSION_DRIVER": {
+          "value": "database"
+        },
         "TRUSTED_PROXIES": {
           "value": "10.210.0.0/16,fdcd::/16"
         },

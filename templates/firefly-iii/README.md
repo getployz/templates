@@ -6,7 +6,7 @@ Firefly III is an open-source personal finance manager: accounts, transactions, 
 
 - **firefly-iii** (`fireflyiii/core:version-6`, Firefly III's official image on its 6.x line) on port `8080`, public. Every start upgrades the database. Ployz checks Firefly III's own `/health`, which answers only once the database does. The service also runs `firefly-iii:cron` in the background, five minutes after each start and then every hour, so recurring transactions, auto-budgets and bill warnings happen without a separate cron job.
 - **firefly-iii-upload**, a 2 GB volume at `/var/www/html/storage/upload` for transaction attachments.
-- **postgres** (PostgreSQL) for everything else: accounts, transactions, users and settings, and the API's signing keys, which Firefly III keeps encrypted in the database so API tokens survive a redeploy.
+- **postgres** (PostgreSQL) for everything else: accounts, transactions, users, settings, sign-in sessions and the API's signing keys, which Firefly III keeps encrypted in the database so API tokens survive a redeploy.
 
 The template generates `APP_KEY`, which encrypts attachments and saved secrets; keep it. Firefly III trusts `X-Forwarded-*` headers only from your Servers' private network (`10.210.0.0/16`, `fdcd::/16`), where HTTPS ends. A cluster enrolled on another private network needs its range added to `TRUSTED_PROXIES` on the firefly-iii service.
 

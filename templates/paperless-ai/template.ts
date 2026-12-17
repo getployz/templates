@@ -51,7 +51,7 @@ export const meta: TemplateMeta = {
     "deploy paperless-ai",
   ],
   title: "Self-host Paperless-AI: AI tagging and chat for Paperless-ngx",
-  summary: "Run Paperless-AI on your own server. An LLM gives every Paperless-ngx document a title, tags, a correspondent and a type, and answers questions about your archive.",
+  summary: "Run Paperless-AI on your own server: an LLM gives each Paperless-ngx document a title, tags, a correspondent and a type, and answers questions on your archive.",
   about:
     "Paperless-AI is the AI helper for Paperless-ngx. Each new document gets read by the language model you pick, OpenAI, Claude, a local Ollama or any OpenAI-compatible API, which writes a title and sets its tags, correspondent, document type, date and custom fields in Paperless-ngx, following rules you can set per tag or sender. *Ask your archive* answers questions such as \"how much did I pay for electricity last year?\" with links to the documents it used, and its own OCR rereads scans whose text layer is poor. Since version 4 it can also be the archive itself, with uploads, watch folders, email intake and libraries, for people who don't run Paperless-ngx.\n\nThis template runs the official `clusterzx/paperless-ai` image on an https address, with its data on a volume. You connect it to your Paperless-ngx and an AI provider in its setup wizard, the first time you open it, and nothing is processed until you finish it.",
   minServer: {

@@ -1,0 +1,97 @@
+{
+  "appVersion": "2.580",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "jenkins:\n  numExecutors: 2\n  securityRealm:\n    local:\n      allowsSignup: false\n      users:\n        - id: \"admin\"\n          password: \"${ADMIN_PASSWORD}\"\n  authorizationStrategy:\n    loggedInUsersCanDoAnything:\n      allowAnonymousRead: false\nunclassified:\n  location:\n    url: \"${JENKINS_URL}\"\n",
+          "name": "jenkins.yaml"
+        }
+      ],
+      "key": "casc",
+      "mounts": [
+        {
+          "path": "/etc/jenkins/casc",
+          "service": "jenkins"
+        }
+      ]
+    }
+  ],
+  "description": "The open-source automation server for CI/CD pipelines, with your admin account and the Pipeline and Git plugins set up at install.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "jenkins"
+      ],
+      "name": "Jenkins"
+    }
+  ],
+  "icon": "jenkins",
+  "id": "jenkins",
+  "inputs": [
+    {
+      "hint": "You sign in to Jenkins as admin with this password. Jenkins sets admin back to it on every start; to change it later, replace the sealed ADMIN_PASSWORD variable on the jenkins service and deploy.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Jenkins",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "CASC_JENKINS_CONFIG": {
+          "value": "/etc/jenkins/casc/jenkins.yaml"
+        },
+        "JAVA_OPTS": {
+          "value": "-Djenkins.install.runSetupWizard=false"
+        },
+        "JENKINS_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        }
+      },
+      "healthcheck": {
+        "path": "/login",
+        "timeoutSeconds": 300
+      },
+      "key": "jenkins",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "jenkins/jenkins:2.580.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "marker=\"$JENKINS_HOME/plugins/.ployz-plugins\"; if [ ! -f \"$marker\" ]; then jenkins-plugin-cli --plugin-download-directory \"$JENKINS_HOME/plugins\" --plugins configuration-as-code workflow-aggregator git github-branch-source pipeline-github-lib pipeline-graph-view credentials-binding cloudbees-folder timestamper ws-cleanup build-timeout antisamy-markup-formatter && touch \"$marker\" || exit 1; fi; exec /usr/local/bin/jenkins.sh"
+      ],
+      "template": {
+        "id": "jenkins",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "home",
+      "mounts": [
+        {
+          "path": "/var/jenkins_home",
+          "service": "jenkins"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

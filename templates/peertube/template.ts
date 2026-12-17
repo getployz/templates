@@ -156,8 +156,8 @@ export const meta: TemplateMeta = {
     diskGb: 80,
   },
   monthlyCost: {
-    usd: 10,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. PeerTube needs about 2 GB of memory; the CPU decides how fast uploads are converted. Videos take disk, so grow the S3 volume, or pick a server with more disk, as your library grows.",
+    usd: 14,
+    note: "A Netcup VPS 1000 (4 vCPU, 8 GB memory, 128 GB disk) is €12.18 a month before VAT on a 12-month term, as listed on 17 December 2026. Hetzner's CX33 (€8.99) is cheaper when it's in stock; on 17 December it was listed as not available. PeerTube needs about 2 GB of memory; the CPU decides how fast uploads are converted. Videos take disk, so grow the S3 volume, or pick a server with more disk, as your library grows.",
   },
   firstSteps: [
     "Open your PeerTube address, shown on the peertube service in the dashboard, choose **Login** and sign in as `root` with the root password you set at install.",

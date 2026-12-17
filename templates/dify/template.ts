@@ -35,8 +35,8 @@ export const meta: TemplateMeta = {
     diskGb: 80,
   },
   monthlyCost: {
-    usd: 10,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. Dify's twelve services use about 3 GB of memory together before any model runs, so 4 GB is too tight.",
+    usd: 14,
+    note: "A Netcup VPS 1000 (4 vCPU, 8 GB memory, 128 GB disk) is €12.18 a month before VAT on a 12-month term, as listed on 17 December 2026. Hetzner's CX33 (€8.99) is cheaper when it's in stock; on 17 December it was listed as not available. Dify's twelve services use about 3 GB of memory together before any model runs, so 4 GB is too tight.",
   },
   firstSteps: [
     "Open your Dify address, shown on the dify service in the dashboard. It opens on **Setting up an admin account**: enter your email, a name and a password. The first person to fill it in becomes the owner, so do it right after the deploy.",

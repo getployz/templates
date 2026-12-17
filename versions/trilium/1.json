@@ -1,0 +1,58 @@
+{
+  "appVersion": "0.108",
+  "category": "productivity",
+  "description": "A hierarchical note-taking app for building a personal knowledge base, with rich text, code, diagrams and sync to the desktop app.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "trilium"
+      ],
+      "name": "Trilium Notes"
+    }
+  ],
+  "icon": "trilium",
+  "id": "trilium",
+  "name": "Trilium Notes",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "TRILIUM_NETWORK_TRUSTEDREVERSEPROXY": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health-check",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "trilium",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "triliumnext/trilium:v0.108.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "trilium",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "trilium-data",
+      "mounts": [
+        {
+          "path": "/home/node/trilium-data",
+          "service": "trilium"
+        }
+      ]
+    }
+  ]
+}

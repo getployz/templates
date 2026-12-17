@@ -55,6 +55,7 @@ const onlyFullVersions: Record<string, string> = {
   "corentinth/it-tools": "IT-Tools publishes only date-and-commit release tags (2024.10.22-7ca5933), nightly and latest",
   "hasura/graphql-engine": "Hasura publishes only full release tags such as v2.51.10-ce, each also per base image (ubuntu, ubi) and with CLI migrations, and latest",
   "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
+  "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
   "ghcr.io/activepieces/activepieces": "Activepieces publishes only full release tags, hotfixes and latest",

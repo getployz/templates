@@ -132,6 +132,9 @@
     },
     {
       "env": {
+        "BASE_URL": {
+          "value": "https://${{ windmill.PLOYZ_PUBLIC_DOMAIN }}"
+        },
         "DATABASE_URL": {
           "value": "${{ postgres.DATABASE_URL }}"
         },
@@ -158,6 +161,9 @@
     },
     {
       "env": {
+        "BASE_URL": {
+          "value": "https://${{ windmill.PLOYZ_PUBLIC_DOMAIN }}"
+        },
         "DATABASE_URL": {
           "value": "${{ postgres.DATABASE_URL }}"
         },

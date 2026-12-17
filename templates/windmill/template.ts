@@ -19,6 +19,7 @@ const workerPing = [
 
 const shared: Record<string, EnvInput> = {
   DATABASE_URL: db.env.DATABASE_URL,
+  BASE_URL: `https://${ref("windmill", "PLOYZ_PUBLIC_DOMAIN")}`,
 };
 
 /**
@@ -35,7 +36,6 @@ const server = service("server", {
     MODE: "server",
     PORT: "8000",
     SYNC_CACHED_RT: "true",
-    BASE_URL: `https://${ref("windmill", "PLOYZ_PUBLIC_DOMAIN")}`,
     ADMIN_EMAIL: inputRef("ADMIN_EMAIL"),
     ADMIN_PASSWORD: inputRef("ADMIN_PASSWORD"),
   },
@@ -172,6 +172,10 @@ export const meta: TemplateMeta = {
       a: "The **worker** service runs scripts in Python, TypeScript, Go, Bash and the other languages, plus flows and dependency installs. The **native** service runs light jobs in-process: PostgreSQL, MySQL and GraphQL queries and native TypeScript. To run more jobs at once, raise the replica count on **worker** in the dashboard and deploy. Every replica takes jobs from the same queue in PostgreSQL, and Windmill's **Workers** page lists them.",
     },
     {
+      q: "Why does a long job log start with \"Previous logs have been saved to disk\"?",
+      a: "Windmill keeps the last 9 KB or so of a job's log in PostgreSQL and moves the earlier lines to the worker's own disk, where the server can't read them, so the run page shows only the end of a long log. Windmill's Enterprise edition can keep whole logs in object storage. Return the data you need as the script's result instead of printing it.",
+    },
+    {
       q: "Who can open my Windmill?",
       a: "Anyone with the address reaches Windmill's sign-in page, and webhooks must be reachable by the services that call them, so there's no Ployz login in front of it. Windmill keeps its own accounts and nobody can sign up on their own: add people under **Settings** → **Instance settings** → **Users** → **Add new user**, then add them to a workspace. Every webhook call needs a token, and a webhook-specific token can only run the one script or flow it was made for.",
     },
@@ -181,7 +185,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is self-hosted Windmill free?",
-      a: "Yes. The Community Edition runs without a license key and has no limit on executions, with caps on a few features: at most 10 users can sign in with SSO, and Git sync covers 2 users. Audit logs, SAML, worker group settings and other Enterprise features need a paid license from Windmill. Your hosting provider bills you for the server.",
+      a: "Yes. The Community Edition runs without a license key and has no limit on executions, with caps: at most 3 workspaces and 50 users, at most 10 of them signing in with SSO, and Git sync for 2 users. Audit logs, SAML, worker group settings and other Enterprise features need a paid license from Windmill. Your hosting provider bills you for the server.",
     },
   ],
   license: "LicenseRef-Windmill-Community-Edition",

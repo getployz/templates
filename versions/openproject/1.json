@@ -1,0 +1,371 @@
+{
+  "appVersion": "18",
+  "category": "productivity",
+  "description": "Open-source project management with work packages, Gantt charts, boards and time tracking, on PostgreSQL with attachments in S3.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "openproject",
+        "worker",
+        "hocuspocus",
+        "postgres",
+        "memcached",
+        "s3"
+      ],
+      "name": "OpenProject"
+    }
+  ],
+  "icon": "openproject",
+  "id": "openproject",
+  "name": "OpenProject",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "OPENPROJECT_ADDITIONAL__HOST__NAMES": {
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "OPENPROJECT_ATTACHMENTS__STORAGE": {
+          "value": "fog"
+        },
+        "OPENPROJECT_CACHE__MEMCACHE__SERVER": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET": {
+          "exported": true,
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__URL": {
+          "value": "wss://${{ hocuspocus.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_DEFAULT__LANGUAGE": {
+          "value": "en"
+        },
+        "OPENPROJECT_DIRECT__UPLOADS": {
+          "value": "false"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_AWS__ACCESS__KEY__ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_AWS__SECRET__ACCESS__KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_PATH__STYLE": {
+          "value": "true"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_PROVIDER": {
+          "value": "AWS"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "OPENPROJECT_FOG_DIRECTORY": {
+          "value": "openproject"
+        },
+        "OPENPROJECT_HOST__NAME": {
+          "value": "${{ openproject.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_HTTPS": {
+          "value": "true"
+        },
+        "OPENPROJECT_RAILS__CACHE__STORE": {
+          "value": "memcache"
+        },
+        "SECRET_KEY_BASE": {
+          "exported": true,
+          "value": "${{ secret(128, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health_checks/default",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "openproject",
+      "preDeployCommand": [
+        "./docker/prod/seeder"
+      ],
+      "preDeployTimeout": 1800,
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "openproject/openproject:18-slim",
+        "kind": "image"
+      },
+      "startCommand": [
+        "./docker/prod/web"
+      ],
+      "template": {
+        "id": "openproject",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "openproject"
+      ],
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "GOOD_JOB_PROBE_PORT": {
+          "value": "7001"
+        },
+        "OPENPROJECT_ATTACHMENTS__STORAGE": {
+          "value": "fog"
+        },
+        "OPENPROJECT_CACHE__MEMCACHE__SERVER": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET": {
+          "value": "${{ openproject.OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET }}"
+        },
+        "OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__URL": {
+          "value": "wss://${{ hocuspocus.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_DEFAULT__LANGUAGE": {
+          "value": "en"
+        },
+        "OPENPROJECT_DIRECT__UPLOADS": {
+          "value": "false"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_AWS__ACCESS__KEY__ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_AWS__SECRET__ACCESS__KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_PATH__STYLE": {
+          "value": "true"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_PROVIDER": {
+          "value": "AWS"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "OPENPROJECT_FOG_DIRECTORY": {
+          "value": "openproject"
+        },
+        "OPENPROJECT_HOST__NAME": {
+          "value": "${{ openproject.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_HTTPS": {
+          "value": "true"
+        },
+        "OPENPROJECT_RAILS__CACHE__STORE": {
+          "value": "memcache"
+        },
+        "SECRET_KEY_BASE": {
+          "value": "${{ openproject.SECRET_KEY_BASE }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/status/connected",
+        "port": 7001,
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "openproject/openproject:18-slim",
+        "kind": "image"
+      },
+      "startCommand": [
+        "./docker/prod/worker"
+      ]
+    },
+    {
+      "env": {
+        "OPENPROJECT_HTTPS": {
+          "value": "true"
+        },
+        "OPENPROJECT_URL": {
+          "value": "http://${{ openproject.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "SECRET": {
+          "value": "${{ openproject.OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 1234,
+        "timeoutSeconds": 120
+      },
+      "key": "hocuspocus",
+      "public": {
+        "port": 1234
+      },
+      "source": {
+        "image": "openproject/hocuspocus:18",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "openproject"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "MEMCACHED_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MEMCACHED_PORT": {
+          "exported": true,
+          "value": "11211"
+        }
+      },
+      "healthcheck": {
+        "command": "echo version | nc -w 1 127.0.0.1 11211 | grep -q VERSION"
+      },
+      "key": "memcached",
+      "source": {
+        "image": "memcached:1.6-alpine",
+        "kind": "image"
+      },
+      "startCommand": "memcached -I 1M"
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "openproject"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

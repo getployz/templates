@@ -64,7 +64,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does Seafile keep my files?",
-      a: "Files are stored as deduplicated blocks on the 20 GB seafile-data volume, with Seafile's settings and logs. MySQL holds accounts, libraries, shares and the file index, and Redis is a cache that can be emptied at any time. Grow the volume from its **Settings** in the dashboard; the server's disk is the limit. Storing files in S3 is a Professional Edition feature, so this template uses the volume.",
+      a: "Files are stored as deduplicated blocks on the 20 GB seafile-data volume, with Seafile's settings. MySQL holds accounts, libraries, shares and the file index, and Redis is a cache that can be emptied at any time. Grow the volume from its **Settings** in the dashboard; the server's disk is the limit. Storing files in S3 is a Professional Edition feature, so this template uses the volume.",
     },
     {
       q: "How do I change the admin password?",

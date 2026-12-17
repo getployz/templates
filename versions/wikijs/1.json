@@ -1,0 +1,162 @@
+{
+  "appVersion": "3",
+  "category": "productivity",
+  "description": "An open-source wiki with Markdown and visual editors, live co-editing, page history and search, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "wikijs",
+        "postgres"
+      ],
+      "name": "Wiki.js"
+    }
+  ],
+  "icon": "wikijs",
+  "id": "wikijs",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Wiki.js with this email. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. Only used to set up the admin account; change it later in Wiki.js.",
+      "key": "ADMIN_PASS",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "Wiki.js",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMIN_PASS": {
+          "value": "${{ inputs.ADMIN_PASS }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/_ready",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "wikijs",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/requarks/wiki:3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "wikijs",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "wiki"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

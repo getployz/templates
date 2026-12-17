@@ -165,7 +165,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your RAGFlow address, shown on the ragflow service in the dashboard, and choose **Sign up**. Enter your email, a nickname and a password, then sign in with them. Anyone with the address can sign up, so make your account right after the deploy.",
-    "Open **Integrations** → **Models** and choose **Ollama**. Give it an instance name such as `ollama`, set the base URL to `http://ragflow-ollama.internal:11434` (the ragflow-ollama service's `PLOYZ_PRIVATE_DOMAIN` under Variables, then `:11434`), choose **List models**, then **Save**. Ollama shows both models once it has downloaded them; its logs show the progress.",
+    "Open **Integrations** → **Models** and choose **Ollama**. Give it an instance name such as `ollama`, set the base URL to `http://`, then the ragflow-ollama service's `PLOYZ_PRIVATE_DOMAIN` from its Variables, then `:11434` (usually `http://ragflow-ollama.internal:11434`), choose **List models**, then **Save**. Ollama shows both models once it has downloaded them; its logs show the progress.",
     "Choose **Set default models** and pick `qwen2.5:1.5b` as the **LLM** and `nomic-embed-text` as the **Embedding** model.",
     "Open **Context** → **Create dataset**, name it, then **+** → **Upload file**, turn on **Parse on creation** and upload a document. Its **Chunks** count fills in once it's parsed. If the file still shows the ▶ parse button and no chunks after a minute, choose ▶ to parse it.",
     "Open **Application** → **Create chat**, open the chat, pick your dataset under **Configuration** → **Datasets** and **Save**. Choose **New conversation** and ask a question about the document: the answer cites the chunks it used as [1], [2] and so on.",

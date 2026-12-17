@@ -21,7 +21,7 @@ In the Ployz dashboard, choose **Create**, pick RAGFlow from the templates, choo
 ## First run
 
 1. Open the address on the **ragflow** service and choose **Sign up**. Enter an email, a nickname and a password, then sign in. Anyone with the address can sign up, so make your account right after the deploy.
-2. Open **Integrations** → **Models** → **Ollama**. Name the instance `ollama`, enter `http://ragflow-ollama.internal:11434` as the base URL (the **ragflow-ollama** service's `PLOYZ_PRIVATE_DOMAIN` under Variables, then `:11434`), choose **List models**, then **Save**.
+2. Open **Integrations** → **Models** → **Ollama**. Name the instance `ollama`, enter `http://`, then the **ragflow-ollama** service's `PLOYZ_PRIVATE_DOMAIN` from its Variables, then `:11434` as the base URL (usually `http://ragflow-ollama.internal:11434`), choose **List models**, then **Save**.
 3. Choose **Set default models**: `qwen2.5:1.5b` as the LLM and `nomic-embed-text` as the Embedding model.
 4. Open **Context** → **Create dataset**, then **+** → **Upload file** with **Parse on creation** on. If the file still shows the ▶ parse button and no chunks after a minute, choose ▶.
 5. Open **Application** → **Create chat**, attach the dataset under **Configuration**, save, and ask a question in a new conversation. The answer cites the chunks it used.

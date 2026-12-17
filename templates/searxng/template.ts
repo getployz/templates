@@ -32,7 +32,7 @@ export const meta: TemplateMeta = {
     diskGb: 10,
   },
   monthlyCost: {
-    usd: 5,
+    usd: 7,
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. SearXNG uses about 200 MB of memory, so it fits beside other apps on it.",
   },
   firstSteps: [

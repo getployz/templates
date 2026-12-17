@@ -48,7 +48,7 @@ const app = service("zulip", {
   env: {
     SETTING_EXTERNAL_HOST: "${{ PLOYZ_PUBLIC_DOMAIN }}",
     SETTING_ZULIP_ADMINISTRATOR: inputRef("OWNER_EMAIL"),
-    LOADBALANCER_IPS: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7",
+    LOADBALANCER_IPS: "10.210.0.0/16,fdcd::/16",
     AUTO_BACKUP_ENABLED: "False",
     CONFIG_application_server__queue_workers_multiprocess: "False",
     SETTING_REMOTE_POSTGRES_HOST: db.env.PGHOST,
@@ -176,7 +176,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does Zulip keep my data?",
-      a: "Messages, users, channels and settings are in the postgres service. Uploaded files, avatars and custom emoji are on the `zulip-data` volume, and Zulip hands a shared file only to people signed in who may see its message. Redis, memcached and RabbitMQ hold caches, rate limits and Zulip's work queues. Zulip's generated keys are install variables, so a redeploy keeps everyone signed in.",
+      a: "Messages, users, channels and settings are in the postgres service. Uploaded files, avatars and custom emoji are on the `zulip-data` volume, and Zulip hands a shared file only to people signed in who may see its message. Redis, memcached and RabbitMQ hold caches, rate limits and Zulip's work queues. Zulip's generated keys are install variables, kept by Ployz rather than on the volume.",
     },
     {
       q: "Can I use my own domain?",

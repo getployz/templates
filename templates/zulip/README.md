@@ -4,16 +4,18 @@ Zulip is open-source team chat with channels, direct messages, search, file shar
 
 ## What gets deployed
 
-- **zulip** (`ghcr.io/zulip/zulip-server:13.5-0`), Zulip's official Docker image, serving HTTP on port `80`, public, with Zulip's own `/health` check (it checks the database, Redis and RabbitMQ). Its pre-deploy step configures Zulip, migrates the database and, on the first deploy, creates your organization and your owner account from the install inputs.
+- **zulip** (`ghcr.io/zulip/zulip-server:13.5-0`), Zulip's official Docker image, serving HTTP on port `80`, public, with Zulip's own `/health` check (it checks the database, Redis, RabbitMQ and memcached). Its pre-deploy step configures Zulip, migrates the database and, on the first deploy, creates your organization and your owner account from the install inputs.
 - **postgres**: PostgreSQL from the shared `postgres()` block, with a `zulip` user, the `C.UTF-8` locale Zulip asks for and a generated password.
 - **redis**: Redis from the shared `redis()` block, for rate limits and caches.
 - **memcached**: memcached from the shared `memcached()` block, for Zulip's main cache.
 - **rabbitmq**: RabbitMQ from the shared `rabbitmq()` block, for Zulip's work queues.
 - **zulip-data** volume (10 GB) at `/data`: files shared in messages, avatars, logos and custom emoji.
 
-Zulip's S3 backend isn't used: Zulip only talks to S3 over `https://` and proxies every download through its own nginx over https, and the shared S3 store in a template is reachable over plain HTTP on the private network. Files stay on the volume, as in Zulip's default install. Zulip's secret key and its other keys are generated at install as `SECRETS_*` variables, so a redeploy keeps everyone signed in. Zulip's own nightly database dump is off, since it would keep a copy of the database on the data volume each night and never delete one; Ployz snapshots the postgres and data volumes instead.
+Zulip's S3 backend isn't used: Zulip only talks to S3 over `https://` and proxies every download through its own nginx over https, and the shared S3 store in a template is reachable over plain HTTP on the private network. Files stay on the volume, as in Zulip's default install. Zulip's secret key and its other keys are generated at install as `SECRETS_*` variables, kept by Ployz rather than on the volume. Zulip's own nightly database dump is off, since it would keep a copy of the database on the data volume each night and never delete one; Ployz snapshots the postgres and data volumes instead.
 
-Zulip publishes only fully pinned image tags such as `13.5-0`, so the template pins one and moves to new releases in template updates.
+Zulip publishes only full `X.Y-N` release tags such as `13.5-0`, plus `latest` and `main`, so the template pins one and moves to new releases in template updates.
+
+Zulip trusts the visitor address and `https` that Ployz's proxy passes on only from Ployz's private network (`LOADBALANCER_IPS=10.210.0.0/16,fdcd::/16`). A cluster enrolled on another private network needs its range added to `LOADBALANCER_IPS` on the zulip service.
 
 ## Install inputs
 

@@ -1,0 +1,70 @@
+{
+  "appVersion": "6",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "<?php\n\nclass AdminerPloyzDatabases extends Adminer\\Plugin {\n\tprotected $databases = array();\n\n\tfunction __construct() {\n\t\t$drivers = array(\"postgres\" => \"pgsql\", \"postgresql\" => \"pgsql\", \"mysql\" => \"server\", \"mariadb\" => \"server\");\n\t\tforeach (getenv() as $key => $url) {\n\t\t\tif (!preg_match('~^DATABASE_URL_([A-Za-z0-9_]+)$~', $key, $match)) {\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\t$parts = parse_url($url);\n\t\t\t$driver = $drivers[strtolower($parts[\"scheme\"] ?? \"\")] ?? null;\n\t\t\tif (!$driver || !isset($parts[\"host\"])) {\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\t$this->databases[strtolower($match[1])] = array(\n\t\t\t\t\"driver\" => $driver,\n\t\t\t\t\"server\" => $parts[\"host\"] . (isset($parts[\"port\"]) ? \":$parts[port]\" : \"\"),\n\t\t\t\t\"username\" => rawurldecode($parts[\"user\"] ?? \"\"),\n\t\t\t\t\"password\" => rawurldecode($parts[\"pass\"] ?? \"\"),\n\t\t\t\t\"db\" => rawurldecode(ltrim($parts[\"path\"] ?? \"\", \"/\")),\n\t\t\t);\n\t\t}\n\t\tksort($this->databases);\n\t\tif (is_array($_POST[\"auth\"] ?? null)) {\n\t\t\t$database = $this->databases[(string) ($_POST[\"auth\"][\"server\"] ?? \"\")] ?? null;\n\t\t\t$_POST[\"auth\"][\"driver\"] = $database[\"driver\"] ?? \"\";\n\t\t\t$_POST[\"auth\"][\"username\"] = $database[\"username\"] ?? \"\";\n\t\t\t$_POST[\"auth\"][\"password\"] = \"\";\n\t\t\tif (($_POST[\"auth\"][\"db\"] ?? \"\") == \"\") {\n\t\t\t\t$_POST[\"auth\"][\"db\"] = $database[\"db\"] ?? \"\";\n\t\t\t}\n\t\t}\n\t}\n\n\tprotected function selected() {\n\t\t$database = $this->databases[Adminer\\SERVER] ?? null;\n\t\treturn ($database && $database[\"driver\"] == Adminer\\DRIVER && $database[\"username\"] === $_GET[\"username\"] ? $database : null);\n\t}\n\n\tfunction credentials() {\n\t\t$database = $this->selected();\n\t\treturn ($database ? array($database[\"server\"], $database[\"username\"], $database[\"password\"]) : array(\"\", \"\", \"\"));\n\t}\n\n\tfunction login($login, $password) {\n\t\treturn ($this->selected() !== null);\n\t}\n\n\tfunction loginFormField($name, $heading, $value) {\n\t\tif ($name == \"driver\" || $name == \"username\" || $name == \"password\") {\n\t\t\treturn \"\";\n\t\t}\n\t\tif ($name == \"server\") {\n\t\t\tif (!$this->databases) {\n\t\t\t\treturn \"<tr><td colspan='2'>No databases yet. On this service's <b>Variables</b> in Ployz, add <code>DATABASE_URL_&lt;NAME&gt;</code> set to a reference to your database's URL, then deploy.\\n\";\n\t\t\t}\n\t\t\treturn \"<tr><th>Database server<td>\" . Adminer\\html_select(\"auth[server]\", array_keys($this->databases), Adminer\\SERVER) . \"\\n\";\n\t\t}\n\t}\n}\n\nreturn new AdminerPloyzDatabases();\n",
+          "name": "ployz.php"
+        }
+      ],
+      "key": "plugin",
+      "mounts": [
+        {
+          "path": "/etc/adminer-ployz",
+          "service": "adminer"
+        }
+      ]
+    }
+  ],
+  "description": "A one-page database admin for PostgreSQL, MySQL and MariaDB: browse tables, edit rows and run SQL, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "adminer"
+      ],
+      "name": "Adminer"
+    }
+  ],
+  "icon": "adminer",
+  "id": "adminer",
+  "name": "Adminer",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "PHP_CLI_SERVER_WORKERS": {
+          "value": "4"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "timeoutSeconds": 60
+      },
+      "key": "adminer",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "adminer:6",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "cp /etc/adminer-ployz/ployz.php plugins-enabled/000-ployz.php && exec entrypoint.sh docker-php-entrypoint php -S [::]:8080 -t /var/www/html"
+      ],
+      "template": {
+        "id": "adminer",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

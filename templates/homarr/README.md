@@ -9,13 +9,13 @@ Homarr is a dashboard for the apps and services you run. You build boards in the
 
 The template generates `SECRET_ENCRYPTION_KEY`, which Homarr encrypts integration passwords and API keys with, and sets `BASE_URL` to the service's public domain. Keep the key: data encrypted with it can't be read with another one.
 
-Homarr runs as one server with its background jobs and cache inside it, so it runs a single replica. SQLite on the volume is Homarr's default setup.
+This is Homarr's default single-container setup, SQLite and its built-in Redis on the volume, so it runs one replica. Homarr can also run several replicas on PostgreSQL with a shared Redis, which this template doesn't set up.
 
 ## First sign-in
 
-Open your Homarr address from the homarr service in the Ployz dashboard right after the deploy. Homarr opens its onboarding: choose **Get started**, create the admin account, then go through the steps to build your first board. Whoever finishes onboarding first becomes the admin.
+Open your Homarr address from the homarr service in the Ployz dashboard right after the deploy. Homarr opens its onboarding: choose **Get started**, create the admin account, then go through the steps to build your first board. Whoever creates the administrator first becomes the admin.
 
-Homarr keeps its own login, with users, groups and optional OIDC or LDAP single sign-on, so the template puts no Ployz login in front of it. Boards are private until you make one public.
+Homarr keeps its own login, with users, groups and optional OIDC or LDAP single sign-on (set with `AUTH_*` variables on the service), so the template puts no Ployz login in front of it. Boards are private until you make one public.
 
 ## What doesn't work on Ployz
 

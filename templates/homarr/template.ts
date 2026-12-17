@@ -25,11 +25,11 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Homarr uses about 400 MB of memory, so it fits beside other apps on it.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Homarr used about 250 MB of memory on our test deploy, so it fits beside other apps on it.",
   },
   firstSteps: [
     "Open your Homarr address, shown on the homarr service in the dashboard, right after the deploy.",
-    "Homarr opens its onboarding. Choose **Get started**, then create the admin account. Whoever finishes onboarding first becomes the admin, so do it right away.",
+    "Homarr opens its onboarding. Choose **Get started**, then create the admin account. Whoever creates the administrator first becomes the admin, so do it right away.",
     "Go through the rest of onboarding: pick a language and theme, skip the integrations you don't use yet, name your first board and build it. Homarr opens the new board.",
     "Choose **Edit board** (the pencil), then the **+** menu: **Add app** puts a tile for one of your services on the board, with a dot that shows whether it answers, and **Add widget** adds the weather, a calendar, RSS feeds, notes and more. Choose **Save board** when you're done.",
   ],
@@ -40,7 +40,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Homarr?",
-      a: "Homarr keeps its own accounts. Whoever finishes onboarding is the admin, and boards are private until you make one public in its settings. Add more people under **Management** → **Users**, or turn on single sign-on with OIDC or LDAP.",
+      a: "Homarr keeps its own accounts. Whoever creates the administrator in onboarding is the admin, and boards are private until you make one public in its settings. Add more people under **Management** → **Users**, or add OIDC or LDAP single sign-on with the `AUTH_*` variables on the homarr service, as [Homarr's single sign-on docs](https://homarr.dev/docs/advanced/single-sign-on/) describe.",
     },
     {
       q: "Does the Docker integration work?",
@@ -56,11 +56,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why SQLite and not PostgreSQL?",
-      a: "Homarr runs as a single server with its background jobs and cache inside it, so it can't run as several replicas whatever its database is, and it still needs a volume for its cache and trusted certificates. SQLite on that volume is Homarr's default setup.",
+      a: "This template runs Homarr's default single-container setup: SQLite and Homarr's built-in Redis, both on the volume, so it runs one replica. Homarr can also run several replicas on PostgreSQL with a shared Redis, which this template doesn't set up; a dashboard for one household or team rarely needs it.",
     },
     {
       q: "I forgot the admin password. What now?",
-      a: "Another admin can reset it under **Management** → **Users**. Homarr sends no email, so there's no reset link: make a second admin, or turn on single sign-on, before you need one.",
+      a: "Another admin can reset it under **Management** → **Users**. Homarr sends no email, so there's no reset link: make a second admin before you need one.",
     },
     {
       q: "How do I update Homarr?",

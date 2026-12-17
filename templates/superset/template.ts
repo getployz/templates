@@ -198,7 +198,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign in to Superset?",
-      a: "People with a Superset account. The template creates the admin account you named when you added it, and Superset has no public sign-up, so only you can sign in at first. Add people under **Settings** → **List Users** and give them a role: **Gamma** can view the dashboards and data you grant, **Alpha** can also build charts, and **Admin** can change everything.",
+      a: "People with a Superset account. The template creates the admin account you named when you added it, and Superset has no public sign-up, so only you can sign in at first. Add people under **Settings** → **List Users** and give them a role: **Gamma** can build charts and dashboards on the databases you grant it through another role, **Alpha** sees every database and can add new ones, and **Admin** can change everything.",
     },
     {
       q: "Which databases can Superset connect to?",
@@ -210,7 +210,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I hide the example dashboards?",
-      a: "Delete them in Superset under **Dashboards** and **Charts**; a redeploy won't bring them back. To skip them on a new install, set `SUPERSET_LOAD_EXAMPLES` to `no` on the superset service before the first deploy. The examples live in their own `examples` database on the PostgreSQL service, apart from Superset's own data.",
+      a: "Delete them in Superset under **Dashboards** and **Charts**; a redeploy won't bring them back. To skip them on a new install, set `SUPERSET_LOAD_EXAMPLES` to `no` on the superset service before the first deploy. The examples live in their own `examples` database on the PostgreSQL service, apart from Superset's own data. Superset reaches it as the database's owner, so keep the **examples** connection to admins rather than granting it to other roles.",
     },
     {
       q: "How do I change my password?",

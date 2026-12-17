@@ -120,7 +120,7 @@ export const meta: TemplateMeta = {
     "Fill in Redash's setup form with your name, email, a password and your organization's name. Whoever fills it in first becomes the admin, so do it before you share the address.",
     "Choose **Connect a Data Source**, pick your database (PostgreSQL, MySQL, ClickHouse and many more) and enter its address and credentials. **Test Connection** tells you if Redash can reach it.",
     "Choose **Create** → **New Query**, write SQL against that source and **Execute** it. Give the query a name, **Save** it, and choose **Add Visualization** to chart the result.",
-    "Choose **Create** → **Dashboard**, add your chart with **Add Widget**, then **Publish** the dashboard so your team can find it.",
+    "Choose **Create** → **New Dashboard**, add your chart with **Add Widget**, then **Publish** the dashboard so your team can find it.",
   ],
   faqs: [
     {
@@ -145,7 +145,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I keep dashboards up to date?",
-      a: "Give each query a **Refresh Schedule**, from every minute to once a week. The scheduler queues it and the redash-worker service runs it, so the dashboard shows fresh results when anyone opens it. To run more queries at once, raise the worker's replica count in the dashboard.",
+      a: "Give each query a **Refresh Schedule**, from every minute to once a month. The scheduler queues it and the redash-worker service runs it, so the dashboard shows fresh results when anyone opens it. To run more queries at once, raise the worker's replica count in the dashboard.",
     },
     {
       q: "Where does Redash keep its data?",

@@ -1,0 +1,204 @@
+{
+  "appVersion": "3.33",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "import os\n\nfrom sqlalchemy import select\n\nfrom mealie.core.config import get_app_settings\nfrom mealie.core.security import hash_password\nfrom mealie.db.db_setup import session_context\nfrom mealie.db.init_db import main\nfrom mealie.db.models.users.users import User\n\nmain()\nwith session_context() as session:\n    admin = session.scalars(select(User).where(User.email == get_app_settings()._DEFAULT_EMAIL)).one_or_none()\n    if admin is not None:\n        admin.email = os.environ[\"ADMIN_EMAIL\"].strip().lower()\n        admin.update_password(hash_password(os.environ[\"ADMIN_PASSWORD\"]))\n        session.commit()\n        print(\"Mealie's default admin login was replaced with the one chosen at install.\")\n",
+          "name": "set-owner.py"
+        }
+      ],
+      "key": "setup",
+      "mounts": [
+        {
+          "path": "/etc/mealie-ployz",
+          "service": "mealie"
+        }
+      ]
+    }
+  ],
+  "description": "A recipe manager and meal planner for your household: import recipes from any website, plan the week and build the shopping list.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "mealie",
+        "postgres"
+      ],
+      "name": "Mealie"
+    }
+  ],
+  "icon": "mealie",
+  "id": "mealie",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Mealie with this email. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "8 to 72 characters. Only used to set up the admin account; change it later in Mealie.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 72,
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "Mealie",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "ALLOW_SIGNUP": {
+          "value": "false"
+        },
+        "BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DB_ENGINE": {
+          "value": "postgres"
+        },
+        "POSTGRES_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRES_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRES_SERVER": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRES_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/app/about",
+        "port": 9000,
+        "timeoutSeconds": 180
+      },
+      "key": "mealie",
+      "preDeployCommand": [
+        "/opt/mealie/bin/python",
+        "/etc/mealie-ployz/set-owner.py"
+      ],
+      "preDeployTimeout": 300,
+      "public": {
+        "port": 9000
+      },
+      "source": {
+        "image": "ghcr.io/mealie-recipes/mealie:v3.33.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "mealie",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "mealie"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/app/data",
+          "service": "mealie"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

@@ -75,6 +75,8 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/element-hq/synapse": "Element publishes Synapse only as full release tags, release candidates, develop and latest",
   "ghcr.io/element-hq/element-web": "Element publishes Element Web only as full release tags, release candidates, develop and latest",
   "chromadb/chroma": "Chroma publishes only full release tags, dev builds and latest",
+  "ghcr.io/mealie-recipes/mealie": "Mealie publishes only full release tags such as v3.33.0, nightly and latest",
+  "actualbudget/actual-server": "Actual publishes only monthly full release tags such as 26.12.0, edge, nightly and latest",
   "rocketchat/rocket.chat": "Rocket.Chat publishes only full release tags, release candidates, FIPS builds and latest",
   "supabase/studio": "Supabase publishes Studio only as dated builds such as 2026.11.30-sha-2135b29, and latest",
   "searxng/searxng": "SearXNG publishes only dated builds such as 2026.12.6-410179429, and latest",

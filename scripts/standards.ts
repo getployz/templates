@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -148,6 +148,7 @@ const onlyFullVersions: Record<string, string> = {
   "semitechnologies/weaviate": "Weaviate publishes only full release tags such as 1.41.3, plus per-commit, preview and stable-v1.x builds",
   "ghcr.io/advplyr/audiobookshelf": "Audiobookshelf publishes only full release tags such as 2.39.0, edge, latest and a v3 development build",
   "photoprism/photoprism": "PhotoPrism publishes only dated release tags such as 261029, each also -ce, -legacy and -cuda, plus preview builds and latest",
+  "ghcr.io/dragonflydb/dragonfly": "Dragonfly publishes only full release tags such as v2.2.1, per-architecture Ubuntu builds and latest",
   elasticsearch: "Elastic publishes only full release tags on Docker Hub and its own registry",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
@@ -162,6 +163,7 @@ const databases: Record<string, string> = {
   mongodb: "apps connect with MONGO_URL",
   redis: "apps connect with REDIS_URL",
   valkey: "a Redis-compatible store apps connect with REDIS_URL",
+  dragonfly: "a Redis-compatible store apps connect with REDIS_URL",
   clickhouse: "a columnar store apps write to; its SQL console is incidental",
   qdrant: "a vector store apps connect to with an API key; its web dashboard is incidental",
   weaviate: "a vector store apps connect to with an API key",
@@ -188,6 +190,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   mysql: (key) => tracks.mysql.lines.map((line) => mysql(key, { version: line.version })),
   mariadb: (key) => tracks.mariadb.lines.map((line) => mariadb(key, { version: line.version })),
   mongodb: (key) => tracks.mongodb.lines.flatMap((line) => [false, true].map((replicaSet) => mongodb(key, { version: line.version, replicaSet }))),
+  dragonfly: (key) => [dragonfly(key)],
   memcached: (key) => [memcached(key)],
   clickhouse: (key) => tracks.clickhouse.lines.map((line) => clickhouse(key, { version: line.version })),
   kafka: (key) => [kafka(key)],
@@ -217,6 +220,7 @@ const helperImages: Record<string, string> = {
   mysql: "mysql",
   mariadb: "mariadb",
   mongo: "mongodb",
+  "ghcr.io/dragonflydb/dragonfly": "dragonfly",
   memcached: "memcached",
   "clickhouse/clickhouse-server": "clickhouse",
   "apache/kafka": "kafka",

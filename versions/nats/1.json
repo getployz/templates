@@ -1,0 +1,109 @@
+{
+  "appVersion": "2.15",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "port: 4222\nhttp_port: 8222\njetstream {\n  store_dir: \"/data\"\n}\nauthorization {\n  user: $NATS_USER\n  password: $NATS_PASSWORD\n}\nwebsocket {\n  port: 8080\n  no_tls: true\n}\n",
+          "name": "nats.conf"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/nats",
+          "service": "nats"
+        }
+      ]
+    }
+  ],
+  "description": "A lightweight messaging server with JetStream streams, key-value buckets and WebSocket access over https.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "nats"
+      ],
+      "name": "NATS"
+    }
+  ],
+  "icon": "nats",
+  "id": "nats",
+  "inputs": [
+    {
+      "hint": "At least 16 characters: letters, numbers, dashes (-) and underscores (_), starting with a letter. You and your apps sign in as admin with it, so save it in your password manager.",
+      "key": "PASSWORD",
+      "kind": "secret",
+      "label": "Password",
+      "maxLength": 128,
+      "minLength": 16,
+      "pattern": "[A-Za-z][A-Za-z0-9_-]*",
+      "required": true
+    }
+  ],
+  "name": "NATS",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "NATS_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "NATS_PASSWORD": {
+          "exported": true,
+          "value": "${{ inputs.PASSWORD }}"
+        },
+        "NATS_PORT": {
+          "exported": true,
+          "value": "4222"
+        },
+        "NATS_URL": {
+          "exported": true,
+          "value": "nats://${{ NATS_USER }}:${{ NATS_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:4222"
+        },
+        "NATS_USER": {
+          "exported": true,
+          "value": "admin"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz?js-enabled-only=true",
+        "port": 8222,
+        "timeoutSeconds": 60
+      },
+      "key": "nats",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "nats:2.15",
+        "kind": "image"
+      },
+      "startCommand": [
+        "-c",
+        "/etc/nats/nats.conf"
+      ],
+      "template": {
+        "id": "nats",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "nats-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "nats"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

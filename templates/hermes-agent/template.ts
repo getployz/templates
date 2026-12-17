@@ -88,7 +88,7 @@ const managed = config(
 
 const app = service("hermes-agent", {
   image: "nousresearch/hermes-agent:v1.0.0",
-  template: { id: "hermes-agent", version: 1 },
+  template: { id: "hermes-agent", version: 2 },
   startCommand: ["gateway", "run"],
   healthcheck: { path: "/api/status", timeoutSeconds: 300 },
   public: { port: 9120 },
@@ -106,7 +106,7 @@ const app = service("hermes-agent", {
 
 export default template({
   id: "hermes-agent",
-  version: 1,
+  version: 2,
   appVersion: "1.0",
   name: "Hermes Agent",
   description: "Nous Research's open-source AI agent that learns skills and remembers you, with its web app on your own server.",
@@ -115,7 +115,8 @@ export default template({
   inputs: [
     input.secret("WEBAPP_PASSWORD", {
       label: "Web app password",
-      hint: "You sign in to the Hermes web app as admin with this password. Use at least 12 characters.",
+      hint: "You sign in to the Hermes web app as admin with this password.",
+      minLength: 12,
     }),
     input.secret("OPENROUTER_API_KEY", {
       label: "OpenRouter API key",

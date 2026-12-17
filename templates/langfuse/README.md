@@ -18,7 +18,7 @@ Langfuse is an open-source LLM engineering platform and a self-hosted alternativ
 In the Ployz dashboard, choose **Create**, pick Langfuse from the templates, and fill in:
 
 - **Your email** and **Your name**: the account you sign in with.
-- **Your password**: at least 8 characters. The deploy stops with a message if it's shorter; set `LANGFUSE_INIT_USER_PASSWORD` on the langfuse service to a longer one and deploy again.
+- **Your password**: at least 8 characters.
 - **Organization name**: your first Langfuse organization.
 
 Then choose **Stage template** and **Deploy**. Langfuse's headless setup (`LANGFUSE_INIT_*`) creates the organization and your account as its owner on the first start, and `AUTH_DISABLE_SIGNUP=true` turns public sign-up off, so nobody else can make an account on your address.

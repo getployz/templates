@@ -112,7 +112,7 @@ const firecrawlEnv = {
 
 const gate = service("firecrawl", {
   image: "caddy:2",
-  template: { id: "firecrawl", version: 2 },
+  template: { id: "firecrawl", version: 3 },
   startCommand: [
     "sh",
     "-c",
@@ -164,7 +164,7 @@ const playwright = service("playwright", {
 
 export default template({
   id: "firecrawl",
-  version: 2,
+  version: 3,
   appVersion: "2.11",
   name: "Firecrawl",
   description: "An API that scrapes and crawls websites into clean markdown for LLMs, with a headless browser, workers and an API key in front.",
@@ -173,7 +173,8 @@ export default template({
   inputs: [
     input.secret("API_KEY", {
       label: "API key",
-      hint: "Your apps send this as Authorization: Bearer <key>. Use at least 16 characters, such as fc- and a long random string.",
+      hint: "Your apps send this as Authorization: Bearer <key>. Use fc- and a long random string.",
+      minLength: 16,
     }),
     input.secret("OPENAI_API_KEY", {
       label: "OpenAI API key",

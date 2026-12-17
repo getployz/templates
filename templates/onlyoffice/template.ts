@@ -89,7 +89,7 @@ export const meta: TemplateMeta = {
 import { group, ref, secret, service, template } from "../../src/helpers.ts";
 import { nextcloudStack } from "../nextcloud/nextcloud.ts";
 
-const version = 1;
+const version = 2;
 
 const connect = `#!/bin/sh
 set -eu

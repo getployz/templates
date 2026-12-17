@@ -126,7 +126,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("authentik", {
   image,
-  template: { id: "authentik", version: 2 },
+  template: { id: "authentik", version: 3 },
   startCommand: ["server"],
   healthcheck: {
     command: [
@@ -164,7 +164,7 @@ const worker = service("worker", {
 
 export default template({
   id: "authentik",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "2026.11",
   name: "authentik",
@@ -174,13 +174,14 @@ export default template({
   inputs: [
     input.string("ADMIN_EMAIL", {
       label: "Admin email",
-      hint: "The email address on the akadmin account. Use your own, as a valid address: authentik won't finish setting up with an invalid one.",
+      hint: "The email address on the akadmin account. Use your own.",
       required: true,
-      default: "admin@example.com",
+      format: "email",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "You sign in to authentik as akadmin with this password. Use at least 12 characters.",
+      hint: "You sign in to authentik as akadmin with this password.",
+      minLength: 12,
     }),
   ],
   services: [app, worker, db.service, s3.service],

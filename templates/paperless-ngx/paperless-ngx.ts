@@ -1,6 +1,6 @@
 import { group, hex, input, inputRef, postgres, service, template, valkey, volume, type TemplateSpec } from "../../src/helpers.ts";
 
-export const version = 2;
+export const version = 3;
 
 /**
  * Paperless-ngx, alone or with Tika and Gotenberg for Office documents and email. The Office variant only adds the two
@@ -81,6 +81,7 @@ export function paperless(opts: { office: boolean }): TemplateSpec {
         hint: "The language OCR reads, as a Tesseract code: eng, deu, fra, ita or spa. Join several with +, as in deu+eng.",
         required: true,
         default: "eng",
+        pattern: "[a-z_]+([+][a-z_]+)*",
       }),
     ],
     services: opts.office ? [app, gotenberg, tika, db.service, broker.service] : [app, db.service, broker.service],

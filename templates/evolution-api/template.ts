@@ -90,7 +90,7 @@ const cache = redis("redis");
 
 const app = service("evolution-api", {
   image: "evoapicloud/evolution-api:v2.3.8",
-  template: { id: "evolution-api", version: 2 },
+  template: { id: "evolution-api", version: 3 },
   healthcheck: { path: "/manager/", timeoutSeconds: 180 },
   public: { port: 8080 },
   env: {
@@ -130,7 +130,7 @@ const app = service("evolution-api", {
 
 export default template({
   id: "evolution-api",
-  version: 2,
+  version: 3,
   appVersion: "2.3",
   name: "Evolution API",
   description: "A source-available WhatsApp API: link numbers by QR code and send and receive messages over REST, with PostgreSQL and Redis.",
@@ -139,7 +139,8 @@ export default template({
   inputs: [
     input.secret("API_KEY", {
       label: "API key",
-      hint: "Your apps send this in the apikey header, and you sign in to the Manager with it. Use a long random string of at least 32 characters.",
+      hint: "Your apps send this in the apikey header, and you sign in to the Manager with it. Use a long random string.",
+      minLength: 32,
     }),
   ],
   services: [app, db.service, cache.service],

@@ -135,12 +135,9 @@ const shared: Record<string, EnvInput> = {
   LANGFUSE_S3_BATCH_EXPORT_EXTERNAL_ENDPOINT: s3PublicUrl,
 };
 
-const checkPassword = `if [ -n "\${LANGFUSE_INIT_USER_EMAIL}" ] && [ "\${#LANGFUSE_INIT_USER_PASSWORD}" -lt 8 ]; then echo "Your Langfuse password must be at least 8 characters. Set LANGFUSE_INIT_USER_PASSWORD on the langfuse service to a longer one and deploy again."; exit 1; fi`;
-
 const app = service("langfuse", {
   image: "langfuse/langfuse:4",
-  template: { id: "langfuse", version: 4 },
-  preDeployCommand: checkPassword,
+  template: { id: "langfuse", version: 5 },
   healthcheck: { path: "/api/public/health", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -176,7 +173,7 @@ const worker = service("worker", {
 
 export default template({
   id: "langfuse",
-  version: 4,
+  version: 5,
   requires: [],
   appVersion: "4",
   name: "Langfuse",
@@ -188,7 +185,7 @@ export default template({
       label: "Your email",
       hint: "You sign in to Langfuse with this email. Put your own.",
       required: true,
-      default: "owner@example.com",
+      format: "email",
     }),
     input.string("ADMIN_NAME", {
       label: "Your name",
@@ -198,7 +195,8 @@ export default template({
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Your password",
-      hint: "At least 8 characters. Only used to create your account; change it later in Langfuse.",
+      hint: "Only used to create your account; change it later in Langfuse.",
+      minLength: 8,
     }),
     input.string("ORGANIZATION", {
       label: "Organization name",

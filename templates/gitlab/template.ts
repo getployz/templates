@@ -152,7 +152,6 @@ const firstRunSettings = [
 
 const firstRun = [
   `if [ -f ${firstRunDone} ]; then echo "GitLab is already set up"; exit 0; fi`,
-  `if [ "\${#GITLAB_ROOT_PASSWORD}" -lt 8 ]; then echo "The root password must be at least 8 characters"; exit 1; fi`,
   "GITLAB_SKIP_TAIL_LOGS=true /assets/init-container &",
   "init=$!",
   `while [ ! -f ${firstRunDone} ]; do`,
@@ -165,7 +164,7 @@ const firstRun = [
 
 const app = service("gitlab", {
   image: "gitlab/gitlab-ce:19.6.3-ce.0",
-  template: { id: "gitlab", version: 2 },
+  template: { id: "gitlab", version: 3 },
   preDeployCommand: firstRun,
   preDeployTimeout: 3600,
   healthcheck: { command: ["/opt/gitlab/embedded/bin/curl", "--fail", "--silent", "--max-time", "10", "http://localhost/-/readiness?all=1"], timeoutSeconds: 300 },
@@ -190,7 +189,7 @@ const app = service("gitlab", {
 
 export default template({
   id: "gitlab",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "19.6",
   name: "GitLab",
@@ -202,11 +201,12 @@ export default template({
       label: "Root email",
       hint: "The email address on the root account. Use your own; commits made with it link to your profile.",
       required: true,
-      default: "admin@example.com",
+      format: "email",
     }),
     input.secret("ROOT_PASSWORD", {
       label: "Root password",
-      hint: "At least 8 characters. GitLab refuses common passwords and predictable ones, such as any containing gitlab, root or part of the root email. You sign in as root with it.",
+      hint: "GitLab refuses common passwords and predictable ones, such as any containing gitlab, root or part of the root email. You sign in as root with it.",
+      minLength: 8,
     }),
   ],
   services: [app, db.service, cache.service],

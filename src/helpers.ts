@@ -71,9 +71,25 @@ export function inputRef(key: string): string {
   return `\${{ inputs.${key} }}`;
 }
 
+/**
+ * Rules a string or secret input's value must meet, checked by the install form and the CLI before anything is staged:
+ * `pattern` must match the whole value, in the regex syntax Rust and JavaScript share. An optional input left empty
+ * passes.
+ */
+export type TextRules = Pick<TemplateInput, "minLength" | "maxLength" | "pattern" | "format">;
+
+function textRules(opts: TextRules): TextRules {
+  return {
+    ...(opts.minLength !== undefined ? { minLength: opts.minLength } : {}),
+    ...(opts.maxLength !== undefined ? { maxLength: opts.maxLength } : {}),
+    ...(opts.pattern !== undefined ? { pattern: opts.pattern } : {}),
+    ...(opts.format !== undefined ? { format: opts.format } : {}),
+  };
+}
+
 export const input = {
-  string(key: string, opts: { label: string; hint?: string; required?: boolean; default?: string }): TemplateInput {
-    return { key, label: opts.label, kind: "string", required: opts.required ?? false, ...(opts.hint !== undefined ? { hint: opts.hint } : {}), ...(opts.default !== undefined ? { default: opts.default } : {}) };
+  string(key: string, opts: { label: string; hint?: string; required?: boolean; default?: string } & TextRules): TemplateInput {
+    return { key, label: opts.label, kind: "string", required: opts.required ?? false, ...(opts.hint !== undefined ? { hint: opts.hint } : {}), ...(opts.default !== undefined ? { default: opts.default } : {}), ...textRules(opts) };
   },
   number(key: string, opts: { label: string; hint?: string; required?: boolean; default?: number; min?: number; max?: number }): TemplateInput {
     return { key, label: opts.label, kind: "number", required: opts.required ?? false, ...(opts.hint !== undefined ? { hint: opts.hint } : {}), ...(opts.default !== undefined ? { default: opts.default } : {}), ...(opts.min !== undefined ? { min: opts.min } : {}), ...(opts.max !== undefined ? { max: opts.max } : {}) };
@@ -84,8 +100,8 @@ export const input = {
   select(key: string, opts: { label: string; hint?: string; required?: boolean; default?: string; options: string[] }): TemplateInput {
     return { key, label: opts.label, kind: "select", required: opts.required ?? false, options: opts.options, ...(opts.hint !== undefined ? { hint: opts.hint } : {}), ...(opts.default !== undefined ? { default: opts.default } : {}) };
   },
-  secret(key: string, opts: { label: string; hint?: string; required?: boolean }): TemplateInput {
-    return { key, label: opts.label, kind: "secret", required: opts.required ?? true, ...(opts.hint !== undefined ? { hint: opts.hint } : {}) };
+  secret(key: string, opts: { label: string; hint?: string; required?: boolean } & TextRules): TemplateInput {
+    return { key, label: opts.label, kind: "secret", required: opts.required ?? true, ...(opts.hint !== undefined ? { hint: opts.hint } : {}), ...textRules(opts) };
   },
 };
 

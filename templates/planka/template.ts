@@ -77,7 +77,7 @@ export const meta: TemplateMeta = {
 
 import { group, hex, input, inputRef, postgres, seaweedfs, service, template } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "planka" });
 const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "planka" });
@@ -119,7 +119,7 @@ export default template({
       label: "Admin email",
       hint: "You sign in to PLANKA with this email. Put your own.",
       required: true,
-      default: "admin@example.com",
+      format: "email",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",

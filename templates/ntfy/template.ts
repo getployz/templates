@@ -104,7 +104,6 @@ export const meta: TemplateMeta = {
 import { group, input, inputRef, service, template, volume } from "../../src/helpers.ts";
 
 const start = [
-  `case "$NTFY_ADMIN_USER" in "" | *[!a-zA-Z0-9_.+@-]*) echo "Your ntfy admin username may only use letters, numbers and _ . + @ -. Change NTFY_ADMIN_USER on the ntfy service and deploy again." >&2; exit 1;; esac`,
   `n=$(printf %s "$NTFY_ADMIN_PASSWORD" | wc -c); [ "$n" -ge 8 ] && [ "$n" -le 72 ] || { echo "Your ntfy admin password must be 8 to 72 bytes long. Set NTFY_ADMIN_PASSWORD on the ntfy service and deploy again." >&2; exit 1; }`,
   `hash=$(printf "%s\\n%s\\n" "$NTFY_ADMIN_PASSWORD" "$NTFY_ADMIN_PASSWORD" | ntfy user hash 2>/dev/null) || { echo "ntfy couldn't hash the admin password." >&2; exit 1; }`,
   `unset NTFY_ADMIN_PASSWORD`,
@@ -114,7 +113,7 @@ const start = [
 
 const app = service("ntfy", {
   image: "binwiederhier/ntfy:v2",
-  template: { id: "ntfy", version: 1 },
+  template: { id: "ntfy", version: 2 },
   startCommand: ["sh", "-c", start],
   replaceEntrypoint: true,
   healthcheck: { path: "/v1/health", timeoutSeconds: 60 },
@@ -138,7 +137,7 @@ const app = service("ntfy", {
 
 export default template({
   id: "ntfy",
-  version: 1,
+  version: 2,
   requires: [],
   appVersion: "2",
   name: "ntfy",
@@ -151,10 +150,13 @@ export default template({
       hint: "Your ntfy sign-in name. Letters, numbers and _ . + @ - only.",
       required: true,
       default: "admin",
+      pattern: "[a-zA-Z0-9_.+@-]+",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "8 to 72 bytes (accented letters and emoji count as more than one). You sign in to the web app and the phone apps with it.",
+      hint: "Accented letters and emoji count as more than one of ntfy's 72 bytes. You sign in to the web app and the phone apps with it.",
+      minLength: 8,
+      maxLength: 72,
     }),
   ],
   services: [app],

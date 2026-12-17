@@ -100,7 +100,6 @@ const createAdmin = [
   "gitea migrate >/dev/null",
   "admins=$(gitea admin user list --admin)",
   "if [ \"$(printf '%s\\n' \"$admins\" | wc -l)\" -gt 1 ]; then echo \"Gitea already has an admin\"; exit 0; fi",
-  "if [ \"${#GITEA_ADMIN_PASSWORD}\" -lt 8 ]; then echo \"The admin password must be at least 8 characters\"; exit 1; fi",
   "exec gitea admin user create --admin --username=\"$GITEA_ADMIN_USERNAME\" --email=\"$GITEA_ADMIN_EMAIL\" --password=\"$GITEA_ADMIN_PASSWORD\" --must-change-password=false",
 ].join("\n");
 
@@ -108,7 +107,7 @@ const jwtSecret = () => secret(43, "A-Za-z0-9_-");
 
 const app = service("gitea", {
   image: "docker.gitea.com/gitea:28-rootless",
-  template: { id: "gitea", version: 2 },
+  template: { id: "gitea", version: 3 },
   preDeployCommand: createAdmin,
   preDeployTimeout: 300,
   healthcheck: { path: "/api/healthz", timeoutSeconds: 120 },
@@ -142,7 +141,7 @@ const app = service("gitea", {
 
 export default template({
   id: "gitea",
-  version: 2,
+  version: 3,
   requires: [],
   appVersion: "28",
   name: "Gitea",
@@ -160,11 +159,12 @@ export default template({
       label: "Admin email",
       hint: "The email address on your Gitea account. Use your own; Git commits made with it link to your profile.",
       required: true,
-      default: "admin@example.com",
+      format: "email",
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "At least 8 characters. Only used to create your account; change it later in Gitea.",
+      hint: "Only used to create your account; change it later in Gitea.",
+      minLength: 8,
     }),
   ],
   services: [app, db.service],

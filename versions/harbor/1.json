@@ -1,0 +1,639 @@
+{
+  "appVersion": "2.16",
+  "category": "devtools",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "{\n\tadmin off\n\tauto_https off\n\tservers {\n\t\ttrusted_proxies static 10.210.0.0/16 fdcd::/16\n\t}\n}\n\n:8080 {\n\thandle /service/notifications* {\n\t\trespond 404\n\t}\n\n\thandle /v1/* {\n\t\trespond 404\n\t}\n\n\t@core path /api/* /service/* /v2 /v2/* /c/*\n\thandle @core {\n\t\treverse_proxy {$HARBOR_CORE} {\n\t\t\tflush_interval -1\n\t\t\ttransport http {\n\t\t\t\tread_timeout 15m\n\t\t\t\twrite_timeout 15m\n\t\t\t}\n\t\t}\n\t}\n\n\thandle {\n\t\theader X-Frame-Options DENY\n\t\theader Content-Security-Policy \"frame-ancestors 'none'\"\n\t\treverse_proxy {$HARBOR_PORTAL}\n\t}\n}\n\n:9000 {\n\trespond /health 200\n\trespond /htpasswd \"harbor_registry_user:{env.REGISTRY_HTPASSWD}\"\n\trespond 404\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "proxy-config",
+      "mounts": [
+        {
+          "path": "/etc/harbor",
+          "service": "harbor"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "appname = Harbor\nrunmode = prod\nenablegzip = true\n\n[prod]\nhttpport = 8080\n",
+          "name": "app.conf"
+        }
+      ],
+      "key": "core-config",
+      "mounts": [
+        {
+          "path": "/etc/core",
+          "service": "core"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "worker_processes auto;\npid /tmp/nginx.pid;\n\nevents {\n    worker_connections  1024;\n}\n\nhttp {\n    client_body_temp_path /tmp/client_body_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;\n\n    server {\n        listen 8080;\n        listen [::]:8080;\n        server_name  localhost;\n\n        root   /usr/share/nginx/html;\n        index  index.html index.htm;\n        include /etc/nginx/mime.types;\n\n        gzip on;\n        gzip_min_length 1000;\n        gzip_proxied expired no-cache no-store private auth;\n        gzip_types text/plain text/css application/json application/javascript application/x-javascript text/xml application/xml application/xml+rss text/javascript;\n\n        location /devcenter-api-2.0 {\n            try_files $uri $uri/ /swagger-ui-index.html;\n        }\n\n        location / {\n            try_files $uri $uri/ /index.html;\n        }\n\n        location = /index.html {\n            add_header Cache-Control \"no-store, no-cache, must-revalidate\";\n        }\n    }\n}\n",
+          "name": "nginx.conf"
+        }
+      ],
+      "key": "portal-config",
+      "mounts": [
+        {
+          "path": "/etc/harbor-portal",
+          "service": "portal"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "protocol: \"http\"\nport: 8080\nworker_pool:\n  workers: 10\n  backend: \"redis\"\n  redis_pool:\n    namespace: \"harbor_job_service_namespace\"\n    idle_timeout_second: 3600\njob_loggers:\n  - name: \"STD_OUTPUT\"\n    level: \"INFO\"\n  - name: \"DB\"\n    level: \"INFO\"\n    sweeper:\n      duration: 14\nloggers:\n  - name: \"STD_OUTPUT\"\n    level: \"INFO\"\nreaper:\n  max_update_hours: 24\n  max_dangling_hours: 168\nmax_retrieve_size_mb: 10\n",
+          "name": "config.yml"
+        }
+      ],
+      "key": "jobservice-config",
+      "mounts": [
+        {
+          "path": "/etc/jobservice",
+          "service": "jobservice"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "version: 0.1\nlog:\n  level: info\n  fields:\n    service: registry\nstorage:\n  s3:\n    region: us-east-1\n    bucket: harbor\n    secure: false\n    v4auth: true\n    rootdirectory: /registry\n  cache:\n    layerinfo: redis\n  maintenance:\n    uploadpurging:\n      enabled: true\n      age: 168h\n      interval: 24h\n      dryrun: false\n  delete:\n    enabled: true\n  redirect:\n    disable: true\nredis:\n  readtimeout: 10s\n  writetimeout: 10s\n  dialtimeout: 10s\n  db: 2\n  pool:\n    maxidle: 100\n    maxactive: 500\n    idletimeout: 60s\nhttp:\n  addr: :5000\n  debug:\n    addr: localhost:5001\nauth:\n  htpasswd:\n    realm: harbor-registry-basic-realm\n    path: /tmp/registry/passwd\nvalidation:\n  disabled: true\ncompatibility:\n  schema1:\n    enabled: true\n",
+          "name": "config.yml"
+        }
+      ],
+      "key": "registry-config",
+      "mounts": [
+        {
+          "path": "/etc/registry",
+          "service": "registry"
+        },
+        {
+          "path": "/etc/registry",
+          "service": "registryctl"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "protocol: \"http\"\nport: 8080\nlog_level: info\nregistry_config: \"/etc/registry/config.yml\"\n",
+          "name": "config.yml"
+        }
+      ],
+      "key": "registryctl-config",
+      "mounts": [
+        {
+          "path": "/etc/registryctl",
+          "service": "registryctl"
+        }
+      ]
+    }
+  ],
+  "description": "A private container registry with projects, user roles, robot accounts, replication and a web portal, storing images in S3.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "harbor",
+        "core",
+        "portal",
+        "jobservice",
+        "registry",
+        "registryctl",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Harbor"
+    }
+  ],
+  "icon": "harbor",
+  "id": "harbor",
+  "inputs": [
+    {
+      "hint": "The password for Harbor's `admin` user. 8 to 128 characters, with at least one capital letter, one small letter and one digit.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Harbor admin password",
+      "maxLength": 128,
+      "minLength": 8,
+      "pattern": ".*[A-Z].*[a-z].*[0-9].*|.*[A-Z].*[0-9].*[a-z].*|.*[a-z].*[A-Z].*[0-9].*|.*[a-z].*[0-9].*[A-Z].*|.*[0-9].*[A-Z].*[a-z].*|.*[0-9].*[a-z].*[A-Z].*",
+      "required": true
+    }
+  ],
+  "name": "Harbor",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "HARBOR_CORE": {
+          "value": "${{ core.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "HARBOR_PORTAL": {
+          "value": "${{ portal.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "HARBOR_URL": {
+          "exported": true,
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "REGISTRY_PASSWORD": {
+          "value": "${{ core.REGISTRY_CREDENTIAL_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 9000,
+        "timeoutSeconds": 60
+      },
+      "key": "harbor",
+      "public": {
+        "port": 8080
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "REGISTRY_HTPASSWD=\"$(printf %s \"$REGISTRY_PASSWORD\" | caddy hash-password --algorithm bcrypt --bcrypt-cost 10)\" && export REGISTRY_HTPASSWD && exec caddy run --config /etc/harbor/Caddyfile --adapter caddyfile"
+      ],
+      "template": {
+        "id": "harbor",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "CHART_CACHE_DRIVER": {
+          "value": "redis"
+        },
+        "CONFIG_PATH": {
+          "value": "/etc/core/app.conf"
+        },
+        "CORE_LOCAL_URL": {
+          "value": "http://127.0.0.1:8080"
+        },
+        "CORE_SECRET": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "CORE_URL": {
+          "value": "http://${{ core.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "CSRF_KEY": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "DATABASE_TYPE": {
+          "value": "postgresql"
+        },
+        "EXT_ENDPOINT": {
+          "value": "${{ harbor.HARBOR_URL }}"
+        },
+        "HARBOR_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "HARBOR_SECRET_KEY": {
+          "value": "${{ secret(16, \"a-zA-Z0-9\") }}"
+        },
+        "JOBSERVICE_SECRET": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "JOBSERVICE_URL": {
+          "value": "http://${{ jobservice.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "KEY_PATH": {
+          "value": "/tmp/harbor/key"
+        },
+        "LOG_LEVEL": {
+          "value": "info"
+        },
+        "PERMITTED_REGISTRY_TYPES_FOR_PROXY_CACHE": {
+          "value": "docker-hub,harbor,azure-acr,ali-acr,aws-ecr,google-gcr,docker-registry,github-ghcr,jfrog-artifactory"
+        },
+        "PORT": {
+          "value": "8080"
+        },
+        "PORTAL_URL": {
+          "value": "http://${{ portal.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "POSTGRESQL_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRESQL_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRESQL_MAX_IDLE_CONNS": {
+          "value": "100"
+        },
+        "POSTGRESQL_MAX_OPEN_CONNS": {
+          "value": "900"
+        },
+        "POSTGRESQL_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRESQL_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRESQL_SSLMODE": {
+          "value": "require"
+        },
+        "POSTGRESQL_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "REGISTRY_CONTROLLER_URL": {
+          "value": "http://${{ registryctl.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "REGISTRY_CREDENTIAL_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "REGISTRY_CREDENTIAL_USERNAME": {
+          "exported": true,
+          "value": "harbor_registry_user"
+        },
+        "REGISTRY_STORAGE_PROVIDER_NAME": {
+          "value": "s3"
+        },
+        "REGISTRY_URL": {
+          "value": "http://${{ registry.PLOYZ_PRIVATE_DOMAIN }}:5000"
+        },
+        "REPLICATION_ADAPTER_WHITELIST": {
+          "value": "ali-acr,aws-ecr,azure-acr,docker-hub,docker-registry,github-ghcr,google-gcr,harbor,huawei-SWR,jfrog-artifactory,tencent-tcr,volcengine-cr"
+        },
+        "TOKEN_PRIVATE_KEY_PATH": {
+          "value": "/tmp/harbor/private_key.pem"
+        },
+        "TOKEN_SERVICE_URL": {
+          "value": "http://${{ core.PLOYZ_PRIVATE_DOMAIN }}:8080/service/token"
+        },
+        "WITH_TRIVY": {
+          "value": "false"
+        },
+        "_REDIS_URL_CORE": {
+          "value": "${{ redis.REDIS_URL }}/0?idle_timeout_seconds=30"
+        },
+        "_REDIS_URL_REG": {
+          "value": "${{ redis.REDIS_URL }}/2?idle_timeout_seconds=30"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v2.0/ping",
+        "timeoutSeconds": 300
+      },
+      "key": "core",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "goharbor/harbor-core:v2.16.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "mkdir -p /tmp/harbor && printf %s \"$HARBOR_SECRET_KEY\" > /tmp/harbor/key && openssl genrsa -traditional -out /tmp/harbor/private_key.pem 2048 2>/dev/null && exec /harbor/entrypoint.sh"
+      ]
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "portal",
+      "source": {
+        "image": "goharbor/harbor-portal:v2.16.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "nginx",
+        "-c",
+        "/etc/harbor-portal/nginx.conf",
+        "-g",
+        "daemon off;"
+      ]
+    },
+    {
+      "env": {
+        "CORE_SECRET": {
+          "value": "${{ core.CORE_SECRET }}"
+        },
+        "CORE_URL": {
+          "value": "http://${{ core.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "JOBSERVICE_SECRET": {
+          "value": "${{ core.JOBSERVICE_SECRET }}"
+        },
+        "JOB_SERVICE_POOL_REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}/1?idle_timeout_seconds=30"
+        },
+        "LOG_LEVEL": {
+          "value": "info"
+        },
+        "REGISTRY_CONTROLLER_URL": {
+          "value": "http://${{ registryctl.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "REGISTRY_CREDENTIAL_PASSWORD": {
+          "value": "${{ core.REGISTRY_CREDENTIAL_PASSWORD }}"
+        },
+        "REGISTRY_CREDENTIAL_USERNAME": {
+          "value": "${{ core.REGISTRY_CREDENTIAL_USERNAME }}"
+        },
+        "REGISTRY_URL": {
+          "value": "http://${{ registry.PLOYZ_PRIVATE_DOMAIN }}:5000"
+        },
+        "TOKEN_SERVICE_URL": {
+          "value": "http://${{ core.PLOYZ_PRIVATE_DOMAIN }}:8080/service/token"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/stats",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "jobservice",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "goharbor/harbor-jobservice:v2.16.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "until curl -fsS -o /dev/null \"$CORE_URL/api/v2.0/ping\"; do sleep 2; done && exec /harbor/entrypoint.sh"
+      ]
+    },
+    {
+      "env": {
+        "HTPASSWD_URL": {
+          "value": "http://${{ harbor.PLOYZ_PRIVATE_DOMAIN }}:9000/htpasswd"
+        },
+        "REGISTRY_HTTP_SECRET": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "REGISTRY_REDIS_ADDR": {
+          "value": "${{ redis.REDISHOST }}:${{ redis.REDISPORT }}"
+        },
+        "REGISTRY_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REGISTRY_STORAGE_S3_ACCESSKEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "REGISTRY_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "REGISTRY_STORAGE_S3_REGIONENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "REGISTRY_STORAGE_S3_SECRETKEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 5000,
+        "timeoutSeconds": 300
+      },
+      "key": "registry",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "goharbor/registry-photon:v2.16.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "mkdir -p /tmp/registry && until curl -fsS -o /tmp/registry/passwd \"$HTPASSWD_URL\"; do sleep 2; done && exec /home/harbor/entrypoint.sh"
+      ]
+    },
+    {
+      "env": {
+        "CORE_SECRET": {
+          "value": "${{ core.CORE_SECRET }}"
+        },
+        "JOBSERVICE_SECRET": {
+          "value": "${{ core.JOBSERVICE_SECRET }}"
+        },
+        "REGISTRY_REDIS_ADDR": {
+          "value": "${{ redis.REDISHOST }}:${{ redis.REDISPORT }}"
+        },
+        "REGISTRY_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REGISTRY_STORAGE_S3_ACCESSKEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "REGISTRY_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "REGISTRY_STORAGE_S3_REGIONENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "REGISTRY_STORAGE_S3_SECRETKEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "registryctl",
+      "source": {
+        "image": "goharbor/harbor-registryctl:v2.16.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "registry"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "harbor"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

@@ -97,6 +97,11 @@ const onlyFullVersions: Record<string, string> = {
   "makeplane/plane-admin": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
   "makeplane/plane-live": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
   "makeplane/plane-backend": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "goharbor/harbor-core": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
+  "goharbor/harbor-portal": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
+  "goharbor/harbor-jobservice": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
+  "goharbor/registry-photon": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
+  "goharbor/harbor-registryctl": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {
@@ -280,7 +285,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       if (adminPasswordName.test(name) && generated.test(value)) {
         found.push(`rule 2: env ${name} on ${service.key} generates an admin password the user can't read`);
       }
-      if (credentialName.test(name) && !/_FILE$/i.test(name) && !value.includes("${{")) {
+      if (credentialName.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{")) {
         found.push(`rule 7: env ${name} on ${service.key} is a literal credential`);
       }
       const literal = value.replace(/\$\{\{[^}]*\}\}/g, "\0");

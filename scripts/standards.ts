@@ -47,6 +47,7 @@ const onlyFullVersions: Record<string, string> = {
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
+  "twinproduction/gatus": "Gatus publishes only full release tags, stable, experimental and latest",
   "corentinth/it-tools": "IT-Tools publishes only date-and-commit release tags (2024.10.22-7ca5933), nightly and latest",
   "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",

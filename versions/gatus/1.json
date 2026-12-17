@@ -1,0 +1,146 @@
+{
+  "appVersion": "5.38.0",
+  "category": "observability",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "# Gatus reads this file when it starts. Edit it in the dashboard and deploy.\n# Every option: https://github.com/TwiN/gatus#configuration\n# Gatus fills in variables on the gatus service written as ${NAME}.\n\nstorage:\n  type: postgres\n  path: \"${DATABASE_URL}\"\n\nui:\n  title: \"Status\"\n  header: \"Status\"\n\nendpoints:\n  - name: Example website\n    group: Examples\n    url: \"https://example.org\"\n    interval: 1m\n    conditions:\n      - \"[STATUS] == 200\"\n      - \"[RESPONSE_TIME] < 1000\"\n      - \"[CERTIFICATE_EXPIRATION] > 168h\"\n\n  - name: Example DNS lookup\n    group: Examples\n    url: \"1.1.1.1\"\n    interval: 5m\n    dns:\n      query-name: \"example.org\"\n      query-type: \"A\"\n    conditions:\n      - \"[DNS_RCODE] == NOERROR\"\n\n# To get alerts, add a channel here and `alerts: [{ type: slack }]` to a check:\n# alerting:\n#   slack:\n#     webhook-url: \"${SLACK_WEBHOOK_URL}\"\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/config",
+          "service": "gatus"
+        }
+      ]
+    }
+  ],
+  "description": "A status page and uptime checks for your sites, APIs, DNS and certificates, set up in one YAML file, with alerts and history in PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "gatus",
+        "postgres"
+      ],
+      "name": "Gatus"
+    }
+  ],
+  "icon": "gatus",
+  "id": "gatus",
+  "name": "Gatus",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "GATUS_CONFIG_PATH": {
+          "value": "/config/config.yaml"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "gatus",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "twinproduction/gatus:v5.38.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "gatus",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "gatus"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

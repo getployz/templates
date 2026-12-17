@@ -107,6 +107,7 @@ const onlyFullVersions: Record<string, string> = {
   "sonarqube": "SonarSource tags Community Build only by full build such as 26.12.0.136340-community, plus the moving community and latest tags",
   "jenkins/jenkins": "Jenkins publishes LTS releases only as full tags such as 2.580.3, plus the moving lts tag",
   "temporalio/ui": "Temporal publishes only full release tags and latest for its UI",
+  "ghcr.io/browserless/chromium": "Browserless publishes only full release tags such as v2.66.0, betas and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {

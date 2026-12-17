@@ -1,0 +1,1426 @@
+{
+  "appVersion": "2.8",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "<clickhouse>\n    <listen_host>::</listen_host>\n    <listen_host>0.0.0.0</listen_host>\n    <listen_try>1</listen_try>\n</clickhouse>\n",
+          "name": "docker_related_config.xml"
+        },
+        {
+          "content": "<clickhouse>\n    <logger>\n        <level>warning</level>\n        <console>true</console>\n    </logger>\n    <metric_log remove=\"remove\" />\n    <asynchronous_metric_log remove=\"remove\" />\n    <query_metric_log remove=\"remove\" />\n    <text_log remove=\"remove\" />\n    <trace_log remove=\"remove\" />\n    <background_schedule_pool_log remove=\"remove\" />\n    <opentelemetry_span_log remove=\"remove\" />\n    <query_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_log>\n    <query_thread_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_thread_log>\n    <query_views_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_views_log>\n    <part_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </part_log>\n    <error_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </error_log>\n</clickhouse>\n",
+          "name": "logs.xml"
+        }
+      ],
+      "key": "clickhouse-config",
+      "mounts": [
+        {
+          "path": "/etc/clickhouse-server/config.d",
+          "service": "clickhouse"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "{\n\tadmin off\n\tauto_https off\n\tservers {\n\t\ttrusted_proxies static private_ranges\n\t}\n}\n\n:8080 {\n\thandle /v1/realtime* {\n\t\treverse_proxy {$APPWRITE_REALTIME}\n\t}\n\n\t@api path /v1 /v1/* /.well-known/*\n\thandle @api {\n\t\treverse_proxy {$APPWRITE_API}\n\t}\n\n\thandle {\n\t\treverse_proxy {$APPWRITE_CONSOLE}\n\t}\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "gateway",
+      "mounts": [
+        {
+          "path": "/etc/appwrite",
+          "service": "appwrite"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source backend for web and mobile apps: auth, databases, file storage, realtime and messaging, with the Appwrite Console.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "appwrite",
+        "api",
+        "console",
+        "realtime",
+        "worker",
+        "scheduler",
+        "maintenance",
+        "interval",
+        "mails",
+        "geo",
+        "exiftool",
+        "mariadb",
+        "redis",
+        "clickhouse",
+        "s3"
+      ],
+      "name": "Appwrite"
+    }
+  ],
+  "icon": "appwrite",
+  "id": "appwrite",
+  "inputs": [
+    {
+      "hint": "Optional. Appwrite sends verification, magic-link and password-reset emails through it, such as smtp.resend.com. Letters, digits, dots and dashes only. Leave empty to set it up later.",
+      "key": "SMTP_HOST",
+      "kind": "string",
+      "label": "SMTP server",
+      "pattern": "[A-Za-z0-9.-]+",
+      "required": false
+    },
+    {
+      "default": 587,
+      "hint": "587 for STARTTLS, which most providers offer.",
+      "key": "SMTP_PORT",
+      "kind": "number",
+      "label": "SMTP port",
+      "max": 65535,
+      "min": 1,
+      "required": false
+    },
+    {
+      "hint": "Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_USERNAME",
+      "kind": "string",
+      "label": "SMTP username",
+      "required": false
+    },
+    {
+      "hint": "Your SMTP password or API key. Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_PASSWORD",
+      "kind": "secret",
+      "label": "SMTP password",
+      "required": false
+    },
+    {
+      "format": "email",
+      "hint": "The address Appwrite's emails come from, which your SMTP provider must accept, such as noreply@yourdomain.com. Needed when you set an SMTP server.",
+      "key": "SMTP_FROM",
+      "kind": "string",
+      "label": "Sender address",
+      "required": false
+    }
+  ],
+  "name": "Appwrite",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "APPWRITE_API": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}:80"
+        },
+        "APPWRITE_CONSOLE": {
+          "value": "${{ console.PLOYZ_PRIVATE_DOMAIN }}:3000"
+        },
+        "APPWRITE_REALTIME": {
+          "value": "${{ realtime.PLOYZ_PRIVATE_DOMAIN }}:80"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://localhost:8080/v1/health/version"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "appwrite",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "caddy",
+        "run",
+        "--config",
+        "/etc/appwrite/Caddyfile",
+        "--adapter",
+        "caddyfile"
+      ],
+      "template": {
+        "id": "appwrite",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "PORT": {
+          "value": "80"
+        },
+        "_APP_CONNECTIONS_DB_EXECUTIONS": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONNECTIONS_DB_USAGE": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONSOLE_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_CONSOLE_WHITELIST_ROOT": {
+          "value": "enabled"
+        },
+        "_APP_DB_ADAPTER": {
+          "value": "mariadb"
+        },
+        "_APP_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "_APP_DB_PASS": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "_APP_DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "_APP_DB_SCHEMA": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "_APP_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "_APP_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET_CNAME": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_EDITION": {
+          "value": "self-hosted"
+        },
+        "_APP_EMBEDDING": {
+          "value": "disabled"
+        },
+        "_APP_ENV": {
+          "value": "production"
+        },
+        "_APP_EXECUTOR_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "_APP_EXIFTOOL_HOST": {
+          "value": "http://${{ exiftool.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "_APP_GEO_ENDPOINT": {
+          "value": "http://${{ geo.PLOYZ_PRIVATE_DOMAIN }}/v1"
+        },
+        "_APP_GEO_SECRET": {
+          "value": "${{ geo.GEO_SECRET }}"
+        },
+        "_APP_LOCALE": {
+          "value": "en"
+        },
+        "_APP_MIGRATION_HOST": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "_APP_NOTIFICATIONS_TRACKING_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "_APP_OPENSSL_KEY_V1": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "_APP_OPTIONS_ABUSE": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_FORCE_HTTPS": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_ROUTER_FORCE_HTTPS": {
+          "value": "disabled"
+        },
+        "_APP_OPTIONS_ROUTER_PROTECTION": {
+          "value": "disabled"
+        },
+        "_APP_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "_APP_REDIS_PASS": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "_APP_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "_APP_REDIS_USER": {
+          "value": "${{ redis.REDISUSER }}"
+        },
+        "_APP_SMTP_HOST": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "_APP_SMTP_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "_APP_SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "_APP_SMTP_SECURE": {
+          "value": ""
+        },
+        "_APP_SMTP_USERNAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        },
+        "_APP_STORAGE_ANTIVIRUS": {
+          "value": "disabled"
+        },
+        "_APP_STORAGE_DEVICE": {
+          "value": "s3"
+        },
+        "_APP_STORAGE_LIMIT": {
+          "value": "30000000"
+        },
+        "_APP_STORAGE_PREVIEW_LIMIT": {
+          "value": "20000000"
+        },
+        "_APP_STORAGE_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "_APP_STORAGE_S3_BUCKET": {
+          "value": "appwrite"
+        },
+        "_APP_STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "_APP_STORAGE_S3_PATH_STYLE": {
+          "value": "true"
+        },
+        "_APP_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "_APP_STORAGE_S3_SECRET": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "_APP_SYSTEM_EMAIL_ADDRESS": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "_APP_SYSTEM_EMAIL_NAME": {
+          "value": "Appwrite"
+        },
+        "_APP_USAGE_STATS": {
+          "value": "enabled"
+        }
+      },
+      "healthcheck": {
+        "command": "test -f /tmp/.appwrite-ready && curl -fsS -o /dev/null http://localhost/v1/health/version",
+        "timeoutSeconds": 300
+      },
+      "key": "api",
+      "source": {
+        "image": "appwrite/appwrite:2.8",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "APPWRITE_ENDPOINT_SAME_ORIGIN": {
+          "value": "true"
+        },
+        "VITE_APPWRITE_VERSION": {
+          "value": "2.8.0"
+        },
+        "VITE_CONSOLE_PROFILE": {
+          "value": "self-hosted"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "console",
+      "source": {
+        "image": "appwrite/new:1.2.401-self-hosted",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "PORT": {
+          "value": "80"
+        },
+        "_APP_CONNECTIONS_DB_EXECUTIONS": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONNECTIONS_DB_USAGE": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONSOLE_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_CONSOLE_WHITELIST_ROOT": {
+          "value": "enabled"
+        },
+        "_APP_DB_ADAPTER": {
+          "value": "mariadb"
+        },
+        "_APP_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "_APP_DB_PASS": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "_APP_DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "_APP_DB_SCHEMA": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "_APP_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "_APP_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET_CNAME": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_EDITION": {
+          "value": "self-hosted"
+        },
+        "_APP_EMBEDDING": {
+          "value": "disabled"
+        },
+        "_APP_ENV": {
+          "value": "production"
+        },
+        "_APP_EXECUTOR_SECRET": {
+          "value": "${{ api._APP_EXECUTOR_SECRET }}"
+        },
+        "_APP_EXIFTOOL_HOST": {
+          "value": "http://${{ exiftool.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "_APP_GEO_ENDPOINT": {
+          "value": "http://${{ geo.PLOYZ_PRIVATE_DOMAIN }}/v1"
+        },
+        "_APP_GEO_SECRET": {
+          "value": "${{ geo.GEO_SECRET }}"
+        },
+        "_APP_LOCALE": {
+          "value": "en"
+        },
+        "_APP_MIGRATION_HOST": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "_APP_NOTIFICATIONS_TRACKING_SECRET": {
+          "value": "${{ api._APP_NOTIFICATIONS_TRACKING_SECRET }}"
+        },
+        "_APP_OPENSSL_KEY_V1": {
+          "value": "${{ api._APP_OPENSSL_KEY_V1 }}"
+        },
+        "_APP_OPTIONS_ABUSE": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_FORCE_HTTPS": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_ROUTER_FORCE_HTTPS": {
+          "value": "disabled"
+        },
+        "_APP_OPTIONS_ROUTER_PROTECTION": {
+          "value": "disabled"
+        },
+        "_APP_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "_APP_REDIS_PASS": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "_APP_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "_APP_REDIS_USER": {
+          "value": "${{ redis.REDISUSER }}"
+        },
+        "_APP_STORAGE_ANTIVIRUS": {
+          "value": "disabled"
+        },
+        "_APP_STORAGE_DEVICE": {
+          "value": "s3"
+        },
+        "_APP_STORAGE_LIMIT": {
+          "value": "30000000"
+        },
+        "_APP_STORAGE_PREVIEW_LIMIT": {
+          "value": "20000000"
+        },
+        "_APP_STORAGE_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "_APP_STORAGE_S3_BUCKET": {
+          "value": "appwrite"
+        },
+        "_APP_STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "_APP_STORAGE_S3_PATH_STYLE": {
+          "value": "true"
+        },
+        "_APP_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "_APP_STORAGE_S3_SECRET": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "_APP_USAGE_STATS": {
+          "value": "enabled"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "app/realtime.php"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "realtime",
+      "source": {
+        "image": "appwrite/appwrite:2.8",
+        "kind": "image"
+      },
+      "startCommand": "realtime"
+    },
+    {
+      "env": {
+        "_APP_CONNECTIONS_DB_EXECUTIONS": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONNECTIONS_DB_USAGE": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONSOLE_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_CONSOLE_WHITELIST_ROOT": {
+          "value": "enabled"
+        },
+        "_APP_DB_ADAPTER": {
+          "value": "mariadb"
+        },
+        "_APP_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "_APP_DB_PASS": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "_APP_DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "_APP_DB_SCHEMA": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "_APP_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "_APP_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET_CNAME": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_EDITION": {
+          "value": "self-hosted"
+        },
+        "_APP_EMBEDDING": {
+          "value": "disabled"
+        },
+        "_APP_ENV": {
+          "value": "production"
+        },
+        "_APP_EXECUTOR_SECRET": {
+          "value": "${{ api._APP_EXECUTOR_SECRET }}"
+        },
+        "_APP_EXIFTOOL_HOST": {
+          "value": "http://${{ exiftool.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "_APP_GEO_ENDPOINT": {
+          "value": "http://${{ geo.PLOYZ_PRIVATE_DOMAIN }}/v1"
+        },
+        "_APP_GEO_SECRET": {
+          "value": "${{ geo.GEO_SECRET }}"
+        },
+        "_APP_LOCALE": {
+          "value": "en"
+        },
+        "_APP_MIGRATION_HOST": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "_APP_NOTIFICATIONS_TRACKING_SECRET": {
+          "value": "${{ api._APP_NOTIFICATIONS_TRACKING_SECRET }}"
+        },
+        "_APP_OPENSSL_KEY_V1": {
+          "value": "${{ api._APP_OPENSSL_KEY_V1 }}"
+        },
+        "_APP_OPTIONS_ABUSE": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_FORCE_HTTPS": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_ROUTER_FORCE_HTTPS": {
+          "value": "disabled"
+        },
+        "_APP_OPTIONS_ROUTER_PROTECTION": {
+          "value": "disabled"
+        },
+        "_APP_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "_APP_REDIS_PASS": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "_APP_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "_APP_REDIS_USER": {
+          "value": "${{ redis.REDISUSER }}"
+        },
+        "_APP_SMTP_HOST": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "_APP_SMTP_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "_APP_SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "_APP_SMTP_SECURE": {
+          "value": ""
+        },
+        "_APP_SMTP_USERNAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        },
+        "_APP_STORAGE_ANTIVIRUS": {
+          "value": "disabled"
+        },
+        "_APP_STORAGE_DEVICE": {
+          "value": "s3"
+        },
+        "_APP_STORAGE_LIMIT": {
+          "value": "30000000"
+        },
+        "_APP_STORAGE_PREVIEW_LIMIT": {
+          "value": "20000000"
+        },
+        "_APP_STORAGE_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "_APP_STORAGE_S3_BUCKET": {
+          "value": "appwrite"
+        },
+        "_APP_STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "_APP_STORAGE_S3_PATH_STYLE": {
+          "value": "true"
+        },
+        "_APP_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "_APP_STORAGE_S3_SECRET": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "_APP_SYSTEM_EMAIL_ADDRESS": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "_APP_SYSTEM_EMAIL_NAME": {
+          "value": "Appwrite"
+        },
+        "_APP_USAGE_STATS": {
+          "value": "enabled"
+        },
+        "_APP_WORKERS_NUM": {
+          "value": "1"
+        },
+        "_APP_WORKER_MAX_COROUTINES": {
+          "value": "84"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "^Worker V1"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "worker",
+      "source": {
+        "image": "appwrite/appwrite:2.8",
+        "kind": "image"
+      },
+      "startCommand": "worker"
+    },
+    {
+      "env": {
+        "_APP_CONNECTIONS_DB_EXECUTIONS": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONNECTIONS_DB_USAGE": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONSOLE_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_CONSOLE_WHITELIST_ROOT": {
+          "value": "enabled"
+        },
+        "_APP_DB_ADAPTER": {
+          "value": "mariadb"
+        },
+        "_APP_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "_APP_DB_PASS": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "_APP_DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "_APP_DB_SCHEMA": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "_APP_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "_APP_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET_CNAME": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_EDITION": {
+          "value": "self-hosted"
+        },
+        "_APP_EMBEDDING": {
+          "value": "disabled"
+        },
+        "_APP_ENV": {
+          "value": "production"
+        },
+        "_APP_EXECUTOR_SECRET": {
+          "value": "${{ api._APP_EXECUTOR_SECRET }}"
+        },
+        "_APP_EXIFTOOL_HOST": {
+          "value": "http://${{ exiftool.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "_APP_GEO_ENDPOINT": {
+          "value": "http://${{ geo.PLOYZ_PRIVATE_DOMAIN }}/v1"
+        },
+        "_APP_GEO_SECRET": {
+          "value": "${{ geo.GEO_SECRET }}"
+        },
+        "_APP_LOCALE": {
+          "value": "en"
+        },
+        "_APP_MIGRATION_HOST": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "_APP_NOTIFICATIONS_TRACKING_SECRET": {
+          "value": "${{ api._APP_NOTIFICATIONS_TRACKING_SECRET }}"
+        },
+        "_APP_OPENSSL_KEY_V1": {
+          "value": "${{ api._APP_OPENSSL_KEY_V1 }}"
+        },
+        "_APP_OPTIONS_ABUSE": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_FORCE_HTTPS": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_ROUTER_FORCE_HTTPS": {
+          "value": "disabled"
+        },
+        "_APP_OPTIONS_ROUTER_PROTECTION": {
+          "value": "disabled"
+        },
+        "_APP_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "_APP_REDIS_PASS": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "_APP_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "_APP_REDIS_USER": {
+          "value": "${{ redis.REDISUSER }}"
+        },
+        "_APP_STORAGE_ANTIVIRUS": {
+          "value": "disabled"
+        },
+        "_APP_STORAGE_DEVICE": {
+          "value": "s3"
+        },
+        "_APP_STORAGE_LIMIT": {
+          "value": "30000000"
+        },
+        "_APP_STORAGE_PREVIEW_LIMIT": {
+          "value": "20000000"
+        },
+        "_APP_STORAGE_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "_APP_STORAGE_S3_BUCKET": {
+          "value": "appwrite"
+        },
+        "_APP_STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "_APP_STORAGE_S3_PATH_STYLE": {
+          "value": "true"
+        },
+        "_APP_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "_APP_STORAGE_S3_SECRET": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "_APP_USAGE_STATS": {
+          "value": "enabled"
+        },
+        "_APP_WORKER_MAX_COROUTINES": {
+          "value": "8"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "^schedule"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "scheduler",
+      "source": {
+        "image": "appwrite/appwrite:2.8",
+        "kind": "image"
+      },
+      "startCommand": "schedule"
+    },
+    {
+      "env": {
+        "_APP_CONNECTIONS_DB_EXECUTIONS": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONNECTIONS_DB_USAGE": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONSOLE_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_CONSOLE_WHITELIST_ROOT": {
+          "value": "enabled"
+        },
+        "_APP_DB_ADAPTER": {
+          "value": "mariadb"
+        },
+        "_APP_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "_APP_DB_PASS": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "_APP_DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "_APP_DB_SCHEMA": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "_APP_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "_APP_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET_CNAME": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_EDITION": {
+          "value": "self-hosted"
+        },
+        "_APP_EMBEDDING": {
+          "value": "disabled"
+        },
+        "_APP_ENV": {
+          "value": "production"
+        },
+        "_APP_EXECUTOR_SECRET": {
+          "value": "${{ api._APP_EXECUTOR_SECRET }}"
+        },
+        "_APP_EXIFTOOL_HOST": {
+          "value": "http://${{ exiftool.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "_APP_GEO_ENDPOINT": {
+          "value": "http://${{ geo.PLOYZ_PRIVATE_DOMAIN }}/v1"
+        },
+        "_APP_GEO_SECRET": {
+          "value": "${{ geo.GEO_SECRET }}"
+        },
+        "_APP_LOCALE": {
+          "value": "en"
+        },
+        "_APP_MIGRATION_HOST": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "_APP_NOTIFICATIONS_TRACKING_SECRET": {
+          "value": "${{ api._APP_NOTIFICATIONS_TRACKING_SECRET }}"
+        },
+        "_APP_OPENSSL_KEY_V1": {
+          "value": "${{ api._APP_OPENSSL_KEY_V1 }}"
+        },
+        "_APP_OPTIONS_ABUSE": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_FORCE_HTTPS": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_ROUTER_FORCE_HTTPS": {
+          "value": "disabled"
+        },
+        "_APP_OPTIONS_ROUTER_PROTECTION": {
+          "value": "disabled"
+        },
+        "_APP_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "_APP_REDIS_PASS": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "_APP_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "_APP_REDIS_USER": {
+          "value": "${{ redis.REDISUSER }}"
+        },
+        "_APP_STORAGE_ANTIVIRUS": {
+          "value": "disabled"
+        },
+        "_APP_STORAGE_DEVICE": {
+          "value": "s3"
+        },
+        "_APP_STORAGE_LIMIT": {
+          "value": "30000000"
+        },
+        "_APP_STORAGE_PREVIEW_LIMIT": {
+          "value": "20000000"
+        },
+        "_APP_STORAGE_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "_APP_STORAGE_S3_BUCKET": {
+          "value": "appwrite"
+        },
+        "_APP_STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "_APP_STORAGE_S3_PATH_STYLE": {
+          "value": "true"
+        },
+        "_APP_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "_APP_STORAGE_S3_SECRET": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "_APP_USAGE_STATS": {
+          "value": "enabled"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "^Maintenance V1"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "maintenance",
+      "source": {
+        "image": "appwrite/appwrite:2.8",
+        "kind": "image"
+      },
+      "startCommand": "maintenance"
+    },
+    {
+      "env": {
+        "_APP_CONNECTIONS_DB_EXECUTIONS": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONNECTIONS_DB_USAGE": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:8123/appwrite"
+        },
+        "_APP_CONSOLE_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_CONSOLE_WHITELIST_ROOT": {
+          "value": "enabled"
+        },
+        "_APP_DB_ADAPTER": {
+          "value": "mariadb"
+        },
+        "_APP_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "_APP_DB_PASS": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "_APP_DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "_APP_DB_SCHEMA": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "_APP_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "_APP_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_DOMAIN_TARGET_CNAME": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_EDITION": {
+          "value": "self-hosted"
+        },
+        "_APP_EMBEDDING": {
+          "value": "disabled"
+        },
+        "_APP_ENV": {
+          "value": "production"
+        },
+        "_APP_EXECUTOR_SECRET": {
+          "value": "${{ api._APP_EXECUTOR_SECRET }}"
+        },
+        "_APP_EXIFTOOL_HOST": {
+          "value": "http://${{ exiftool.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "_APP_GEO_ENDPOINT": {
+          "value": "http://${{ geo.PLOYZ_PRIVATE_DOMAIN }}/v1"
+        },
+        "_APP_GEO_SECRET": {
+          "value": "${{ geo.GEO_SECRET }}"
+        },
+        "_APP_LOCALE": {
+          "value": "en"
+        },
+        "_APP_MIGRATION_HOST": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "_APP_NOTIFICATIONS_TRACKING_SECRET": {
+          "value": "${{ api._APP_NOTIFICATIONS_TRACKING_SECRET }}"
+        },
+        "_APP_OPENSSL_KEY_V1": {
+          "value": "${{ api._APP_OPENSSL_KEY_V1 }}"
+        },
+        "_APP_OPTIONS_ABUSE": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_FORCE_HTTPS": {
+          "value": "enabled"
+        },
+        "_APP_OPTIONS_ROUTER_FORCE_HTTPS": {
+          "value": "disabled"
+        },
+        "_APP_OPTIONS_ROUTER_PROTECTION": {
+          "value": "disabled"
+        },
+        "_APP_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "_APP_REDIS_PASS": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "_APP_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "_APP_REDIS_USER": {
+          "value": "${{ redis.REDISUSER }}"
+        },
+        "_APP_STORAGE_ANTIVIRUS": {
+          "value": "disabled"
+        },
+        "_APP_STORAGE_DEVICE": {
+          "value": "s3"
+        },
+        "_APP_STORAGE_LIMIT": {
+          "value": "30000000"
+        },
+        "_APP_STORAGE_PREVIEW_LIMIT": {
+          "value": "20000000"
+        },
+        "_APP_STORAGE_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "_APP_STORAGE_S3_BUCKET": {
+          "value": "appwrite"
+        },
+        "_APP_STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "_APP_STORAGE_S3_PATH_STYLE": {
+          "value": "true"
+        },
+        "_APP_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "_APP_STORAGE_S3_SECRET": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "_APP_USAGE_STATS": {
+          "value": "enabled"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "^Interval V1"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "interval",
+      "source": {
+        "image": "appwrite/appwrite:2.8",
+        "kind": "image"
+      },
+      "startCommand": "interval"
+    },
+    {
+      "env": {
+        "_APP_CONSOLE_DOMAIN": {
+          "value": "${{ appwrite.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "_APP_ENV": {
+          "value": "production"
+        },
+        "_APP_OPTIONS_FORCE_HTTPS": {
+          "value": "enabled"
+        },
+        "_APP_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "_APP_REDIS_PASS": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "_APP_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "_APP_REDIS_USER": {
+          "value": "${{ redis.REDISUSER }}"
+        },
+        "_APP_SMTP_HOST": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "_APP_SMTP_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "_APP_SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "_APP_SMTP_SECURE": {
+          "value": ""
+        },
+        "_APP_SMTP_USERNAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        },
+        "_APP_SYSTEM_EMAIL_ADDRESS": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "_APP_SYSTEM_EMAIL_NAME": {
+          "value": "Appwrite"
+        },
+        "_APP_WORKER_MAX_COROUTINES": {
+          "value": "6"
+        }
+      },
+      "key": "mails",
+      "source": {
+        "image": "appwrite/appwrite:2.8-worker-mails",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "GEO_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/v1/health",
+        "port": 80,
+        "timeoutSeconds": 120
+      },
+      "key": "geo",
+      "source": {
+        "image": "appwrite/geo:0.3.2",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "command": [
+          "healthcheck"
+        ],
+        "timeoutSeconds": 60
+      },
+      "key": "exiftool",
+      "source": {
+        "image": "ghcr.io/appwrite/exiftool:0.1",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "appwrite"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:10.11",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0",
+        "--innodb-flush-method=fsync"
+      ]
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "CLICKHOUSE_DB": {
+          "value": "appwrite"
+        },
+        "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": {
+          "exported": true,
+          "value": "1"
+        },
+        "CLICKHOUSE_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "exported": true,
+          "value": "8123"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "exported": true,
+          "value": "9000"
+        },
+        "CLICKHOUSE_USER": {
+          "exported": true,
+          "value": "appwrite"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 8123,
+        "timeoutSeconds": 120
+      },
+      "key": "clickhouse",
+      "source": {
+        "image": "clickhouse/clickhouse-server:26.8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "clickhouse",
+        "variant": "26-8",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "appwrite"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "clickhouse-data",
+      "mounts": [
+        {
+          "path": "/var/lib/clickhouse",
+          "service": "clickhouse"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -41,11 +41,14 @@ const onlyFullVersions: Record<string, string> = {
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "baserow/baserow": "Baserow publishes only full release tags, latest and develop-latest",
+  "appsmith/appsmith-ce": "Appsmith publishes only full release tags since v2.4, plus release, nightly, latest and a tag per commit",
   "ghcr.io/linkwarden/linkwarden": "Linkwarden publishes only full release tags and latest",
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
+  "ghcr.io/zitadel/zitadel": "ZITADEL publishes only full release tags (v4.22.1), release candidates, per-architecture builds and latest",
+  "corentinth/it-tools": "IT-Tools publishes only date-and-commit release tags (2024.10.22-7ca5933), nightly and latest",
   "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
@@ -123,6 +126,7 @@ const onlyFullVersions: Record<string, string> = {
   "appflowyinc/admin_frontend": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
   "appflowyinc/appflowy_web": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
   "itzcrazykns1337/vane": "Vane publishes only full release tags (v1.12.2), each also as slim- and full- builds, plus main and latest",
+  "semitechnologies/weaviate": "Weaviate publishes only full release tags such as 1.41.3, plus per-commit, preview and stable-v1.x builds",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
@@ -138,9 +142,12 @@ const databases: Record<string, string> = {
   valkey: "a Redis-compatible store apps connect with REDIS_URL",
   clickhouse: "a columnar store apps write to; its SQL console is incidental",
   qdrant: "a vector store apps connect to with an API key; its web dashboard is incidental",
+  weaviate: "a vector store apps connect to with an API key",
   chroma: "a vector store apps connect to with a token",
   opensearch: "a search and analytics store apps index into; OpenSearch Dashboards is incidental",
   neo4j: "a graph store apps connect to over Bolt; Neo4j Browser is incidental",
+  typesense: "a search store apps index into and query with an API key",
+  meilisearch: "a search store apps index into and query with an API key",
 };
 const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
@@ -163,7 +170,9 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   seaweedfs: (key) => [seaweedfs(key)],
   meilisearch: (key) => [meilisearch(key)],
   qdrant: (key) => [qdrant(key)],
+  typesense: (key) => [typesense(key)],
   ollama: (key) => [ollama(key)],
+  weaviate: (key) => [weaviate(key)],
   temporal: (key) => {
     const built = temporal(key, { db: postgres() });
     return [built, { ...built, service: built.setup }];
@@ -187,7 +196,9 @@ const helperImages: Record<string, string> = {
   "chrislusf/seaweedfs": "seaweedfs",
   "getmeili/meilisearch": "meilisearch",
   "qdrant/qdrant": "qdrant",
+  "typesense/typesense": "typesense",
   "ollama/ollama": "ollama",
+  "semitechnologies/weaviate": "weaviate",
   "temporalio/server": "temporal",
   "temporalio/admin-tools": "temporal",
 };
@@ -369,7 +380,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       if (adminPasswordName.test(name) && generated.test(value)) {
         found.push(`rule 2: env ${name} on ${service.key} generates an admin password the user can't read`);
       }
-      if (credentialName.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{")) {
+      if (credentialName.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{") && !/^(?:true|false)$/.test(value)) {
         found.push(`rule 7: env ${name} on ${service.key} is a literal credential`);
       }
       const literal = value.replace(/\$\{\{[^}]*\}\}/g, "\0");

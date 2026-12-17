@@ -1,0 +1,11 @@
+{
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:8080 {
+	@extra path /ws/* /ws_mp/* /ws_debug/*
+	reverse_proxy @extra {$EXTRA}
+	reverse_proxy {$SERVER}
+}

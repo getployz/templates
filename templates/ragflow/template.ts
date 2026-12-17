@@ -1,7 +1,7 @@
 import type { TemplateMeta } from "../../src/meta.ts";
 import { config, group, hex, input, inputRef, mysql, nats, ollama, opensearch, redis, seaweedfs, secret, service, template } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
 /**
  * RAGFlow renders conf/service_conf.yaml from this template with the container's environment on every start. It's

@@ -10,14 +10,21 @@ host="\${WOODPECKER_HOST%/}"
 state=/var/lib/woodpecker/forge-oauth
 field() { sed -n "s/.*\\"$1\\":\\"\\([^\\"]*\\)\\".*/\\1/p"; }
 
-owner="$(wget -qO- --header "$auth" "$api/user" | field login)"
-if [ -z "$owner" ]; then echo "Couldn't read $api/user with the forge access token. Check the forge address and the token." >&2; exit 1; fi
-
-app="" client="" secret="" saved_host=""
+app="" client="" secret="" saved_host="" owner=""
 if [ -f "$state" ]; then . "$state"; fi
-if [ -n "$app" ] && [ "$saved_host" = "$host" ] && wget -q -O /dev/null --header "$auth" "$api/user/applications/oauth2/$app"; then
-  echo "Using the OAuth app Woodpecker registered on $FORGE_URL"
-else
+register=yes
+if [ -n "$app" ] && [ "$saved_host" = "$host" ]; then
+  register=""
+  if ! check="$(wget -q -T 10 -O /dev/null --header "$auth" "$api/user/applications/oauth2/$app" 2>&1)"; then
+    case "$check" in
+      *" 404 "*) echo "The OAuth app Woodpecker registered is gone from $FORGE_URL, so it registers a new one"; register=yes ;;
+      *) echo "Couldn't check the OAuth app on $FORGE_URL ($check), so Woodpecker starts with the one it saved" ;;
+    esac
+  fi
+fi
+if [ -n "$register" ]; then
+  owner="$(wget -qO- --header "$auth" "$api/user" | field login)"
+  if [ -z "$owner" ]; then echo "Couldn't read $api/user with the forge access token. Check the forge address and the token." >&2; exit 1; fi
   body="{\\"name\\":\\"Woodpecker CI ($host)\\",\\"redirect_uris\\":[\\"$host/authorize\\"],\\"confidential_client\\":true}"
   reply="$(wget -qO- --header "$auth" --header "Content-Type: application/json" --post-data "$body" "$api/user/applications/oauth2")"
   app="$(printf '%s' "$reply" | sed -n 's/.*"id":\\([0-9]*\\).*/\\1/p')"
@@ -25,9 +32,11 @@ else
   secret="$(printf '%s' "$reply" | field client_secret)"
   if [ -z "$client" ] || [ -z "$secret" ]; then echo "Couldn't register an OAuth app on $FORGE_URL" >&2; exit 1; fi
   umask 077
-  printf "app='%s'\\nclient='%s'\\nsecret='%s'\\nsaved_host='%s'\\n" "$app" "$client" "$secret" "$host" > "$state.new"
+  printf "app='%s'\\nclient='%s'\\nsecret='%s'\\nsaved_host='%s'\\nowner='%s'\\n" "$app" "$client" "$secret" "$host" "$owner" > "$state.new"
   mv "$state.new" "$state"
   echo "Registered the OAuth app \\"Woodpecker CI ($host)\\" for $owner on $FORGE_URL"
+else
+  echo "Using the OAuth app Woodpecker registered on $FORGE_URL"
 fi
 
 case "$FORGE" in
@@ -159,7 +168,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What does the forge access token do?",
-      a: "On first start Woodpecker uses it to look up your forge username, which becomes Woodpecker's admin, and to create an OAuth app named **Woodpecker CI** under your forge account's **Settings** → **Applications**. Sign-in then goes through that app. The token needs only **user** set to **Read and write**. If you delete the app, or give Woodpecker a new address, the next start creates a new one; delete the old app in your forge.",
+      a: "On its first start Woodpecker uses it to look up your forge username, which becomes Woodpecker's admin, and to create an OAuth app named **Woodpecker CI** under your forge account's **Settings** → **Applications**. Sign-in then goes through that app, whose ID and secret Woodpecker saves on its volume. The token needs only **user** set to **Read and write**. Woodpecker needs it again only to register a new app: when the app is deleted in your forge, or Woodpecker gets a new address. If the token is revoked or your forge is down, Woodpecker still starts with the app it saved.",
     },
     {
       q: "Why don't my steps run in their own container image?",
@@ -183,7 +192,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use my own domain?",
-      a: "Yes. Add a domain to the woodpecker service in the dashboard and deploy. `WOODPECKER_HOST` follows it, and on its next start Woodpecker registers a new OAuth app for the new address. Repositories you enabled keep their webhooks on the old address, so open each repository's settings in Woodpecker, go to **Actions** and choose **Repair repository**.",
+      a: "Yes. Add a domain to the woodpecker service in the dashboard and deploy. `WOODPECKER_HOST` follows it, and on its next start Woodpecker registers a new OAuth app for the new address. Repositories you enabled keep their webhooks on the old address, so open each repository's settings in Woodpecker, go to **Actions** and choose **Repair repository**. Keep the old OAuth app in your forge until everyone has signed in again: deleting it revokes the forge access Woodpecker holds for each user.",
     },
     {
       q: "How do updates work?",
@@ -192,5 +201,5 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-18",
-  pairsWith: ["forgejo", "gitea", "verdaccio"],
+  pairsWith: ["forgejo", "gitea"],
 };

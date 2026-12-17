@@ -14,7 +14,7 @@ You need a Forgejo or Gitea that your Servers can reach over the internet; the F
 
 In the Ployz dashboard, choose **Create**, pick Woodpecker CI from the templates, pick your **Forge**, fill in its **Forge address** (such as `https://git.example.com`) and paste the **Forge access token**, then **Stage template** and **Deploy**.
 
-On its first start the server uses the token to read your forge username and to create an OAuth app named **Woodpecker CI (https://…)** under your forge account, with Woodpecker's `/authorize` address as its redirect. It saves the app's ID and secret on its volume and uses them on later starts. Your forge user becomes Woodpecker's admin. If the app is deleted, or Woodpecker's address changes, the next start creates a new one.
+On its first start the server uses the token to read your forge username and to create an OAuth app named **Woodpecker CI (https://…)** under your forge account, with Woodpecker's `/authorize` address as its redirect. It saves the app's ID and secret on its volume and starts from them after that, even when the forge is down or the token is revoked. Your forge user becomes Woodpecker's admin. If the app is deleted in your forge, or Woodpecker's address changes, the next start registers a new one, which needs the token to still work.
 
 ## First run
 
@@ -36,7 +36,7 @@ Woodpecker keeps its own sessions and signs people in through your forge, and we
 
 ## How steps run
 
-Woodpecker's usual Docker backend runs each step in its own container, which needs the Docker socket. Ployz doesn't give a container the Docker socket, so the agent uses the [local backend](https://woodpecker-ci.org/docs/administration/configuration/backends/local): steps are shell scripts run inside the agent's Alpine Linux container, `image:` names the shell (`sh`), and pipeline `services:` aren't supported. Tools you install with `apk` stay until the agent is redeployed.
+Woodpecker's usual Docker backend runs each step in its own container, which needs the Docker socket. Ployz doesn't give a container the Docker socket, so the agent uses the [local backend](https://woodpecker-ci.org/docs/administration/configuration/backends/local): steps are shell scripts run inside the agent's Alpine Linux container, `image:` names the shell (`sh`), and pipeline `services:` aren't supported. Tools you install with `apk` stay until the agent is redeployed. The clone step downloads Woodpecker's git plugin from GitHub, so the agent needs outbound internet access.
 
 Steps aren't isolated from each other or from the agent, so a pipeline can read the agent's secret. Enable only repositories whose code you trust, and keep Woodpecker's approval for pipelines from forks.
 
@@ -46,7 +46,7 @@ Registration is off (`WOODPECKER_OPEN=false`), so only the admin and the users t
 
 ## Email
 
-Woodpecker sends no email. Your forge sends its own notifications for commit statuses.
+Woodpecker sends no email. Pipeline results show in Woodpecker and as commit statuses in your forge.
 
 ## Links
 

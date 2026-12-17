@@ -1,0 +1,59 @@
+{
+  "appVersion": "26.12",
+  "category": "productivity",
+  "description": "A local-first envelope budgeting app, a YNAB alternative, with its sync server so every device shares one budget.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "actual"
+      ],
+      "name": "Actual Budget"
+    }
+  ],
+  "icon": "actual",
+  "id": "actual",
+  "name": "Actual Budget",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ACTUAL_DATA_DIR": {
+          "value": "/data"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 5006,
+        "timeoutSeconds": 60
+      },
+      "key": "actual",
+      "public": {
+        "port": 5006
+      },
+      "source": {
+        "image": "actualbudget/actual-server:26.12.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "actual",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "actual"
+        }
+      ],
+      "sizeGb": 2
+    }
+  ]
+}

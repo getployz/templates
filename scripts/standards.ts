@@ -76,6 +76,8 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/element-hq/synapse": "Element publishes Synapse only as full release tags, release candidates, develop and latest",
   "ghcr.io/element-hq/element-web": "Element publishes Element Web only as full release tags, release candidates, develop and latest",
   "chromadb/chroma": "Chroma publishes only full release tags, dev builds and latest",
+  "ghcr.io/mealie-recipes/mealie": "Mealie publishes only full release tags such as v3.33.0, nightly and latest",
+  "actualbudget/actual-server": "Actual publishes only monthly full release tags such as 26.12.0, edge, nightly and latest",
   "rocketchat/rocket.chat": "Rocket.Chat publishes only full release tags, release candidates, FIPS builds and latest",
   "supabase/studio": "Supabase publishes Studio only as dated builds such as 2026.11.30-sha-2135b29, and latest",
   "searxng/searxng": "SearXNG publishes only dated builds such as 2026.12.6-410179429, and latest",
@@ -99,6 +101,11 @@ const onlyFullVersions: Record<string, string> = {
   "makeplane/plane-admin": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
   "makeplane/plane-live": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
   "makeplane/plane-backend": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
+  "goharbor/harbor-core": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
+  "goharbor/harbor-portal": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
+  "goharbor/harbor-jobservice": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
+  "goharbor/registry-photon": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
+  "goharbor/harbor-registryctl": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
   "sonarqube": "SonarSource tags Community Build only by full build such as 26.12.0.136340-community, plus the moving community and latest tags",
   "jenkins/jenkins": "Jenkins publishes LTS releases only as full tags such as 2.580.3, plus the moving lts tag",
   "temporalio/ui": "Temporal publishes only full release tags and latest for its UI",
@@ -106,6 +113,19 @@ const onlyFullVersions: Record<string, string> = {
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
+};
+/** Data stores other services connect to, which Ployz lists under Databases instead of Templates (rule 17). */
+const databases: Record<string, string> = {
+  postgres: "apps connect with DATABASE_URL",
+  mysql: "apps connect with DATABASE_URL",
+  mongodb: "apps connect with MONGO_URL",
+  redis: "apps connect with REDIS_URL",
+  valkey: "a Redis-compatible store apps connect with REDIS_URL",
+  clickhouse: "a columnar store apps write to; its SQL console is incidental",
+  qdrant: "a vector store apps connect to with an API key; its web dashboard is incidental",
+  chroma: "a vector store apps connect to with a token",
+  opensearch: "a search and analytics store apps index into; OpenSearch Dashboards is incidental",
+  neo4j: "a graph store apps connect to over Bolt; Neo4j Browser is incidental",
 };
 const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40})$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
@@ -198,9 +218,21 @@ function namesSiblingHost(value: string, keys: readonly string[], envName: strin
   return null;
 }
 
-function sameAsHelper(service: TemplateService, helper: string): boolean {
+/** The helper's build that runs this service, or null when the service runs the helper's image by hand. */
+function helperBuild(service: TemplateService, helper: string): Bundle<string> | null {
   const shape = (s: TemplateService) => JSON.stringify([s.source, s.healthcheck, s.template?.id]);
-  return helpers[helper]!(service.key).some((built) => shape(built.service) === shape(service));
+  return helpers[helper]!(service.key).find((built) => shape(built.service) === shape(service)) ?? null;
+}
+
+/** The files a helper mounts on its service that the spec leaves out, such as a template that forgets `db.configs`. */
+function droppedHelperFiles(spec: TemplateSpec, service: TemplateService, helper: string): string[] {
+  const mounted = new Set(
+    (spec.configs ?? []).flatMap((c) => c.mounts.filter((m) => m.service === service.key).flatMap((m) => c.files.map((f) => `${m.path}/${f.name}`))),
+  );
+  const built = helperBuild(service, helper);
+  return (built?.configs ?? [])
+    .flatMap((c) => c.mounts.filter((m) => m.service === built!.service.key).flatMap((m) => c.files.map((f) => `${m.path}/${f.name}`)))
+    .filter((path) => !mounted.has(path));
 }
 
 /** Rule 5: each data store offers only lines upstream still fixes, and defaults to the one it fixes longest. */
@@ -255,12 +287,38 @@ function checkTrackVariants(id: EngineId, exported: TemplateSpec | TemplateVaria
   });
 }
 
+/**
+ * The name each service, volume and config gets when Ployz installs `spec` into an empty environment, as `assign_names`
+ * in ployz-store's template.rs names them at the commit in package.json.
+ */
+function installedNames(spec: TemplateSpec): [member: string, key: string, name: string][] {
+  const id = spec.id ?? spec.services[0]!.key;
+  const single = spec.services.length === 1;
+  const primary = spec.services.some((service) => service.key === spec.id) ? id : spec.services[0]!.key;
+  const strip = (key: string) => (key.startsWith(`${primary}-`) ? key.slice(primary.length + 1) : key);
+  return [
+    ...spec.services.map((service): [string, string, string] => ["service", service.key, single || service.key === primary ? id : `${id}-${service.key}`]),
+    ...(spec.volumes ?? []).map((volume): [string, string, string] => [
+      "volume",
+      volume.key,
+      `${id}-${single ? (volume.key === `${spec.services[0]!.key}-data` ? "data" : volume.key) : strip(volume.key)}`,
+    ]),
+    ...(spec.configs ?? []).map((config): [string, string, string] => ["config", config.key, `${id}-${single ? config.key : strip(config.key)}`]),
+  ];
+}
+
 function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[] {
   const found: string[] = [];
   const keys = spec.services.map((service) => service.key);
 
   if (meta.verified === undefined) {
     found.push("rule 1: meta.verified is missing; deploy the template and set the day you checked it");
+  }
+
+  for (const [member, key, name] of installedNames(spec)) {
+    if (`${name}-`.startsWith(`${spec.id}-${spec.id}-`)) {
+      found.push(`rule 18: ${member} ${key} installs as ${name}, which repeats the template id; drop the id from the key`);
+    }
   }
 
   for (const service of spec.services) {
@@ -277,8 +335,11 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
         found.push(`${untracked} (service ${service.key})`);
       }
       const helper = helperFor(image);
-      if (helper !== null && !sameAsHelper(service, helper)) {
+      if (helper !== null && helperBuild(service, helper) === null) {
         found.push(`rule 11: service ${service.key} runs ${image} by hand; use ${helper}() from src/helpers.ts`);
+      }
+      for (const missing of helper === null ? [] : droppedHelperFiles(spec, service, helper)) {
+        found.push(`rule 11: ${helper}() mounts ${missing} on ${service.key}; add its configs to the template`);
       }
     }
     const check = service.healthcheck;
@@ -293,7 +354,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       if (adminPasswordName.test(name) && generated.test(value)) {
         found.push(`rule 2: env ${name} on ${service.key} generates an admin password the user can't read`);
       }
-      if (credentialName.test(name) && !/_FILE$/i.test(name) && !value.includes("${{")) {
+      if (credentialName.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{")) {
         found.push(`rule 7: env ${name} on ${service.key} is a literal credential`);
       }
       const literal = value.replace(/\$\{\{[^}]*\}\}/g, "\0");
@@ -395,6 +456,15 @@ function checkVariants(exported: TemplateVariants): string[] {
   return found;
 }
 
+/** Rule 17: a template is a database exactly when it's listed in `databases`, in every variant. */
+function checkKind(id: string, specs: TemplateSpec[]): string[] {
+  const listed = id in databases;
+  if (specs.every((spec) => (spec.kind === "database") === listed)) {
+    return [];
+  }
+  return [listed ? `rule 17: ${id} is in databases in scripts/standards.ts; set kind: "database"` : `rule 17: kind: "database" is only for a data store listed in databases in scripts/standards.ts`];
+}
+
 /** A violation every variant has, such as one in the shared meta or README, is named once; the rest name their variant. */
 function variantViolations(exported: TemplateVariants, meta: TemplateMeta, readme: string): string[] {
   const each = exported.variants.map((variant) => ({ id: variant.id, found: check(variant.spec, meta, readme) }));
@@ -423,6 +493,7 @@ for (const dirName of dirs) {
   if (dirName in tracks) {
     violations.push(...checkTrackVariants(dirName as EngineId, exported));
   }
+  violations.push(...checkKind(dirName, "variants" in exported ? exported.variants.map((variant) => variant.spec) : [exported]));
   for (const violation of violations) {
     const key = `${dirName}: ${violation}`;
     const index = unused.findIndex(([entry]) => entry === key);
@@ -432,6 +503,9 @@ for (const dirName of dirs) {
       errors.push(`templates/${key}. See STANDARDS.md.`);
     }
   }
+}
+for (const id of Object.keys(databases).filter((id) => !dirs.includes(id))) {
+  errors.push(`scripts/standards.ts: databases lists ${id}, which has no template folder`);
 }
 for (const violation of checkTracks()) {
   errors.push(`src/tracks.ts: ${violation}. See STANDARDS.md.`);

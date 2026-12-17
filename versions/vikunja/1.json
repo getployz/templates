@@ -1,0 +1,287 @@
+{
+  "appVersion": "2",
+  "category": "productivity",
+  "description": "An open-source to-do and project app with lists, kanban boards, Gantt charts and tables, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "vikunja",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Vikunja"
+    }
+  ],
+  "icon": "vikunja",
+  "id": "vikunja",
+  "name": "Vikunja",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "VIKUNJA_DATABASE_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "VIKUNJA_DATABASE_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "VIKUNJA_DATABASE_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "VIKUNJA_DATABASE_TYPE": {
+          "value": "postgres"
+        },
+        "VIKUNJA_DATABASE_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "VIKUNJA_FILES_S3_ACCESSKEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "VIKUNJA_FILES_S3_BUCKET": {
+          "value": "vikunja"
+        },
+        "VIKUNJA_FILES_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "VIKUNJA_FILES_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "VIKUNJA_FILES_S3_SECRETKEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "VIKUNJA_FILES_S3_USEPATHSTYLE": {
+          "value": "true"
+        },
+        "VIKUNJA_FILES_TYPE": {
+          "value": "s3"
+        },
+        "VIKUNJA_KEYVALUE_TYPE": {
+          "value": "redis"
+        },
+        "VIKUNJA_REDIS_ENABLED": {
+          "value": "true"
+        },
+        "VIKUNJA_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}:${{ redis.REDISPORT }}"
+        },
+        "VIKUNJA_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "VIKUNJA_SERVICE_ENABLEREGISTRATION": {
+          "value": "true"
+        },
+        "VIKUNJA_SERVICE_IPEXTRACTIONMETHOD": {
+          "value": "xff"
+        },
+        "VIKUNJA_SERVICE_PUBLICURL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "VIKUNJA_SERVICE_SECRET": {
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "VIKUNJA_SERVICE_TRUSTEDPROXIES": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 3456,
+        "timeoutSeconds": 120
+      },
+      "key": "vikunja",
+      "public": {
+        "port": 3456
+      },
+      "source": {
+        "image": "vikunja/vikunja:2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "vikunja",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "vikunja"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "vikunja"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

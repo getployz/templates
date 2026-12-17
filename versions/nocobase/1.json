@@ -1,0 +1,188 @@
+{
+  "appVersion": "2.2",
+  "category": "productivity",
+  "description": "A plugin-based no-code platform for business apps: collections, pages built from table and form blocks, roles and workflows, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "nocobase",
+        "postgres"
+      ],
+      "name": "NocoBase"
+    }
+  ],
+  "icon": "nocobase",
+  "id": "nocobase",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to NocoBase with this email.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. You can change it in NocoBase later.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "NocoBase",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "APP_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "DB_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_DIALECT": {
+          "value": "postgres"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "INIT_ROOT_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "INIT_ROOT_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/__health_check",
+        "port": 80,
+        "timeoutSeconds": 300
+      },
+      "key": "nocobase",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "nocobase/nocobase:2.2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "nocobase",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "nocobase"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "startCommand": [
+        "postgres",
+        "-p",
+        "5432",
+        "-c",
+        "listen_addresses=*",
+        "-c",
+        "wal_level=logical"
+      ],
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "nocobase-storage",
+      "mounts": [
+        {
+          "path": "/app/nocobase/storage",
+          "service": "nocobase"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

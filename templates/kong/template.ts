@@ -151,9 +151,9 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open the address on the **kong-manager** service in the dashboard and choose **Continue with Ployz**. Kong Manager opens on its **Overview**; the open-source edition has no sign-in of its own.",
-    "Under **Gateway Services**, choose **New gateway service**, give it a name and the URL of the API to put behind Kong, such as `https://httpbin.org` or `http://<your service's private address>:<port>` for an app in the same project, and save.",
-    "In that service's **Routes** tab, add a route with a path such as `/demo`, then open the address on the **kong** service plus `/demo` in your browser: Kong now answers with your API.",
-    "Under **Plugins**, add **Key Authentication** or **Rate Limiting** to the service or route, then add a consumer with a key under **Consumers**, and Kong refuses requests that don't send it.",
+    "Under **Gateway Services**, choose **New Gateway Service**, give it a name and the **Upstream URL** of the API to put behind Kong, such as `https://httpbin.org`, or `http://<private address>:<port>` for an app in the same project, and choose **Save**.",
+    "On the service's **Routes** tab, choose **New Route**, enter a path such as `/demo` and save. Open the address on the **kong** service plus `/demo/get` in your browser: Kong answers with your API's response.",
+    "To require a key, open **Plugins** → **New Plugin** and enable **Key Authentication**, then add a consumer under **Consumers** and give it a key on its **Credentials** tab. Kong now refuses requests without `?apikey=` or an `apikey` header.",
   ],
   faqs: [
     {

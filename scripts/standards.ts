@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -144,6 +144,7 @@ const onlyFullVersions: Record<string, string> = {
   "semitechnologies/weaviate": "Weaviate publishes only full release tags such as 1.41.3, plus per-commit, preview and stable-v1.x builds",
   "ghcr.io/advplyr/audiobookshelf": "Audiobookshelf publishes only full release tags such as 2.39.0, edge, latest and a v3 development build",
   "photoprism/photoprism": "PhotoPrism publishes only dated release tags such as 261029, each also -ce, -legacy and -cuda, plus preview builds and latest",
+  elasticsearch: "Elastic publishes only full release tags on Docker Hub and its own registry",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
@@ -193,6 +194,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   typesense: (key) => [typesense(key)],
   ollama: (key) => [ollama(key)],
   opensearch: (key) => [opensearch(key)],
+  elasticsearch: (key) => [elasticsearch(key)],
   nats: (key) => [nats(key)],
   weaviate: (key) => [weaviate(key)],
   temporal: (key) => {
@@ -221,6 +223,7 @@ const helperImages: Record<string, string> = {
   "typesense/typesense": "typesense",
   "ollama/ollama": "ollama",
   "opensearchproject/opensearch": "opensearch",
+  elasticsearch: "elasticsearch",
   nats: "nats",
   "semitechnologies/weaviate": "weaviate",
   "temporalio/server": "temporal",

@@ -31,7 +31,7 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Once the deploy finishes, open the address of the **appwrite** service in the dashboard. It opens the Appwrite Console, and the same address with `/v1` is your API endpoint.",
     "Choose **Sign up** and create your account with your name, email and a password. The first account becomes the Console's owner, and sign-up then closes to everyone else; invite teammates from your organization instead.",
-    "Create your first project, then under **Overview** add a platform (Web, Flutter, Android or Apple) with your app's hostname or bundle ID, so the API accepts requests from your app.",
+    "Create your first project, then under **Apps** add a platform (Web, Flutter, Android or Apple) with your app's hostname or bundle ID, so the API accepts requests from your app.",
     "Open **Databases**, create a database and a table, add a column or two and a row. Point an Appwrite SDK at `https://<your address>/v1` with your project ID, and sign up a user or list your rows from your app.",
   ],
   faqs: [
@@ -61,7 +61,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What server do I need?",
-      a: "2 vCPUs, 4 GB of memory and 40 GB of disk is enough to start. The fifteen services use about 2 GB of memory at rest, the images take about 4 GB of disk, and Ployz reserves each volume's full size up front: 5 GB each for MariaDB, Redis and ClickHouse and 10 GB for files. You can grow a volume later from the dashboard.",
+      a: "2 vCPUs, 4 GB of memory and 40 GB of disk is enough to start. The fifteen services use about 1 GB of memory at rest, the images take about 4 GB of disk, and Ployz reserves each volume's full size up front: 5 GB each for MariaDB, Redis and ClickHouse and 10 GB for files. You can grow a volume later from the dashboard.",
     },
     {
       q: "Can I use my own domain?",
@@ -157,7 +157,7 @@ const gateway = service("appwrite", {
   image: "caddy:2",
   template: { id: "appwrite", version: 1 },
   startCommand: ["caddy", "run", "--config", "/etc/appwrite/Caddyfile", "--adapter", "caddyfile"],
-  healthcheck: { path: "/v1/health/version", timeoutSeconds: 120 },
+  healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://localhost:8080/v1/health/version"], timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
     APPWRITE_API: `${host("api")}:80`,
@@ -171,6 +171,7 @@ const api = service("api", {
   healthcheck: { command: "test -f /tmp/.appwrite-ready && curl -fsS -o /dev/null http://localhost/v1/health/version", timeoutSeconds: 300 },
   env: {
     ...platform,
+    PORT: "80",
     _APP_OPENSSL_KEY_V1: { value: hex(32), exported: true },
     _APP_NOTIFICATIONS_TRACKING_SECRET: { value: hex(32), exported: true },
     _APP_EXECUTOR_SECRET: { value: hex(32), exported: true },
@@ -182,15 +183,13 @@ const realtime = service("realtime", {
   image: IMAGE,
   startCommand: "realtime",
   healthcheck: running("app/realtime.php"),
-  after: ["api"],
-  env: platform,
+  env: { ...platform, PORT: "80" },
 });
 
 const worker = service("worker", {
   image: IMAGE,
   startCommand: "worker",
   healthcheck: running("^Worker V1"),
-  after: ["api"],
   env: { ...platform, ...smtpEnv, _APP_WORKERS_NUM: "1", _APP_WORKER_MAX_COROUTINES: "84" },
 });
 
@@ -198,7 +197,6 @@ const scheduler = service("scheduler", {
   image: IMAGE,
   startCommand: "schedule",
   healthcheck: running("^schedule"),
-  after: ["api"],
   env: { ...platform, _APP_WORKER_MAX_COROUTINES: "8" },
 });
 
@@ -206,7 +204,6 @@ const maintenance = service("maintenance", {
   image: IMAGE,
   startCommand: "maintenance",
   healthcheck: running("^Maintenance V1"),
-  after: ["api"],
   env: platform,
 });
 
@@ -214,14 +211,12 @@ const interval = service("interval", {
   image: IMAGE,
   startCommand: "interval",
   healthcheck: running("^Interval V1"),
-  after: ["api"],
   env: platform,
 });
 
 const mails = service("mails", {
   image: `${IMAGE}-worker-mails`,
   healthcheck: "none",
-  after: ["api"],
   env: {
     _APP_ENV: "production",
     _APP_CONSOLE_DOMAIN: domain,

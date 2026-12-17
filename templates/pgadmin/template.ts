@@ -102,7 +102,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I pre-register servers with servers.json?",
-      a: "Not usefully with the Ployz login. pgAdmin loads `servers.json` once, for its first user, before anyone signs in, and each Ployz member gets a fresh pgAdmin user, so pre-registered servers wouldn't show up for them. Use the `PGSERVICE_<NAME>` variables instead: each becomes a connection service every pgAdmin user can pick, so adding a server takes a name and a service. To show a server in everyone's tree, open its **Properties** and turn on **Shared?**.",
+      a: "Not usefully with the Ployz login. pgAdmin loads `servers.json` once, for its first user, before anyone signs in, and each Ployz member gets a fresh pgAdmin user, so pre-registered servers wouldn't show up for them. Use the `PGSERVICE_<NAME>` variables instead: each becomes a connection service every pgAdmin user can pick, so adding a server takes a name and a service.",
     },
     {
       q: "Where does pgAdmin keep its data?",

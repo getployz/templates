@@ -152,7 +152,7 @@ export default template({
   inputs: [
     input.string("ADMIN_USERNAME", {
       label: "Admin username",
-      hint: "Your sign-in name for Forgejo's admin account. Forgejo reserves the name admin.",
+      hint: "Your sign-in name for Forgejo's admin account. Letters, numbers, dashes and dots. Forgejo reserves the name admin.",
       required: true,
       default: "owner",
       pattern: "[A-Za-z0-9.-]+",

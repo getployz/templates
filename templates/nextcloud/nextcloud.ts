@@ -101,7 +101,7 @@ export function nextcloudStack(opts: { storage: "local" | "s3"; env?: Record<str
     inputs: [
       input.string("ADMIN_USER", {
         label: "Admin username",
-        hint: "The Nextcloud account created at install, with full admin rights.",
+        hint: "The Nextcloud account created at install, with full admin rights. Use letters a-z and A-Z, digits, spaces and the characters _ . @ - ' only.",
         required: true,
         default: "admin",
         pattern: "[a-zA-Z0-9 _.@'-]+",

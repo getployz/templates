@@ -16,7 +16,7 @@
   "inputs": [
     {
       "default": "admin",
-      "hint": "Your ntfy sign-in name.",
+      "hint": "Your ntfy sign-in name. Letters, numbers and _ . + @ - only.",
       "key": "ADMIN_USER",
       "kind": "string",
       "label": "Admin username",

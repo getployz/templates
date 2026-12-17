@@ -40,6 +40,7 @@ const onlyFullVersions: Record<string, string> = {
   "appwrite/geo": "Appwrite publishes its geo service only as full release tags such as 0.3.2",
   "apache/airflow": "Apache Airflow publishes only full release tags, each also per Python version and slim, and latest",
   "codercom/code-server": "Coder publishes no major or minor tags",
+  "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "nfrastack/freescout": "Nfrastack publishes only full release tags such as 2.2.29, each also per PHP and Alpine version, and latest",

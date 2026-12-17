@@ -1,0 +1,452 @@
+{
+  "appVersion": "1.13",
+  "category": "automation",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "storage:\n  postgres:\n    postgres_db:\n      hostname: { env: DAGSTER_PG_HOST }\n      port: { env: DAGSTER_PG_PORT }\n      username: { env: DAGSTER_PG_USER }\n      password: { env: DAGSTER_PG_PASSWORD }\n      db_name: { env: DAGSTER_PG_DB }\nrun_coordinator:\n  module: dagster.core.run_coordinator\n  class: QueuedRunCoordinator\n  config:\n    max_concurrent_runs: 5\ncompute_logs:\n  module: dagster_aws.s3.compute_log_manager\n  class: S3ComputeLogManager\n  config:\n    bucket: { env: DAGSTER_S3_BUCKET }\n    prefix: compute-logs\n    endpoint_url: { env: DAGSTER_S3_ENDPOINT }\n    region: { env: AWS_REGION }\n    use_ssl: false\n    local_dir: /tmp/dagster-compute-logs\n    upload_interval: 5\ntelemetry:\n  enabled: false\n",
+          "name": "dagster.yaml"
+        },
+        {
+          "content": "load_from:\n  - grpc_server:\n      host: { env: DAGSTER_CODE_HOST }\n      port: 4000\n      location_name: project\n",
+          "name": "workspace.yaml"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/opt/dagster/home",
+          "service": "dagster"
+        },
+        {
+          "path": "/opt/dagster/home",
+          "service": "daemon"
+        },
+        {
+          "path": "/opt/dagster/home",
+          "service": "code"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "import random\n\nimport dagster as dg\nfrom dagster_aws.s3 import S3PickleIOManager, S3Resource\n\n\n@dg.asset(description=\"Ten random numbers. Replace this with an asset that loads your own data.\")\ndef numbers(context: dg.AssetExecutionContext) -> list[int]:\n    values = [random.randint(1, 100) for _ in range(10)]\n    context.log.info(f\"Picked {values}\")\n    print(f\"numbers: {values}\")\n    return values\n\n\n@dg.asset(description=\"The total and average of the numbers asset.\")\ndef summary(context: dg.AssetExecutionContext, numbers: list[int]) -> dict:\n    result = {\"total\": sum(numbers), \"average\": sum(numbers) / len(numbers)}\n    context.add_output_metadata(result)\n    print(f\"summary: {result}\")\n    return result\n\n\ndaily_refresh = dg.define_asset_job(\"daily_refresh\", selection=dg.AssetSelection.all())\n\ndefs = dg.Definitions(\n    assets=[numbers, summary],\n    jobs=[daily_refresh],\n    schedules=[dg.ScheduleDefinition(job=daily_refresh, cron_schedule=\"0 6 * * *\")],\n    resources={\n        # Asset values go to the S3 storage in the project, so a later run (or a new code container) can read them.\n        \"io_manager\": S3PickleIOManager(\n            s3_resource=S3Resource(endpoint_url=dg.EnvVar(\"DAGSTER_S3_ENDPOINT\")),\n            s3_bucket=dg.EnvVar(\"DAGSTER_S3_BUCKET\"),\n            s3_prefix=\"assets\",\n        ),\n    },\n)\n",
+          "name": "definitions.py"
+        }
+      ],
+      "key": "starter",
+      "mounts": [
+        {
+          "path": "/etc/dagster-starter",
+          "service": "code"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "http:\n  port: 80\nserver:\n  disableUpdateCheck: true\n  sources:\n    - path: /srv\n      name: Project\n      config:\n        defaultEnabled: true\nauth:\n  methods:\n    noauth: true\n    password:\n      enabled: false\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "files-config",
+      "mounts": [
+        {
+          "path": "/etc/filebrowser",
+          "service": "files"
+        }
+      ]
+    }
+  ],
+  "description": "Build, schedule and watch data pipelines as Python assets, with the webserver, daemon, a code location you edit in the browser, PostgreSQL and S3.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "dagster",
+        "daemon",
+        "code",
+        "files",
+        "postgres",
+        "s3"
+      ],
+      "name": "Dagster"
+    }
+  ],
+  "icon": "dagster",
+  "id": "dagster",
+  "name": "Dagster",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "after": [
+        "code"
+      ],
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "DAGSTER_CODE_HOST": {
+          "value": "${{ code.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "DAGSTER_HOME": {
+          "value": "/opt/dagster/home"
+        },
+        "DAGSTER_PG_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DAGSTER_PG_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DAGSTER_PG_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DAGSTER_PG_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DAGSTER_PG_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DAGSTER_S3_BUCKET": {
+          "value": "dagster"
+        },
+        "DAGSTER_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/server_info",
+        "port": 3000,
+        "timeoutSeconds": 180
+      },
+      "key": "dagster",
+      "preDeployCommand": [
+        "dagster",
+        "instance",
+        "migrate"
+      ],
+      "preDeployTimeout": 600,
+      "public": {
+        "login": true,
+        "port": 3000
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "dagster/dagster-k8s:1.13.34",
+        "kind": "image"
+      },
+      "startCommand": [
+        "dagster-webserver",
+        "-h",
+        "0.0.0.0",
+        "-p",
+        "3000",
+        "-w",
+        "/opt/dagster/home/workspace.yaml"
+      ],
+      "template": {
+        "id": "dagster",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "dagster"
+      ],
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "DAGSTER_CODE_HOST": {
+          "value": "${{ code.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "DAGSTER_HOME": {
+          "value": "/opt/dagster/home"
+        },
+        "DAGSTER_PG_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DAGSTER_PG_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DAGSTER_PG_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DAGSTER_PG_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DAGSTER_PG_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DAGSTER_S3_BUCKET": {
+          "value": "dagster"
+        },
+        "DAGSTER_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "dagster-daemon",
+          "liveness-check"
+        ],
+        "timeoutSeconds": 180
+      },
+      "key": "daemon",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "dagster/dagster-k8s:1.13.34",
+        "kind": "image"
+      },
+      "startCommand": [
+        "dagster-daemon",
+        "run",
+        "-w",
+        "/opt/dagster/home/workspace.yaml"
+      ]
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "DAGSTER_HOME": {
+          "value": "/opt/dagster/home"
+        },
+        "DAGSTER_PG_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DAGSTER_PG_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DAGSTER_PG_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DAGSTER_PG_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DAGSTER_PG_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DAGSTER_S3_BUCKET": {
+          "value": "dagster"
+        },
+        "DAGSTER_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "PYTHONDONTWRITEBYTECODE": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "dagster",
+          "api",
+          "grpc-health-check",
+          "-p",
+          "4000"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "code",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "dagster/dagster-k8s:1.13.34",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ncd /opt/dagster/project\nif [ ! -e .ployz-starter ]; then cat /etc/dagster-starter/definitions.py > definitions.py && touch .ployz-starter; fi\nchown -R 1000:1000 /opt/dagster/project\nif [ -f requirements.txt ]; then pip freeze | grep -i \"^dagster\" > /tmp/dagster-pins.txt; pip install --no-cache-dir -c /tmp/dagster-pins.txt -r requirements.txt || echo \"pip install -r requirements.txt failed; starting without it\" >&2; fi\nexec dagster code-server start -h 0.0.0.0 -p 4000 -f /opt/dagster/project/definitions.py -d /opt/dagster/project --location-name project"
+      ]
+    },
+    {
+      "after": [
+        "code"
+      ],
+      "env": {
+        "FILEBROWSER_CONFIG": {
+          "value": "/etc/filebrowser/config.yaml"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 80,
+        "timeoutSeconds": 60
+      },
+      "key": "files",
+      "public": {
+        "login": true,
+        "port": 80
+      },
+      "source": {
+        "image": "ghcr.io/gtsteffaniak/filebrowser:2-stable",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "dagster"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "dagster"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "project",
+      "mounts": [
+        {
+          "path": "/opt/dagster/project",
+          "service": "code"
+        },
+        {
+          "path": "/srv",
+          "service": "files"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 2
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

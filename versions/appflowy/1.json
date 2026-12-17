@@ -1,0 +1,529 @@
+{
+  "appVersion": "0.23",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "(app) {\n\theader_up X-Forwarded-Proto https\n\theader_up X-Scheme https\n}\n\n:8080 {\n\thandle_path /gotrue/* {\n\t\treverse_proxy {$GOTRUE} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /ws* {\n\t\treverse_proxy {$CLOUD} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /api/youtube-audio {\n\t\treverse_proxy {$WEB} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /api* {\n\t\treverse_proxy {$CLOUD} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle /console* {\n\t\treverse_proxy {$ADMIN} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle_path /minio-api/* {\n\t\treverse_proxy {$S3} {\n\t\t\theader_up Host {$S3}\n\t\t}\n\t}\n\t@form path_regexp ^/form(/|$)\n\thandle @form {\n\t\trewrite * /app\n\t\treverse_proxy {$WEB} {\n\t\t\timport app\n\t\t}\n\t}\n\thandle {\n\t\treverse_proxy {$WEB} {\n\t\t\timport app\n\t\t}\n\t}\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "proxy",
+      "mounts": [
+        {
+          "path": "/etc/caddy",
+          "service": "appflowy"
+        }
+      ]
+    }
+  ],
+  "description": "AppFlowy Cloud, the Notion alternative with docs, wikis, databases and kanban boards, with its web app and admin console on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "appflowy",
+        "cloud",
+        "gotrue",
+        "worker",
+        "admin",
+        "web",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "AppFlowy"
+    }
+  ],
+  "icon": "appflowy",
+  "id": "appflowy",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to AppFlowy and its admin console with this email. It doesn't need to receive mail.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "8 to 72 characters. You sign in to AppFlowy and its admin console with it.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 72,
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "AppFlowy",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN": {
+          "value": "${{ admin.PLOYZ_PRIVATE_DOMAIN }}:3000"
+        },
+        "CLOUD": {
+          "value": "${{ cloud.PLOYZ_PRIVATE_DOMAIN }}:8000"
+        },
+        "GOTRUE": {
+          "value": "${{ gotrue.PLOYZ_PRIVATE_DOMAIN }}:9999"
+        },
+        "S3": {
+          "value": "${{ s3.PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "WEB": {
+          "value": "${{ web.PLOYZ_PRIVATE_DOMAIN }}:80"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:2019/config/"
+        ],
+        "timeoutSeconds": 60
+      },
+      "key": "appflowy",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "appflowy",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "AI_ENABLED": {
+          "value": "false"
+        },
+        "APPFLOWY_ACCESS_CONTROL": {
+          "value": "true"
+        },
+        "APPFLOWY_BASE_URL": {
+          "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "APPFLOWY_DATABASE_MAX_CONNECTIONS": {
+          "value": "40"
+        },
+        "APPFLOWY_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "APPFLOWY_ENVIRONMENT": {
+          "value": "production"
+        },
+        "APPFLOWY_GOTRUE_BASE_URL": {
+          "value": "http://${{ gotrue.PLOYZ_PRIVATE_DOMAIN }}:9999"
+        },
+        "APPFLOWY_GOTRUE_JWT_SECRET": {
+          "value": "${{ gotrue.GOTRUE_JWT_SECRET }}"
+        },
+        "APPFLOWY_MCP_BASE_URL": {
+          "value": ""
+        },
+        "APPFLOWY_REDIS_URI": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "APPFLOWY_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "APPFLOWY_S3_BUCKET": {
+          "value": "appflowy"
+        },
+        "APPFLOWY_S3_CREATE_BUCKET": {
+          "value": "true"
+        },
+        "APPFLOWY_S3_MINIO_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "APPFLOWY_S3_PRESIGNED_URL_ENDPOINT": {
+          "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}/minio-api"
+        },
+        "APPFLOWY_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "APPFLOWY_S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "APPFLOWY_S3_USE_MINIO": {
+          "value": "true"
+        },
+        "APPFLOWY_SEARCH_SERVICE_URL": {
+          "value": ""
+        },
+        "APPFLOWY_WEB_URL": {
+          "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "RUST_LOG": {
+          "value": "info"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 8000,
+        "timeoutSeconds": 300
+      },
+      "key": "cloud",
+      "source": {
+        "image": "appflowyinc/appflowy_cloud:0.23.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "API_EXTERNAL_URL": {
+          "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}/gotrue"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}?search_path=auth"
+        },
+        "GOTRUE_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "GOTRUE_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "GOTRUE_DB_DRIVER": {
+          "value": "postgres"
+        },
+        "GOTRUE_DISABLE_SIGNUP": {
+          "value": "true"
+        },
+        "GOTRUE_JWT_ADMIN_GROUP_NAME": {
+          "value": "supabase_admin"
+        },
+        "GOTRUE_JWT_EXP": {
+          "value": "604800"
+        },
+        "GOTRUE_JWT_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "GOTRUE_MAILER_AUTOCONFIRM": {
+          "value": "true"
+        },
+        "GOTRUE_MAILER_URLPATHS_CONFIRMATION": {
+          "value": "/gotrue/verify"
+        },
+        "GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE": {
+          "value": "/gotrue/verify"
+        },
+        "GOTRUE_MAILER_URLPATHS_INVITE": {
+          "value": "/gotrue/verify"
+        },
+        "GOTRUE_MAILER_URLPATHS_RECOVERY": {
+          "value": "/gotrue/verify"
+        },
+        "GOTRUE_SITE_URL": {
+          "value": "appflowy-flutter://"
+        },
+        "GOTRUE_URI_ALLOW_LIST": {
+          "value": "**"
+        },
+        "PORT": {
+          "value": "9999"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 9999,
+        "timeoutSeconds": 120
+      },
+      "key": "gotrue",
+      "source": {
+        "image": "appflowyinc/gotrue:0.23.0",
+        "kind": "image"
+      }
+    },
+    {
+      "after": [
+        "cloud"
+      ],
+      "env": {
+        "AI_ENABLED": {
+          "value": "false"
+        },
+        "APPFLOWY_ENVIRONMENT": {
+          "value": "production"
+        },
+        "APPFLOWY_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "APPFLOWY_S3_BUCKET": {
+          "value": "appflowy"
+        },
+        "APPFLOWY_S3_MINIO_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "APPFLOWY_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "APPFLOWY_S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "APPFLOWY_S3_USE_MINIO": {
+          "value": "true"
+        },
+        "APPFLOWY_WORKER_DATABASE_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "APPFLOWY_WORKER_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "APPFLOWY_WORKER_ENVIRONMENT": {
+          "value": "production"
+        },
+        "APPFLOWY_WORKER_IMPORT_TICK_INTERVAL": {
+          "value": "30"
+        },
+        "APPFLOWY_WORKER_PORT": {
+          "value": "4001"
+        },
+        "APPFLOWY_WORKER_REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "RUST_LOG": {
+          "value": "info"
+        }
+      },
+      "healthcheck": {
+        "path": "/ready",
+        "port": 4001,
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "appflowyinc/appflowy_worker:0.23.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "ADMIN_FRONTEND_APPFLOWY_CLOUD_URL": {
+          "value": "http://${{ cloud.PLOYZ_PRIVATE_DOMAIN }}:8000"
+        },
+        "APPFLOWY_BASE_URL": {
+          "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "APPFLOWY_GOTRUE_BASE_URL": {
+          "value": "http://${{ gotrue.PLOYZ_PRIVATE_DOMAIN }}:9999"
+        }
+      },
+      "healthcheck": {
+        "path": "/console/login",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "admin",
+      "source": {
+        "image": "appflowyinc/admin_frontend:0.22.8",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "APPFLOWY_BASE_URL": {
+          "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "APPFLOWY_GOTRUE_BASE_URL": {
+          "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}/gotrue"
+        },
+        "APPFLOWY_MCP_BASE_URL": {
+          "value": ""
+        },
+        "APPFLOWY_WS_BASE_URL": {
+          "value": "wss://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}/ws/v2"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 80,
+        "timeoutSeconds": 120
+      },
+      "key": "web",
+      "source": {
+        "image": "appflowyinc/appflowy_web:0.22.7",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "appflowy"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "appflowy"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

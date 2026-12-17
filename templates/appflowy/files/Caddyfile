@@ -1,0 +1,49 @@
+(app) {
+	header_up X-Forwarded-Proto https
+	header_up X-Scheme https
+}
+
+:8080 {
+	handle_path /gotrue/* {
+		reverse_proxy {$GOTRUE} {
+			import app
+		}
+	}
+	handle /ws* {
+		reverse_proxy {$CLOUD} {
+			import app
+		}
+	}
+	handle /api/youtube-audio {
+		reverse_proxy {$WEB} {
+			import app
+		}
+	}
+	handle /api* {
+		reverse_proxy {$CLOUD} {
+			import app
+		}
+	}
+	handle /console* {
+		reverse_proxy {$ADMIN} {
+			import app
+		}
+	}
+	handle_path /minio-api/* {
+		reverse_proxy {$S3} {
+			header_up Host {$S3}
+		}
+	}
+	@form path_regexp ^/form(/|$)
+	handle @form {
+		rewrite * /app
+		reverse_proxy {$WEB} {
+			import app
+		}
+	}
+	handle {
+		reverse_proxy {$WEB} {
+			import app
+		}
+	}
+}

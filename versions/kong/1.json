@@ -1,0 +1,256 @@
+{
+  "appVersion": "3.9",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "server {\n    listen 8080;\n    server_name kong_manager_public;\n    absolute_redirect off;\n    access_log off;\n\n    location = /api {\n        proxy_pass http://127.0.0.1:8001/;\n    }\n\n    location /api/ {\n        proxy_pass http://127.0.0.1:8001/;\n    }\n\n    location / {\n        proxy_pass http://127.0.0.1:8002;\n    }\n}\n",
+          "name": "manager.conf"
+        }
+      ],
+      "key": "manager-nginx",
+      "mounts": [
+        {
+          "path": "/etc/kong/manager",
+          "service": "manager"
+        }
+      ]
+    }
+  ],
+  "description": "The open-source Kong API gateway with Kong Manager, on PostgreSQL: route, secure and rate-limit your APIs with plugins.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "kong",
+        "manager",
+        "postgres"
+      ],
+      "name": "Kong Gateway"
+    }
+  ],
+  "icon": "kong",
+  "id": "kong",
+  "name": "Kong Gateway",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "KONG_ADMIN_GUI_LISTEN": {
+          "value": "off"
+        },
+        "KONG_ADMIN_LISTEN": {
+          "value": "off"
+        },
+        "KONG_ANONYMOUS_REPORTS": {
+          "value": "off"
+        },
+        "KONG_DATABASE": {
+          "value": "postgres"
+        },
+        "KONG_PG_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "KONG_PG_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "KONG_PG_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "KONG_PG_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "KONG_PG_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "KONG_PROXY_LISTEN": {
+          "value": "0.0.0.0:8000 reuseport backlog=16384"
+        },
+        "KONG_REAL_IP_HEADER": {
+          "value": "X-Forwarded-For"
+        },
+        "KONG_REAL_IP_RECURSIVE": {
+          "value": "on"
+        },
+        "KONG_STATUS_LISTEN": {
+          "value": "0.0.0.0:8100"
+        },
+        "KONG_TRUSTED_IPS": {
+          "value": "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
+        }
+      },
+      "healthcheck": {
+        "path": "/status/ready",
+        "port": 8100,
+        "timeoutSeconds": 120
+      },
+      "key": "kong",
+      "preDeployCommand": "kong migrations bootstrap && kong migrations up && kong migrations finish",
+      "preDeployTimeout": 600,
+      "public": {
+        "port": 8000
+      },
+      "source": {
+        "image": "kong:3.9",
+        "kind": "image"
+      },
+      "template": {
+        "id": "kong",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "kong"
+      ],
+      "env": {
+        "KONG_ADMIN_GUI_API_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/api"
+        },
+        "KONG_ADMIN_GUI_LISTEN": {
+          "value": "127.0.0.1:8002"
+        },
+        "KONG_ADMIN_GUI_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "KONG_ADMIN_LISTEN": {
+          "value": "127.0.0.1:8001"
+        },
+        "KONG_ADMIN_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080/api"
+        },
+        "KONG_ANONYMOUS_REPORTS": {
+          "value": "off"
+        },
+        "KONG_DATABASE": {
+          "value": "postgres"
+        },
+        "KONG_NGINX_HTTP_INCLUDE": {
+          "value": "/etc/kong/manager/manager.conf"
+        },
+        "KONG_NGINX_WORKER_PROCESSES": {
+          "value": "1"
+        },
+        "KONG_PG_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "KONG_PG_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "KONG_PG_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "KONG_PG_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "KONG_PG_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "KONG_PROXY_LISTEN": {
+          "value": "off"
+        },
+        "KONG_STATUS_LISTEN": {
+          "value": "0.0.0.0:8100"
+        }
+      },
+      "healthcheck": {
+        "path": "/status/ready",
+        "port": 8100,
+        "timeoutSeconds": 120
+      },
+      "key": "manager",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "source": {
+        "image": "kong:3.9",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "kong"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

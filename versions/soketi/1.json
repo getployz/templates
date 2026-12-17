@@ -1,0 +1,164 @@
+{
+  "appVersion": "1.6",
+  "category": "development",
+  "description": "A Pusher-compatible WebSocket server for realtime apps, with Redis so it scales past one replica.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "soketi",
+        "redis"
+      ],
+      "name": "Soketi"
+    }
+  ],
+  "icon": "soketi",
+  "id": "soketi",
+  "inputs": [
+    {
+      "hint": "16 to 64 letters, numbers, dashes or underscores. Web pages send it to connect, so it isn't secret; your app's PUSHER_APP_KEY.",
+      "key": "APP_KEY",
+      "kind": "string",
+      "label": "App key",
+      "maxLength": 64,
+      "minLength": 16,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    },
+    {
+      "hint": "16 to 64 letters, numbers, dashes or underscores. Your server signs its requests with it; your app's PUSHER_APP_SECRET. Save it in your password manager.",
+      "key": "APP_SECRET",
+      "kind": "secret",
+      "label": "App secret",
+      "maxLength": 64,
+      "minLength": 16,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    }
+  ],
+  "name": "Soketi",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "PUSHER_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PUSHER_PORT": {
+          "exported": true,
+          "value": "6001"
+        },
+        "SOKETI_ADAPTER_DRIVER": {
+          "value": "redis"
+        },
+        "SOKETI_CACHE_DRIVER": {
+          "value": "redis"
+        },
+        "SOKETI_DB_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "SOKETI_DB_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "SOKETI_DB_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SOKETI_DB_REDIS_USERNAME": {
+          "value": "${{ redis.REDISUSER }}"
+        },
+        "SOKETI_DEFAULT_APP_ID": {
+          "exported": true,
+          "value": "app"
+        },
+        "SOKETI_DEFAULT_APP_KEY": {
+          "exported": true,
+          "value": "${{ inputs.APP_KEY }}"
+        },
+        "SOKETI_DEFAULT_APP_SECRET": {
+          "exported": true,
+          "value": "${{ inputs.APP_SECRET }}"
+        },
+        "SOKETI_QUEUE_DRIVER": {
+          "value": "redis"
+        },
+        "SOKETI_RATE_LIMITER_DRIVER": {
+          "value": "redis"
+        }
+      },
+      "healthcheck": {
+        "path": "/ready",
+        "port": 6001,
+        "timeoutSeconds": 60
+      },
+      "key": "soketi",
+      "public": {
+        "port": 6001
+      },
+      "source": {
+        "image": "quay.io/soketi/soketi:1.6-16-alpine",
+        "kind": "image"
+      },
+      "template": {
+        "id": "soketi",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

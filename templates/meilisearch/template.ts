@@ -74,11 +74,12 @@ const search = meilisearch("meilisearch", { public: true, sizeGb: 2 });
 
 export default template({
   id: "meilisearch",
-  version: 2,
+  version: 3,
   requires: ["healthcheck_port"],
   appVersion: "1.60",
   name: "Meilisearch",
   description: "A fast, typo-tolerant search engine with an HTTP API and API keys.",
+  kind: "database",
   category: "search",
   icon: "meilisearch",
   services: [search.service],

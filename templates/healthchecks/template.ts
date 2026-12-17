@@ -41,10 +41,10 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Healthchecks address, shown on the healthchecks service in the dashboard.",
-    "Choose **Continue with Ployz** and sign in. Healthchecks makes your account from your email and opens your first project, with a check called **My First Check** waiting for its first ping.",
+    "Choose **Continue with Ployz** and sign in. Healthchecks makes your account from your Ployz email and opens **My Projects**. Open your project, named after your email, where **My First Check** waits for its first ping.",
     "Copy the check's ping URL and call it from any computer: `curl -fsS -m 10 --retry 5 https://<your Healthchecks address>/ping/<uuid>`. The check turns green and the ping shows in its log.",
-    "Choose the check's **Change Schedule…**, set how often the job runs and the grace time, then add the same `curl` to the end of your job, such as `0 3 * * * /usr/local/bin/backup.sh && curl -fsS -m 10 --retry 5 <ping URL>` in your crontab.",
-    "Open **Integrations** and add where alerts go, such as Slack, Discord, Telegram, ntfy or a webhook. The email integration it starts with needs a mail server, which the template doesn't set up, so remove it; see the FAQ.",
+    "Open **Integrations** and remove the **Email** integration your project starts with: the template sets up no mail server, and a failing email stops the alerts after it. Then add where alerts should go, such as Slack, Discord, Telegram, ntfy or a webhook.",
+    "Open the check's **⋯** menu → **Details** → **Change Schedule…**, set how often the job runs and the grace time, then add the same `curl` to the end of your job, such as `0 3 * * * /usr/local/bin/backup.sh && curl -fsS -m 10 --retry 5 <ping URL>` in your crontab.",
   ],
   faqs: [
     {
@@ -65,7 +65,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does Healthchecks send email?",
-      a: "Not until you set up a mail server. The template sets none, so Healthchecks sends no email. Every new project starts with an email integration to your address, which then sends nothing and shows no error, so remove it under **Integrations** and add Slack, Discord, Telegram, ntfy, Pushover, a webhook or another integration instead. Also turn off monthly reports under **Account Settings** → **Email Reports**: without a mail server, the report can't be sent, and Healthchecks restarts on the 1st of the month when it tries. To send mail, add `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, a Sealed `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL` to the healthchecks service and deploy, plus `EMAIL_USE_TLS=False` and `EMAIL_USE_SSL=True` for a server on port 465.",
+      a: "Not until you set up a mail server. The template sets none, so Healthchecks sends no email. Every new project starts with an email integration to your address, which shows **Ready to deliver** but fails, and Healthchecks stops at a failing integration, so the alerts after it never go out. Remove it under **Integrations** and add Slack, Discord, Telegram, ntfy, Pushover, a webhook or another integration instead. Also turn off monthly reports under **Account Settings** → **Email Reports**: without a mail server the report can't be sent, and Healthchecks restarts when it tries, on the 1st of each month. To send mail, add `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, a Sealed `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL` to the healthchecks service and deploy, plus `EMAIL_USE_TLS=False` and `EMAIL_USE_SSL=True` for a server on port 465.",
     },
     {
       q: "Can I use the API, Terraform or the Prometheus exporter?",

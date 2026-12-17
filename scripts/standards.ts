@@ -36,6 +36,7 @@ const imageTrack = /^v?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
+  "apache/airflow": "Apache Airflow publishes only full release tags, each also per Python version and slim, and latest",
   "codercom/code-server": "Coder publishes no major or minor tags",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",

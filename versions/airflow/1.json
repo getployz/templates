@@ -1,0 +1,707 @@
+{
+  "appVersion": "3.4",
+  "category": "automation",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "http:\n  port: 80\nserver:\n  disableUpdateCheck: true\n  sources:\n    - path: /home/filebrowser/data\n      name: DAGs\n      config:\n        defaultEnabled: true\nauth:\n  methods:\n    noauth: true\n    password:\n      enabled: false\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "files-config",
+      "mounts": [
+        {
+          "path": "/etc/filebrowser",
+          "service": "files"
+        }
+      ]
+    }
+  ],
+  "description": "Schedule and monitor data pipelines written in Python, with Celery workers, PostgreSQL, Redis and a DAG file manager.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "airflow",
+        "scheduler",
+        "dag-processor",
+        "triggerer",
+        "worker",
+        "files",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Airflow"
+    }
+  ],
+  "icon": "airflow",
+  "id": "airflow",
+  "inputs": [
+    {
+      "hint": "The username you sign in to Airflow with. Letters, digits, dots, dashes and underscores.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Admin username",
+      "maxLength": 64,
+      "pattern": "[A-Za-z0-9._-]+",
+      "required": true
+    },
+    {
+      "format": "email",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 12 characters. You sign in to Airflow with it.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Apache Airflow",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "ADMIN_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "AIRFLOW_CONN_AIRFLOW_LOGS": {
+          "value": "{\"conn_type\": \"aws\", \"login\": \"${{ s3.AWS_ACCESS_KEY_ID }}\", \"password\": \"${{ s3.AWS_SECRET_ACCESS_KEY }}\", \"extra\": {\"endpoint_url\": \"${{ s3.S3_ENDPOINT }}\", \"region_name\": \"${{ s3.S3_REGION }}\"}}"
+        },
+        "AIRFLOW_FERNET": {
+          "value": "${{ secret(43, \"A-Za-z0-9_-\") }}"
+        },
+        "AIRFLOW__API_AUTH__JWT_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "AIRFLOW__API__BASE_URL": {
+          "exported": true,
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "AIRFLOW__API__SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "AIRFLOW__CELERY__BROKER_URL": {
+          "value": "${{ redis.REDIS_URL }}/0"
+        },
+        "AIRFLOW__CELERY__RESULT_BACKEND": {
+          "value": "db+postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__CORE__AUTH_MANAGER": {
+          "value": "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager"
+        },
+        "AIRFLOW__CORE__EXECUTION_API_SERVER_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080/execution/"
+        },
+        "AIRFLOW__CORE__EXECUTOR": {
+          "value": "CeleryExecutor"
+        },
+        "AIRFLOW__CORE__FERNET_KEY": {
+          "exported": true,
+          "value": "${{ AIRFLOW_FERNET }}="
+        },
+        "AIRFLOW__CORE__HOSTNAME_CALLABLE": {
+          "value": "airflow.utils.net.get_host_ip_address"
+        },
+        "AIRFLOW__CORE__LOAD_EXAMPLES": {
+          "value": "true"
+        },
+        "AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL": {
+          "value": "60"
+        },
+        "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN": {
+          "value": "postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__FAB__ENABLE_PROXY_FIX": {
+          "value": "True"
+        },
+        "AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER": {
+          "value": "s3://airflow-logs/logs"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOGGING": {
+          "value": "true"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID": {
+          "value": "airflow_logs"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v2/monitor/health",
+        "port": 8080,
+        "timeoutSeconds": 180
+      },
+      "key": "airflow",
+      "preDeployCommand": [
+        "bash",
+        "-c",
+        "airflow db migrate && airflow users create --role Admin --username \"$ADMIN_USERNAME\" --email \"$ADMIN_EMAIL\" --password \"$ADMIN_PASSWORD\" --firstname Airflow --lastname Admin"
+      ],
+      "preDeployTimeout": 900,
+      "public": {
+        "port": 8080
+      },
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "apache/airflow:3.4.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "api-server"
+      ],
+      "template": {
+        "id": "airflow",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "AIRFLOW_CONN_AIRFLOW_LOGS": {
+          "value": "{\"conn_type\": \"aws\", \"login\": \"${{ s3.AWS_ACCESS_KEY_ID }}\", \"password\": \"${{ s3.AWS_SECRET_ACCESS_KEY }}\", \"extra\": {\"endpoint_url\": \"${{ s3.S3_ENDPOINT }}\", \"region_name\": \"${{ s3.S3_REGION }}\"}}"
+        },
+        "AIRFLOW__API_AUTH__JWT_SECRET": {
+          "value": "${{ airflow.AIRFLOW__API_AUTH__JWT_SECRET }}"
+        },
+        "AIRFLOW__API__BASE_URL": {
+          "value": "${{ airflow.AIRFLOW__API__BASE_URL }}"
+        },
+        "AIRFLOW__API__SECRET_KEY": {
+          "value": "${{ airflow.AIRFLOW__API__SECRET_KEY }}"
+        },
+        "AIRFLOW__CELERY__BROKER_URL": {
+          "value": "${{ redis.REDIS_URL }}/0"
+        },
+        "AIRFLOW__CELERY__RESULT_BACKEND": {
+          "value": "db+postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__CORE__AUTH_MANAGER": {
+          "value": "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager"
+        },
+        "AIRFLOW__CORE__EXECUTION_API_SERVER_URL": {
+          "value": "${{ airflow.AIRFLOW__CORE__EXECUTION_API_SERVER_URL }}"
+        },
+        "AIRFLOW__CORE__EXECUTOR": {
+          "value": "CeleryExecutor"
+        },
+        "AIRFLOW__CORE__FERNET_KEY": {
+          "value": "${{ airflow.AIRFLOW__CORE__FERNET_KEY }}"
+        },
+        "AIRFLOW__CORE__HOSTNAME_CALLABLE": {
+          "value": "airflow.utils.net.get_host_ip_address"
+        },
+        "AIRFLOW__CORE__LOAD_EXAMPLES": {
+          "value": "true"
+        },
+        "AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL": {
+          "value": "60"
+        },
+        "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN": {
+          "value": "postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER": {
+          "value": "s3://airflow-logs/logs"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOGGING": {
+          "value": "true"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID": {
+          "value": "airflow_logs"
+        },
+        "AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8974,
+        "timeoutSeconds": 180
+      },
+      "key": "scheduler",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "apache/airflow:3.4.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "scheduler"
+      ]
+    },
+    {
+      "after": [
+        "files"
+      ],
+      "env": {
+        "AIRFLOW_CONN_AIRFLOW_LOGS": {
+          "value": "{\"conn_type\": \"aws\", \"login\": \"${{ s3.AWS_ACCESS_KEY_ID }}\", \"password\": \"${{ s3.AWS_SECRET_ACCESS_KEY }}\", \"extra\": {\"endpoint_url\": \"${{ s3.S3_ENDPOINT }}\", \"region_name\": \"${{ s3.S3_REGION }}\"}}"
+        },
+        "AIRFLOW__API_AUTH__JWT_SECRET": {
+          "value": "${{ airflow.AIRFLOW__API_AUTH__JWT_SECRET }}"
+        },
+        "AIRFLOW__API__BASE_URL": {
+          "value": "${{ airflow.AIRFLOW__API__BASE_URL }}"
+        },
+        "AIRFLOW__API__SECRET_KEY": {
+          "value": "${{ airflow.AIRFLOW__API__SECRET_KEY }}"
+        },
+        "AIRFLOW__CELERY__BROKER_URL": {
+          "value": "${{ redis.REDIS_URL }}/0"
+        },
+        "AIRFLOW__CELERY__RESULT_BACKEND": {
+          "value": "db+postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__CORE__AUTH_MANAGER": {
+          "value": "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager"
+        },
+        "AIRFLOW__CORE__EXECUTION_API_SERVER_URL": {
+          "value": "${{ airflow.AIRFLOW__CORE__EXECUTION_API_SERVER_URL }}"
+        },
+        "AIRFLOW__CORE__EXECUTOR": {
+          "value": "CeleryExecutor"
+        },
+        "AIRFLOW__CORE__FERNET_KEY": {
+          "value": "${{ airflow.AIRFLOW__CORE__FERNET_KEY }}"
+        },
+        "AIRFLOW__CORE__HOSTNAME_CALLABLE": {
+          "value": "airflow.utils.net.get_host_ip_address"
+        },
+        "AIRFLOW__CORE__LOAD_EXAMPLES": {
+          "value": "true"
+        },
+        "AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL": {
+          "value": "60"
+        },
+        "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN": {
+          "value": "postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER": {
+          "value": "s3://airflow-logs/logs"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOGGING": {
+          "value": "true"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID": {
+          "value": "airflow_logs"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "airflow",
+          "jobs",
+          "check",
+          "--job-type",
+          "DagProcessorJob",
+          "--local"
+        ],
+        "timeoutSeconds": 180
+      },
+      "key": "dag-processor",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "apache/airflow:3.4.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "dag-processor"
+      ]
+    },
+    {
+      "env": {
+        "AIRFLOW_CONN_AIRFLOW_LOGS": {
+          "value": "{\"conn_type\": \"aws\", \"login\": \"${{ s3.AWS_ACCESS_KEY_ID }}\", \"password\": \"${{ s3.AWS_SECRET_ACCESS_KEY }}\", \"extra\": {\"endpoint_url\": \"${{ s3.S3_ENDPOINT }}\", \"region_name\": \"${{ s3.S3_REGION }}\"}}"
+        },
+        "AIRFLOW__API_AUTH__JWT_SECRET": {
+          "value": "${{ airflow.AIRFLOW__API_AUTH__JWT_SECRET }}"
+        },
+        "AIRFLOW__API__BASE_URL": {
+          "value": "${{ airflow.AIRFLOW__API__BASE_URL }}"
+        },
+        "AIRFLOW__API__SECRET_KEY": {
+          "value": "${{ airflow.AIRFLOW__API__SECRET_KEY }}"
+        },
+        "AIRFLOW__CELERY__BROKER_URL": {
+          "value": "${{ redis.REDIS_URL }}/0"
+        },
+        "AIRFLOW__CELERY__RESULT_BACKEND": {
+          "value": "db+postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__CORE__AUTH_MANAGER": {
+          "value": "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager"
+        },
+        "AIRFLOW__CORE__EXECUTION_API_SERVER_URL": {
+          "value": "${{ airflow.AIRFLOW__CORE__EXECUTION_API_SERVER_URL }}"
+        },
+        "AIRFLOW__CORE__EXECUTOR": {
+          "value": "CeleryExecutor"
+        },
+        "AIRFLOW__CORE__FERNET_KEY": {
+          "value": "${{ airflow.AIRFLOW__CORE__FERNET_KEY }}"
+        },
+        "AIRFLOW__CORE__HOSTNAME_CALLABLE": {
+          "value": "airflow.utils.net.get_host_ip_address"
+        },
+        "AIRFLOW__CORE__LOAD_EXAMPLES": {
+          "value": "true"
+        },
+        "AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL": {
+          "value": "60"
+        },
+        "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN": {
+          "value": "postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER": {
+          "value": "s3://airflow-logs/logs"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOGGING": {
+          "value": "true"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID": {
+          "value": "airflow_logs"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "airflow",
+          "jobs",
+          "check",
+          "--job-type",
+          "TriggererJob",
+          "--local"
+        ],
+        "timeoutSeconds": 180
+      },
+      "key": "triggerer",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "apache/airflow:3.4.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "triggerer"
+      ]
+    },
+    {
+      "after": [
+        "files"
+      ],
+      "env": {
+        "AIRFLOW_CONN_AIRFLOW_LOGS": {
+          "value": "{\"conn_type\": \"aws\", \"login\": \"${{ s3.AWS_ACCESS_KEY_ID }}\", \"password\": \"${{ s3.AWS_SECRET_ACCESS_KEY }}\", \"extra\": {\"endpoint_url\": \"${{ s3.S3_ENDPOINT }}\", \"region_name\": \"${{ s3.S3_REGION }}\"}}"
+        },
+        "AIRFLOW__API_AUTH__JWT_SECRET": {
+          "value": "${{ airflow.AIRFLOW__API_AUTH__JWT_SECRET }}"
+        },
+        "AIRFLOW__API__BASE_URL": {
+          "value": "${{ airflow.AIRFLOW__API__BASE_URL }}"
+        },
+        "AIRFLOW__API__SECRET_KEY": {
+          "value": "${{ airflow.AIRFLOW__API__SECRET_KEY }}"
+        },
+        "AIRFLOW__CELERY__BROKER_URL": {
+          "value": "${{ redis.REDIS_URL }}/0"
+        },
+        "AIRFLOW__CELERY__RESULT_BACKEND": {
+          "value": "db+postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__CORE__AUTH_MANAGER": {
+          "value": "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager"
+        },
+        "AIRFLOW__CORE__EXECUTION_API_SERVER_URL": {
+          "value": "${{ airflow.AIRFLOW__CORE__EXECUTION_API_SERVER_URL }}"
+        },
+        "AIRFLOW__CORE__EXECUTOR": {
+          "value": "CeleryExecutor"
+        },
+        "AIRFLOW__CORE__FERNET_KEY": {
+          "value": "${{ airflow.AIRFLOW__CORE__FERNET_KEY }}"
+        },
+        "AIRFLOW__CORE__HOSTNAME_CALLABLE": {
+          "value": "airflow.utils.net.get_host_ip_address"
+        },
+        "AIRFLOW__CORE__LOAD_EXAMPLES": {
+          "value": "true"
+        },
+        "AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL": {
+          "value": "60"
+        },
+        "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN": {
+          "value": "postgresql+psycopg2://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER": {
+          "value": "s3://airflow-logs/logs"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOGGING": {
+          "value": "true"
+        },
+        "AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID": {
+          "value": "airflow_logs"
+        },
+        "DUMB_INIT_SETSID": {
+          "value": "0"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d \"celery@$HOSTNAME\""
+        ],
+        "timeoutSeconds": 180
+      },
+      "key": "worker",
+      "replaceEntrypoint": false,
+      "replicas": 1,
+      "source": {
+        "image": "apache/airflow:3.4.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "celery",
+        "worker"
+      ]
+    },
+    {
+      "env": {
+        "FILEBROWSER_CONFIG": {
+          "value": "/etc/filebrowser/config.yaml"
+        },
+        "FILEBROWSER_DATABASE_PATH": {
+          "value": "/home/filebrowser/database.sqlite"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 80,
+        "timeoutSeconds": 60
+      },
+      "key": "files",
+      "public": {
+        "login": true,
+        "port": 80
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ghcr.io/gtsteffaniak/filebrowser:2-stable",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "{ [ -e /home/filebrowser/data/.ployz-dags ] || { rm -f /home/filebrowser/data/config.yaml && touch /home/filebrowser/data/.ployz-dags; }; } && exec ./filebrowser"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "airflow"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "airflow-logs"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "dags",
+      "mounts": [
+        {
+          "path": "/home/filebrowser/data",
+          "service": "files"
+        },
+        {
+          "path": "/opt/airflow/dags",
+          "service": "dag-processor"
+        },
+        {
+          "path": "/opt/airflow/dags",
+          "service": "worker"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 1
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

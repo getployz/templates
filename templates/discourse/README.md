@@ -10,7 +10,7 @@ Discourse is open-source forum software: categories, long threaded topics, likes
 - The **discourse-shared** volume (10 GB) at `/shared`, for uploads, Discourse's backups and its logs.
 - A small nginx config that takes visitors' addresses from Ployz's proxy, so Discourse's rate limits, IP bans and admin views see each visitor's own address.
 
-The image is Discourse's own build of each release, which Discourse still calls experimental; Discourse supports only its launcher install. The template follows the 2026.7 Extended Support Release, fixed until 30 March 2027. Discourse publishes no tag that follows a release line, so a new patch release reaches you when this template moves to it. Discourse's bundled plugins, such as chat, polls, solved and AI, are included; others can't be added to this image.
+The image is Discourse's own build of each release, which Discourse still calls experimental; Discourse supports only its launcher install. The template follows the 2026.7 Extended Support Release, fixed until 30 March 2027. Discourse's `esr` and `stable` tags stopped updating before 2026.7, so the template pins the release, and a new patch release reaches you when this template moves to it. Discourse's bundled plugins, such as chat, polls, solved and AI, are included; others can't be added to this image.
 
 Uploads stay on the volume: Discourse's S3 support needs a store that serves each bucket on its own hostname, which the S3 store in Ployz's templates doesn't.
 

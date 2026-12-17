@@ -67,6 +67,9 @@
         "INSTALL_ADMIN_PASSWORD": {
           "value": "${{ inputs.ADMIN_PASSWORD }}"
         },
+        "MAUTIC_CONFIG_PARAMETERS": {
+          "value": "{\"site_url\":\"${{ MAUTIC_SITE_URL }}\"}"
+        },
         "MAUTIC_DB_DATABASE": {
           "value": "${{ mysql.MYSQL_DATABASE }}"
         },
@@ -123,6 +126,9 @@
         "DOCKER_MAUTIC_ROLE": {
           "value": "mautic_cron"
         },
+        "MAUTIC_CONFIG_PARAMETERS": {
+          "value": "{\"site_url\":\"${{ MAUTIC_SITE_URL }}\"}"
+        },
         "MAUTIC_DB_DATABASE": {
           "value": "${{ mysql.MYSQL_DATABASE }}"
         },
@@ -172,6 +178,9 @@
       "env": {
         "DOCKER_MAUTIC_ROLE": {
           "value": "mautic_worker"
+        },
+        "MAUTIC_CONFIG_PARAMETERS": {
+          "value": "{\"site_url\":\"${{ MAUTIC_SITE_URL }}\"}"
         },
         "MAUTIC_DB_DATABASE": {
           "value": "${{ mysql.MYSQL_DATABASE }}"

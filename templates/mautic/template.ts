@@ -14,6 +14,7 @@ const shared: Record<string, EnvInput> = {
   MAUTIC_DB_USER: db.env.MYSQLUSER,
   MAUTIC_DB_PASSWORD: db.env.MYSQLPASSWORD,
   MAUTIC_SITE_URL: `https://${ref("mautic", "PLOYZ_PUBLIC_DOMAIN")}`,
+  MAUTIC_CONFIG_PARAMETERS: '{"site_url":"${{ MAUTIC_SITE_URL }}"}',
   MAUTIC_MESSENGER_DSN_EMAIL: "doctrine://default?queue_name=email",
   MAUTIC_MESSENGER_DSN_HIT: "doctrine://default?queue_name=hit",
   MAUTIC_MESSENGER_DSN_FAILED: "doctrine://default?queue_name=failed",

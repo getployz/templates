@@ -54,7 +54,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "daveearley/hi.events-all-in-one": "Hi.Events publishes only full release tags, alphas, betas, release candidates, main and latest",
-  "devlikeapro/waha": "WAHA publishes only full release tags per engine (gows-2026.11.1, noweb-2026.11.1), the engine names alone, dev builds and latest",
+  "devlikeapro/waha": "WAHA publishes only full release tags per engine and architecture (gows-2026.11.1, gows-arm-2026.11.1), the bare engine names, dev builds and latest",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "twinproduction/gatus": "Gatus publishes only full release tags, stable, experimental and latest",

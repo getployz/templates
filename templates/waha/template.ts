@@ -87,7 +87,7 @@ export const meta: TemplateMeta = {
   title: "Self-host WAHA, the open-source WhatsApp HTTP API",
   summary: "Run WAHA on PostgreSQL and S3 storage on a server you rent: link a WhatsApp number by QR code and send and receive messages over a REST API.",
   about:
-    "WAHA (WhatsApp HTTP API) turns a WhatsApp number into a REST API. You start a session, scan its QR code with the WhatsApp app on your phone, and your programs can then send and receive text, images, files, voice notes, reactions and group messages for that number over HTTP, with webhooks for incoming events. It comes with a web dashboard to manage sessions and watch events, Swagger docs for every endpoint, and ready-made nodes for n8n.\n\nIt suits developers and small businesses building WhatsApp bots, notifications and support inboxes without a per-message gateway. Since version 2026.6, everything that used to be in the paid WAHA Plus (unlimited sessions, media, PostgreSQL and S3 storage, API keys) is in the free core image under the Apache 2.0 license.\n\nThis template runs WAHA with its GOWS engine, which speaks WhatsApp's protocol directly instead of driving a browser, so it needs little memory. Sessions are saved in PostgreSQL and media in S3 storage (SeaweedFS), so the waha service keeps nothing on disk and a linked number survives a redeploy. The API needs the API key you choose at install, and the dashboard a username and password.",
+    "WAHA (WhatsApp HTTP API) turns a WhatsApp number into a REST API. You start a session, scan its QR code with the WhatsApp app on your phone, and your programs can then send and receive text, images, files, voice notes, reactions and group messages for that number over HTTP, with webhooks for incoming events. It comes with a web dashboard to manage sessions and watch events, Swagger docs for every endpoint, and ready-made nodes for n8n.\n\nIt suits developers and small businesses building WhatsApp bots, notifications and support inboxes without a per-message gateway. Since version 2026.6, everything that used to be in the paid WAHA Plus (unlimited sessions, media, PostgreSQL and S3 storage, API keys) is in the free core image under the Apache 2.0 license.\n\nThis template runs WAHA with its GOWS engine, which speaks WhatsApp's protocol directly instead of driving a browser, so it needs little memory. It runs on an x86 (amd64) Server: WAHA builds its Arm image under separate tags. Sessions are saved in PostgreSQL and media in S3 storage (SeaweedFS), so the waha service keeps nothing on disk and a linked number survives a redeploy. The API needs the API key you choose at install, and the dashboard a username and password.",
   replaces: [
     {
       name: "Twilio WhatsApp",
@@ -152,8 +152,12 @@ export const meta: TemplateMeta = {
       a: "Anyone who scans a session's QR code links their phone to your session, so the template turns off printing it to the logs (`WAHA_PRINT_QR`); open it in the dashboard instead. Each request's log line can include an API key passed in the URL, so the template logs requests only at debug level (`WAHA_HTTP_LOG_LEVEL`).",
     },
     {
+      q: "Does it run on an Arm Server?",
+      a: "Not as installed. The template's `gows-` image is built for x86 (amd64) only, so it doesn't start on Arm Servers such as Hetzner's CAX line. WAHA publishes the Arm build under `gows-arm-` tags: on an Arm Server, set **Container image** on the waha service to the matching `devlikeapro/waha:gows-arm-` tag and deploy.",
+    },
+    {
       q: "How do updates work?",
-      a: "WAHA publishes only full release tags such as `gows-2026.11.1`, so the template pins one. To update, set **Container image** on the waha service to a newer `gows-` tag from Docker Hub and deploy. WAHA migrates its storage on start.",
+      a: "WAHA publishes only full release tags such as `gows-2026.11.1`, so the template pins one. To update, set **Container image** on the waha service to a newer `gows-` tag from Docker Hub (`gows-arm-` on an Arm Server) and deploy. WAHA migrates its storage on start.",
     },
   ],
   license: "Apache-2.0",

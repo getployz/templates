@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -224,6 +224,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   elasticsearch: (key) => [elasticsearch(key)],
   nats: (key) => [nats(key)],
   weaviate: (key) => [weaviate(key)],
+  surrealdb: (key) => [surrealdb(key)],
   temporal: (key) => {
     const built = temporal(key, { db: postgres() });
     return [built, { ...built, service: built.setup }];
@@ -254,6 +255,7 @@ const helperImages: Record<string, string> = {
   elasticsearch: "elasticsearch",
   nats: "nats",
   "semitechnologies/weaviate": "weaviate",
+  "surrealdb/surrealdb": "surrealdb",
   "temporalio/server": "temporal",
   "temporalio/admin-tools": "temporal",
 };

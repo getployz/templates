@@ -1,0 +1,46 @@
+version: 0.1
+log:
+  level: info
+  fields:
+    service: registry
+storage:
+  s3:
+    region: us-east-1
+    bucket: harbor
+    secure: false
+    v4auth: true
+    rootdirectory: /registry
+  cache:
+    layerinfo: redis
+  maintenance:
+    uploadpurging:
+      enabled: true
+      age: 168h
+      interval: 24h
+      dryrun: false
+  delete:
+    enabled: true
+  redirect:
+    disable: true
+redis:
+  readtimeout: 10s
+  writetimeout: 10s
+  dialtimeout: 10s
+  db: 2
+  pool:
+    maxidle: 100
+    maxactive: 500
+    idletimeout: 60s
+http:
+  addr: :5000
+  debug:
+    addr: localhost:5001
+auth:
+  htpasswd:
+    realm: harbor-registry-basic-realm
+    path: /tmp/registry/passwd
+validation:
+  disabled: true
+compatibility:
+  schema1:
+    enabled: true

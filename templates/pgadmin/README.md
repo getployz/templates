@@ -12,9 +12,9 @@ There's no database in this template: pgAdmin connects to the PostgreSQL service
 
 pgAdmin sits behind the Ployz login, and its own login form is off. Choose **Continue with Ployz**, and pgAdmin signs you in as your Ployz email through its `webserver` auth source, creating your pgAdmin user the first time. Each member of your Ployz organization gets their own pgAdmin user with their own saved servers.
 
-pgAdmin trusts the `X-Pgadmin-User` header only from your Servers' private network, where Ployz's login ends. Ployz removes that header from visitors' requests, but any service on your Servers can reach pgAdmin's private address and send it, so run only services you trust there.
+pgAdmin trusts the `X-Pgadmin-User` header only from your Servers' private network, where Ployz's login ends. Ployz removes that header from visitors' requests, but any service on your Servers can reach pgAdmin's private address and send it, so run only services you trust there. A cluster enrolled on a private network other than the default `10.210.0.0/16` needs its range added to `PGADMIN_CONFIG_WEBSERVER_TRUSTED_PROXIES` on the pgadmin service.
 
-pgAdmin needs one user when it first starts. The template creates `setup@pgadmin.org` with a generated password, which nobody can sign in as while only the `webserver` auth source is on.
+pgAdmin needs one user when it first starts. The template creates `setup@pgadmin.org` with a generated password, which nobody can sign in as while only the `webserver` auth source is on. That makes it pgAdmin's only Administrator, so Ployz members are regular pgAdmin users: each adds their own servers, and pgAdmin's user management and shared servers aren't available.
 
 ## First run
 

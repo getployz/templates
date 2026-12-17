@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -36,6 +36,7 @@ const imageTrack = /^v?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
+  "apache/airflow": "Apache Airflow publishes only full release tags, each also per Python version and slim, and latest",
   "codercom/code-server": "Coder publishes no major or minor tags",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
@@ -105,6 +106,7 @@ const onlyFullVersions: Record<string, string> = {
   "goharbor/harbor-registryctl": "Harbor publishes only full release tags such as v2.16.0, release candidates and dev builds, and its components must run the same release",
   "sonarqube": "SonarSource tags Community Build only by full build such as 26.12.0.136340-community, plus the moving community and latest tags",
   "jenkins/jenkins": "Jenkins publishes LTS releases only as full tags such as 2.580.3, plus the moving lts tag",
+  "temporalio/ui": "Temporal publishes only full release tags and latest for its UI",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {
@@ -131,6 +133,10 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   meilisearch: (key) => [meilisearch(key)],
   qdrant: (key) => [qdrant(key)],
   ollama: (key) => [ollama(key)],
+  temporal: (key) => {
+    const built = temporal(key, { db: postgres() });
+    return [built, { ...built, service: built.setup }];
+  },
 };
 const engines = Object.entries(tracks) as [EngineId, Engine][];
 const today = new Date().toISOString().slice(0, 10);
@@ -150,6 +156,8 @@ const helperImages: Record<string, string> = {
   "getmeili/meilisearch": "meilisearch",
   "qdrant/qdrant": "qdrant",
   "ollama/ollama": "ollama",
+  "temporalio/server": "temporal",
+  "temporalio/admin-tools": "temporal",
 };
 /** A single netcat `-z` probe or `/dev/tcp` open, with nothing after it that asks the app anything. */
 function portOnly(command: string): boolean {

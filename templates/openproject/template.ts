@@ -44,7 +44,7 @@ export const meta: TemplateMeta = {
     "Sign in as `admin` with the password `admin`. OpenProject makes you choose a new password straight away, so do it right after the deploy, before you share the address.",
     "Choose the green **+** at the top → **New project**, pick **Blank project**, give it a name and choose **Complete**.",
     "In the project, open **Work packages** → **+ Create** → **Task**, give it a subject, an assignee and a finish date, drop a file on **Attach files**, and choose **Save**. Switch to **Gantt charts** or **Boards** to plan the work.",
-    "Invite your team with the green **+** → **Invite user**, or from **Administration** → **Users and permissions** → **Users**.",
+    "Add your team under **Administration** → **Users and permissions** → **Users** → **+ User**, then set a password on each person's page and share it with them; OpenProject asks them to pick their own when they first sign in. **Invite user** sends an invitation email, so it works only once you've set up email (see the FAQ).",
   ],
   faqs: [
     {
@@ -69,7 +69,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't invitation and password-reset emails arrive?",
-      a: "The template doesn't set up email, so OpenProject can't send any, even when it says an email is on its way, and it logs no reset links. Add your SMTP server under **Administration** → **Emails and notifications** → **Email notifications** with **SMTP** as the delivery method and send a test email. Until then, invite people with a password you set under **Administration** → **Users**.",
+      a: "The template doesn't set up email, so OpenProject can't send any, even when it says an email is on its way, and it logs no reset links. Add your SMTP server under **Administration** → **Emails and notifications** → **Email notifications** with **SMTP** as the delivery method and send a test email. Until then, add people under **Administration** → **Users** → **+ User** and set a password on their page, which OpenProject makes them change when they first sign in.",
     },
     {
       q: "How do I update OpenProject?",

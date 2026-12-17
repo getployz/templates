@@ -1,0 +1,106 @@
+{
+  "appVersion": "7",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "storage: /verdaccio/storage/data\nplugins: /verdaccio/plugins\n\nweb:\n  title: Verdaccio\n\nauth:\n  htpasswd:\n    file: /verdaccio/storage/htpasswd\n    # How many accounts npm adduser may create. The admin from the install form is the first.\n    max_users: 1\n\nuplinks:\n  npmjs:\n    url: https://registry.npmjs.org/\n\npackages:\n  '@*/*':\n    access: $authenticated\n    publish: $authenticated\n    unpublish: $authenticated\n    proxy: npmjs\n  '**':\n    access: $authenticated\n    publish: $authenticated\n    unpublish: $authenticated\n    proxy: npmjs\n\nserver:\n  keepAliveTimeout: 60\n  hidePingLogs: true\n\nmiddlewares:\n  audit:\n    enabled: true\n\nlog:\n  type: stdout\n  format: pretty\n  level: http\n",
+          "name": "config.yaml"
+        },
+        {
+          "content": "const fs = require(\"fs\");\nconst path = require(\"path\");\nconst verdaccio = \"/usr/local/lib/node_modules/verdaccio\";\nconst htpasswd = path.dirname(require.resolve(\"verdaccio-htpasswd\", { paths: [verdaccio] }));\nconst bcrypt = require(require.resolve(\"bcryptjs\", { paths: [htpasswd, verdaccio] }));\nconst file = \"/verdaccio/storage/htpasswd\";\nconst user = process.env.VERDACCIO_ADMIN_USERNAME;\nconst lines = fs.existsSync(file) ? fs.readFileSync(file, \"utf8\").split(\"\\n\").filter(Boolean) : [];\nif (lines.some((line) => line.split(\":\")[0] === user)) {\n  console.log(`Verdaccio already has the user ${user}`);\n  process.exit(0);\n}\nlines.push(`${user}:${bcrypt.hashSync(process.env.VERDACCIO_ADMIN_PASSWORD, 10)}:autocreated ${new Date().toISOString()}`);\nfs.writeFileSync(file, lines.join(\"\\n\") + \"\\n\", { mode: 0o600 });\nconsole.log(`Created the Verdaccio user ${user}`);\n",
+          "name": "add-admin.js"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/verdaccio/conf",
+          "service": "verdaccio"
+        }
+      ]
+    }
+  ],
+  "description": "A private npm registry: publish your own packages and cache the public npm registry, behind your own accounts.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "verdaccio"
+      ],
+      "name": "Verdaccio"
+    }
+  ],
+  "icon": "verdaccio",
+  "id": "verdaccio",
+  "inputs": [
+    {
+      "default": "owner",
+      "hint": "Your npm login for the registry. Lowercase letters, numbers, dots, dashes and underscores.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Username",
+      "maxLength": 64,
+      "pattern": "[a-z0-9][a-z0-9._-]*",
+      "required": true
+    },
+    {
+      "hint": "At least 12 characters. You give it to npm login, so save it in your password manager.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Verdaccio",
+  "services": [
+    {
+      "env": {
+        "VERDACCIO_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "VERDACCIO_ADMIN_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "VERDACCIO_PUBLIC_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/-/ping",
+        "timeoutSeconds": 60
+      },
+      "key": "verdaccio",
+      "preDeployCommand": [
+        "node",
+        "/verdaccio/conf/add-admin.js"
+      ],
+      "public": {
+        "port": 4873
+      },
+      "source": {
+        "image": "verdaccio/verdaccio:7",
+        "kind": "image"
+      },
+      "template": {
+        "id": "verdaccio",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "verdaccio-data",
+      "mounts": [
+        {
+          "path": "/verdaccio/storage",
+          "service": "verdaccio"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

@@ -9,7 +9,7 @@ Meilisearch is a fast, typo-tolerant search engine with an HTTP API. This templa
 
 ## Install
 
-In the Ployz dashboard, choose **Create**, pick Meilisearch from the templates, then **Stage template** and **Deploy**.
+In the Ployz dashboard, choose **Create**, pick Meilisearch from the databases, then **Stage template** and **Deploy**.
 
 ## Connect your app
 

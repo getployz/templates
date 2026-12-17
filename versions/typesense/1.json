@@ -1,0 +1,80 @@
+{
+  "appVersion": "30.2",
+  "category": "search",
+  "description": "A fast, typo-tolerant search engine with an HTTP API and an admin API key you choose.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "typesense"
+      ],
+      "name": "Typesense"
+    }
+  ],
+  "icon": "typesense",
+  "id": "typesense",
+  "inputs": [
+    {
+      "hint": "Your apps send this to index and search. Use at least 32 characters made of letters, digits, dashes and underscores.",
+      "key": "API_KEY",
+      "kind": "secret",
+      "label": "Admin API key",
+      "maxLength": 256,
+      "minLength": 32,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    }
+  ],
+  "kind": "database",
+  "name": "Typesense",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "TYPESENSE_API_KEY": {
+          "exported": true,
+          "value": "${{ inputs.API_KEY }}"
+        },
+        "TYPESENSE_DATA_DIR": {
+          "value": "/data"
+        },
+        "TYPESENSE_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8108"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8108,
+        "timeoutSeconds": 120
+      },
+      "key": "typesense",
+      "public": {
+        "port": 8108
+      },
+      "source": {
+        "image": "typesense/typesense:30.2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "typesense",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "typesense-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "typesense"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

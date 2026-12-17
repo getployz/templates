@@ -432,6 +432,47 @@ export function valkey(
 }
 
 /**
+ * Dragonfly, a multi-threaded Redis-compatible store, with a generated password and a snapshot of its data written to
+ * its volume every minute and on shutdown. Its flags come from `DFLY_` variables, so the image's entrypoint runs as
+ * shipped. `env` has the same names as `redis()`'s, so a template switches by swapping the helper.
+ */
+export function dragonfly(
+  key = "dragonfly",
+  opts?: { sizeGb?: number; volumeKey?: string },
+): Bundle<"REDIS_URL" | "REDISHOST" | "REDISPORT" | "REDISUSER" | "REDISPASSWORD"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "ghcr.io/dragonflydb/dragonfly:v2.2.1",
+      template: { id: "dragonfly", version: 1 },
+      healthcheck: { command: `redis-cli -h 127.0.0.1 -a "$DRAGONFLY_PASSWORD" --no-auth-warning ping | grep -q PONG` },
+      env: {
+        DFLY_requirepass: "${{ DRAGONFLY_PASSWORD }}",
+        DFLY_dir: "/data",
+        DFLY_dbfilename: "dump",
+        DFLY_snapshot_cron: "* * * * *",
+        ...exportedEnv({
+          DRAGONFLY_PASSWORD: DATABASE_PASSWORD,
+          DRAGONFLYUSER: "default",
+          DRAGONFLYHOST: PRIVATE_HOST,
+          DRAGONFLYPORT: "6379",
+          DRAGONFLY_URL: "redis://${{ DRAGONFLYUSER }}:${{ DRAGONFLY_PASSWORD }}@${{ DRAGONFLYHOST }}:${{ DRAGONFLYPORT }}",
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, {
+      REDIS_URL: "DRAGONFLY_URL",
+      REDISHOST: "DRAGONFLYHOST",
+      REDISPORT: "DRAGONFLYPORT",
+      REDISUSER: "DRAGONFLYUSER",
+      REDISPASSWORD: "DRAGONFLY_PASSWORD",
+    }),
+  };
+}
+
+/**
  * MongoDB on `version`, a line in src/tracks.ts (its default when unset), with a generated root password.
  * `replicaSet` runs it as a one-member replica set named `rs0`, for apps that need change streams or transactions
  * (Rocket.Chat). The health check initiates the set on the first start and passes once this member is primary. The member

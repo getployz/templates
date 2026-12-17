@@ -94,7 +94,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Vane?",
-      a: "Only members of your Ployz organization. Vane has no accounts of its own, so its address asks for your Ployz login first, and everyone who signs in shares the same chats and settings. SearXNG and Ollama have no public address at all.",
+      a: "Only members of your Ployz organization. Vane has no accounts of its own, so its address asks for your Ployz login first, and everyone who signs in shares the same chats and connections; each browser keeps its own model choice. SearXNG and Ollama have no public address at all.",
     },
     {
       q: "How do I get faster or better answers?",

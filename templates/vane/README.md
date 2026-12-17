@@ -12,7 +12,7 @@ Vane reads SearXNG's private address and Ollama's address from its variables, so
 
 ## Who can open it
 
-Vane has no accounts or sign-in, so the template puts the Ployz login in front of its address: only members of your Ployz organization get in, after **Continue with Ployz**, and they all share the same chats and settings. If you add a custom domain, turn on **Require Ployz login** on it before you deploy.
+Vane has no accounts or sign-in, so the template puts the Ployz login in front of its address: only members of your Ployz organization get in, after **Continue with Ployz**, and they all share the same chats and connections; each browser keeps its own model choice. If you add a custom domain, turn on **Require Ployz login** on it before you deploy.
 
 ## First run
 

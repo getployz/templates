@@ -11,7 +11,7 @@ Temporal is a durable execution engine: workflows written as ordinary code that 
 
 ## First run
 
-Open the address on the ui service in the dashboard, choose **Continue with Ployz**, and the Web UI opens on the `default` namespace.
+Open the address on the temporal-ui service in the dashboard, choose **Continue with Ployz**, and the Web UI opens on the `default` namespace.
 
 ## Connect a worker
 

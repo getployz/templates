@@ -34,8 +34,8 @@ export const meta: TemplateMeta = {
     diskGb: 40,
   },
   monthlyCost: {
-    usd: 10,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. Milvus idles at about 250 MB, and a loaded collection keeps its index in memory, about 3.5 GB per million 768-dimension vectors with HNSW.",
+    usd: 7,
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Milvus idles at about 250 MB, and a loaded collection keeps its index in memory, about 3.5 GB per million 768-dimension vectors with HNSW.",
   },
   firstSteps: [
     "Your Milvus address is on the **milvus** service in the dashboard. Milvus has no sign-in page or web interface: every request needs the `root` password you chose at install, sent as `Authorization: Bearer root:<your password>`.",
@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the root password?",
-      a: "Milvus reads the install password only on its first start and keeps a hash of it after that, so changing the variable does nothing. Change it from Milvus itself: `POST /v2/vectordb/users/update_password` with `{\"userName\": \"root\", \"password\": \"<old>\", \"newPassword\": \"<new>\"}`, then update `MILVUS_PASSWORD` on the milvus service and the token in your apps. You can also create users with their own roles through `/v2/vectordb/users/create` and `/v2/vectordb/roles/create`.",
+      a: "Milvus reads the install password only on its first start and keeps a hash of it after that, so changing the variable does nothing. Change it from Milvus itself: `POST /v2/vectordb/users/update_password` with `{\"userName\": \"root\", \"password\": \"<old>\", \"newPassword\": \"<new>\"}`, then on the milvus service under Variables delete `MILVUS_PASSWORD`, add it again as Sealed and Exported with the new password, deploy, and update the token in your apps. You can also create users with their own roles through `/v2/vectordb/users/create` and `/v2/vectordb/roles/create`.",
     },
     {
       q: "Where is my data kept?",

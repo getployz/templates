@@ -30,5 +30,5 @@ Milvus keeps its own authentication instead of the Ployz login, because apps cal
 ## Links
 
 - [Milvus documentation](https://milvus.io/docs)
-- [RESTful API reference](https://milvus.io/api-reference/restful/v2.6.x/About.md)
+- [RESTful API reference](https://milvus.io/api-reference/restful/v3.0.x/About.md)
 - [Source on GitHub](https://github.com/milvus-io/milvus)

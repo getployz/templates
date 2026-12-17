@@ -106,14 +106,15 @@ auth:
 /**
  * The code service writes the starter project the first time (with `cat`, so the file doesn't keep the config mount's
  * read-only mode), hands the folder to FileBrowser's UID 1000, installs a
- * requirements.txt if there is one, and serves the project to the webserver and daemon over gRPC. A requirements
+ * requirements.txt if there is one (held to the image's Dagster libraries, so the code location never runs a newer Dagster
+ * than the webserver and daemon), and serves the project to the webserver and daemon over gRPC. A requirements
  * install that fails is logged and the project still loads, so one bad line doesn't take the code location down.
  */
 const codeStart = `set -e
 cd ${project}
 if [ ! -e .ployz-starter ]; then cat ${starterDir}/definitions.py > definitions.py && touch .ployz-starter; fi
 chown -R 1000:1000 ${project}
-if [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt || echo "pip install -r requirements.txt failed; starting without it" >&2; fi
+if [ -f requirements.txt ]; then pip freeze | grep -i "^dagster" > /tmp/dagster-pins.txt; pip install --no-cache-dir -c /tmp/dagster-pins.txt -r requirements.txt || echo "pip install -r requirements.txt failed; starting without it" >&2; fi
 exec dagster code-server start -h 0.0.0.0 -p 4000 -f ${project}/definitions.py -d ${project} --location-name project`;
 
 /**
@@ -271,7 +272,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I install Python packages my code needs?",
-      a: "Add a `requirements.txt` next to `definitions.py` with one package per line, such as `dagster-dbt` or `pandas`, then restart the dagster-code service: open it in the dashboard, click **⋮**, then **Restart**. It installs them each time it starts, before it loads your code, and logs a failed install without stopping. The image already has Dagster 1.13 with its Postgres, AWS, GCP, Azure and Kubernetes libraries, on Python 3.11.",
+      a: "Add a `requirements.txt` next to `definitions.py` with one package per line, such as `dagster-dbt` or `pandas`, then restart the dagster-code service: open it in the dashboard, click **⋮**, then **Restart**. It installs them each time it starts, before it loads your code, at the versions that match the Dagster in the image, and logs a failed install without stopping. The image already has Dagster 1.13 with its Postgres, AWS, GCP, Azure and Kubernetes libraries, on Python 3.11.",
     },
     {
       q: "Where do my assets' values and logs go?",
@@ -283,7 +284,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I load my code from a Git repository?",
-      a: "Not from this template's code location, which loads the project folder you edit in FileBrowser. To deploy from Git, build an image from your repository with Dagster and your code in it, add it in Ployz as a service that runs `dagster code-server start -h 0.0.0.0 -p 4000 -m <your_module>`, and add a second `grpc_server` entry for it to `workspace.yaml` in the dagster-settings config.",
+      a: "Not from this template's code location, which loads the project folder you edit in FileBrowser. To deploy from Git, build an image from your repository `FROM dagster/dagster-k8s:1.13.34` with your code in it, so it has the same Dagster with its Postgres and AWS libraries. Add it in Ployz as a service that runs `dagster code-server start -h 0.0.0.0 -p 4000 -m <your_module>`, with the dagster-settings config mounted at `/opt/dagster/home` and the same `DAGSTER_`, `AWS_` and `DAGSTER_HOME` variables as dagster-code, because runs execute inside it and write to the same database and S3 storage. Then add a second `grpc_server` entry for it to `workspace.yaml` in the dagster-settings config.",
     },
     {
       q: "Does Dagster send email?",

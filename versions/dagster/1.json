@@ -280,7 +280,7 @@
       "startCommand": [
         "sh",
         "-c",
-        "set -e\ncd /opt/dagster/project\nif [ ! -e .ployz-starter ]; then cat /etc/dagster-starter/definitions.py > definitions.py && touch .ployz-starter; fi\nchown -R 1000:1000 /opt/dagster/project\nif [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt || echo \"pip install -r requirements.txt failed; starting without it\" >&2; fi\nexec dagster code-server start -h 0.0.0.0 -p 4000 -f /opt/dagster/project/definitions.py -d /opt/dagster/project --location-name project"
+        "set -e\ncd /opt/dagster/project\nif [ ! -e .ployz-starter ]; then cat /etc/dagster-starter/definitions.py > definitions.py && touch .ployz-starter; fi\nchown -R 1000:1000 /opt/dagster/project\nif [ -f requirements.txt ]; then pip freeze | grep -i \"^dagster\" > /tmp/dagster-pins.txt; pip install --no-cache-dir -c /tmp/dagster-pins.txt -r requirements.txt || echo \"pip install -r requirements.txt failed; starting without it\" >&2; fi\nexec dagster code-server start -h 0.0.0.0 -p 4000 -f /opt/dagster/project/definitions.py -d /opt/dagster/project --location-name project"
       ]
     },
     {

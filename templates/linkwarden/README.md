@@ -19,7 +19,7 @@ Sign-up stays open to anyone with the address until you set `NEXT_PUBLIC_DISABLE
 
 ## Email
 
-The template doesn't set up email, so Linkwarden hides **Forgot password** and sends no mail; it doesn't write reset links to its logs. To send mail, set `NEXT_PUBLIC_EMAIL_PROVIDER=true`, `EMAIL_FROM` and `EMAIL_SERVER` (an SMTP URL, Sealed) on the linkwarden service and deploy.
+The template doesn't set up email, so Linkwarden hides **Forgot Password?** and sends no mail; it doesn't write reset links to its logs. To send mail, set `NEXT_PUBLIC_EMAIL_PROVIDER=true`, `EMAIL_FROM` and `EMAIL_SERVER` (an SMTP URL, Sealed) on the linkwarden service and deploy.
 
 ## Links
 

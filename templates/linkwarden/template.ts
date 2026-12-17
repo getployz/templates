@@ -106,7 +106,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't password reset emails arrive?",
-      a: "The template doesn't set up email, so Linkwarden hides **Forgot password** and sends no mail, and there's no other way to reset a forgotten password in the app. Keep yours in a password manager; once signed in, change it under **Settings** → **Password**. To send mail, set `NEXT_PUBLIC_EMAIL_PROVIDER` to `true`, `EMAIL_FROM`, and `EMAIL_SERVER` (an SMTP URL, as a Sealed variable) on the linkwarden service and deploy: see Linkwarden's [environment variables](https://docs.linkwarden.app/self-hosting/environment-variables).",
+      a: "The template doesn't set up email, so Linkwarden hides **Forgot Password?** and sends no mail, and there's no other way to reset a forgotten password in the app. Keep yours in a password manager; once signed in, change it under **Settings** → **Password**. To send mail, set `NEXT_PUBLIC_EMAIL_PROVIDER` to `true`, `EMAIL_FROM`, and `EMAIL_SERVER` (an SMTP URL, as a Sealed variable) on the linkwarden service and deploy: see Linkwarden's [environment variables](https://docs.linkwarden.app/self-hosting/environment-variables).",
     },
     {
       q: "Is there a Linkwarden browser extension or mobile app?",
@@ -114,7 +114,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I import my bookmarks from Pocket, Raindrop or my browser?",
-      a: "Yes. Choose **Import Links** on the dashboard and pick a browser bookmarks HTML file, a Linkwarden export, or a Wallabag, Omnivore or Pocket export. Linkwarden archives each imported link in the background, a few at a time.",
+      a: "Yes. Choose **Import Links** under **Settings** → **Account** (or on the dashboard before you've saved a link) and pick a browser bookmarks HTML file, a Linkwarden export, or a Wallabag, Omnivore or Pocket export. Linkwarden archives each imported link in the background, a few at a time.",
     },
     {
       q: "Can I use my own domain?",
@@ -122,7 +122,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I back up Linkwarden?",
-      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `linkwarden-postgres-data` and `linkwarden-s3-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore them together with `linkwarden-meilisearch-data`, since links in the database point at archives in the bucket and the search index. **Settings** → **Account** → **Export Data** also downloads your links.",
+      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up all three volumes (`linkwarden-postgres-data`, `linkwarden-s3-data` and `linkwarden-meilisearch-data`) to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore them together, since links in the database point at archives in the bucket and the search index. **Settings** → **Account** → **Export Data** also downloads your links.",
     },
   ],
   pairsWith: ["n8n", "paperless-ngx", "searxng"],

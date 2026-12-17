@@ -44,7 +44,7 @@ export const meta: TemplateMeta = {
     "Choose **Continue with Ployz** and sign in. Healthchecks makes your account from your Ployz email and opens **My Projects**. Open your project, named after your email, where **My First Check** waits for its first ping.",
     "Copy the check's ping URL and call it from any computer: `curl -fsS -m 10 --retry 5 https://<your Healthchecks address>/ping/<uuid>`. The check turns green and the ping shows in its log.",
     "Open **Integrations** and remove the **Email** integration your project starts with: the template sets up no mail server, and a failing email stops the alerts after it. Then add where alerts should go, such as Slack, Discord, Telegram, ntfy or a webhook.",
-    "Open the check's **⋯** menu → **Details** → **Change Schedule…**, set how often the job runs and the grace time, then add the same `curl` to the end of your job, such as `0 3 * * * /usr/local/bin/backup.sh && curl -fsS -m 10 --retry 5 <ping URL>` in your crontab.",
+    "Open the check's details with the **⋯** at the end of its row, choose **Change Schedule…**, set how often the job runs and the grace time, then add the same `curl` to the end of your job, such as `0 3 * * * /usr/local/bin/backup.sh && curl -fsS -m 10 --retry 5 <ping URL>` in your crontab.",
   ],
   faqs: [
     {

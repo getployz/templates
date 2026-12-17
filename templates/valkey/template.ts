@@ -84,10 +84,11 @@ export default trackVariants("valkey", (version) => {
   const cache = valkey("valkey", { version });
   return template({
     id: "valkey",
-    version: 2,
+    version: 3,
     appVersion: version,
     name: "Valkey",
     description: "The open-source Redis fork: an in-memory store for caching, queues and sessions.",
+    kind: "database",
     category: "database",
     icon: "valkey",
     services: [cache.service],

@@ -264,7 +264,7 @@ const functions = service("functions", {
 
 const api = service("supabase", {
   image: "kong/kong:3.9",
-  template: { id: "supabase", version: 3 },
+  template: { id: "supabase", version: 4 },
   replaceEntrypoint: true,
   startCommand: withKeys("sh /home/kong/supabase/kong-entrypoint.sh"),
   healthcheck: { command: ["kong", "health"], timeoutSeconds: 120 },
@@ -360,12 +360,12 @@ const functionFiles = [
 
 export default template({
   id: "supabase",
-  version: 3,
+  version: 4,
   requires: ["login", "healthcheck_port"],
   appVersion: "2026.11",
   name: "Supabase",
   description: "Self-hosted Supabase, the open-source Firebase alternative: Postgres with Auth, a REST API, Realtime, Storage on S3, Edge Functions and Studio.",
-  category: "database",
+  category: "development",
   icon: "supabase",
   inputs: [
     input.string("SITE_URL", {

@@ -137,7 +137,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("langfuse", {
   image: "langfuse/langfuse:4",
-  template: { id: "langfuse", version: 6 },
+  template: { id: "langfuse", version: 7 },
   healthcheck: { path: "/api/public/health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -171,7 +171,7 @@ const worker = service("worker", {
 
 export default template({
   id: "langfuse",
-  version: 6,
+  version: 7,
   requires: ["healthcheck_port"],
   appVersion: "4",
   name: "Langfuse",
@@ -205,5 +205,6 @@ export default template({
   ],
   services: [app, worker, db.service, cache.service, events.service, s3.service],
   volumes: [...db.volumes, ...cache.volumes, ...events.volumes, ...s3.volumes],
+  configs: [...events.configs],
   groups: [group("Langfuse", ["langfuse", "worker", "postgres", "redis", "clickhouse", "s3"])],
 });

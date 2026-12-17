@@ -1,0 +1,121 @@
+{
+  "appVersion": "26.3",
+  "category": "database",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "<clickhouse>\n    <listen_host>::</listen_host>\n    <listen_host>0.0.0.0</listen_host>\n    <listen_try>1</listen_try>\n</clickhouse>\n",
+          "name": "docker_related_config.xml"
+        },
+        {
+          "content": "<clickhouse>\n    <logger>\n        <level>warning</level>\n        <console>true</console>\n    </logger>\n    <metric_log remove=\"remove\" />\n    <asynchronous_metric_log remove=\"remove\" />\n    <query_metric_log remove=\"remove\" />\n    <text_log remove=\"remove\" />\n    <trace_log remove=\"remove\" />\n    <background_schedule_pool_log remove=\"remove\" />\n    <query_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_log>\n    <query_thread_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_thread_log>\n    <query_views_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_views_log>\n    <part_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </part_log>\n    <error_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </error_log>\n</clickhouse>\n",
+          "name": "logs.xml"
+        }
+      ],
+      "key": "clickhouse-config",
+      "mounts": [
+        {
+          "path": "/etc/clickhouse-server/config.d",
+          "service": "clickhouse"
+        }
+      ]
+    }
+  ],
+  "description": "A fast open-source columnar database for analytics, with SQL over HTTP and a built-in SQL console.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "clickhouse"
+      ],
+      "name": "ClickHouse"
+    }
+  ],
+  "icon": "clickhouse",
+  "id": "clickhouse",
+  "inputs": [
+    {
+      "default": "default",
+      "hint": "You sign in to ClickHouse with it.",
+      "key": "USERNAME",
+      "kind": "string",
+      "label": "Username",
+      "pattern": "[A-Za-z_][A-Za-z0-9_]*",
+      "required": true
+    },
+    {
+      "hint": "Your ClickHouse address is public, so pick a long one. Every query and the SQL console need it.",
+      "key": "PASSWORD",
+      "kind": "secret",
+      "label": "Password",
+      "required": true
+    }
+  ],
+  "name": "ClickHouse",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": {
+          "exported": true,
+          "value": "1"
+        },
+        "CLICKHOUSE_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "exported": true,
+          "value": "8123"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "exported": true,
+          "value": "${{ inputs.PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "exported": true,
+          "value": "9000"
+        },
+        "CLICKHOUSE_USER": {
+          "exported": true,
+          "value": "${{ inputs.USERNAME }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 8123,
+        "timeoutSeconds": 120
+      },
+      "key": "clickhouse",
+      "public": {
+        "port": 8123
+      },
+      "source": {
+        "image": "clickhouse/clickhouse-server:26.3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "clickhouse",
+        "variant": "26-3",
+        "version": 3
+      }
+    }
+  ],
+  "variant": "26-3",
+  "version": 3,
+  "volumes": [
+    {
+      "key": "clickhouse-data",
+      "mounts": [
+        {
+          "path": "/var/lib/clickhouse",
+          "service": "clickhouse"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

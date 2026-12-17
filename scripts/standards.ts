@@ -193,6 +193,17 @@ function sameAsHelper(service: TemplateService, helper: string): boolean {
   return helpers[helper]!(service.key).some((built) => shape(built.service) === shape(service));
 }
 
+/** The files a helper mounts on its service that the spec leaves out, such as a template that forgets `db.configs`. */
+function droppedHelperFiles(spec: TemplateSpec, service: TemplateService, helper: string): string[] {
+  const mounted = new Set(
+    (spec.configs ?? []).flatMap((c) => c.mounts.filter((m) => m.service === service.key).flatMap((m) => c.files.map((f) => `${m.path}/${f.name}`))),
+  );
+  const built = helpers[helper]!(service.key)[0]!;
+  return built.configs
+    .flatMap((c) => c.mounts.filter((m) => m.service === service.key).flatMap((m) => c.files.map((f) => `${m.path}/${f.name}`)))
+    .filter((path) => !mounted.has(path));
+}
+
 /** Rule 5: each data store offers only lines upstream still fixes, and defaults to the one it fixes longest. */
 function checkTracks(): string[] {
   const found: string[] = [];
@@ -269,6 +280,9 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       const helper = helperFor(image);
       if (helper !== null && !sameAsHelper(service, helper)) {
         found.push(`rule 11: service ${service.key} runs ${image} by hand; use ${helper}() from src/helpers.ts`);
+      }
+      for (const missing of helper === null ? [] : droppedHelperFiles(spec, service, helper)) {
+        found.push(`rule 11: ${helper}() mounts ${missing} on ${service.key}; add its configs to the template`);
       }
     }
     const check = service.healthcheck;

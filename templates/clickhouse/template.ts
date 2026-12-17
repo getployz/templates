@@ -68,6 +68,10 @@ export const meta: TemplateMeta = {
       a: "26.8, the default, is ClickHouse's newest long-term support line, fixed until 27 August 2027. 26.3, the previous one, is fixed until 26 March 2027. ClickHouse can upgrade data from an older version in place, but not go back, so don't move an install from 26.8 to 26.3.",
     },
     {
+      q: "Why are some system log tables missing?",
+      a: "ClickHouse keeps its own logs, such as `system.trace_log` and `system.metric_log`, forever by default, and they slowly fill the volume. Following ClickHouse's advice for servers under 16 GB of memory, the template turns off `metric_log`, `asynchronous_metric_log`, `query_metric_log`, `text_log`, `trace_log` and `background_schedule_pool_log`, and keeps `query_log`, `query_thread_log`, `query_views_log`, `part_log` and `error_log` for 30 days. An install from before this change keeps its old rows: ClickHouse renames those tables to names ending in `_0` or stops writing to them, and `DROP TABLE system.trace_log` (or any `system.*_0` table) in the `/play` console frees the space.",
+    },
+    {
       q: "Does my data survive a redeploy?",
       a: "Yes. Tables, users you created with SQL and their grants live on the `clickhouse-data` volume, so they stay across restarts and redeploys.",
     },
@@ -93,7 +97,7 @@ export default trackVariants("clickhouse", (version) => {
   });
   return template({
     id: "clickhouse",
-    version: 2,
+    version: 3,
     requires: ["healthcheck_port"],
     appVersion: version,
     name: "ClickHouse",
@@ -115,6 +119,7 @@ export default trackVariants("clickhouse", (version) => {
     ],
     services: [db.service],
     volumes: db.volumes,
+    configs: db.configs,
     groups: [group("ClickHouse", ["clickhouse"])],
   });
 });

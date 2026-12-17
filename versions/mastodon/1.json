@@ -184,9 +184,6 @@
       }
     },
     {
-      "after": [
-        "mastodon"
-      ],
       "env": {
         "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY": {
           "value": "${{ mastodon.ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY }}"
@@ -265,9 +262,6 @@
       ]
     },
     {
-      "after": [
-        "mastodon"
-      ],
       "env": {
         "DB_HOST": {
           "value": "${{ postgres.PGHOST }}"

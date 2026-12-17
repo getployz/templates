@@ -77,7 +77,6 @@ const sidekiq = service("sidekiq", {
   image,
   startCommand: ["bundle", "exec", "sidekiq"],
   healthcheck: { command: "test -f /opt/mastodon/tmp/sidekiq_process_has_started_and_will_begin_processing_jobs", timeoutSeconds: 300 },
-  after: ["mastodon"],
   env: {
     RAILS_LOG_LEVEL: "error",
     SECRET_KEY_BASE: ref("mastodon", "SECRET_KEY_BASE"),
@@ -92,7 +91,6 @@ const streaming = service("streaming", {
   image: "ghcr.io/mastodon/mastodon-streaming:v5.0",
   healthcheck: { path: "/api/v1/streaming/health", port: 4000, timeoutSeconds: 120 },
   public: { port: 4000 },
-  after: ["mastodon"],
   env: shared,
 });
 
@@ -188,7 +186,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Mastodon?",
-      a: "Anyone with the address sees your public profile and posts, and other fediverse servers must reach it to federate, so there's no Ployz login in front of it. Mastodon keeps its own accounts. New sign-ups need your approval by default; choose **Nobody can sign up** under **Server settings** → **Registrations** for a single-user server, and turn on **Single user mode** in the README's steps to make your profile the home page.",
+      a: "Anyone with the address sees your public profile and posts, and other fediverse servers must reach it to federate, so there's no Ployz login in front of it. Mastodon keeps its own accounts. New sign-ups need your approval by default; choose **Nobody can sign up** under **Server settings** → **Registrations** for a single-user server, and add `SINGLE_USER_MODE=true` to the mastodon service to make your profile the home page.",
     },
     {
       q: "Does Mastodon send email?",

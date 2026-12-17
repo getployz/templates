@@ -147,7 +147,7 @@ export default template({
   inputs: [
     input.string("ADMIN_USER", {
       label: "Admin username",
-      hint: "Your ntfy sign-in name.",
+      hint: "Your ntfy sign-in name. Letters, numbers and _ . + @ - only.",
       required: true,
       default: "admin",
       pattern: "[a-zA-Z0-9_.+@-]+",

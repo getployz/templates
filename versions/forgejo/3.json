@@ -17,7 +17,7 @@
   "inputs": [
     {
       "default": "owner",
-      "hint": "Your sign-in name for Forgejo's admin account. Forgejo reserves the name admin.",
+      "hint": "Your sign-in name for Forgejo's admin account. Letters, numbers, dashes and dots. Forgejo reserves the name admin.",
       "key": "ADMIN_USERNAME",
       "kind": "string",
       "label": "Admin username",

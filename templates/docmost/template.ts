@@ -76,7 +76,7 @@ export const meta: TemplateMeta = {
   verified: "2026-12-17",
   license: "AGPL-3.0-only",
   licenseNote: "Docmost's core is AGPL 3.0; the Enterprise Edition features in its source are under Docmost's own commercial license and stay off without a license key.",
-  pairsWith: ["outline", "plane", "excalidraw"],
+  pairsWith: ["wikijs", "outline", "plane", "excalidraw"],
 };
 
 import { group, hex, postgres, redis, seaweedfs, service, template } from "../../src/helpers.ts";

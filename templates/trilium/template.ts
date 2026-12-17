@@ -28,7 +28,7 @@ export default template({
 });
 
 export const meta: TemplateMeta = {
-  tags: ["trilium", "triliumnext", "notes", "note taking", "knowledge base", "personal wiki", "markdown"],
+  tags: ["trilium", "triliumnext", "notes", "note taking", "knowledge base", "personal wiki"],
   website: "https://triliumnotes.org",
   repository: "https://github.com/TriliumNext/Trilium",
   docs: "https://docs.triliumnotes.org",
@@ -45,7 +45,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Trilium Notes with Docker, a personal knowledge base",
   summary: "Run Trilium Notes on a server you rent: a tree of rich notes, code and diagrams you open from any browser, and a sync server for Trilium's desktop app.",
   about:
-    "Trilium Notes is a note-taking app for building a large personal knowledge base. Notes sit in a tree as deep as you like, and one note can appear in several places at once. A note can be rich text, Markdown-style code, a canvas, a mind map, a Mermaid diagram, a table or a saved search, with attributes and relations that link notes together and power templates and scripts. Full-text search, a day-by-day journal, note history, protected notes encrypted with a separate password, and web clipping come built in.\n\nIt suits anyone whose notes have outgrown a flat list: researchers, developers keeping runbooks and snippets, writers planning projects. This template runs the community-maintained TriliumNext server, so you use Trilium from any browser at your address, and the Trilium desktop app on your computers syncs with it. Everything lives in one SQLite database on a volume, with Trilium's own daily, weekly and monthly backups beside it.",
+    "Trilium Notes is a note-taking app for building a large personal knowledge base. Notes sit in a tree as deep as you like, and one note can appear in several places at once. A note can be rich text, code in any language, a canvas, a mind map, a Mermaid diagram, a table or a saved search, with attributes and relations that link notes together and power templates and scripts. Full-text search, a day-by-day journal, note history, protected notes encrypted with a separate password, and web clipping come built in.\n\nIt suits anyone whose notes have outgrown a flat list: researchers, developers keeping runbooks and snippets, writers planning projects. This template runs the community-maintained TriliumNext server, so you use Trilium from any browser at your address, and the Trilium desktop app on your computers syncs with it. Everything lives in one SQLite database on a volume, with Trilium's own daily, weekly and monthly backups beside it.",
   replaces: [
     {
       name: "Notion Plus",

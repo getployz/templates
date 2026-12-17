@@ -66,7 +66,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does Gitea Actions work?",
-      a: "Actions is on, so repositories get an **Actions** tab, and **Site Administration** → **Actions** → **Runners** → **Create new Runner** shows a registration token. Workflows run on a runner (`act_runner`), which this template doesn't include. Run one on any machine with Docker, register it with that token and your Gitea address, and pushed workflows start running.",
+      a: "Yes, once a runner is connected. Actions is on, so repositories get an **Actions** tab, and workflows go in `.gitea/workflows`. Deploy the [Gitea Runner](/templates/gitea-runner) template with your Gitea address and the token from **Site Administration** → **Actions** → **Runners** → **Create new Runner**. It registers on its first start and runs jobs with `runs-on: alpine`. Ployz gives containers no Docker socket, so jobs run as shell steps inside the runner's own Alpine container: `actions/checkout` and other JavaScript actions work, and you install tools with `apk add`, but job `container:` images, `services:` and Docker-based actions don't.",
     },
     {
       q: "I forgot the admin password. How do I get back in?",
@@ -84,6 +84,7 @@ export const meta: TemplateMeta = {
   verified: "2026-12-10",
   license: "MIT",
   pairsWith: [
+    "gitea-runner",
     "postgres",
     "n8n",
     "uptime-kuma",

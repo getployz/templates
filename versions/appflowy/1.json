@@ -377,7 +377,12 @@
       "source": {
         "image": "appflowyinc/appflowy_search:0.23.0",
         "kind": "image"
-      }
+      },
+      "startCommand": [
+        "bash",
+        "-c",
+        "until appflowy_search; do sleep 5; done"
+      ]
     },
     {
       "env": {

@@ -90,9 +90,11 @@ const worker = service("worker", {
   },
 });
 
+// Search exits until appflowy-cloud has created its tables, and the two start together on a new install.
 const search = service("search", {
   image: "appflowyinc/appflowy_search:0.23.0",
   healthcheck: { path: "/health", port: 4002, timeoutSeconds: 300 },
+  startCommand: ["bash", "-c", "until appflowy_search; do sleep 5; done"],
   env: {
     RUST_LOG: "info",
     APPFLOWY_SEARCH_HOST: "[::]",

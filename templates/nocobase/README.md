@@ -26,7 +26,7 @@ NocoBase keeps its own accounts, roles and API keys, so there's no Ployz login i
 
 ## License
 
-NocoBase's Community edition is free under the NocoBase License, Apache 2.0 with added terms: keep NocoBase's name and links in the interface, and don't offer it as a public no-code or low-code service. Some plugins need a paid commercial license.
+NocoBase's Community edition is free under the NocoBase License, Apache 2.0 with added terms: keep NocoBase's name and links in the interface, and don't offer it as a public no-code, low-code or AI platform service. Some plugins need a paid commercial license.
 
 ## Links
 

@@ -266,6 +266,9 @@ const VECTORCHORD_TAG = "vectorchord1.5.0-pgvector0.8.7";
  * become `-c name=value` server flags, for an app that needs one raised. `vectorchord` runs the same line with the
  * VectorChord and pgvector extensions (Immich needs them); that build isn't the postgres template, so it carries no stamp.
  * `locale` sets the cluster's collation and character type, with UTF-8, when it's first created (Synapse needs `C`).
+ * `databases` creates more databases beside `database` when the cluster is first created, for a second app that keeps
+ * its own (Formbricks' SpiceDB and Hub); an existing cluster doesn't get them. Its init config replaces the image's
+ * /docker-entrypoint-initdb.d.
  */
 export function postgres(
   key = "postgres",
@@ -277,6 +280,7 @@ export function postgres(
     settings?: Record<string, string>;
     vectorchord?: boolean;
     locale?: string;
+    databases?: string[];
   },
 ): Bundle<"DATABASE_URL" | "PGHOST" | "PGPORT" | "PGUSER" | "PGPASSWORD" | "PGDATABASE"> {
   const track = line("postgres", opts?.version);
@@ -321,7 +325,15 @@ export function postgres(
       }),
     }),
     volumes: [volume(volKey, [{ service: key, path: "/var/lib/postgresql/data" }])],
-    configs: [],
+    configs: opts?.databases?.length
+      ? [
+          config(
+            `${key}-init`,
+            [{ name: "databases.sql", content: opts.databases.map((name) => `CREATE DATABASE "${name}";\n`).join("") }],
+            [{ service: key, path: "/docker-entrypoint-initdb.d" }],
+          ),
+        ]
+      : [],
     env: refs(key, {
       DATABASE_URL: "DATABASE_URL",
       PGHOST: "PGHOST",

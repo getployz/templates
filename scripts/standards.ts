@@ -45,10 +45,12 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/linkwarden/linkwarden": "Linkwarden publishes only full release tags and latest",
   "ghcr.io/karakeep-app/karakeep": "Karakeep publishes only full release tags, release and latest",
   "ghcr.io/karakeep-app/karakeep-chrome": "Karakeep's Chrome image publishes only full Chrome versions with a build revision (-r1, -r2), release and latest",
+  "miniflux/miniflux": "Miniflux publishes only full release tags, each also distroless, plus nightly and latest",
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
+  "twinproduction/gatus": "Gatus publishes only full release tags, stable, experimental and latest",
   "ghcr.io/zitadel/zitadel": "ZITADEL publishes only full release tags (v4.22.1), release candidates, per-architecture builds and latest",
   "corentinth/it-tools": "IT-Tools publishes only date-and-commit release tags (2024.10.22-7ca5933), nightly and latest",
   "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
@@ -70,6 +72,8 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
   "gitlab/gitlab-ce": "GitLab publishes only full release tags such as 19.6.3-ce.0, plus latest, rc and nightly",
   "supabase/edge-runtime": "Supabase publishes only full release tags",
+  "authzed/spicedb": "AuthZed publishes only full release tags such as v1.57.1, debug builds and latest",
+  "ghcr.io/formbricks/cube": "Formbricks publishes its Cube build only as full tags such as 1.8.35-2, and pins one per Formbricks release",
   "supabase/supavisor": "Supabase publishes only full release tags",
   "ghcr.io/getsentry/sentry": "Sentry publishes only full release tags, and its components must run the same release",
   "budibase/apps": "Budibase publishes only full release tags, stable and latest, and its apps, worker and proxy must run the same release",
@@ -105,6 +109,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/danny-avila/librechat-rag-api-dev-lite": "LibreChat publishes the RAG API only as full release tags such as v0.9.2, commit builds and latest",
   "calcom/cal.com": "Cal.com publishes only full release tags such as v6.2.0, -arm builds and latest",
   "docuseal/docuseal": "DocuSeal publishes only full release tags such as 3.4.3, and latest",
+  "documenso/documenso": "Documenso publishes only full release tags such as v2.23.1, a tag per commit, and latest",
   "excalidraw/excalidraw-room": "Excalidraw publishes the collaboration server only as commit builds such as sha-03ff435, and latest",
   "ghcr.io/toeverything/affine": "AFFiNE publishes only full release tags such as 0.27.4, stable, beta and canary",
   "makeplane/plane-proxy": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",
@@ -152,8 +157,10 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community|-r\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
+/** On/off switches and identifiers whose names look like a credential's. */
+const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
@@ -387,7 +394,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       if (adminPasswordName.test(name) && generated.test(value)) {
         found.push(`rule 2: env ${name} on ${service.key} generates an admin password the user can't read`);
       }
-      if (credentialName.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{") && !/^(?:true|false)$/.test(value)) {
+      if (credentialName.test(name) && !notCredential.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{") && !/^(?:true|false)$/.test(value)) {
         found.push(`rule 7: env ${name} on ${service.key} is a literal credential`);
       }
       const literal = value.replace(/\$\{\{[^}]*\}\}/g, "\0");

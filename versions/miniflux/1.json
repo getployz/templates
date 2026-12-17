@@ -1,0 +1,160 @@
+{
+  "appVersion": "2.3",
+  "category": "productivity",
+  "description": "A minimalist, fast RSS and Atom feed reader with a REST API and Fever and Google Reader sync for mobile apps, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "miniflux",
+        "postgres"
+      ],
+      "name": "Miniflux"
+    }
+  ],
+  "icon": "miniflux",
+  "id": "miniflux",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "Your sign-in name for Miniflux. Letters, numbers, dots, dashes, underscores and @.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Admin username",
+      "pattern": "[A-Za-z0-9._@-]+",
+      "required": true
+    },
+    {
+      "hint": "At least 6 characters. You sign in to Miniflux with it, and can change it there later.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 6,
+      "required": true
+    }
+  ],
+  "name": "Miniflux",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "ADMIN_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CREATE_ADMIN": {
+          "value": "1"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "RUN_MIGRATIONS": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthcheck",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "miniflux",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "miniflux/miniflux:2.3.6",
+        "kind": "image"
+      },
+      "template": {
+        "id": "miniflux",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "miniflux"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

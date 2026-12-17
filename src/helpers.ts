@@ -38,8 +38,22 @@ export interface ServiceOptions extends Omit<TemplateService, "key" | "source" |
 /** A Service with a health check; `template()` takes only these. */
 export type CheckedService = TemplateService & { healthcheck: TemplateHealthcheck };
 
+/** Brackets the call number `pnpm check` appends to each generated value while tracing (rule 19). */
+export const generatedMark = "\u2063";
+let generatedCalls = 0;
+let tracing = false;
+
+/** While on, each generated value carries its own call number, so `pnpm check` can tell one value used twice from two. */
+export function traceGenerated(on: boolean): void {
+  tracing = on;
+}
+
+function generated(value: string): string {
+  return tracing ? `${value}${generatedMark}${++generatedCalls}${generatedMark}` : value;
+}
+
 export function secret(length: number, charset = "a-zA-Z0-9"): string {
-  return `\${{ secret(${length}, "${charset}") }}`;
+  return generated(`\${{ secret(${length}, "${charset}") }}`);
 }
 
 export function hex(bytes: number): string {
@@ -55,7 +69,7 @@ export function base64(bytes: number): string {
 
 /** A random version 4 UUID, made and sealed at install like `secret()`. */
 export function uuid(): string {
-  return "${{ uuid() }}";
+  return generated("${{ uuid() }}");
 }
 
 /**
@@ -63,9 +77,9 @@ export function uuid(): string {
  * Service, so other Services reference it as `${{ service.publicVar }}`.
  */
 export function keypair(publicVar: string, encoding: "base64url" | "base64" | "hex" = "base64url"): string {
-  return encoding === "base64url"
-    ? `\${{ keypair("ed25519", "${publicVar}") }}`
-    : `\${{ keypair("ed25519", "${publicVar}", "${encoding}") }}`;
+  return generated(
+    encoding === "base64url" ? `\${{ keypair("ed25519", "${publicVar}") }}` : `\${{ keypair("ed25519", "${publicVar}", "${encoding}") }}`,
+  );
 }
 
 export function ref(serviceKey: string, key: string): string {

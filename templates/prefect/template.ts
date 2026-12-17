@@ -143,5 +143,5 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-17",
-  pairsWith: ["airflow", "metabase", "grafana"],
+  pairsWith: ["kestra", "airflow", "metabase"],
 };

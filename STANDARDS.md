@@ -61,6 +61,9 @@ Every template follows these rules. **Checked** marks what `pnpm check` (or `tsc
 18. **No installed name repeats the template id.** Ployz names what it installs after the template: the main service (the one whose key is the id, else the first) becomes `<id>`, and every other service, volume and config becomes `<id>-<key>`. It drops a leading `<main service key>-` from a volume or config key in a template with more than one service, and turns `<service key>-data` into `<id>-data` for the volume of a single-service template, but nothing else. So name a single-service template's config `settings`, not `node-red-settings`. **Checked** for services, volumes and configs.
     *Why:* Node-RED's `config("node-red-settings")` installed as `node-red-node-red-settings`.
 
+19. **Share a generated value through a reference.** Ployz generates `secret()`, `hex()`, `base64()`, `uuid()` and `keypair()` separately for each variable that holds them, so a `const jwt = hex(32)` put in two variables becomes two different values. Generate it in the variable that owns it, as `{ value: hex(32), exported: true }` when another service needs it, and read it elsewhere with `ref("svc", "VAR")` or, on the same service, `${{ VAR }}`. **Checked:** one generated value can't be in more than one env var.
+    *Why:* ToolJet's first run failed with `JWSInvalidSignature`: ToolJet and PostgREST each got their own JWT secret from one shared `hex(32)`.
+
 ## Templates that don't meet a rule yet
 
 `pending` in [scripts/standards.ts](scripts/standards.ts) lists each violation that existed before its rule was checked, with the thread that fixes it. `pnpm check` prints them and fails on any other violation. It also fails once a listed violation is gone, so remove the entry in the same PR as the fix. Don't add entries: fix the template.

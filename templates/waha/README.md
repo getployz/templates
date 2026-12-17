@@ -6,7 +6,7 @@
 
 - **waha** (`devlikeapro/waha`, GOWS engine) on port `3000`, public: the API with its Swagger docs at the address itself and the dashboard at `/dashboard`. It keeps nothing on disk, so it can move between Servers.
 - **postgres**: sessions, their WhatsApp login keys, API keys and apps. WAHA creates one database per session next to its own.
-- **s3** (SeaweedFS): media from received messages, in the `waha` bucket. WAHA serves it to your apps under `/api/files/`, behind the API key, so the bucket stays private.
+- **s3** (SeaweedFS): media from received messages, in the `waha` bucket. WAHA serves it to your apps through its own address, behind the API key, so the bucket stays private.
 
 ## Inputs
 
@@ -19,8 +19,8 @@ To change any of them later, set the variable on the waha service under Variable
 
 1. Open your address with `/dashboard` added and sign in with the dashboard username and password.
 2. Under **Workers**, edit the **WAHA** row, paste your API key and save.
-3. Open **Sessions**, choose **Start New** and create the `default` session. Open its QR code and scan it in WhatsApp on your phone under **Linked devices** → **Link a device**.
-4. Send a message with `POST /api/sendText`, header `X-Api-Key: <your API key>`, body `{"session": "default", "chatId": "<country code and number>@c.us", "text": "Hello"}`.
+3. Under **Sessions**, choose **Start New**, then **Create & Start**. Choose the session's **Login** button and scan the QR code in WhatsApp on your phone under **Linked devices** → **Link a device**.
+4. Send a message with `POST /api/sendText`, header `X-Api-Key: <your API key>`, body `{"session": "<session name>", "chatId": "<country code and number>@c.us", "text": "Hello"}`.
 
 WAHA keeps its own API key and dashboard password instead of the Ployz login, because apps, webhooks and n8n call it directly. The template doesn't print QR codes to the logs (`WAHA_PRINT_QR=False`), since anyone who scans one links their phone to your session, and logs each request only at debug level (`WAHA_HTTP_LOG_LEVEL=debug`), since a request's log line includes an API key passed in the URL.
 

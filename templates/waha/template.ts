@@ -111,8 +111,8 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Open your WAHA address, shown on the waha service in the dashboard, and add `/dashboard` to it. Sign in with the dashboard username and password you chose at install.",
     "Under **Workers**, choose the edit (pencil) button on the **WAHA** row, paste the **API key** you chose at install and save. The worker turns connected.",
-    "Open **Sessions**, choose **Start New**, keep the name `default` and choose **Create**. When the session shows **SCAN_QR_CODE**, open its QR code, then on your phone open WhatsApp → **Linked devices** → **Link a device** and scan it. The session turns **WORKING**.",
-    "Send your first message from your app: `POST /api/sendText` with the header `X-Api-Key: <your API key>` and the body `{\"session\": \"default\", \"chatId\": \"<country code and number>@c.us\", \"text\": \"Hello\"}`. Every endpoint is listed, with a **Try it out** button, at your address itself.",
+    "Under **Sessions**, choose **Start New**, then **Create & Start**. When the session shows **SCAN_QR_CODE**, choose its **Login** button to see the QR code, then on your phone open WhatsApp → **Linked devices** → **Link a device** and scan it. The session turns **WORKING**.",
+    "Send your first message from your app: `POST /api/sendText` with the header `X-Api-Key: <your API key>` and the body `{\"session\": \"<session name>\", \"chatId\": \"<country code and number>@c.us\", \"text\": \"Hello\"}`. Every endpoint is listed, with a **Try it out** button, at your address itself.",
   ],
   faqs: [
     {
@@ -129,7 +129,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I get incoming messages?",
-      a: "Give the session a webhook. In the dashboard, open the session's settings, add a webhook with your app's URL and pick events such as `message`. WAHA then POSTs each incoming message to it as JSON. Media in a message comes as a link to your WAHA address under `/api/files/`, which needs the API key too.",
+      a: "Give the session a webhook. In the dashboard, choose the session's **Configuration** (gear) button, add a webhook under **Webhooks** with your app's URL, and pick events such as `message`. WAHA then POSTs each incoming message to it as JSON. Media in a message comes as a link to your WAHA address, which needs the API key too.",
     },
     {
       q: "Does my WhatsApp number stay linked across redeploys?",
@@ -137,11 +137,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I connect it to n8n or Chatwoot?",
-      a: "Yes. Deploy the n8n template in the same project and install WAHA's community node `@devlikeapro/n8n-nodes-waha` from n8n's **Settings** → **Community nodes**; give it your WAHA address and API key. WAHA also connects to Chatwoot as an inbox from its dashboard's **Apps** page.",
+      a: "Yes. Deploy the n8n template in the same project and install WAHA's community node `@devlikeapro/n8n-nodes-waha` from n8n's **Settings** → **Community nodes**; give it your WAHA address and API key. WAHA also connects a session to Chatwoot as an inbox, from the session's **Apps** button in the dashboard.",
     },
     {
       q: "How do I change the API key or the dashboard password?",
-      a: "Open the waha service in the dashboard, set a new value for `WAHA_API_KEY` (or `WAHA_DASHBOARD_PASSWORD` and `WHATSAPP_SWAGGER_PASSWORD`) under Variables, and deploy. Sessions and linked numbers stay as they are. Update the key in your apps and in the WAHA dashboard's worker settings.",
+      a: "Open the waha service in the dashboard, set a new value for `WAHA_API_KEY` (or `WAHA_DASHBOARD_PASSWORD` and `WHATSAPP_SWAGGER_PASSWORD`) under Variables, and deploy. Sessions and linked numbers stay as they are. Update the key in your apps, and in the WAHA dashboard with the edit (pencil) button on the **WAHA** worker.",
     },
     {
       q: "Is using an unofficial WhatsApp API allowed?",

@@ -125,7 +125,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use my own domain?",
-      a: "Yes. Add a domain to the freescout service in the dashboard, point its DNS at your server, and deploy again. FreeScout reads its address from `APP_URL`, which follows the service's domain, and only answers on that address.",
+      a: "Yes. Add a domain to the freescout service in the dashboard, point its DNS at your server, and deploy again. FreeScout builds its links and emails from `APP_URL`, which follows the service's domain.",
     },
     {
       q: "How do I back up FreeScout?",

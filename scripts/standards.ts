@@ -109,6 +109,12 @@ const onlyFullVersions: Record<string, string> = {
   "sonarqube": "SonarSource tags Community Build only by full build such as 26.12.0.136340-community, plus the moving community and latest tags",
   "jenkins/jenkins": "Jenkins publishes LTS releases only as full tags such as 2.580.3, plus the moving lts tag",
   "temporalio/ui": "Temporal publishes only full release tags and latest for its UI",
+  "appflowyinc/appflowy_cloud": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
+  "appflowyinc/appflowy_worker": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
+  "appflowyinc/appflowy_search": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
+  "appflowyinc/gotrue": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
+  "appflowyinc/admin_frontend": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
+  "appflowyinc/appflowy_web": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {

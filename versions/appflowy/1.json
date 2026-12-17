@@ -27,6 +27,7 @@
         "cloud",
         "gotrue",
         "worker",
+        "search",
         "admin",
         "web",
         "postgres",
@@ -159,8 +160,11 @@
         "APPFLOWY_S3_USE_MINIO": {
           "value": "true"
         },
+        "APPFLOWY_SEARCH_ENABLED": {
+          "value": "true"
+        },
         "APPFLOWY_SEARCH_SERVICE_URL": {
-          "value": ""
+          "value": "http://${{ search.PLOYZ_PRIVATE_DOMAIN }}:4002"
         },
         "APPFLOWY_WEB_URL": {
           "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}"
@@ -304,6 +308,71 @@
       "key": "worker",
       "source": {
         "image": "appflowyinc/appflowy_worker:0.23.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "AI_ENABLED": {
+          "value": "false"
+        },
+        "APPFLOWY_BACKGROUND_INDEXER_ENABLED": {
+          "value": "true"
+        },
+        "APPFLOWY_GOTRUE_JWT_SECRET": {
+          "value": "${{ gotrue.GOTRUE_JWT_SECRET }}"
+        },
+        "APPFLOWY_KEYWORD_INDEX_DIR": {
+          "value": "/var/lib/appflowy/keyword_index"
+        },
+        "APPFLOWY_KEYWORD_SEARCH_ENABLED": {
+          "value": "true"
+        },
+        "APPFLOWY_KEYWORD_WORKER_ENABLED": {
+          "value": "true"
+        },
+        "APPFLOWY_S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "APPFLOWY_S3_BUCKET": {
+          "value": "appflowy"
+        },
+        "APPFLOWY_S3_MINIO_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "APPFLOWY_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "APPFLOWY_S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "APPFLOWY_S3_USE_MINIO": {
+          "value": "true"
+        },
+        "APPFLOWY_SEARCH_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "APPFLOWY_SEARCH_HOST": {
+          "value": "[::]"
+        },
+        "APPFLOWY_SEARCH_PORT": {
+          "value": "4002"
+        },
+        "APPFLOWY_WEB_URL": {
+          "value": "https://${{ appflowy.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "RUST_LOG": {
+          "value": "info"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 4002,
+        "timeoutSeconds": 300
+      },
+      "key": "search",
+      "source": {
+        "image": "appflowyinc/appflowy_search:0.23.0",
         "kind": "image"
       }
     },
@@ -497,6 +566,16 @@
   ],
   "version": 1,
   "volumes": [
+    {
+      "key": "search-index",
+      "mounts": [
+        {
+          "path": "/var/lib/appflowy/keyword_index",
+          "service": "search"
+        }
+      ],
+      "sizeGb": 5
+    },
     {
       "key": "postgres-data",
       "mounts": [

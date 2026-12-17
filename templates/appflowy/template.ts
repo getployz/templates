@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { config, group, hex, input, inputRef, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { config, group, hex, input, inputRef, postgres, redis, ref, seaweedfs, service, template, volume } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
 const version = 1;
@@ -66,7 +66,8 @@ const cloud = service("cloud", {
     APPFLOWY_S3_CREATE_BUCKET: "true",
     APPFLOWY_S3_PRESIGNED_URL_ENDPOINT: `${publicUrl}/minio-api`,
     AI_ENABLED: "false",
-    APPFLOWY_SEARCH_SERVICE_URL: "",
+    APPFLOWY_SEARCH_ENABLED: "true",
+    APPFLOWY_SEARCH_SERVICE_URL: `http://${ref("search", "PLOYZ_PRIVATE_DOMAIN")}:4002`,
     APPFLOWY_MCP_BASE_URL: "",
   },
 });
@@ -85,6 +86,25 @@ const worker = service("worker", {
     APPFLOWY_WORKER_REDIS_URL: cache.env.REDIS_URL,
     APPFLOWY_WORKER_IMPORT_TICK_INTERVAL: "30",
     ...storage,
+    AI_ENABLED: "false",
+  },
+});
+
+const search = service("search", {
+  image: "appflowyinc/appflowy_search:0.23.0",
+  healthcheck: { path: "/health", port: 4002, timeoutSeconds: 300 },
+  env: {
+    RUST_LOG: "info",
+    APPFLOWY_SEARCH_HOST: "[::]",
+    APPFLOWY_SEARCH_PORT: "4002",
+    APPFLOWY_SEARCH_DATABASE_URL: db.env.DATABASE_URL,
+    APPFLOWY_WEB_URL: publicUrl,
+    APPFLOWY_GOTRUE_JWT_SECRET: ref("gotrue", "GOTRUE_JWT_SECRET"),
+    ...storage,
+    APPFLOWY_BACKGROUND_INDEXER_ENABLED: "true",
+    APPFLOWY_KEYWORD_SEARCH_ENABLED: "true",
+    APPFLOWY_KEYWORD_WORKER_ENABLED: "true",
+    APPFLOWY_KEYWORD_INDEX_DIR: "/var/lib/appflowy/keyword_index",
     AI_ENABLED: "false",
   },
 });
@@ -147,10 +167,10 @@ export default template({
       maxLength: 72,
     }),
   ],
-  services: [front, cloud, gotrue, worker, admin, web, db.service, cache.service, s3.service],
-  volumes: [...db.volumes, ...cache.volumes, ...s3.volumes],
+  services: [front, cloud, gotrue, worker, search, admin, web, db.service, cache.service, s3.service],
+  volumes: [volume("search-index", [{ service: "search", path: "/var/lib/appflowy/keyword_index" }], { sizeGb: 5 }), ...db.volumes, ...cache.volumes, ...s3.volumes],
   configs: [config("proxy", [{ name: "Caddyfile", content: caddyfile }], [{ service: "appflowy", path: "/etc/caddy" }])],
-  groups: [group("AppFlowy", ["appflowy", "cloud", "gotrue", "worker", "admin", "web", "postgres", "redis", "s3"])],
+  groups: [group("AppFlowy", ["appflowy", "cloud", "gotrue", "worker", "search", "admin", "web", "postgres", "redis", "s3"])],
 });
 
 export const meta: TemplateMeta = {

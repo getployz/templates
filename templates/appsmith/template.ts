@@ -81,7 +81,7 @@ export const meta: TemplateMeta = {
     "Appsmith opens on its welcome form. Enter your name, email and a password, answer its two questions about how you'll use it, and continue. The first account becomes the instance's admin, so do it right after the deploy. Appsmith opens with an app it made for you, **My first application**.",
     "Until you turn it off, anyone with the address can sign up. Choose **Admin settings** (the gear at the top right) → **Authentication** → **Form login** → **Edit**, turn off **Allow all users to signup** and choose **Save Changes**.",
     "To build on a PostgreSQL database, choose **Create** → **Database** → **PostgreSQL** in the Ployz dashboard. Before you deploy it, open its **Variables**, delete `POSTGRES_PASSWORD` and add it again as Sealed and Exported with a password you choose and keep, then deploy. Ployz never shows a database's generated password, and Appsmith needs you to type it.",
-    "In your app, choose **Data** (the database icon at the bottom left) → **Bring your data** → **PostgreSQL**. Enter `postgres` as the host, `5432` as the port, `ployz` as the database, `postgres` as the user and your password, choose **Test configuration**, then **Save**.",
+    "In your app, choose **Data** (the database icon at the bottom left) → **Bring your data** → **PostgreSQL**. Enter the database's name from the Ployz dashboard (such as `postgres`) as the host, `5432` as the port, `ployz` as the database, `postgres` as the user and your password, choose **Test configuration**, then **Save**.",
     "Choose **New query**, write a query such as `SELECT * FROM my_table LIMIT 10` and choose **Run**. Choose **Display on UI** → **Table**, then **Deploy** to open the app as your users see it.",
   ],
   faqs: [

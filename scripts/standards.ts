@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -169,6 +169,7 @@ const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
+const traceMark = new RegExp(`${generatedMark}(\\d+)${generatedMark}`, "g");
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
 /** Every build of each helper's service a template may run: one per line in src/tracks.ts for a data store. */
 const helpers: Record<string, (key: string) => Bundle<string>[]> = {
@@ -511,6 +512,38 @@ function checkKind(id: string, specs: TemplateSpec[]): string[] {
   return [listed ? `rule 17: ${id} is in databases in scripts/standards.ts; set kind: "database"` : `rule 17: kind: "database" is only for a data store listed in databases in scripts/standards.ts`];
 }
 
+/** Rule 19: one generated value, by its traced call number, in the env of more than one service. */
+function sharedGenerated(spec: TemplateSpec): string[] {
+  const uses = new Map<string, { services: Set<string>; vars: string[] }>();
+  for (const service of spec.services) {
+    for (const [name, entry] of Object.entries(service.env)) {
+      for (const [, call] of entry.value.matchAll(traceMark)) {
+        const use = uses.get(call!) ?? { services: new Set(), vars: [] };
+        use.services.add(service.key);
+        use.vars.push(`env ${name} on ${service.key}`);
+        uses.set(call!, use);
+      }
+    }
+  }
+  return [...uses.values()]
+    .filter((use) => use.services.size > 1)
+    .map((use) => `rule 19: ${use.vars.join(" and ")} share one generated value, which Ployz generates separately for each service; generate it on one service as { value, exported: true } and ref() it from the others`);
+}
+
+/** Drops the call numbers traceGenerated() added, so every other rule sees the spec Ployz gets. */
+function untrace<T>(value: T): T {
+  if (typeof value === "string") {
+    return value.replace(traceMark, "") as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map(untrace) as T;
+  }
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, untrace(inner)])) as T;
+  }
+  return value;
+}
+
 /** A violation every variant has, such as one in the shared meta or README, is named once; the rest name their variant. */
 function variantViolations(exported: TemplateVariants, meta: TemplateMeta, readme: string): string[] {
   const each = exported.variants.map((variant) => ({ id: variant.id, found: check(variant.spec, meta, readme) }));
@@ -532,10 +565,14 @@ const waiting: string[] = [];
 const unused = [...pending];
 for (const dirName of dirs) {
   const folder = join(templatesDir, dirName);
+  traceGenerated(true);
   const mod = (await import(pathToFileURL(join(folder, "template.ts")).href)) as { default: TemplateSpec | TemplateVariants; meta?: TemplateMeta };
+  traceGenerated(false);
   const readme = await readFile(join(folder, "README.md"), "utf8");
-  const exported = mod.default;
+  const shared = new Set(("variants" in mod.default ? mod.default.variants.map((variant) => variant.spec) : [mod.default]).flatMap(sharedGenerated));
+  const exported = untrace(mod.default);
   const violations = "variants" in exported ? variantViolations(exported, mod.meta ?? {}, readme) : check(exported, mod.meta ?? {}, readme);
+  violations.push(...shared);
   if (dirName in tracks) {
     violations.push(...checkTrackVariants(dirName as EngineId, exported));
   }

@@ -1,0 +1,172 @@
+{
+  "appVersion": "1.12",
+  "category": "ai",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "use_default_settings: true\nui:\n  static_use_hash: true\nsearch:\n  formats:\n    - html\n    - json\nengines:\n  - name: brave\n    disabled: false\n",
+          "name": "settings.yml"
+        },
+        {
+          "content": "[botdetection]\ntrusted_proxies = [\n  '127.0.0.0/8',\n  '::1',\n  '10.0.0.0/8',\n  '172.16.0.0/12',\n  '192.168.0.0/16',\n  'fd00::/8',\n]\n",
+          "name": "limiter.toml"
+        }
+      ],
+      "key": "searxng-config",
+      "mounts": [
+        {
+          "path": "/etc/searxng",
+          "service": "searxng"
+        }
+      ]
+    }
+  ],
+  "description": "A private AI answer engine, formerly Perplexica: it searches the web through SearXNG and answers with cited sources, using Ollama models on your server.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "vane",
+        "searxng",
+        "ollama"
+      ],
+      "name": "Vane"
+    }
+  ],
+  "icon": "vane",
+  "id": "vane",
+  "inputs": [
+    {
+      "default": "qwen2.5:1.5b nomic-embed-text",
+      "hint": "Space-separated Ollama model names: a chat model and an embedding model, such as qwen2.5:1.5b nomic-embed-text. Ollama downloads them when it starts.",
+      "key": "MODELS",
+      "kind": "string",
+      "label": "Models to download",
+      "required": false
+    }
+  ],
+  "name": "Vane (Perplexica)",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "OLLAMA_BASE_URL": {
+          "value": "${{ ollama.OLLAMA_BASE_URL }}"
+        },
+        "SEARXNG_API_URL": {
+          "value": "${{ searxng.SEARXNG_URL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "timeoutSeconds": 120
+      },
+      "key": "vane",
+      "public": {
+        "login": true,
+        "port": 3000
+      },
+      "source": {
+        "image": "itzcrazykns1337/vane:slim-v1.12.2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "vane",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "SEARXNG_BASE_URL": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080/"
+        },
+        "SEARXNG_CONTACT_URL": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080/"
+        },
+        "SEARXNG_LIMITER": {
+          "value": "false"
+        },
+        "SEARXNG_PORT": {
+          "value": "8080"
+        },
+        "SEARXNG_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SEARXNG_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8080
+      },
+      "key": "searxng",
+      "source": {
+        "image": "searxng/searxng:2026.12.6-410179429",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "OLLAMA_BASE_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:11434"
+        },
+        "OLLAMA_HOST": {
+          "value": "0.0.0.0:11434"
+        },
+        "PULL_MODELS": {
+          "value": "${{ inputs.MODELS }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/version",
+        "port": 11434,
+        "timeoutSeconds": 60
+      },
+      "key": "ollama",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ollama/ollama:0.40.21",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "(until ollama list >/dev/null 2>&1; do sleep 1; done; for model in $PULL_MODELS; do ollama pull \"$model\"; done) & exec ollama serve"
+      ],
+      "template": {
+        "id": "ollama",
+        "version": 2
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/home/vane/data",
+          "service": "vane"
+        }
+      ],
+      "sizeGb": 2
+    },
+    {
+      "key": "ollama-data",
+      "mounts": [
+        {
+          "path": "/root/.ollama",
+          "service": "ollama"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

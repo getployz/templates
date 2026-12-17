@@ -119,14 +119,14 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "When you install, enter the email you sign in to Ployz with as the admin email. Grist makes that account its installation admin.",
     "Open your Grist address, shown on the grist service in the Ployz dashboard, once the deploy finishes. Choose **Continue with Ployz** and sign in with your passkey. Grist opens on your personal site, signed in with your Ployz email.",
-    "Choose **Add new** → **Create empty document**. Type into the cells of Table1, then type `=$B * 2` into an empty column: Grist turns it into a formula column that fills every row.",
+    "Choose **Add new** → **Create empty document**. Type numbers into column B of Table1, then type `=$B * 2` into a cell of column C: Grist turns column C into a formula column that fills every row.",
     "To share the document, choose the share icon at the top → **Manage users**, add a teammate's email and pick a role. They sign in through the Ployz login with that email, so they must be a member of your Ployz organization.",
-    "To use the API, choose your avatar → **Account settings** → **Developer** → **Create**, and call `GET https://<your address>/api/docs/<document id>/tables/Table1/records` with the header `Authorization: Bearer <key>`. The document id is the part of the document's address after `/o/docs/`.",
+    "To use the API, choose your avatar → **Account settings** → **Developer** → **Create**, and call `GET https://<your address>/api/docs/<document id>/tables/Table1/records` with the header `Authorization: Bearer <key>`. The document id is the part of the document's address between `/o/docs/` and the next `/`.",
   ],
   faqs: [
     {
       q: "Who can open my Grist?",
-      a: "Only members of your Ployz organization. Grist sits behind the Ployz login, and Grist signs each member in with their Ployz email, making an account for it the first time. The admin email from the install is the installation admin, which opens Grist's **Admin Panel**. Paths under `/api/` stay open so scripts can call the API with a Grist API key; without a key, Grist answers them as an anonymous visitor and shows nothing, because `GRIST_FORCE_LOGIN` is on. That also means documents can't be shared publicly with people outside your organization.",
+      a: "Only members of your Ployz organization. Grist sits behind the Ployz login, and Grist signs each member in with their Ployz email, making an account for it the first time. The admin email from the install is the installation admin, which opens Grist's **Admin Panel**. Paths under `/api/` stay open so scripts can call the API with a Grist API key. Grist also accepts its own sign-in session there, which lasts 90 days; without a key or a session, Grist answers as an anonymous visitor and shows nothing, because `GRIST_FORCE_LOGIN` is on. Removing someone from your Ployz organization locks them out of the Grist pages but not out of the API: their API keys and session keep working, so also remove them from your documents and workspaces in Grist. `GRIST_FORCE_LOGIN` also means documents can't be shared publicly with people outside your organization.",
     },
     {
       q: "Where does Grist keep my documents?",
@@ -138,7 +138,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What is the boot key?",
-      a: "Grist's emergency admin sign-in. The template generates `GRIST_BOOT_KEY` as a Sealed variable, so nobody can read it, and Ployz masks it in the logs. You don't need it: the admin email from the install signs you in as admin. The Admin Panel suggests removing it once sign-in works.",
+      a: "Grist's emergency admin sign-in. The template generates `GRIST_BOOT_KEY` as a Sealed variable, so nobody can read it, and Ployz masks it in the logs. You don't need it: the admin email from the install signs you in as admin.",
     },
     {
       q: "Does Grist send email?",

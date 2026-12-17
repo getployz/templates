@@ -78,6 +78,8 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/formbricks/cube": "Formbricks publishes its Cube build only as full tags such as 1.8.35-2, and pins one per Formbricks release",
   "supabase/supavisor": "Supabase publishes only full release tags",
   "ghcr.io/getsentry/sentry": "Sentry publishes only full release tags, and its components must run the same release",
+  "apache/superset": "Apache Superset publishes only full release tags, each also as -dev (with database drivers), -lean and per Python version, and latest",
+  "redash/redash": "Redash publishes only full release tags (26.9.0), preview and latest",
   "budibase/apps": "Budibase publishes only full release tags, stable and latest, and its apps, worker and proxy must run the same release",
   "budibase/worker": "Budibase publishes only full release tags, stable and latest, and its apps, worker and proxy must run the same release",
   "budibase/proxy": "Budibase publishes only full release tags, stable and latest, and its apps, worker and proxy must run the same release",
@@ -159,7 +161,7 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;

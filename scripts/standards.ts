@@ -45,6 +45,7 @@ const onlyFullVersions: Record<string, string> = {
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
+  "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
   "ghcr.io/activepieces/activepieces": "Activepieces publishes only full release tags, hotfixes and latest",

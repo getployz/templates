@@ -7,6 +7,7 @@ listener "tcp" {
 }
 
 storage "postgresql" {
+  ha_enabled          = "true"
   max_connect_retries = 0
 }
 

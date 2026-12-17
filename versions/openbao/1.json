@@ -5,7 +5,7 @@
     {
       "files": [
         {
-          "content": "ui            = true\ndisable_mlock = true\n\nlistener \"tcp\" {\n  address     = \"[::]:8200\"\n  tls_disable = true\n}\n\nstorage \"postgresql\" {\n  max_connect_retries = 0\n}\n\nseal \"static\" {\n  current_key_id = \"ployz-1\"\n  current_key    = \"env://BAO_SEAL_KEY\"\n}\n",
+          "content": "ui            = true\ndisable_mlock = true\n\nlistener \"tcp\" {\n  address     = \"[::]:8200\"\n  tls_disable = true\n}\n\nstorage \"postgresql\" {\n  ha_enabled          = \"true\"\n  max_connect_retries = 0\n}\n\nseal \"static\" {\n  current_key_id = \"ployz-1\"\n  current_key    = \"env://BAO_SEAL_KEY\"\n}\n",
           "name": "openbao.hcl"
         }
       ],
@@ -46,7 +46,7 @@
         }
       },
       "healthcheck": {
-        "path": "/v1/sys/health?uninitcode=200",
+        "path": "/v1/sys/health?uninitcode=200&standbyok=true",
         "timeoutSeconds": 120
       },
       "key": "openbao",

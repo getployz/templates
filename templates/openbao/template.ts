@@ -11,13 +11,14 @@ const db = postgres("postgres", { database: "openbao" });
  * OpenBao keeps its data in PostgreSQL, so the openbao service has no volume. Its `static` seal unseals it with a key
  * generated at install, so a restart or a move to another Server needs nobody to enter unseal keys. The first visitor
  * initializes it from the web UI and gets the recovery keys and root token there. The health check counts an
- * uninitialized OpenBao as healthy, because that's how it waits for its first run; a sealed one fails.
+ * uninitialized OpenBao as healthy, because that's how it waits for its first run, and a standby as healthy, so a
+ * new copy can wait for the old one's lock in PostgreSQL during a deploy; a sealed one fails.
  */
 const app = service("openbao", {
   image: "openbao/openbao:2.7",
   template: { id: "openbao", version },
   startCommand: ["server", "-config=/etc/openbao"],
-  healthcheck: { path: "/v1/sys/health?uninitcode=200", timeoutSeconds: 120 },
+  healthcheck: { path: "/v1/sys/health?uninitcode=200&standbyok=true", timeoutSeconds: 120 },
   public: { port: 8200 },
   env: {
     BAO_API_ADDR: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -54,7 +55,7 @@ export const meta: TemplateMeta = {
     "OpenBao is a secrets store for apps and infrastructure, forked from HashiCorp Vault in 2023 when Vault moved to the Business Source License. It's run by the Linux Foundation under the MPL-2.0 license and speaks Vault's API, so the Vault CLI, Terraform provider, Kubernetes integrations and client libraries work with it. It keeps versioned key-value secrets, issues short-lived database credentials, runs a private certificate authority (PKI), signs SSH keys and encrypts data for your apps (Transit), with tokens, users, AppRole, OIDC and JWT sign-in and fine-grained policies.\n\nThis template runs OpenBao with its web UI on PostgreSQL, so the openbao service keeps nothing on disk. It unseals itself with a key generated at install, so a restart or a move to another Server needs nobody to type in unseal keys. You initialize it from the web UI, which gives you the root token and recovery keys once.",
   replaces: [
     {
-      name: "HCP Vault Dedicated (Development)",
+      name: "IBM Vault Dedicated (Development)",
       url: "https://www.ibm.com/products/hashicorp/pricing",
       price: "$0.62 an hour, about $450 a month",
     },
@@ -110,5 +111,5 @@ export const meta: TemplateMeta = {
   ],
   license: "MPL-2.0",
   verified: "2026-12-18",
-  pairsWith: ["infisical", "postgres"],
+  pairsWith: ["keycloak", "postgres"],
 };

@@ -1,0 +1,117 @@
+{
+  "appVersion": "9",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "import os\nimport re\n\nfrom psycopg.conninfo import conninfo_to_dict\n\nnames = []\nlines = []\nfor key, value in sorted(os.environ.items()):\n    if not key.startswith(\"PGSERVICE_\") or not value:\n        continue\n    name = key[len(\"PGSERVICE_\"):].lower()\n    if not re.fullmatch(r\"[a-z0-9_]+\", name):\n        continue\n    names.append(name)\n    lines.append(f\"[{name}]\")\n    lines.extend(f\"{k}={v}\" for k, v in conninfo_to_dict(value).items())\npath = os.environ[\"PGSERVICEFILE\"]\nfd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)\nwith os.fdopen(fd, \"w\") as f:\n    f.write(\"\\n\".join(lines) + \"\\n\")\nprint(repr(names))\n",
+          "name": "services.py"
+        }
+      ],
+      "key": "services-script",
+      "mounts": [
+        {
+          "path": "/etc/pgadmin-services",
+          "service": "pgadmin"
+        }
+      ]
+    }
+  ],
+  "description": "The web admin tool for PostgreSQL: browse tables, run queries and manage databases, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "pgadmin"
+      ],
+      "name": "pgAdmin"
+    }
+  ],
+  "icon": "pgadmin",
+  "id": "pgadmin",
+  "name": "pgAdmin",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "PGADMIN_CONFIG_AUTHENTICATION_SOURCES": {
+          "value": "['webserver']"
+        },
+        "PGADMIN_CONFIG_PROXY_X_HOST_COUNT": {
+          "value": "1"
+        },
+        "PGADMIN_CONFIG_PROXY_X_PROTO_COUNT": {
+          "value": "1"
+        },
+        "PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED": {
+          "value": "False"
+        },
+        "PGADMIN_CONFIG_WEBSERVER_REMOTE_USER": {
+          "value": "'X-Pgadmin-User'"
+        },
+        "PGADMIN_CONFIG_WEBSERVER_REMOTE_USER_FROM_HEADER": {
+          "value": "True"
+        },
+        "PGADMIN_CONFIG_WEBSERVER_TRUSTED_PROXIES": {
+          "value": "['10.210.0.0/16', '::ffff:10.210.0.0/112', 'fdcd::/16']"
+        },
+        "PGADMIN_DEFAULT_EMAIL": {
+          "value": "setup@pgadmin.org"
+        },
+        "PGADMIN_DISABLE_POSTFIX": {
+          "value": "true"
+        },
+        "PGADMIN_LISTEN_PORT": {
+          "value": "5050"
+        },
+        "PGSERVICEFILE": {
+          "value": "/tmp/pg_service.conf"
+        },
+        "SETUP_USER_SECRET": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/misc/ping",
+        "timeoutSeconds": 180
+      },
+      "key": "pgadmin",
+      "public": {
+        "login": {
+          "userHeader": "X-Pgadmin-User"
+        },
+        "port": 5050
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "dpage/pgadmin4:9",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "PGADMIN_CONFIG_SERVER_MODE_ALLOWED_SERVICES=\"$(/venv/bin/python3 /etc/pgadmin-services/services.py)\" && export PGADMIN_CONFIG_SERVER_MODE_ALLOWED_SERVICES && PGADMIN_DEFAULT_PASSWORD=\"$SETUP_USER_SECRET\" exec /entrypoint.sh"
+      ],
+      "template": {
+        "id": "pgadmin",
+        "version": 2
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "pgadmin-data",
+      "mounts": [
+        {
+          "path": "/var/lib/pgadmin",
+          "service": "pgadmin"
+        }
+      ],
+      "sizeGb": 1
+    }
+  ]
+}

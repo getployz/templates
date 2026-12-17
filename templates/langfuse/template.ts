@@ -87,7 +87,7 @@ export const meta: TemplateMeta = {
       a: "Users, projects, prompts, API keys and settings are in PostgreSQL. Traces, observations and scores are in ClickHouse. Raw ingested events, media and exports are in the S3 store. Each has its own volume on your Server, and the langfuse and worker services keep none, so you can add replicas of either from the dashboard.",
     },
   ],
-  verified: "2026-12-16",
+  verified: "2026-12-17",
   license: "MIT",
   pairsWith: [
     "litellm",
@@ -137,7 +137,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("langfuse", {
   image: "langfuse/langfuse:4",
-  template: { id: "langfuse", version: 6 },
+  template: { id: "langfuse", version: 7 },
   healthcheck: { path: "/api/public/health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -171,7 +171,7 @@ const worker = service("worker", {
 
 export default template({
   id: "langfuse",
-  version: 6,
+  version: 7,
   requires: ["healthcheck_port"],
   appVersion: "4",
   name: "Langfuse",
@@ -205,5 +205,6 @@ export default template({
   ],
   services: [app, worker, db.service, cache.service, events.service, s3.service],
   volumes: [...db.volumes, ...cache.volumes, ...events.volumes, ...s3.volumes],
+  configs: [...events.configs],
   groups: [group("Langfuse", ["langfuse", "worker", "postgres", "redis", "clickhouse", "s3"])],
 });

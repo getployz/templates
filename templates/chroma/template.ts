@@ -1,7 +1,7 @@
 import type { TemplateMeta } from "../../src/meta.ts";
 import { config, group, input, inputRef, ref, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
 const caddyfile = `:8000 {
 	@open path /api/v2/heartbeat
@@ -47,6 +47,7 @@ export default template({
   appVersion: "1.5",
   name: "Chroma",
   description: "The open-source vector database for AI apps, with its HTTP API behind a token you choose and collections on a volume.",
+  kind: "database",
   category: "database",
   icon: "chroma",
   inputs: [

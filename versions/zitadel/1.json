@@ -1,0 +1,186 @@
+{
+  "appVersion": "4.22",
+  "category": "security",
+  "description": "Open-source identity and access management with OpenID Connect, SAML, passkeys and multi-tenancy, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "zitadel",
+        "postgres"
+      ],
+      "name": "ZITADEL"
+    }
+  ],
+  "icon": "zitadel",
+  "id": "zitadel",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to the ZITADEL console with this email address. Use your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol such as ! or #.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "pattern": ".*[A-Z].*[a-z].*[0-9].*[^A-Za-z0-9].*|.*[A-Z].*[a-z].*[^A-Za-z0-9].*[0-9].*|.*[A-Z].*[0-9].*[a-z].*[^A-Za-z0-9].*|.*[A-Z].*[0-9].*[^A-Za-z0-9].*[a-z].*|.*[A-Z].*[^A-Za-z0-9].*[a-z].*[0-9].*|.*[A-Z].*[^A-Za-z0-9].*[0-9].*[a-z].*|.*[a-z].*[A-Z].*[0-9].*[^A-Za-z0-9].*|.*[a-z].*[A-Z].*[^A-Za-z0-9].*[0-9].*|.*[a-z].*[0-9].*[A-Z].*[^A-Za-z0-9].*|.*[a-z].*[0-9].*[^A-Za-z0-9].*[A-Z].*|.*[a-z].*[^A-Za-z0-9].*[A-Z].*[0-9].*|.*[a-z].*[^A-Za-z0-9].*[0-9].*[A-Z].*|.*[0-9].*[A-Z].*[a-z].*[^A-Za-z0-9].*|.*[0-9].*[A-Z].*[^A-Za-z0-9].*[a-z].*|.*[0-9].*[a-z].*[A-Z].*[^A-Za-z0-9].*|.*[0-9].*[a-z].*[^A-Za-z0-9].*[A-Z].*|.*[0-9].*[^A-Za-z0-9].*[A-Z].*[a-z].*|.*[0-9].*[^A-Za-z0-9].*[a-z].*[A-Z].*|.*[^A-Za-z0-9].*[A-Z].*[a-z].*[0-9].*|.*[^A-Za-z0-9].*[A-Z].*[0-9].*[a-z].*|.*[^A-Za-z0-9].*[a-z].*[A-Z].*[0-9].*|.*[^A-Za-z0-9].*[a-z].*[0-9].*[A-Z].*|.*[^A-Za-z0-9].*[0-9].*[A-Z].*[a-z].*|.*[^A-Za-z0-9].*[0-9].*[a-z].*[A-Z].*",
+      "required": true
+    }
+  ],
+  "name": "ZITADEL",
+  "services": [
+    {
+      "env": {
+        "ZITADEL_DATABASE_POSTGRES_DSN": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_REQUIRED": {
+          "value": "false"
+        },
+        "ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_ALLOWREGISTER": {
+          "value": "false"
+        },
+        "ZITADEL_EXTERNALDOMAIN": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "ZITADEL_EXTERNALPORT": {
+          "value": "443"
+        },
+        "ZITADEL_EXTERNALSECURE": {
+          "value": "true"
+        },
+        "ZITADEL_FIRSTINSTANCE_ORG_HUMAN_EMAIL_ADDRESS": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ZITADEL_FIRSTINSTANCE_ORG_HUMAN_EMAIL_VERIFIED": {
+          "value": "true"
+        },
+        "ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORDCHANGEREQUIRED": {
+          "value": "false"
+        },
+        "ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ZITADEL_MASTERKEY": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ZITADEL_PORT": {
+          "value": "8080"
+        },
+        "ZITADEL_TLS_ENABLED": {
+          "value": "false"
+        }
+      },
+      "healthcheck": {
+        "path": "/debug/ready",
+        "timeoutSeconds": 300
+      },
+      "key": "zitadel",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "ghcr.io/zitadel/zitadel:v4.22.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "start-from-init",
+        "--masterkeyFromEnv",
+        "--tlsMode",
+        "external"
+      ],
+      "template": {
+        "id": "zitadel",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "zitadel"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

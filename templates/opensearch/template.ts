@@ -1,57 +1,9 @@
 import type { TemplateMeta } from "../../src/meta.ts";
-import { group, input, inputRef, ref, secret, service, template, volume } from "../../src/helpers.ts";
+import { group, input, inputRef, opensearch, service, template } from "../../src/helpers.ts";
 
 const version = 2;
 
-const start = `set -eo pipefail
-tools=plugins/opensearch-security/tools
-if ! bash $tools/install_demo_configuration.sh -y -i -s > /tmp/security-setup.log 2>&1; then
-  if grep -q "failed validation" /tmp/security-setup.log; then
-    echo "OpenSearch refused the admin password as too easy to guess. Set OPENSEARCH_INITIAL_ADMIN_PASSWORD to a longer one that mixes uppercase and lowercase letters, digits and symbols, then deploy again." >&2
-  else
-    echo "OpenSearch's security setup failed before the first start." >&2
-  fi
-  rm -f /tmp/security-setup.log
-  exit 1
-fi
-rm -f /tmp/security-setup.log
-admin=$($tools/hash.sh -env OPENSEARCH_INITIAL_ADMIN_PASSWORD | tail -n 1)
-dashboards=$($tools/hash.sh -env DASHBOARDS_PASSWORD | tail -n 1)
-cat > config/opensearch-security/internal_users.yml <<EOF
-_meta:
-  type: internalusers
-  config_version: 2
-admin:
-  hash: "$admin"
-  reserved: true
-  backend_roles: [admin]
-  description: Admin user
-kibanaserver:
-  hash: "$dashboards"
-  reserved: true
-  description: OpenSearch Dashboards server user
-EOF
-export DISABLE_INSTALL_DEMO_CONFIG=true
-exec ./opensearch-docker-entrypoint.sh opensearch -Ediscovery.type=single-node -Eplugins.security.ssl.http.enabled=false -Ecluster.default_number_of_replicas=0 -Etransport.host=127.0.0.1
-`;
-
-const opensearch = service("opensearch", {
-  image: "opensearchproject/opensearch:3",
-  template: { id: "opensearch", version },
-  replaceEntrypoint: true,
-  startCommand: ["bash", "-c", start],
-  healthcheck: {
-    command: 'curl -fsS -o /dev/null -u "kibanaserver:$DASHBOARDS_PASSWORD" "http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=1s"',
-    timeoutSeconds: 300,
-  },
-  public: { port: 9200 },
-  env: {
-    OPENSEARCH_INITIAL_ADMIN_PASSWORD: inputRef("ADMIN_PASSWORD"),
-    DASHBOARDS_PASSWORD: { value: secret(32), exported: true },
-    OPENSEARCH_URL: { value: "http://${{ PLOYZ_PRIVATE_DOMAIN }}:9200", exported: true },
-    DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI: "true",
-  },
-});
+const os = opensearch("opensearch", { adminPassword: inputRef("ADMIN_PASSWORD"), public: true, sizeGb: 20 });
 
 const dashboards = service("dashboards", {
   image: "opensearchproject/opensearch-dashboards:3",
@@ -62,9 +14,9 @@ const dashboards = service("dashboards", {
   },
   public: { port: 5601 },
   env: {
-    OPENSEARCH_HOSTS: `["${ref("opensearch", "OPENSEARCH_URL")}"]`,
+    OPENSEARCH_HOSTS: `["${os.env.OPENSEARCH_URL}"]`,
     OPENSEARCH_USERNAME: "kibanaserver",
-    OPENSEARCH_PASSWORD: ref("opensearch", "DASHBOARDS_PASSWORD"),
+    OPENSEARCH_PASSWORD: os.env.OPENSEARCH_DASHBOARDS_PASSWORD,
   },
 });
 
@@ -86,8 +38,8 @@ export default template({
       pattern: "[!-~]+",
     }),
   ],
-  services: [opensearch, dashboards],
-  volumes: [volume("opensearch-data", [{ service: "opensearch", path: "/usr/share/opensearch/data" }], { sizeGb: 20 })],
+  services: [os.service, dashboards],
+  volumes: os.volumes,
   groups: [group("OpenSearch", ["opensearch", "dashboards"])],
 });
 

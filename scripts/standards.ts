@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -48,6 +48,7 @@ const onlyFullVersions: Record<string, string> = {
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "twinproduction/gatus": "Gatus publishes only full release tags, stable, experimental and latest",
+  "ghcr.io/zitadel/zitadel": "ZITADEL publishes only full release tags (v4.22.1), release candidates, per-architecture builds and latest",
   "corentinth/it-tools": "IT-Tools publishes only date-and-commit release tags (2024.10.22-7ca5933), nightly and latest",
   "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
@@ -68,6 +69,8 @@ const onlyFullVersions: Record<string, string> = {
   "supabase/postgres-meta": "Supabase publishes only full release tags and canary builds",
   "gitlab/gitlab-ce": "GitLab publishes only full release tags such as 19.6.3-ce.0, plus latest, rc and nightly",
   "supabase/edge-runtime": "Supabase publishes only full release tags",
+  "authzed/spicedb": "AuthZed publishes only full release tags such as v1.57.1, debug builds and latest",
+  "ghcr.io/formbricks/cube": "Formbricks publishes its Cube build only as full tags such as 1.8.35-2, and pins one per Formbricks release",
   "supabase/supavisor": "Supabase publishes only full release tags",
   "ghcr.io/getsentry/sentry": "Sentry publishes only full release tags, and its components must run the same release",
   "budibase/apps": "Budibase publishes only full release tags, stable and latest, and its apps, worker and proxy must run the same release",
@@ -125,6 +128,8 @@ const onlyFullVersions: Record<string, string> = {
   "appflowyinc/gotrue": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
   "appflowyinc/admin_frontend": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
   "appflowyinc/appflowy_web": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
+  "itzcrazykns1337/vane": "Vane publishes only full release tags (v1.12.2), each also as slim- and full- builds, plus main and latest",
+  "infiniflow/ragflow": "InfiniFlow publishes only full release tags such as v1.1.0, nightly and latest",
   "semitechnologies/weaviate": "Weaviate publishes only full release tags such as 1.41.3, plus per-commit, preview and stable-v1.x builds",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
@@ -148,8 +153,10 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce\.\d+|-local|-community|-\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
+/** On/off switches and identifiers whose names look like a credential's. */
+const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
@@ -171,6 +178,8 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   qdrant: (key) => [qdrant(key)],
   typesense: (key) => [typesense(key)],
   ollama: (key) => [ollama(key)],
+  opensearch: (key) => [opensearch(key)],
+  nats: (key) => [nats(key)],
   weaviate: (key) => [weaviate(key)],
   temporal: (key) => {
     const built = temporal(key, { db: postgres() });
@@ -197,6 +206,8 @@ const helperImages: Record<string, string> = {
   "qdrant/qdrant": "qdrant",
   "typesense/typesense": "typesense",
   "ollama/ollama": "ollama",
+  "opensearchproject/opensearch": "opensearch",
+  nats: "nats",
   "semitechnologies/weaviate": "weaviate",
   "temporalio/server": "temporal",
   "temporalio/admin-tools": "temporal",
@@ -379,7 +390,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       if (adminPasswordName.test(name) && generated.test(value)) {
         found.push(`rule 2: env ${name} on ${service.key} generates an admin password the user can't read`);
       }
-      if (credentialName.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{")) {
+      if (credentialName.test(name) && !notCredential.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{") && !/^(?:true|false)$/.test(value)) {
         found.push(`rule 7: env ${name} on ${service.key} is a literal credential`);
       }
       const literal = value.replace(/\$\{\{[^}]*\}\}/g, "\0");

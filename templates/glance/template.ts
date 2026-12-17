@@ -25,7 +25,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Glance uses about 20 MB of memory, so it fits beside your other apps on it.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Glance used about 10 MB of memory on our test deploy, so it fits beside your other apps on it.",
   },
   firstSteps: [
     "Open your Glance address, shown on the glance service in the dashboard.",
@@ -44,15 +44,15 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the widgets?",
-      a: "Open the **glance-config** config on the glance service in the dashboard, edit `glance.yml` and deploy. Every widget type and its options are in [Glance's configuration docs](https://github.com/glanceapp/glance/blob/main/docs/configuration.md). If the file has a YAML mistake, Glance won't start, the deploy fails its health check, and the logs on the glance service name the line.",
+      a: "Open the **glance-config** config on the glance service in the dashboard, edit `glance.yml` and deploy. Every widget type and its options are in [Glance's configuration docs](https://github.com/glanceapp/glance/blob/main/docs/configuration.md). If the file has a mistake, Glance won't start, so the deploy fails and the logs on the glance service say what's wrong.",
     },
     {
       q: "Do I need Docker Compose to run Glance?",
       a: "No. This template is the setup from Glance's `docker-compose.yml`: the official `glanceapp/glance` image with your `glance.yml` mounted at `/app/config`. You deploy it from the dashboard, and Ployz adds https and the login.",
     },
     {
-      q: "Can Glance show my Docker containers or server stats?",
-      a: "Not on Ployz. The Docker containers widget needs the Docker socket, and server stats read the host, and Ployz gives apps neither. Use the `monitor` widget to show whether your sites and apps are up instead.",
+      q: "Can Glance show my Docker containers?",
+      a: "Not on Ployz. The Docker containers widget needs the Docker socket, and Ployz doesn't give apps the host's Docker. Use the `monitor` widget to show whether your sites and apps are up instead.",
     },
     {
       q: "Why does a widget say it couldn't fetch data?",
@@ -60,7 +60,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I keep secrets such as API tokens out of glance.yml?",
-      a: "Yes. Add the token as a secret variable on the glance service in the dashboard, then write `${MY_TOKEN}` in `glance.yml` where the value goes. Glance fills it in when it starts.",
+      a: "Yes. Add it as a variable on the glance service in the dashboard with **Sealed** ticked, and give it an uppercase name such as `GITHUB_TOKEN`. Then write `${GITHUB_TOKEN}` in `glance.yml` where the value goes, such as `token: ${GITHUB_TOKEN}` on a `releases` widget. Glance fills it in when it starts, and leaves a lowercase name as plain text.",
     },
     {
       q: "How do I update Glance?",
@@ -143,7 +143,6 @@ const app = service("glance", {
     login: true,
     appAuthOff: "Glance has no accounts unless its config adds an auth section, and this one doesn't, so the Ployz login is what keeps the page yours.",
   },
-  env: {},
 });
 
 export default template({

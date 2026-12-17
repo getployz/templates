@@ -15,13 +15,13 @@ Glance has no accounts of its own, so its public address has the Ployz login on 
 
 Open the **glance-config** config on the glance service in the dashboard, edit `glance.yml` and deploy. Change the weather widget's `location` first, then put in your own feeds, YouTube channels and repositories. Add pages under `pages:`; each one becomes a tab. Every widget and its options are in [Glance's configuration docs](https://github.com/glanceapp/glance/blob/main/docs/configuration.md).
 
-A YAML mistake stops Glance from starting, so the deploy fails its health check and the glance service's logs name the line. Fix the file and deploy again.
+A mistake in the file stops Glance from starting, so the deploy fails and the glance service's logs say what's wrong. Fix the file and deploy again.
 
-To keep a token out of the file, add it as a secret variable on the glance service and write `${NAME}` in `glance.yml` where it goes.
+To keep a token out of the file, add it as a variable on the glance service with **Sealed** ticked and an uppercase name such as `GITHUB_TOKEN`, and write `${GITHUB_TOKEN}` in `glance.yml` where it goes.
 
 ## What doesn't work on Ployz
 
-The Docker containers widget needs the Docker socket, and server stats read the host. Ployz gives apps neither, so leave those widgets out. The `monitor` widget, which checks that your sites answer, works.
+The Docker containers widget needs the Docker socket, which Ployz doesn't give apps, so leave it out. The `monitor` widget, which checks that your sites answer, works.
 
 ## Links
 

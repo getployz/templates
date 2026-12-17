@@ -61,7 +61,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use my own domain?",
-      a: "Yes. Add a domain to the node-red service in the dashboard and point its DNS at your server. A domain you add later doesn't copy the generated address's login, so turn on **Require Ployz login** on it and set **Open paths** to `/api/*` under **Login options**, or the editor is open to anyone on that domain. Your endpoints then answer at `https://<your domain>/api/…`.",
+      a: "Yes. Add a domain to the node-red service in the dashboard and point its DNS at your server. The new domain starts with the same Ployz login and open path (`/api/*`), so your endpoints answer at `https://<your domain>/api/…`. Don't turn **Require Ployz login** off on it, or the editor is open to anyone.",
     },
     {
       q: "How do I back up Node-RED?",

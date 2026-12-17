@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -56,6 +56,8 @@ const onlyFullVersions: Record<string, string> = {
   "corentinth/it-tools": "IT-Tools publishes only date-and-commit release tags (2024.10.22-7ca5933), nightly and latest",
   "hasura/graphql-engine": "Hasura publishes only full release tags such as v2.51.10-ce, each also per base image (ubuntu, ubi) and with CLI migrations, and latest",
   "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
+  "tooljet/tooljet-ce": "ToolJet publishes only full release tags such as v4.0.15-lts, betas, ce-latest and ce-lts-latest",
+  "postgrest/postgrest": "PostgREST publishes only full release tags (v12.2.12) and latest; ToolJet runs 12.2",
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
@@ -162,12 +164,13 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-lts|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
+const traceMark = new RegExp(`${generatedMark}(\\d+)${generatedMark}`, "g");
 const internalHost = /(?:^|\/\/|@|[\s"'=,])([a-z0-9-]+\.internal)(?=[:/?#\s"']|$)/i;
 /** Every build of each helper's service a template may run: one per line in src/tracks.ts for a data store. */
 const helpers: Record<string, (key: string) => Bundle<string>[]> = {
@@ -510,6 +513,35 @@ function checkKind(id: string, specs: TemplateSpec[]): string[] {
   return [listed ? `rule 17: ${id} is in databases in scripts/standards.ts; set kind: "database"` : `rule 17: kind: "database" is only for a data store listed in databases in scripts/standards.ts`];
 }
 
+/** Rule 19: one generated value, by its traced call number, in more than one env var. */
+function sharedGenerated(spec: TemplateSpec): string[] {
+  const uses = new Map<string, string[]>();
+  for (const service of spec.services) {
+    for (const [name, entry] of Object.entries(service.env)) {
+      for (const [, call] of entry.value.matchAll(traceMark)) {
+        uses.set(call!, [...(uses.get(call!) ?? []), `env ${name} on ${service.key}`]);
+      }
+    }
+  }
+  return [...uses.values()]
+    .filter((vars) => vars.length > 1)
+    .map((vars) => `rule 19: ${vars.join(" and ")} share one generated value, which Ployz generates separately for each variable; generate it in one variable as { value, exported: true } and reference it from the others`);
+}
+
+/** Drops the call numbers traceGenerated() added, so every other rule sees the spec Ployz gets. */
+function untrace<T>(value: T): T {
+  if (typeof value === "string") {
+    return value.replace(traceMark, "") as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map(untrace) as T;
+  }
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, untrace(inner)])) as T;
+  }
+  return value;
+}
+
 /** A violation every variant has, such as one in the shared meta or README, is named once; the rest name their variant. */
 function variantViolations(exported: TemplateVariants, meta: TemplateMeta, readme: string): string[] {
   const each = exported.variants.map((variant) => ({ id: variant.id, found: check(variant.spec, meta, readme) }));
@@ -531,10 +563,14 @@ const waiting: string[] = [];
 const unused = [...pending];
 for (const dirName of dirs) {
   const folder = join(templatesDir, dirName);
+  traceGenerated(true);
   const mod = (await import(pathToFileURL(join(folder, "template.ts")).href)) as { default: TemplateSpec | TemplateVariants; meta?: TemplateMeta };
+  traceGenerated(false);
   const readme = await readFile(join(folder, "README.md"), "utf8");
-  const exported = mod.default;
+  const shared = new Set(("variants" in mod.default ? mod.default.variants.map((variant) => variant.spec) : [mod.default]).flatMap(sharedGenerated));
+  const exported = untrace(mod.default);
   const violations = "variants" in exported ? variantViolations(exported, mod.meta ?? {}, readme) : check(exported, mod.meta ?? {}, readme);
+  violations.push(...shared);
   if (dirName in tracks) {
     violations.push(...checkTrackVariants(dirName as EngineId, exported));
   }

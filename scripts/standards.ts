@@ -76,6 +76,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/element-hq/synapse": "Element publishes Synapse only as full release tags, release candidates, develop and latest",
   "ghcr.io/element-hq/element-web": "Element publishes Element Web only as full release tags, release candidates, develop and latest",
   "chromadb/chroma": "Chroma publishes only full release tags, dev builds and latest",
+  "ghcr.io/browserless/chromium": "Browserless publishes only full release tags such as v2.66.0, betas and latest",
   "rocketchat/rocket.chat": "Rocket.Chat publishes only full release tags, release candidates, FIPS builds and latest",
   "supabase/studio": "Supabase publishes Studio only as dated builds such as 2026.11.30-sha-2135b29, and latest",
   "searxng/searxng": "SearXNG publishes only dated builds such as 2026.12.6-410179429, and latest",
@@ -107,7 +108,6 @@ const onlyFullVersions: Record<string, string> = {
   "sonarqube": "SonarSource tags Community Build only by full build such as 26.12.0.136340-community, plus the moving community and latest tags",
   "jenkins/jenkins": "Jenkins publishes LTS releases only as full tags such as 2.580.3, plus the moving lts tag",
   "temporalio/ui": "Temporal publishes only full release tags and latest for its UI",
-  "ghcr.io/browserless/chromium": "Browserless publishes only full release tags such as v2.66.0, betas and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
 const onlyLatest: Record<string, string> = {

@@ -1,0 +1,161 @@
+{
+  "appVersion": "7",
+  "category": "productivity",
+  "description": "Project management and issue tracking with Gantt charts, wikis, time tracking and file attachments, backed by PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "redmine",
+        "postgres"
+      ],
+      "name": "Redmine"
+    }
+  ],
+  "icon": "redmine",
+  "id": "redmine",
+  "name": "Redmine",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "REDMINE_DB_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "REDMINE_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "REDMINE_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "REDMINE_DB_POSTGRES": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "REDMINE_DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "REDMINE_HOST_NAME": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "REDMINE_SECRET_KEY_BASE": {
+          "value": "${{ secret(128, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/up",
+        "port": 3000,
+        "timeoutSeconds": 180
+      },
+      "key": "redmine",
+      "preDeployCommand": [
+        "/docker-entrypoint.sh",
+        "rails",
+        "runner",
+        "Redmine::DefaultData::Loader.load(\"en\") if Redmine::DefaultData::Loader.no_data?\nunless Setting.where(name: \"host_name\").exists?\n  Setting.host_name = ENV.fetch(\"REDMINE_HOST_NAME\")\n  Setting.protocol = \"https\"\nend"
+      ],
+      "preDeployTimeout": 600,
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "redmine:7",
+        "kind": "image"
+      },
+      "template": {
+        "id": "redmine",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "redmine"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "redmine-files",
+      "mounts": [
+        {
+          "path": "/usr/src/redmine/files",
+          "service": "redmine"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

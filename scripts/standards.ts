@@ -36,8 +36,11 @@ const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9.
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
+  "appwrite/new": "Appwrite publishes its Console only as full builds such as 1.2.401-self-hosted, and pins one per Appwrite release",
+  "appwrite/geo": "Appwrite publishes its geo service only as full release tags such as 0.3.2",
   "apache/airflow": "Apache Airflow publishes only full release tags, each also per Python version and slim, and latest",
   "codercom/code-server": "Coder publishes no major or minor tags",
+  "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "nfrastack/freescout": "Nfrastack publishes only full release tags such as 2.2.29, each also per PHP and Alpine version, and latest",
@@ -161,6 +164,13 @@ const onlyLatest: Record<string, string> = {
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
   "ghcr.io/khoj-ai/terrarium": "Khoj publishes its Terrarium code sandbox only as latest. It runs each piece of code in a fresh Pyodide sandbox and keeps nothing",
 };
+/**
+ * Images that can run no health check: no shell, no client and no HTTP endpoint. A `*` in the tag stands for the track.
+ * A service on one of these sets `healthcheck: "none"`; any other service without a check fails rule 4.
+ */
+const noHealthcheck: Record<string, string> = {
+  "appwrite/appwrite:*-worker-mails": "Appwrite's mail worker is one static binary on distroless, with no shell, no other binary and no listening port",
+};
 /** Data stores other services connect to, which Ployz lists under Databases instead of Templates (rule 17). */
 const databases: Record<string, string> = {
   postgres: "apps connect with DATABASE_URL",
@@ -178,7 +188,11 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
+<<<<<<< HEAD
 const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta\.\d+|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+=======
+const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-lts|-beta\.\d+|-self-hosted|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+>>>>>>> origin/main
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;
@@ -258,6 +272,10 @@ function imageName(image: string): string {
   const name = image.split("@")[0]!;
   const colon = name.lastIndexOf(":");
   return colon > name.lastIndexOf("/") ? name.slice(0, colon) : name;
+}
+
+function globImage(pattern: string): RegExp {
+  return new RegExp(`^${pattern.split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^:/@]+")}$`);
 }
 
 function tag(image: string): string | null {
@@ -409,6 +427,9 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       }
     }
     const check = service.healthcheck;
+    if (check === undefined && !images.some((image) => Object.keys(noHealthcheck).some((pattern) => globImage(pattern).test(image)))) {
+      found.push(`rule 4: ${service.key} has no health check; add the app's own, or list its image in noHealthcheck with why`);
+    }
     if (check !== undefined && "command" in check && portOnly([check.command].flat().join(" "))) {
       found.push(`rule 4: the health check on ${service.key} only tests that a port opens; use the app's own check`);
     }

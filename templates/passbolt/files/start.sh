@@ -8,7 +8,7 @@ register_admin() {
     sleep 5
   done
   local out
-  if out=$(/usr/share/php/passbolt/bin/cake passbolt register_user -q \
+  if out=$(/usr/share/php/passbolt/bin/cake passbolt register_user \
     -u "$PASSBOLT_ADMIN_EMAIL" -f "$PASSBOLT_ADMIN_FIRST_NAME" -l "$PASSBOLT_ADMIN_LAST_NAME" -r admin 2>&1); then
     touch "$registered"
     echo "Ployz: registered $PASSBOLT_ADMIN_EMAIL as the first admin and queued the setup email."

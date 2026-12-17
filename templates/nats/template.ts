@@ -110,5 +110,6 @@ export const meta: TemplateMeta = {
     "rabbitmq",
     "redis",
     "postgres",
+    "dragonfly",
   ],
 };

@@ -24,11 +24,11 @@ SonarQube's embedded Elasticsearch normally refuses to start unless the host's `
 
 ## Mail
 
-The template sets up no SMTP server. SonarQube then sends no notifications and has no password-reset mail, and puts nothing about mail in its logs. Add your SMTP server under **Administration** → **Configuration** → **General** → **Email** to get notifications.
+The template sets up no SMTP server. SonarQube then sends no notifications and puts nothing about mail in its logs. Add your SMTP server under **Administration** → **Configuration** → **General Settings** → **Email Notification** to get notifications.
 
 ## Upgrades
 
-A new SonarQube version arrives as a new template version. After deploying one, SonarQube may ask for a database upgrade: open `/setup` on your address and choose **Upgrade**. Back up PostgreSQL first.
+A new SonarQube version arrives as a new template version. After deploying one, SonarQube may ask for a database upgrade: open `/setup` on your address and choose **Upgrade**. Ployz snapshots the volumes before each deploy, so the PostgreSQL data from before the upgrade can be restored from the postgres volume's snapshots.
 
 ## Install via CLI
 

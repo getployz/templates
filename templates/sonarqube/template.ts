@@ -57,7 +57,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What happens when SonarQube updates?",
-      a: "A new SonarQube version arrives as a new version of this template. After you deploy one, SonarQube may need to upgrade its database: its address then shows a maintenance page, and you open `/setup` on your address and choose **Upgrade**. Ployz takes a volume snapshot before each deploy, but back up the PostgreSQL service before you move to a new SonarQube version.",
+      a: "A new SonarQube version arrives as a new version of this template. After you deploy one, SonarQube may need to upgrade its database: its address then shows a maintenance page, and you open `/setup` on your address and choose **Upgrade**. Ployz snapshots the volumes before each deploy, so if an upgrade goes wrong you can restore the PostgreSQL volume from the snapshot taken before it.",
     },
     {
       q: "Who can reach my SonarQube?",

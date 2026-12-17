@@ -55,11 +55,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where do my builds run?",
-      a: "On Jenkins's built-in node, inside the jenkins container, with two executors. Build steps can use what the Jenkins image has, such as `git`, `curl` and Java 21. There's no Docker socket, so `docker build` and the Docker Pipeline plugin's `agent { docker … }` don't work. For other tools, install them in a build step, or connect an agent machine under **Manage Jenkins** → **Nodes**.",
+      a: "On Jenkins's built-in node, inside the jenkins container, with two executors. Build steps can use what the Jenkins image has, such as `git`, `curl` and Java 21. There's no Docker socket, so `docker build` and the Docker Pipeline plugin's `agent { docker … }` don't work. For other tools, install them in a build step, or connect an agent machine under **Manage Jenkins** → **Nodes** with **Use WebSocket** ticked. A build on the built-in node can read everything Jenkins holds, including its stored credentials and the admin password, so build only repositories you trust there. Workspaces live on Jenkins's 10 GB volume; add `cleanWs()` at the end of a pipeline to free them.",
     },
     {
       q: "Which plugins come installed?",
-      a: "Pipeline, Git, GitHub Branch Source, Pipeline Graph View, Credentials Binding, Folders, Timestamper, Workspace Cleanup, Build Timeout, OWASP Markup Formatter and Configuration as Code. The first start downloads them into Jenkins's volume. Install or update others under **Manage Jenkins** → **Plugins**; they stay on the volume across deploys.",
+      a: "Pipeline, Git, GitHub Branch Source, Pipeline: GitHub Groovy Libraries, Pipeline Graph View, Credentials Binding, Folders, Timestamper, Workspace Cleanup, Build Timeout, OWASP Markup Formatter and Configuration as Code. The first start downloads them into Jenkins's volume. Install or update others under **Manage Jenkins** → **Plugins**; they stay on the volume across deploys. Later starts don't download plugins again, so after a newer Jenkins version arrives, update your plugins there too.",
     },
     {
       q: "Why do the security settings go back after a restart?",
@@ -71,7 +71,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is self-hosted Jenkins free?",
-      a: "Yes. Jenkins and its plugins are open source under the MIT license, with no limit on users, jobs or build minutes, so you pay only for the server.",
+      a: "Yes. Jenkins is open source under the MIT license, and its plugins are open source too, with no limit on users, jobs or build minutes, so you pay only for the server.",
     },
   ],
   license: "MIT",

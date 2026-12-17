@@ -18,11 +18,11 @@ Jenkins keeps its own accounts instead of the Ployz login, because webhooks from
 
 ## Builds
 
-Builds run on Jenkins's built-in node, in the jenkins container, with two executors. They can use the tools in the Jenkins image, such as `git`, `curl` and Java 21. There's no Docker socket, so `docker build` and `agent { docker … }` don't work; connect an agent machine for those.
+Builds run on Jenkins's built-in node, in the jenkins container, with two executors. They can use the tools in the Jenkins image, such as `git`, `curl` and Java 21. There's no Docker socket, so `docker build` and `agent { docker … }` don't work; connect an agent machine for those, with **Use WebSocket** ticked, since Jenkins's agent port isn't published. A build on the built-in node can read everything Jenkins holds, including stored credentials and the `ADMIN_PASSWORD` variable, so build only repositories you trust there. Workspaces share the 10 GB volume; `cleanWs()` frees them.
 
 ## Plugins
 
-The first start installs Configuration as Code, Pipeline, Git, GitHub Branch Source, Pipeline: GitHub Groovy Libraries, Pipeline Graph View, Credentials Binding, Folders, Timestamper, Workspace Cleanup, Build Timeout and OWASP Markup Formatter onto the volume. Later starts keep what's there, so plugins you add or update under **Manage Jenkins** → **Plugins** stay.
+The first start installs Configuration as Code, Pipeline, Git, GitHub Branch Source, Pipeline: GitHub Groovy Libraries, Pipeline Graph View, Credentials Binding, Folders, Timestamper, Workspace Cleanup, Build Timeout and OWASP Markup Formatter onto the volume. Later starts keep what's there, so plugins you add or update under **Manage Jenkins** → **Plugins** stay. Because later starts skip the download, update your plugins there after a template update brings a newer Jenkins.
 
 ## Install via CLI
 

@@ -117,7 +117,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Memos free?",
-      a: "Yes. Memos is open source under the MIT license, with no paid edition and no limit on memos, attachments or users. You pay your hosting provider for the server.",
+      a: "Yes. Memos is open source under the MIT license, with no paid edition and no built-in limit on memos, attachments or users. You pay your hosting provider for the server.",
     },
     {
       q: "Who becomes the Memos admin?",
@@ -141,7 +141,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "I forgot my Memos password. How do I get back in?",
-      a: "Memos sends no email, so there's no reset link. Another admin can set you a new password: under **Settings** → **Member**, edit your account and type a new one. Keep your password in a password manager, and make a second admin early if more than one person relies on the instance.",
+      a: "Memos has no password-reset email, so there's no reset link. Another admin can set you a new password: under **Settings** → **Member**, edit your account and type a new one. Keep your password in a password manager, and make a second admin early if more than one person relies on the instance.",
     },
     {
       q: "Can I use my own domain?",

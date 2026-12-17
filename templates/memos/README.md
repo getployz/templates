@@ -20,7 +20,7 @@ Create a token under **Settings** → **Access Tokens** and send it as `Authoriz
 
 ## Email
 
-Memos has no password-reset email. An admin sets a new password for a member by editing them under **Settings** → **Member**.
+Memos has no password-reset email. An admin sets a new password for a member by editing them under **Settings** → **Member**. Memos can email comment and mention notifications once an admin enters an SMTP server under **Settings** → **Notifications**.
 
 ## Links
 

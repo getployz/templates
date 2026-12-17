@@ -1,0 +1,222 @@
+{
+  "appVersion": "3.2",
+  "category": "analytics",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "<clickhouse>\n    <listen_host>::</listen_host>\n    <listen_host>0.0.0.0</listen_host>\n    <listen_try>1</listen_try>\n</clickhouse>\n",
+          "name": "docker_related_config.xml"
+        },
+        {
+          "content": "<clickhouse>\n    <logger>\n        <level>warning</level>\n        <console>true</console>\n    </logger>\n    <metric_log remove=\"remove\" />\n    <asynchronous_metric_log remove=\"remove\" />\n    <query_metric_log remove=\"remove\" />\n    <text_log remove=\"remove\" />\n    <trace_log remove=\"remove\" />\n    <background_schedule_pool_log remove=\"remove\" />\n    <opentelemetry_span_log remove=\"remove\" />\n    <query_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_log>\n    <query_thread_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_thread_log>\n    <query_views_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_views_log>\n    <part_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </part_log>\n    <error_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </error_log>\n</clickhouse>\n",
+          "name": "logs.xml"
+        },
+        {
+          "content": "<clickhouse>\n    <mark_cache_size>524288000</mark_cache_size>\n</clickhouse>\n",
+          "name": "server.xml"
+        }
+      ],
+      "key": "clickhouse-config",
+      "mounts": [
+        {
+          "path": "/etc/clickhouse-server/config.d",
+          "service": "clickhouse"
+        }
+      ]
+    }
+  ],
+  "description": "Plausible Community Edition, the lightweight, cookie-free Google Analytics alternative, on PostgreSQL and ClickHouse.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "plausible",
+        "postgres",
+        "clickhouse"
+      ],
+      "name": "Plausible"
+    }
+  ],
+  "icon": "plausible",
+  "id": "plausible",
+  "name": "Plausible",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CLICKHOUSE_DATABASE_URL": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_USER }}:${{ clickhouse.CLICKHOUSE_PASSWORD }}@${{ clickhouse.CLICKHOUSE_HOST }}:${{ clickhouse.CLICKHOUSE_HTTP_PORT }}/plausible_events_db"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DISABLE_REGISTRATION": {
+          "value": "invite_only"
+        },
+        "HTTP_PORT": {
+          "value": "8000"
+        },
+        "SECRET_KEY_BASE": {
+          "value": "${{ secret(64, \"A-Za-z0-9+/\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/system/health/ready",
+        "port": 8000,
+        "timeoutSeconds": 180
+      },
+      "key": "plausible",
+      "preDeployCommand": "/entrypoint.sh db createdb && /entrypoint.sh db migrate",
+      "preDeployTimeout": 900,
+      "public": {
+        "port": 8000
+      },
+      "source": {
+        "image": "ghcr.io/plausible/community-edition:v3.2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "plausible",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "plausible"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": {
+          "exported": true,
+          "value": "1"
+        },
+        "CLICKHOUSE_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "exported": true,
+          "value": "8123"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "exported": true,
+          "value": "9000"
+        },
+        "CLICKHOUSE_USER": {
+          "exported": true,
+          "value": "default"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 8123,
+        "timeoutSeconds": 120
+      },
+      "key": "clickhouse",
+      "source": {
+        "image": "clickhouse/clickhouse-server:26.8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "clickhouse",
+        "variant": "26-8",
+        "version": 4
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "clickhouse-data",
+      "mounts": [
+        {
+          "path": "/var/lib/clickhouse",
+          "service": "clickhouse"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

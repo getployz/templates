@@ -75,7 +75,7 @@ export const meta: TemplateMeta = {
 
 import { config, group, input, inputRef, ref, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
 const neo4j = service("neo4j", {
   image: "neo4j:2026-community",
@@ -117,6 +117,7 @@ export default template({
   appVersion: "2026",
   name: "Neo4j",
   description: "Neo4j Community Edition, the graph database, with Neo4j Browser and its query API on one https address.",
+  kind: "database",
   category: "database",
   icon: "neo4j",
   inputs: [

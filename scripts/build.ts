@@ -104,6 +104,7 @@ interface CatalogEntry {
   readonly id: string;
   readonly name: string;
   readonly description: string;
+  readonly kind?: TemplateSpec["kind"];
   readonly category: string;
   readonly appVersion?: string;
   readonly iconUrl: string;
@@ -283,6 +284,7 @@ for (const dirName of dirs) {
     ...(spec.requires?.length ? { requires: spec.requires } : {}),
     name: spec.name,
     description: spec.description,
+    ...(spec.kind ? { kind: spec.kind } : {}),
     category: spec.category,
     ...(spec.appVersion ? { appVersion: spec.appVersion } : {}),
     icon: `icons/${spec.id}.svg`,
@@ -292,6 +294,7 @@ for (const dirName of dirs) {
     id: spec.id,
     name: spec.name,
     description: spec.description,
+    ...(spec.kind ? { kind: spec.kind } : {}),
     category: spec.category,
     ...(spec.appVersion ? { appVersion: spec.appVersion } : {}),
     iconUrl: `${baseUrl}/icons/${spec.id}.svg`,

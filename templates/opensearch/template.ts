@@ -1,7 +1,7 @@
 import type { TemplateMeta } from "../../src/meta.ts";
 import { group, input, inputRef, ref, secret, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
 const start = `set -eo pipefail
 tools=plugins/opensearch-security/tools
@@ -74,6 +74,7 @@ export default template({
   appVersion: "3",
   name: "OpenSearch",
   description: "A search and analytics engine with a REST API, and OpenSearch Dashboards to explore your data, both behind the security plugin's own sign-in.",
+  kind: "database",
   category: "search",
   icon: "opensearch",
   inputs: [

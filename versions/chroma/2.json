@@ -1,0 +1,111 @@
+{
+  "appVersion": "1.5",
+  "category": "database",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": ":8000 {\n\t@open path /api/v2/heartbeat\n\t@bearer header Authorization \"Bearer {$CHROMA_TOKEN}\"\n\t@token header X-Chroma-Token \"{$CHROMA_TOKEN}\"\n\thandle @open {\n\t\treverse_proxy {$CHROMA_SERVER}\n\t}\n\thandle @bearer {\n\t\treverse_proxy {$CHROMA_SERVER}\n\t}\n\thandle @token {\n\t\treverse_proxy {$CHROMA_SERVER}\n\t}\n\thandle {\n\t\trespond \"Unauthorized\" 401\n\t}\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "chroma-gateway",
+      "mounts": [
+        {
+          "path": "/etc/caddy",
+          "service": "chroma"
+        }
+      ]
+    }
+  ],
+  "description": "The open-source vector database for AI apps, with its HTTP API behind a token you choose and collections on a volume.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "chroma",
+        "server"
+      ],
+      "name": "Chroma"
+    }
+  ],
+  "icon": "chroma",
+  "id": "chroma",
+  "inputs": [
+    {
+      "hint": "Clients send this as a bearer token to reach Chroma. Use at least 32 characters made of letters, digits, dashes and underscores.",
+      "key": "TOKEN",
+      "kind": "secret",
+      "label": "Access token",
+      "maxLength": 256,
+      "minLength": 32,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    }
+  ],
+  "kind": "database",
+  "name": "Chroma",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "CHROMA_SERVER": {
+          "value": "${{ server.PLOYZ_PRIVATE_DOMAIN }}:8000"
+        },
+        "CHROMA_TOKEN": {
+          "exported": true,
+          "value": "${{ inputs.TOKEN }}"
+        },
+        "CHROMA_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8000"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v2/heartbeat",
+        "port": 8000,
+        "timeoutSeconds": 60
+      },
+      "key": "chroma",
+      "public": {
+        "port": 8000
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "chroma",
+        "version": 2
+      }
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/api/v2/heartbeat",
+        "port": 8000,
+        "timeoutSeconds": 120
+      },
+      "key": "server",
+      "source": {
+        "image": "chromadb/chroma:1.5.9",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "chroma-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "server"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

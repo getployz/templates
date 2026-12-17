@@ -24,7 +24,7 @@ The backend's instance secret, which signs its admin keys, is generated at insta
 
 Convex's admin key is made from the instance secret by `generate_key` inside the backend image. Instead of asking you to run it in the container, the template runs it in the private admin-key service, and the dashboard fills it into Convex's sign-in form. The form then guards nothing, so the dashboard sits behind the Ployz login, which only members of your Ployz organization pass. The key isn't written to any log or variable. Services on your servers can reach the dashboard's and admin-key's private addresses without the Ployz login, so run only services you trust there.
 
-Every key the dashboard shows stays valid until the instance secret changes. Changing `INSTANCE_SECRET` on the convex service invalidates all keys and anything the backend signed with it.
+Every key the dashboard shows stays valid until the instance secret changes. Changing `INSTANCE_SECRET` on the convex service invalidates all keys and anything the backend signed with it; restart the dashboard service afterwards so it fetches a new key.
 
 ## Storage
 

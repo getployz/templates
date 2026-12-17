@@ -53,7 +53,7 @@ const adminKey = service("admin-key", {
   startCommand: [
     "node",
     "-e",
-    "require('http').createServer((req, res) => require('child_process').execFile('./generate_key', [process.env.INSTANCE_NAME, process.env.INSTANCE_SECRET], (err, out) => res.writeHead(err ? 500 : 200).end(err ? '' : out.trim()))).listen(3212)",
+    "process.on('SIGTERM', () => process.exit(0)); require('http').createServer((req, res) => require('child_process').execFile('./generate_key', [process.env.INSTANCE_NAME, process.env.INSTANCE_SECRET], (err, out) => res.writeHead(err ? 500 : 200).end(err ? '' : out.trim()))).listen(3212)",
   ],
   healthcheck: { command: ["curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3212/"] },
   env: {
@@ -140,7 +140,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where do I find my admin key?",
-      a: "Open the dashboard service's address and choose **Continue with Ployz**. Convex's sign-in form shows your deployment URL and admin key already filled in; the eye icon shows the key so you can copy it. The form shows each time you open the dashboard; if you're already signed in, choose the gear icon at the top right, then **Log Out**, to see it again. The key is made from the backend's instance secret, which is generated at install and sealed, so every key the dashboard shows stays valid until you change that secret.",
+      a: "Open the dashboard service's address and choose **Continue with Ployz**. Convex's sign-in form shows your deployment URL and admin key already filled in; the eye icon shows the key so you can copy it. Convex shows the form each time you open the dashboard; while you're signed in, choose the gear icon at the top right, then **Log Out**, to see it again. The key is made from the backend's instance secret, which is generated at install and sealed, so every key the dashboard shows stays valid until you change that secret.",
     },
     {
       q: "How do I deploy my Convex functions?",
@@ -170,5 +170,5 @@ export const meta: TemplateMeta = {
   license: "FSL-1.1-Apache-2.0",
   licenseNote: "Convex is source-available under the Functional Source License: you can run and change it for any purpose except a competing commercial service, and each release becomes Apache 2.0 two years after it ships.",
   verified: "2026-12-17",
-  pairsWith: ["postgres", "seaweedfs", "n8n"],
+  pairsWith: ["postgres", "seaweedfs"],
 };

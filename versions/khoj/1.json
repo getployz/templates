@@ -57,12 +57,12 @@
     },
     {
       "default": "qwen2.5:1.5b",
-      "hint": "The Ollama model Khoj chats with, downloaded before Khoj's first start. Letters, digits, dots, dashes, underscores, colons and slashes only.",
+      "hint": "The Ollama model Khoj chats with, downloaded before Khoj's first start. Give it with its tag, such as qwen2.5:1.5b or llama3.2:latest.",
       "key": "CHAT_MODEL",
       "kind": "string",
       "label": "Chat model",
-      "pattern": "[A-Za-z0-9._:/-]+",
-      "required": false
+      "pattern": "[A-Za-z0-9._/-]+:[A-Za-z0-9._-]+",
+      "required": true
     }
   ],
   "name": "Khoj",

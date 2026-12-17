@@ -104,7 +104,7 @@ export default template({
   inputs: [
     input.string("OWNER_EMAIL", {
       label: "Your email",
-      hint: "Only this address can create an account, so strangers who find the address can't sign up and use your models. Add teammates later in AUTH_ALLOWED_EMAILS, separated by commas.",
+      hint: "Only this address can create an account, so strangers who find the address can't sign up and use your models; sign up soon after it deploys. Add teammates later in AUTH_ALLOWED_EMAILS, separated by commas.",
       required: true,
       format: "email",
     }),

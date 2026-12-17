@@ -86,9 +86,10 @@ export default template({
     }),
     input.string("CHAT_MODEL", {
       label: "Chat model",
-      hint: "The Ollama model Khoj chats with, downloaded before Khoj's first start. Letters, digits, dots, dashes, underscores, colons and slashes only.",
+      hint: "The Ollama model Khoj chats with, downloaded before Khoj's first start. Give it with its tag, such as qwen2.5:1.5b or llama3.2:latest.",
+      required: true,
       default: "qwen2.5:1.5b",
-      pattern: "[A-Za-z0-9._:/-]+",
+      pattern: "[A-Za-z0-9._/-]+:[A-Za-z0-9._-]+",
     }),
   ],
   services: [app, db.service, llm.service, search.service, sandbox],
@@ -143,7 +144,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which local models can I run?",
-      a: "Any model in the [Ollama library](https://ollama.com/library) that fits your server's memory; on a CPU server, models up to about 3B parameters answer at a readable speed. Add its name to `PULL_MODELS` on the ollama service and set `KHOJ_DEFAULT_CHAT_MODEL` on the khoj service to the same name, then deploy both changes together. Khoj waits for the download, adds every model Ollama has to its chat models, and makes that one the default; pick another any time in **Settings**.",
+      a: "Any model in the [Ollama library](https://ollama.com/library) that fits your server's memory; on a CPU server, models up to about 3B parameters answer at a readable speed. Add its full name with its tag, such as `llama3.2:latest`, to `PULL_MODELS` on the ollama service and set `KHOJ_DEFAULT_CHAT_MODEL` on the khoj service to the same name, then deploy both changes together. Khoj waits for the download, adds every model Ollama has to its chat models, and makes that one the default; pick another any time in **Settings**.",
     },
     {
       q: "Can Khoj search the web and run code?",

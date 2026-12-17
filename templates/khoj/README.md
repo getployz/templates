@@ -30,7 +30,7 @@ Khoj runs in anonymous mode, its single-user mode with no sign-in, so the templa
 
 ## Changing the local model
 
-Add the model to `PULL_MODELS` on the ollama service, set `KHOJ_DEFAULT_CHAT_MODEL` on the khoj service to the same name, and deploy both changes together. Khoj waits for the download, adds every model Ollama has to its chat models and makes the new one the default. Models removed from Ollama disappear from Khoj's list on its next start.
+Add the model with its tag, such as `llama3.2:latest`, to `PULL_MODELS` on the ollama service, set `KHOJ_DEFAULT_CHAT_MODEL` on the khoj service to the same name, and deploy both changes together. Khoj waits for the download, adds every model Ollama has to its chat models and makes the new one the default. Models removed from Ollama disappear from Khoj's list on its next start.
 
 ## Notes
 

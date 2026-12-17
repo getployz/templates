@@ -44,5 +44,5 @@ The runner uses Gitea's image for Forgejo too, because Forgejo's own runner imag
 
 - [Gitea Actions](https://docs.gitea.com/usage/actions/overview)
 - [Forgejo Actions](https://forgejo.org/docs/latest/user/actions/overview/)
-- [Runner registration](https://docs.gitea.com/runner/2/registration/)
+- [Runner registration](https://docs.gitea.com/runner/registration/)
 - [Source](https://gitea.com/gitea/runner)

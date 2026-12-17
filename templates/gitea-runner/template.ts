@@ -42,7 +42,6 @@ export default template({
       label: "Forge address",
       hint: "The address of your Forgejo or Gitea as you open it in the browser, starting with https://, such as https://git.example.com.",
       required: true,
-      pattern: "https?://.+",
     }),
     input.secret("REGISTRATION_TOKEN", {
       label: "Registration token",
@@ -60,7 +59,7 @@ export const meta: TemplateMeta = {
   tags: ["gitea runner", "forgejo runner", "act runner", "gitea actions", "forgejo actions", "ci", "cd", "github actions alternative"],
   website: "https://docs.gitea.com/usage/actions/overview",
   repository: "https://gitea.com/gitea/runner",
-  docs: "https://docs.gitea.com/runner/2/registration/",
+  docs: "https://docs.gitea.com/runner/registration/",
   author: "getployz",
   primaryKeyword: "gitea actions runner docker",
   secondaryKeywords: [
@@ -131,7 +130,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "I deleted the runner in my forge. How do I get it back?",
-      a: "The runner stops once your forge no longer knows it, and its saved registration can't be reused. Remove the gitea-runner service and its `gitea-runner-data` volume in the dashboard, then install the template again with a new registration token.",
+      a: "The runner exits with \"runner is no longer registered\" once your forge no longer knows it, and keeps exiting on each restart, because its saved registration can't be reused. Remove the gitea-runner service and its `gitea-runner-data` volume in the dashboard, then install the template again with a new registration token.",
     },
     {
       q: "How do updates work?",

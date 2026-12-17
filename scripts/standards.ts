@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -139,6 +139,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   redis: (key) => tracks.redis.lines.map((line) => redis(key, { version: line.version })),
   valkey: (key) => tracks.valkey.lines.map((line) => valkey(key, { version: line.version })),
   mysql: (key) => tracks.mysql.lines.map((line) => mysql(key, { version: line.version })),
+  mariadb: (key) => tracks.mariadb.lines.map((line) => mariadb(key, { version: line.version })),
   mongodb: (key) => tracks.mongodb.lines.flatMap((line) => [false, true].map((replicaSet) => mongodb(key, { version: line.version, replicaSet }))),
   memcached: (key) => [memcached(key)],
   clickhouse: (key) => tracks.clickhouse.lines.map((line) => clickhouse(key, { version: line.version })),
@@ -162,6 +163,7 @@ const helperImages: Record<string, string> = {
   redis: "redis",
   valkey: "valkey",
   mysql: "mysql",
+  mariadb: "mariadb",
   mongo: "mongodb",
   memcached: "memcached",
   "clickhouse/clickhouse-server": "clickhouse",

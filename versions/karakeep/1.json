@@ -1,0 +1,225 @@
+{
+  "appVersion": "0.36",
+  "category": "productivity",
+  "description": "A bookmark and read-it-later app that saves links, notes and images, tags them with AI and makes them searchable, with headless Chrome, Meilisearch and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "karakeep",
+        "chrome",
+        "meilisearch",
+        "s3"
+      ],
+      "name": "Karakeep"
+    }
+  ],
+  "icon": "karakeep",
+  "id": "karakeep",
+  "inputs": [
+    {
+      "hint": "Optional. Turns on AI tags and summaries for what you save. Leave it empty to tag by hand.",
+      "key": "OPENAI_API_KEY",
+      "kind": "secret",
+      "label": "OpenAI API key",
+      "required": false
+    }
+  ],
+  "name": "Karakeep",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ASSET_STORE_S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "ASSET_STORE_S3_BUCKET": {
+          "value": "karakeep"
+        },
+        "ASSET_STORE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "ASSET_STORE_S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "ASSET_STORE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "ASSET_STORE_S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "BROWSER_WEB_URL": {
+          "value": "http://${{ chrome.PLOYZ_PRIVATE_DOMAIN }}:9222"
+        },
+        "DATA_DIR": {
+          "value": "/data"
+        },
+        "DB_WAL_MODE": {
+          "value": "true"
+        },
+        "LOG_LEVEL": {
+          "value": "info"
+        },
+        "MEILI_ADDR": {
+          "value": "${{ meilisearch.MEILI_URL }}"
+        },
+        "MEILI_MASTER_KEY": {
+          "value": "${{ meilisearch.MEILI_MASTER_KEY }}"
+        },
+        "NEXTAUTH_SECRET": {
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "NEXTAUTH_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENAI_API_KEY": {
+          "value": "${{ inputs.OPENAI_API_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "karakeep",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/karakeep-app/karakeep:0.36.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "karakeep",
+        "version": 1
+      }
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/json/version",
+        "port": 9222,
+        "timeoutSeconds": 120
+      },
+      "key": "chrome",
+      "source": {
+        "image": "ghcr.io/karakeep-app/karakeep-chrome:158.0.8127.88-r2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "--disable-gpu",
+        "--disable-dev-shm-usage",
+        "--hide-scrollbars",
+        "--disable-blink-features=AutomationControlled",
+        "--window-size=1440,900"
+      ]
+    },
+    {
+      "env": {
+        "MEILI_DB_PATH": {
+          "value": "/meili_data/data.ms"
+        },
+        "MEILI_ENV": {
+          "value": "production"
+        },
+        "MEILI_MASTER_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "MEILI_NO_ANALYTICS": {
+          "value": "true"
+        },
+        "MEILI_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:7700"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 7700,
+        "timeoutSeconds": 60
+      },
+      "key": "meilisearch",
+      "source": {
+        "image": "getmeili/meilisearch:v1.60",
+        "kind": "image"
+      },
+      "template": {
+        "id": "meilisearch",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "karakeep"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "karakeep-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "karakeep"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "meilisearch-data",
+      "mounts": [
+        {
+          "path": "/meili_data",
+          "service": "meilisearch"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

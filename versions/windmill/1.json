@@ -1,0 +1,302 @@
+{
+  "appVersion": "1.911",
+  "category": "automation",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "{\n\tservers {\n\t\ttrusted_proxies static private_ranges\n\t}\n}\n\n:8080 {\n\t@extra path /ws/* /ws_mp/* /ws_debug/*\n\treverse_proxy @extra {$EXTRA}\n\treverse_proxy {$SERVER}\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "proxy",
+      "mounts": [
+        {
+          "path": "/etc/caddy",
+          "service": "windmill"
+        }
+      ]
+    }
+  ],
+  "description": "A developer platform for scripts, flows and internal apps in Python, TypeScript, SQL and more, with workers and webhooks, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "windmill",
+        "server",
+        "worker",
+        "native",
+        "lsp",
+        "postgres"
+      ],
+      "name": "Windmill"
+    }
+  ],
+  "icon": "windmill",
+  "id": "windmill",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Windmill as its superadmin with this email. It doesn't need to receive mail.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 12 characters. You sign in to Windmill with it, and can change it there later. Changing it here later doesn't change it in Windmill.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Windmill",
+  "services": [
+    {
+      "env": {
+        "EXTRA": {
+          "value": "${{ lsp.PLOYZ_PRIVATE_DOMAIN }}:3000"
+        },
+        "SERVER": {
+          "value": "${{ server.PLOYZ_PRIVATE_DOMAIN }}:8000"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:2019/config/"
+        ],
+        "timeoutSeconds": 60
+      },
+      "key": "windmill",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "windmill",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "BASE_URL": {
+          "value": "https://${{ windmill.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "MODE": {
+          "value": "server"
+        },
+        "PORT": {
+          "value": "8000"
+        },
+        "SYNC_CACHED_RT": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "test -f /tmp/admin-ready && curl -fs -o /dev/null http://127.0.0.1:8000/api/version"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "server",
+      "source": {
+        "image": "ghcr.io/windmill-labs/windmill:1.911",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "rm -f /tmp/admin-ready\nwindmill &\npid=$!\ntrap 'kill -TERM $pid; wait $pid; exit' TERM INT\napi=http://127.0.0.1:8000/api\nbody() { python3 -c 'import json, os, sys; print(json.dumps({\"email\": os.environ[sys.argv[1]], \"password\": os.environ[sys.argv[2]], \"super_admin\": True}))' \"$1\" \"$2\"; }\nlogin() { curl -fs -X POST $api/auth/login -H 'content-type: application/json' -d \"$(body \"$1\" \"$2\")\"; }\nuntil curl -fs -o /dev/null $api/version; do\n  kill -0 $pid 2>/dev/null || exit 1\n  sleep 2\ndone\nDEFAULT_EMAIL=admin@windmill.dev DEFAULT_PASSWORD=changeme\nexport DEFAULT_EMAIL DEFAULT_PASSWORD\ndefault=$(login DEFAULT_EMAIL DEFAULT_PASSWORD)\nif [ -n \"$default\" ]; then\n  echo \"Replacing the default admin@windmill.dev account with $ADMIN_EMAIL\"\n  curl -fsS -o /dev/null -X POST $api/users/create -H \"authorization: Bearer $default\" -H 'content-type: application/json' -d \"$(body ADMIN_EMAIL ADMIN_PASSWORD)\"\n  admin=$(login ADMIN_EMAIL ADMIN_PASSWORD)\n  [ -n \"$admin\" ] && curl -fsS -o /dev/null -X DELETE $api/users/delete/admin@windmill.dev -H \"authorization: Bearer $admin\" && touch /tmp/admin-ready\nelse\n  touch /tmp/admin-ready\nfi\nwait $pid\n"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "MODE": {
+          "value": "worker"
+        },
+        "WORKER_GROUP": {
+          "value": "default"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "psql \"$DATABASE_URL\" -tAc \"select 1 from worker_ping where worker_instance = '$HOSTNAME' and ping_at > now() - interval '1 minute' limit 1\" | grep -q 1"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "ghcr.io/windmill-labs/windmill:1.911",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "MODE": {
+          "value": "worker"
+        },
+        "NATIVE_MODE": {
+          "value": "true"
+        },
+        "SLEEP_QUEUE": {
+          "value": "200"
+        },
+        "WORKER_GROUP": {
+          "value": "native"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "psql \"$DATABASE_URL\" -tAc \"select 1 from worker_ping where worker_instance = '$HOSTNAME' and ping_at > now() - interval '1 minute' limit 1\" | grep -q 1"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "native",
+      "source": {
+        "image": "ghcr.io/windmill-labs/windmill:1.911",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "ENABLE_DEBUGGER": {
+          "value": "false"
+        },
+        "ENABLE_LSP": {
+          "value": "true"
+        },
+        "ENABLE_MULTIPLAYER": {
+          "value": "false"
+        },
+        "WINDMILL_BASE_URL": {
+          "value": "http://${{ server.PLOYZ_PRIVATE_DOMAIN }}:8000"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "curl",
+          "-fs",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:3000/health"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "lsp",
+      "source": {
+        "image": "ghcr.io/windmill-labs/windmill-extra:1.911",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "windmill"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

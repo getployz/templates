@@ -1,0 +1,410 @@
+{
+  "appVersion": "16",
+  "category": "business",
+  "description": "The open-source ERP for accounting, invoicing, stock, buying, selling and CRM, on the Frappe framework with MariaDB and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "erpnext",
+        "backend",
+        "websocket",
+        "worker",
+        "scheduler",
+        "mariadb",
+        "redis-cache",
+        "redis-queue"
+      ],
+      "name": "ERPNext"
+    }
+  ],
+  "icon": "erpnext",
+  "id": "erpnext",
+  "inputs": [
+    {
+      "hint": "The password for ERPNext's Administrator account, at least 8 characters. Only used to create the site; change it later in ERPNext.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "ERPNext",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "after": [
+        "backend",
+        "websocket"
+      ],
+      "env": {
+        "BACKEND": {
+          "value": "${{ backend.PLOYZ_PRIVATE_DOMAIN }}:8000"
+        },
+        "CLIENT_MAX_BODY_SIZE": {
+          "value": "50m"
+        },
+        "FRAPPE_SITE_NAME_HEADER": {
+          "value": "erp"
+        },
+        "PUBLIC_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SOCKETIO": {
+          "value": "${{ websocket.PLOYZ_PRIVATE_DOMAIN }}:9000"
+        },
+        "TRUST_UPSTREAM_FORWARDED_PROTO": {
+          "value": "on"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/method/ping",
+        "timeoutSeconds": 120
+      },
+      "key": "erpnext",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "frappe/erpnext:v16",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bash",
+        "-c",
+        "set -e\nbench --site \"$FRAPPE_SITE_NAME_HEADER\" set-config host_name \"$PUBLIC_URL\"\nsed '/^exec nginx/d' /usr/local/bin/nginx-entrypoint.sh > /tmp/nginx-config.sh\nbash /tmp/nginx-config.sh\nresolver=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)\nsed -i -e '/^upstream /,/^}/d' -e \"s|^server {|server {\\n\\tresolver $resolver valid=10s ipv6=off;\\n\\tset \\$backend_server $BACKEND;\\n\\tset \\$socketio_server $SOCKETIO;|\" -e 's|http://backend-server;|http://$backend_server;|' -e 's|http://socketio-server;|http://$socketio_server;|' /etc/nginx/conf.d/frappe.conf\nexec nginx -g \"daemon off; worker_shutdown_timeout ${NGINX_WORKER_SHUTDOWN_TIMEOUT:-8s};\""
+      ],
+      "stopSignal": "SIGQUIT",
+      "template": {
+        "id": "erpnext",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "BACKEND_HOST": {
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "DB_ROOT_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "DB_ROOT_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "REDIS_CACHE": {
+          "value": "${{ redis-cache.REDIS_URL }}"
+        },
+        "REDIS_QUEUE": {
+          "value": "${{ redis-queue.REDIS_URL }}"
+        },
+        "SITE_NAME": {
+          "value": "erp"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "curl",
+          "-fs",
+          "-o",
+          "/dev/null",
+          "-H",
+          "X-Frappe-Site-Name: erp",
+          "http://127.0.0.1:8000/api/method/ping"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "backend",
+      "preDeployCommand": [
+        "bash",
+        "-c",
+        "set -e\nls -1 apps > sites/apps.txt\nbench set-config -g db_host \"$DB_HOST\"\nbench set-config -gp db_port \"$DB_PORT\"\nbench set-config -g redis_cache \"$REDIS_CACHE\"\nbench set-config -g redis_queue \"$REDIS_QUEUE\"\nbench set-config -g redis_socketio \"$REDIS_QUEUE\"\nbench set-config -gp socketio_port 9000\nbench set-config -g webserver_host \"$BACKEND_HOST\"\nbench set-config -gp webserver_port 8000\nif [ -f \"sites/$SITE_NAME/.ployz-installed\" ]; then exec bench --site \"$SITE_NAME\" migrate; fi\nbench new-site \"$SITE_NAME\" --force --mariadb-user-host-login-scope=% --db-root-username \"$DB_ROOT_USER\" --db-root-password \"$DB_ROOT_PASSWORD\" --admin-password \"$ADMIN_PASSWORD\" --install-app erpnext --set-default\nbench --site \"$SITE_NAME\" execute frappe.db.set_single_value --args \"['Print Settings', 'pdf_generator', 'PlutoPrint']\"\ntouch \"sites/$SITE_NAME/.ployz-installed\""
+      ],
+      "preDeployTimeout": 1800,
+      "source": {
+        "image": "frappe/erpnext:v16",
+        "kind": "image"
+      }
+    },
+    {
+      "after": [
+        "backend"
+      ],
+      "env": {},
+      "healthcheck": {
+        "path": "/socket.io/?EIO=4&transport=polling",
+        "port": 9000,
+        "timeoutSeconds": 120
+      },
+      "key": "websocket",
+      "source": {
+        "image": "frappe/erpnext:v16",
+        "kind": "image"
+      },
+      "startCommand": [
+        "node",
+        "/home/frappe/frappe-bench/apps/frappe/socketio.js"
+      ]
+    },
+    {
+      "after": [
+        "backend"
+      ],
+      "env": {},
+      "healthcheck": {
+        "command": [
+          "bash",
+          "-c",
+          "cd sites && exec ../env/bin/python -W ignore -c 'import socket, sys\nfrom frappe.utils.background_jobs import get_redis_conn\nfrom rq import Worker\nsys.exit(0 if any(w.hostname == socket.gethostname() for w in Worker.all(connection=get_redis_conn())) else 1)'"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "worker",
+      "source": {
+        "image": "frappe/erpnext:v16",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bench",
+        "worker",
+        "--queue",
+        "short,default,long"
+      ]
+    },
+    {
+      "after": [
+        "backend"
+      ],
+      "env": {},
+      "healthcheck": {
+        "command": [
+          "bench",
+          "doctor"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "scheduler",
+      "source": {
+        "image": "frappe/erpnext:v16",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bench",
+        "schedule"
+      ]
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "ployz"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:11.8",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0",
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci",
+        "--character-set-client-handshake=0",
+        "--innodb-snapshot-isolation=OFF"
+      ]
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis-cache",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis-queue",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "sites",
+      "mounts": [
+        {
+          "path": "/home/frappe/frappe-bench/sites",
+          "service": "erpnext"
+        },
+        {
+          "path": "/home/frappe/frappe-bench/sites",
+          "service": "backend"
+        },
+        {
+          "path": "/home/frappe/frappe-bench/sites",
+          "service": "websocket"
+        },
+        {
+          "path": "/home/frappe/frappe-bench/sites",
+          "service": "worker"
+        },
+        {
+          "path": "/home/frappe/frappe-bench/sites",
+          "service": "scheduler"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 10
+    },
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "redis-cache-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis-cache"
+        }
+      ]
+    },
+    {
+      "key": "redis-queue-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis-queue"
+        }
+      ]
+    }
+  ]
+}

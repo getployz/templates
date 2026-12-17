@@ -501,6 +501,52 @@ export function mysql(
   };
 }
 
+/**
+ * MariaDB on `version`, a line in src/tracks.ts (its default when unset), with a generated root password that may sign
+ * in from any host. `settings` become `--name=value` server flags, for an app that needs its character set or isolation
+ * changed. `env` has the same names as `mysql()`'s, so a template switches by swapping the helper.
+ */
+export function mariadb(
+  key = "mariadb",
+  opts?: { version?: Version<"mariadb">; database?: string; volumeKey?: string; sizeGb?: number; settings?: Record<string, string> },
+): Bundle<"MYSQL_URL" | "MYSQLHOST" | "MYSQLPORT" | "MYSQLUSER" | "MYSQLPASSWORD" | "MYSQLDATABASE"> {
+  const track = line("mariadb", opts?.version);
+  const db = opts?.database ?? "ployz";
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  const settings = Object.entries(opts?.settings ?? {}).map(([k, v]) => `--${k}=${v}`);
+  return {
+    service: service(key, {
+      image: track.image,
+      startCommand: ["mariadbd", "--innodb-use-native-aio=0", ...settings],
+      replaceEntrypoint: false,
+      healthcheck: { command: ["healthcheck.sh", "--connect", "--innodb_initialized"] },
+      env: {
+        MARIADB_AUTO_UPGRADE: "1",
+        ...exportedEnv({
+          MARIADB_ROOT_PASSWORD: DATABASE_PASSWORD,
+          MARIADB_DATABASE: db,
+          MARIADBUSER: "root",
+          MARIADBPASSWORD: "${{ MARIADB_ROOT_PASSWORD }}",
+          MARIADBDATABASE: "${{ MARIADB_DATABASE }}",
+          MARIADBHOST: PRIVATE_HOST,
+          MARIADBPORT: "3306",
+          MARIADB_URL: `mysql://\${{ MARIADBUSER }}:\${{ MARIADB_ROOT_PASSWORD }}@${PRIVATE_HOST}:3306/\${{ MARIADB_DATABASE }}`,
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/var/lib/mysql" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, {
+      MYSQL_URL: "MARIADB_URL",
+      MYSQLHOST: "MARIADBHOST",
+      MYSQLPORT: "MARIADBPORT",
+      MYSQLUSER: "MARIADBUSER",
+      MYSQLPASSWORD: "MARIADB_ROOT_PASSWORD",
+      MYSQLDATABASE: "MARIADB_DATABASE",
+    }),
+  };
+}
+
 /** Memcached with no auth and no volume, reachable only on the private network. */
 export function memcached(key = "memcached", opts?: { itemSizeMb?: number }): Bundle<"MEMCACHED_HOST" | "MEMCACHED_PORT"> {
   return {

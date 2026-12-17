@@ -12,7 +12,7 @@
 In the Ployz dashboard, choose **Create**, pick Crawl4AI from the templates, and fill in:
 
 - **API token**: at least 24 characters, using letters, numbers, `-` and `_`. Every request sends it as `Authorization: Bearer <token>`, and the playground asks for it. Save it in your password manager, because Ployz seals it and the dashboard can't show it again.
-- **LLM provider and model**, **LLM API key** and **LLM base URL** (optional): a model for LLM extraction and the `/llm` endpoint, such as `openai/gpt-4o-mini`. Leave them empty to crawl only.
+- **LLM provider and model**, **LLM API key** and **LLM base URL** (optional): a model for LLM extraction and the `/llm` endpoint, such as `openai/gpt-6-luna`. Leave them empty to crawl only.
 
 Crawl4AI checks the token itself, because apps and scripts call it, so there's no Ployz login in front of it. Only `GET /health` and the playground and dashboard pages load without the token; the pages need it to do anything.
 

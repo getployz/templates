@@ -40,7 +40,7 @@ export default template({
     }),
     input.string("LLM_PROVIDER", {
       label: "LLM provider and model",
-      hint: "Optional. Turns on LLM extraction and the /llm question endpoint, written as provider/model, such as openai/gpt-4o-mini or anthropic/claude-3-5-haiku-latest.",
+      hint: "Optional. Turns on LLM extraction and the /llm question endpoint, written as provider/model, such as openai/gpt-6-luna or anthropic/claude-haiku-4-5.",
       pattern: "[A-Za-z0-9_.:-]+/[A-Za-z0-9_./:-]+",
     }),
     input.secret("LLM_API_KEY", {
@@ -115,7 +115,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I turn on LLM extraction?",
-      a: "Fill in **LLM provider and model** and **LLM API key** at install, or later set `LLM_PROVIDER` (such as `openai/gpt-4o-mini`) and `LLM_API_KEY` on the crawl4ai service and deploy. Crawl4AI calls models through LiteLLM, so any provider LiteLLM supports works. For Ollama on your servers, set `LLM_PROVIDER` to `ollama/<model>` and `LLM_BASE_URL` to `${{ ollama.OLLAMA_BASE_URL }}`.",
+      a: "Fill in **LLM provider and model** and **LLM API key** at install, or later set `LLM_PROVIDER` (such as `openai/gpt-6-luna`) and `LLM_API_KEY` on the crawl4ai service and deploy. Crawl4AI calls models through LiteLLM, so any provider LiteLLM supports works. For Ollama on your servers, set `LLM_PROVIDER` to `ollama/<model>` and `LLM_BASE_URL` to `${{ ollama.OLLAMA_BASE_URL }}`.",
     },
     {
       q: "Can it crawl a whole site?",
@@ -127,11 +127,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where is my data kept?",
-      a: "Crawl4AI keeps nothing on disk that you need. Results of background jobs (`/crawl/job` and `/llm/job`) and the dashboard's statistics live in the redis service, on a volume, and expire after an hour. Pages you crawl are not sent to Crawl4AI Cloud.",
+      a: "Crawl4AI keeps nothing on disk that you need. Results of background jobs (`/crawl/job` and `/llm/job`) live in the redis service, on a volume, and expire after an hour; the dashboard's statistics stay there for a day. Pages you crawl are not sent to Crawl4AI Cloud.",
     },
     {
       q: "What doesn't self-hosted Crawl4AI do?",
-      a: "It runs one headless Chromium per server from your server's own IP address, with no proxy rotation or CAPTCHA solving, so sites that block bots may refuse it. To send its traffic through your own proxy, set `CRAWL4AI_UPSTREAM_PROXY` (such as `http://user:pass@proxy:port`) on the crawl4ai service and deploy. Running JavaScript you send (`/execute_js`) and crawl hooks are off by default, because they let a caller run code on your server.",
+      a: "It crawls from your server's own IP address, with no proxy rotation or CAPTCHA solving, so sites that block bots may refuse it. To send its traffic through your own proxy, set `CRAWL4AI_UPSTREAM_PROXY` (such as `http://user:pass@proxy:port`) on the crawl4ai service and deploy. Running JavaScript you send (`/execute_js`) and crawl hooks are off by default, because they let a caller run code on your server.",
     },
   ],
   pairsWith: ["n8n", "ollama", "litellm", "open-webui"],

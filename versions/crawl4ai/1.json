@@ -25,7 +25,7 @@
       "required": true
     },
     {
-      "hint": "Optional. Turns on LLM extraction and the /llm question endpoint, written as provider/model, such as openai/gpt-4o-mini or anthropic/claude-3-5-haiku-latest.",
+      "hint": "Optional. Turns on LLM extraction and the /llm question endpoint, written as provider/model, such as openai/gpt-6-luna or anthropic/claude-haiku-4-5.",
       "key": "LLM_PROVIDER",
       "kind": "string",
       "label": "LLM provider and model",

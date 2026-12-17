@@ -1,0 +1,65 @@
+{
+  "appVersion": "2",
+  "category": "productivity",
+  "description": "A homelab dashboard you build in the browser, with app tiles, widgets and integrations for your services.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "homarr"
+      ],
+      "name": "Homarr"
+    }
+  ],
+  "icon": "homarr",
+  "id": "homarr",
+  "name": "Homarr",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "ENABLE_DOCKER": {
+          "value": "false"
+        },
+        "SECRET_ENCRYPTION_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health/live",
+        "port": 7575,
+        "timeoutSeconds": 120
+      },
+      "key": "homarr",
+      "public": {
+        "port": 7575
+      },
+      "source": {
+        "image": "ghcr.io/homarr-labs/homarr:v2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "homarr",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "homarr-data",
+      "mounts": [
+        {
+          "path": "/appdata",
+          "service": "homarr"
+        }
+      ],
+      "sizeGb": 2
+    }
+  ]
+}

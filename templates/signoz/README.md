@@ -15,7 +15,7 @@ The ClickHouse password is generated at install.
 In the Ployz dashboard, choose **Create**, pick SigNoz from the templates, and fill in:
 
 - **Admin email**: the account you sign in with.
-- **Admin password**: at least 12 characters, with an uppercase letter, a lowercase letter, a digit and one of SigNoz's symbols (`~ ! @ # $ % ^ & * ( ) _ + ` - = { } | [ ] \ : " < > ? , . /`).
+- **Admin password**: at least 12 characters, with an uppercase letter, a lowercase letter, a digit and one of SigNoz's symbols, and no other characters such as spaces (`~ ! @ # $ % ^ & * ( ) _ + ` - = { } | [ ] \ : " < > ? , . /`).
 
 Then choose **Stage template** and **Deploy**. The first deploy creates SigNoz's tables in ClickHouse before the ingester starts, which takes a few minutes. SigNoz creates your workspace and your admin account from the inputs, so there's no open sign-up page.
 
@@ -25,20 +25,20 @@ Open your SigNoz address from the signoz service in the Ployz dashboard and sign
 
 ## Send your first traces
 
-On any service on your Servers, add these variables and deploy it:
+On any service in the same environment as SigNoz, add these variables and deploy it:
 
 ```
 OTEL_EXPORTER_OTLP_ENDPOINT=http://${{ signoz-ingester.PLOYZ_PRIVATE_DOMAIN }}:4318
 OTEL_SERVICE_NAME=my-app
 ```
 
-Use the ingester's name as it appears on your canvas. Any OpenTelemetry SDK or auto-instrumentation agent reads them. Use the app once and it shows under **Services** within a minute, with its latency, error rate and traces. SigNoz's **Get Started** guides cover each language; use the ingester address instead of the SigNoz Cloud endpoint, and leave the ingestion key out.
+Use the ingester's name as it appears on your canvas. A `${{ }}` reference only reaches services in its own environment, so for an app in another project or environment, copy the ingester's `PLOYZ_PRIVATE_DOMAIN` from its **Variables** tab and use `http://<that address>:4318` as a plain value. Any OpenTelemetry SDK or auto-instrumentation agent reads them. Use the app once and it shows under **Services** within a minute, with its latency, error rate and traces. SigNoz's **Get Started** guides cover each language; use the ingester address instead of the SigNoz Cloud endpoint, and leave the ingestion key out.
 
 The ingester has no auth of its own, so it's private. To collect from outside your Servers, put an authenticated OpenTelemetry Collector in front of it.
 
 ## Admin password
 
-SigNoz manages the install admin from configuration, and its UI can't change that account's password. To change it, or if you forget it, delete `SIGNOZ_USER_ROOT_PASSWORD` on the signoz service's **Variables**, add it again as a Sealed variable with the new password, and deploy. Other members reset their passwords from a link an admin makes under **Settings** → **Members**.
+SigNoz manages the install admin from configuration, and its UI can't change that account's password. To change it, or if you forget it, delete `SIGNOZ_USER_ROOT_PASSWORD` on the signoz service's **Variables**, add it again as a Sealed variable with the new password, and deploy. The new password has to meet the same rules as at install, or SigNoz won't start. Other members reset their passwords from a link an admin makes under **Settings** → **Members**.
 
 ## Teammates and email
 

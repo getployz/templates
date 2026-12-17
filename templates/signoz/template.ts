@@ -42,13 +42,13 @@ export const meta: TemplateMeta = {
     diskGb: 80,
   },
   monthlyCost: {
-    usd: 12,
-    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €10.99 a month before VAT, as listed on 18 December 2026. SigNoz asks for at least 4 GB of memory for ClickHouse and the collector.",
+    usd: 10,
+    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026. ClickHouse wants the memory headroom once traces and logs pile up.",
   },
   firstSteps: [
     "Open your SigNoz address, shown on the signoz service in the dashboard, once the deploy finishes. The first deploy creates SigNoz's ClickHouse tables before the ingester starts, which takes a few minutes.",
     "Sign in with the admin email and password you chose at install. Your workspace is already set up.",
-    "Point an app at the ingester: on the app's service, add the variable `OTEL_EXPORTER_OTLP_ENDPOINT` with the value `http://${{ signoz-ingester.PLOYZ_PRIVATE_DOMAIN }}:4318` (use the ingester's name as it shows on your canvas), set `OTEL_SERVICE_NAME` to the app's name, and deploy it.",
+    "Point an app in the same environment at the ingester: on the app's service, add the variable `OTEL_EXPORTER_OTLP_ENDPOINT` with the value `http://${{ signoz-ingester.PLOYZ_PRIVATE_DOMAIN }}:4318` (use the ingester's name as it shows on your canvas), set `OTEL_SERVICE_NAME` to the app's name, and deploy it.",
     "Use the app once. It shows under **Services** within a minute with its latency and error rate. Open it, then pick a request in **Traces** to see every step as a flame graph.",
   ],
   faqs: [
@@ -58,7 +58,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do my apps send telemetry?",
-      a: "Over OTLP to the ingester service on your Servers' private network: port 4318 for OTLP over HTTP, or 4317 for gRPC. Most OpenTelemetry SDKs and auto-instrumentation agents read `OTEL_EXPORTER_OTLP_ENDPOINT`, so setting it to `http://${{ signoz-ingester.PLOYZ_PRIVATE_DOMAIN }}:4318` and `OTEL_SERVICE_NAME` on your app's service is enough. SigNoz's **Get Started** guides cover each language and framework; use the ingester address in place of the SigNoz Cloud endpoint and leave the ingestion key out.",
+      a: "Over OTLP to the ingester service on your Servers' private network: port 4318 for OTLP over HTTP, or 4317 for gRPC. Most OpenTelemetry SDKs and auto-instrumentation agents read `OTEL_EXPORTER_OTLP_ENDPOINT`, so on a service in the same environment, set it to `http://${{ signoz-ingester.PLOYZ_PRIVATE_DOMAIN }}:4318` and set `OTEL_SERVICE_NAME`. A `${{ }}` reference only reaches services in its own environment; for an app in another project or environment, copy the ingester's `PLOYZ_PRIVATE_DOMAIN` from its **Variables** tab and use `http://<that address>:4318` as a plain value. SigNoz's **Get Started** guides cover each language and framework; use the ingester address in place of the SigNoz Cloud endpoint and leave the ingestion key out.",
     },
     {
       q: "Can apps outside my Servers send data?",
@@ -78,7 +78,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the admin password?",
-      a: "SigNoz manages the install admin from the signoz service's settings, not from its own UI. On the signoz service's **Variables**, delete `SIGNOZ_USER_ROOT_PASSWORD`, add it again as a Sealed variable with the new password, and deploy; SigNoz applies it when it starts. The same works if you forget it. Other members can reset their passwords from a link an admin makes under **Settings** → **Members**.",
+      a: "SigNoz manages the install admin from the signoz service's settings, not from its own UI. On the signoz service's **Variables**, delete `SIGNOZ_USER_ROOT_PASSWORD`, add it again as a Sealed variable with the new password (it has to meet the same rules as at install, or SigNoz won't start), and deploy; SigNoz applies it when it starts. The same works if you forget it. Other members can reset their passwords from a link an admin makes under **Settings** → **Members**.",
     },
     {
       q: "Does SigNoz send email?",
@@ -104,12 +104,13 @@ const file = (name: string) => readFileSync(new URL(`./files/${name}`, import.me
 
 const version = 1;
 
-const symbols = "[~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-]";
-const classes = ["[a-z]", "[A-Z]", "[0-9]", symbols];
+const symbols = "~!@#$%^&*()_+`={}|\\[\\]\\\\:\"<>?,./-";
+const allowed = `[a-zA-Z0-9${symbols}]*`;
+const classes = ["[a-z]", "[A-Z]", "[0-9]", `[${symbols}]`];
 const orders = (rest: string[]): string[][] =>
   rest.length === 0 ? [[]] : rest.flatMap((first, i) => orders(rest.filter((_, j) => j !== i)).map((tail) => [first, ...tail]));
 const strongPassword = orders(classes)
-  .map((order) => `.*${order.join(".*")}.*`)
+  .map((order) => `${allowed}${order.join(allowed)}${allowed}`)
   .join("|");
 const telemetry = clickhouse("clickhouse", {
   sizeGb: 20,
@@ -192,7 +193,7 @@ export default template({
     }),
     input.secret("ADMIN_PASSWORD", {
       label: "Admin password",
-      hint: "At least 12 characters, with an uppercase letter, a lowercase letter, a digit and one of these symbols: ~ ! @ # $ % ^ & * ( ) _ + ` - = { } | [ ] \\ : \" < > ? , . /",
+      hint: "At least 12 characters, with an uppercase letter, a lowercase letter, a digit and one of these symbols, and nothing else (no spaces): ~ ! @ # $ % ^ & * ( ) _ + ` - = { } | [ ] \\ : \" < > ? , . /",
       minLength: 12,
       pattern: strongPassword,
     }),

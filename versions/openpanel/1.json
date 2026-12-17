@@ -213,6 +213,9 @@
         "DATABASE_URL_DIRECT": {
           "value": "${{ postgres.DATABASE_URL }}"
         },
+        "DISABLE_BULLBOARD": {
+          "value": "true"
+        },
         "ENCRYPTION_KEY": {
           "value": "${{ api.ENCRYPTION_KEY }}"
         },

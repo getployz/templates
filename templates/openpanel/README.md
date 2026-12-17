@@ -7,7 +7,7 @@ OpenPanel is open-source web and product analytics: pageviews, referrers and dev
 - **openpanel** (`caddy:2`), public on port `8080` with no Ployz login. It serves the dashboard at `/` and the API at `/api` on one address, as OpenPanel's own Caddy setup does, so the dashboard's sign-in cookie reaches the API. Its health check is the API's `/api/healthcheck`.
 - **openpanel-api** (`lindesvard/openpanel-api:2.3`): the API your sites and apps send events to, and that the dashboard reads. A pre-deploy step runs OpenPanel's PostgreSQL and ClickHouse migrations before each new version starts.
 - **openpanel-dashboard** (`lindesvard/openpanel-dashboard:2.3`): the web app. It prints its environment when it starts, so it only gets the public addresses, never a password or key.
-- **openpanel-worker** (`lindesvard/openpanel-worker:2.3`): background jobs, writing buffered events to ClickHouse, imports and scheduled reports.
+- **openpanel-worker** (`lindesvard/openpanel-worker:2.3`): background jobs, writing buffered events to ClickHouse, imports and scheduled reports. Its queue dashboard (bull-board) is off, since it has no login of its own on the private network.
 - **openpanel-postgres**: PostgreSQL from the shared `postgres()` block, for accounts, organizations, projects and settings.
 - **openpanel-redis**: Redis from the shared `redis()` block, for queues, buffers and caching.
 - **openpanel-clickhouse**: ClickHouse from the shared `clickhouse()` block on its default line, with a 20 GB volume, for every event, session and profile. OpenPanel's aggregate tables need `allow_dimensions_outside_sorting_key`, which the template turns on.
@@ -18,7 +18,7 @@ OpenPanel is open-source web and product analytics: pageviews, referrers and dev
 
 1. Open the openpanel service's address once the deploy finishes. OpenPanel opens on its sign-in page; choose to create an account.
 2. Enter your name, email and a password. The first account can always sign up; after it, sign-up is closed and people join only by invitation (`ALLOW_REGISTRATION=false`, `ALLOW_INVITATION=true`).
-3. Name your organization and your first project, add your website's domain, and copy the tracking snippet.
+3. Name your workspace and your first project, add your website's domain, and copy the tracking snippet.
 4. Add the snippet to your site and open it. The visit shows in the project's real-time view within seconds.
 
 ## Email

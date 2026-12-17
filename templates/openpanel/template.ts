@@ -57,6 +57,7 @@ const worker = service("worker", {
   healthcheck: { path: "/healthcheck", port: 3000, timeoutSeconds: 180 },
   env: {
     ...backend,
+    DISABLE_BULLBOARD: "true",
     COOKIE_SECRET: ref("api", "COOKIE_SECRET"),
     ENCRYPTION_KEY: ref("api", "ENCRYPTION_KEY"),
   },
@@ -169,7 +170,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I track events from my app or backend?",
-      a: "OpenPanel has SDKs for the web, React, Next.js, Vue, Astro, React Native, iOS, Android, Node, Express, Laravel, Rust and Ruby, and a REST API: **Connect data** in a project shows the snippet for each with your client ID. Point them at `https://<openpanel address>/api`. Track custom events with `op.track(\"signup_clicked\", { plan: \"pro\" })` and identify signed-in users with `op.identify(...)` to build profiles. Server SDKs also need the project's client secret.",
+      a: "OpenPanel has SDKs for the web, React, Next.js, Vue, Astro, React Native, iOS, Android, Node, Express, Laravel, Rust and Ruby, and a REST API: your project's **Settings** → **Tracking script** shows the snippet for each, and **Clients / API keys** has the client ID and secret. Point them at `https://<openpanel address>/api`. Track custom events with `op.track(\"signup_clicked\", { plan: \"pro\" })` and identify signed-in users with `op.identify(...)` to build profiles. Server SDKs also need the project's client secret.",
     },
     {
       q: "Does OpenPanel send email?",

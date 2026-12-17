@@ -77,7 +77,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does Dragonfly keep data after a restart?",
-      a: "Yes. It writes a snapshot of all its data to a volume every minute and again when it stops, and loads it when it starts. If the server loses power, writes since the last snapshot, at most a minute's worth, are lost. A redeploy stops Dragonfly cleanly first, so it loses nothing.",
+      a: "Yes. It writes a snapshot of all its data to a volume every minute and again when it stops, and loads it when it starts. If the server loses power, writes since the last snapshot, at most a minute's worth, are lost. A redeploy stops Dragonfly cleanly first, and it saves on the way out, so a redeploy normally loses nothing.",
     },
     {
       q: "How much memory does Dragonfly use?",

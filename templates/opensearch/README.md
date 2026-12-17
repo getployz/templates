@@ -22,8 +22,8 @@ In the Ployz dashboard, choose **Create**, pick OpenSearch from the templates, f
 
 - The security plugin is on, so every REST request needs a user and password, sent with basic auth over the https address.
 - OpenSearch's demo setup adds users with well-known passwords (`kibanaserver`, `readall`, `logstash` and others). The template replaces that user list before the first start, so only `admin` and Dashboards' own `kibanaserver` user, whose password is generated, exist. Add users for your apps under **Security** in Dashboards.
-- Ployz's https address terminates TLS in front of each service. Inside the private network OpenSearch serves plain HTTP; node-to-node TLS uses OpenSearch's demo certificates, which matter only for a cluster of several nodes.
-- OpenSearch reads the admin password only on its very first start. Change it later in Dashboards (user menu, **Reset password**), not in the install input.
+- Ployz's https address terminates TLS in front of each service. Inside the private network OpenSearch serves plain HTTP on port 9200. Its node-to-node port, which trusts OpenSearch's public demo certificates, listens only inside the container (`transport.host=127.0.0.1`), since a single node talks to no other.
+- OpenSearch reads the admin password only on its very first start. Change it later in Dashboards (user menu, **Reset password**), and leave the install input as it is: OpenSearch still checks its strength on every deploy.
 
 OpenSearch keeps its own sign-in instead of the Ployz login, because apps call its REST API with their own users.
 

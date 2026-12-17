@@ -80,7 +80,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host ChromaDB: a vector database server with token auth",
   summary: "Run a Chroma server on a server you rent, with a token in front of its API and collections on a volume. Embeddings for RAG and semantic search, no usage bill.",
-  about: "Chroma is an open-source vector database built for AI apps. You add documents with their embeddings and metadata to collections, then query them by similarity with metadata and full-text filters. It's the default vector store in many LangChain and LlamaIndex tutorials, and its Python and JavaScript clients talk to a Chroma server over HTTP.\n\nChroma 1.x has no sign-in of its own, so a Chroma server on a public address answers anyone. This template puts a small gateway in front that lets a request through only with the access token you choose at install, and keeps Chroma itself on the private network with its collections on a volume. Apps in the same project and clients on your laptop use the same token.",
+  about: "Chroma is an open-source vector database built for AI apps. You add documents with their embeddings and metadata to collections, then query them by similarity with metadata and full-text filters. It's the default vector store in many LangChain and LlamaIndex tutorials, and its Python and JavaScript clients talk to a Chroma server over HTTP.\n\nChroma 1.x has no sign-in of its own, so a Chroma server on a public address answers anyone. This template puts a small gateway in front of its public address that lets a request through only with the access token you choose at install, and keeps Chroma itself on the private network with its collections on a volume. Apps in the same project and clients on your laptop use the same token.",
   replaces: [
     {
       name: "Chroma Cloud Team",
@@ -114,7 +114,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can reach my Chroma?",
-      a: "Anyone can reach its address, but the gateway answers `401 Unauthorized` unless a request carries your token, as `Authorization: Bearer <token>` or `X-Chroma-Token: <token>`. Only the heartbeat, `/api/v2/heartbeat`, answers without it. Chroma itself listens only on the private network, so requests without the token never reach it. The token is the one you chose at install; it's sealed, and only services in your project read it.",
+      a: "Anyone can reach its address, but the gateway answers `401 Unauthorized` unless a request carries your token, as `Authorization: Bearer <token>` or `X-Chroma-Token: <token>`. Only the heartbeat, `/api/v2/heartbeat`, answers without it. Chroma itself has no public address, but it has no auth of its own: any service on your Servers can reach the chroma-server service's private address without the token, so run only services you trust there. The token is the one you chose at install; it's sealed, and only services in your project read it.",
     },
     {
       q: "Doesn't Chroma have its own authentication?",

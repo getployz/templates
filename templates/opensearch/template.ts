@@ -3,16 +3,20 @@ import { group, input, inputRef, ref, secret, service, template, volume } from "
 
 const version = 1;
 
-const start = `set -e
+const start = `set -eo pipefail
 tools=plugins/opensearch-security/tools
 if ! bash $tools/install_demo_configuration.sh -y -i -s > /tmp/security-setup.log 2>&1; then
+  if grep -q "failed validation" /tmp/security-setup.log; then
+    echo "OpenSearch refused the admin password as too easy to guess. Set OPENSEARCH_INITIAL_ADMIN_PASSWORD to a longer one that mixes uppercase and lowercase letters, digits and symbols, then deploy again." >&2
+  else
+    echo "OpenSearch's security setup failed before the first start." >&2
+  fi
   rm -f /tmp/security-setup.log
-  echo "OpenSearch refused the admin password as too easy to guess. Set OPENSEARCH_INITIAL_ADMIN_PASSWORD to a longer one that mixes uppercase and lowercase letters, digits and symbols, then deploy again." >&2
   exit 1
 fi
 rm -f /tmp/security-setup.log
-admin=$($tools/hash.sh -p "$OPENSEARCH_INITIAL_ADMIN_PASSWORD" | tail -n 1)
-dashboards=$($tools/hash.sh -p "$DASHBOARDS_PASSWORD" | tail -n 1)
+admin=$($tools/hash.sh -env OPENSEARCH_INITIAL_ADMIN_PASSWORD | tail -n 1)
+dashboards=$($tools/hash.sh -env DASHBOARDS_PASSWORD | tail -n 1)
 cat > config/opensearch-security/internal_users.yml <<EOF
 _meta:
   type: internalusers
@@ -28,7 +32,7 @@ kibanaserver:
   description: OpenSearch Dashboards server user
 EOF
 export DISABLE_INSTALL_DEMO_CONFIG=true
-exec ./opensearch-docker-entrypoint.sh opensearch -Ediscovery.type=single-node -Eplugins.security.ssl.http.enabled=false -Ecluster.default_number_of_replicas=0
+exec ./opensearch-docker-entrypoint.sh opensearch -Ediscovery.type=single-node -Eplugins.security.ssl.http.enabled=false -Ecluster.default_number_of_replicas=0 -Etransport.host=127.0.0.1
 `;
 
 const opensearch = service("opensearch", {
@@ -149,7 +153,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the admin password?",
-      a: "Sign in to Dashboards as admin, open the user menu at the top right and choose **Reset password**. OpenSearch stores users in its security index, so the new password stays across redeploys. Changing the admin password install input later doesn't change it: OpenSearch reads that only on its very first start.",
+      a: "Sign in to Dashboards as admin, open the user menu at the top right and choose **Reset password**. OpenSearch stores users in its security index, so the new password stays across redeploys. Leave the install input as it is: OpenSearch reads it only on its very first start, though it still checks the input's strength on every deploy.",
     },
     {
       q: "Do I need to set vm.max_map_count?",

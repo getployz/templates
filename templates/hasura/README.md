@@ -4,7 +4,7 @@ Hasura GraphQL Engine serves an instant GraphQL API over your PostgreSQL tables,
 
 ## What gets deployed
 
-- **hasura** (`hasura/graphql-engine:v2.51.10`) on port `8080`, public, with its web console on. Its health check is Hasura's `/healthz`. Your tables, permissions and the rest of Hasura's metadata live in PostgreSQL, so it has no volume.
+- **hasura** (`hasura/graphql-engine:v2.51.10-ce`, the Community Edition image with only the open-source parts) on port `8080`, public, with its web console on. Its health check is Hasura's `/healthz`. Your tables, permissions and the rest of Hasura's metadata live in PostgreSQL, so it has no volume.
 - **postgres** (PostgreSQL), the database Hasura serves as **default** and keeps its metadata in.
 
 ## Install inputs

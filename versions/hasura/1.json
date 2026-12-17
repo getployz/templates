@@ -51,7 +51,7 @@
         "port": 8080
       },
       "source": {
-        "image": "hasura/graphql-engine:v2.51.10",
+        "image": "hasura/graphql-engine:v2.51.10-ce",
         "kind": "image"
       },
       "template": {

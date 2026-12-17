@@ -6,7 +6,7 @@ const version = 1;
 const db = postgres("postgres", { database: "hasura" });
 
 const app = service("hasura", {
-  image: "hasura/graphql-engine:v2.51.10",
+  image: "hasura/graphql-engine:v2.51.10-ce",
   template: { id: "hasura", version },
   healthcheck: { path: "/healthz", port: 8080, timeoutSeconds: 120 },
   public: { port: 8080 },
@@ -59,7 +59,7 @@ export const meta: TemplateMeta = {
     "Hasura GraphQL Engine reads your PostgreSQL tables and serves a GraphQL API over them, with queries, mutations and live subscriptions, filtering, sorting, pagination and aggregates. You add tables and relationships in its web console, and permissions per role decide which rows and columns each user can read or change. Event triggers call a webhook when rows change, and actions and remote schemas join your own APIs into the same graph.\n\nThis template runs the open-source GraphQL Engine v2 with its console, and a PostgreSQL database that it serves and keeps its own settings in. The console and the API are protected by an admin secret you choose at install, and your apps sign in with JWTs or webhooks you set up.",
   replaces: [
     {
-      name: "Hasura DDN Base",
+      name: "Hasura DDN",
       url: "https://hasura.io/pricing",
       price: "From $5 per active model a month",
     },
@@ -74,14 +74,14 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Hasura address, shown on the hasura service in the dashboard, and enter the admin secret you chose at install to open the console.",
-    "Under **Data**, open the **default** database and choose **Create Table**. Add a few columns and save, then add rows under **Insert Row**.",
-    "Under **API**, run a GraphQL query for the table in the explorer. Your apps send the same query to your Hasura address plus `/v1/graphql`.",
+    "Under **Data**, open the **default** database and choose **New Table**. Pick the **public** schema, add a few columns and choose **Add Table**, then add rows under **Insert Row**.",
+    "Under **API**, tick the table and its columns in the **Explorer** and run the query. Your apps send the same query to your Hasura address plus `/v1/graphql`.",
     "Before an app calls Hasura without the admin secret, set up JWT or webhook sign-in and give each role its permissions under the table's **Permissions** tab.",
   ],
   faqs: [
     {
       q: "Is self-hosted Hasura free?",
-      a: "Yes. Hasura GraphQL Engine v2 is open source under the Apache 2.0 license, so you pay only for the server. Hasura's paid Enterprise Edition adds features such as caching, rate limits and SSO for the console; this template runs the free Community Edition.",
+      a: "Yes. This template runs Hasura's Community Edition image, which holds only the open-source GraphQL Engine v2 under the Apache 2.0 license, so you pay only for the server. Hasura's paid Enterprise Edition adds features such as caching, rate limits and SSO for the console.",
     },
     {
       q: "Who can use my Hasura API?",

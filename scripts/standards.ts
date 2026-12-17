@@ -46,6 +46,7 @@ const onlyFullVersions: Record<string, string> = {
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
+  "ghcr.io/zitadel/zitadel": "ZITADEL publishes only full release tags (v4.22.1), release candidates, per-architecture builds and latest",
   "corentinth/it-tools": "IT-Tools publishes only date-and-commit release tags (2024.10.22-7ca5933), nightly and latest",
   "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
@@ -369,7 +370,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
       if (adminPasswordName.test(name) && generated.test(value)) {
         found.push(`rule 2: env ${name} on ${service.key} generates an admin password the user can't read`);
       }
-      if (credentialName.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{")) {
+      if (credentialName.test(name) && !/_(?:FILE|PATH)$/i.test(name) && !value.includes("${{") && !/^(?:true|false)$/.test(value)) {
         found.push(`rule 7: env ${name} on ${service.key} is a literal credential`);
       }
       const literal = value.replace(/\$\{\{[^}]*\}\}/g, "\0");

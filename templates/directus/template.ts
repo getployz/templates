@@ -74,11 +74,10 @@ const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "directus" });
 
 const app = service("directus", {
   image: "directus/directus:12",
-  template: { id: "directus", version: 4 },
-  healthcheck: { path: "/server/ping", timeoutSeconds: 180 },
+  template: { id: "directus", version: 5 },
+  healthcheck: { path: "/server/ping", port: 8055, timeoutSeconds: 180 },
   public: { port: 8055 },
   env: {
-    PORT: "8055",
     PUBLIC_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     SECRET: hex(32),
     DB_CLIENT: "pg",
@@ -101,8 +100,8 @@ const app = service("directus", {
 
 export default template({
   id: "directus",
-  version: 4,
-  requires: [],
+  version: 5,
+  requires: ["healthcheck_port"],
   appVersion: "12",
   name: "Directus",
   description: "A headless CMS and no-code data studio with instant REST and GraphQL APIs, on PostgreSQL, Redis and S3 storage.",

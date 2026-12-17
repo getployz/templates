@@ -73,11 +73,10 @@ const db = postgres("postgres", { database: "grafana" });
 
 const app = service("grafana", {
   image: "grafana/grafana:13.0",
-  template: { id: "grafana", version: 7 },
-  healthcheck: { path: "/api/health", timeoutSeconds: 60 },
+  template: { id: "grafana", version: 8 },
+  healthcheck: { path: "/api/health", port: 3000, timeoutSeconds: 60 },
   public: { port: 3000, login: { userHeader: "X-WEBAUTH-USER" } },
   env: {
-    PORT: "3000",
     GF_SERVER_ROOT_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     GF_AUTH_PROXY_ENABLED: "true",
     GF_AUTH_PROXY_HEADER_NAME: "X-WEBAUTH-USER",
@@ -96,8 +95,8 @@ const app = service("grafana", {
 
 export default template({
   id: "grafana",
-  version: 7,
-  requires: ["login"],
+  version: 8,
+  requires: ["login", "healthcheck_port"],
   appVersion: "13.0",
   name: "Grafana",
   description: "Dashboards and alerts for your metrics and logs, backed by PostgreSQL.",

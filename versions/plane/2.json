@@ -1,0 +1,556 @@
+{
+  "appVersion": "1.5",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "{\n\tadmin off\n\tservers {\n\t\tclient_ip_headers X-Forwarded-For X-Real-IP\n\t\ttrusted_proxies static private_ranges\n\t}\n}\n\n:80 {\n\trequest_body {\n\t\tmax_size {$FILE_SIZE_LIMIT}\n\t}\n\n\tredir /spaces /spaces/ permanent\n\treverse_proxy /spaces/* {$SPACE_HOST}:3000\n\n\tredir /god-mode /god-mode/ permanent\n\treverse_proxy /god-mode/* {$ADMIN_HOST}:3000\n\n\treverse_proxy /live/* {$LIVE_HOST}:3000\n\n\treverse_proxy /api/* {$API_HOST}:8000\n\treverse_proxy /auth/* {$API_HOST}:8000\n\treverse_proxy /static/* {$API_HOST}:8000\n\n\treverse_proxy /uploads/* {$S3_HOST}:8333\n\treverse_proxy /uploads {$S3_HOST}:8333\n\n\treverse_proxy /* {$WEB_HOST}:3000\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "plane-proxy",
+      "mounts": [
+        {
+          "path": "/etc/caddy",
+          "service": "plane"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source project management, a self-hosted Jira and Linear alternative, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "plane",
+        "web",
+        "space",
+        "admin",
+        "live",
+        "api",
+        "worker",
+        "beat",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Plane"
+    }
+  ],
+  "icon": "plane",
+  "id": "plane",
+  "name": "Plane",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_HOST": {
+          "value": "${{ admin.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "API_HOST": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "FILE_SIZE_LIMIT": {
+          "value": "5242880"
+        },
+        "LIVE_HOST": {
+          "value": "${{ live.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "S3_HOST": {
+          "value": "${{ s3.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "SPACE_HOST": {
+          "value": "${{ space.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "WEB_HOST": {
+          "value": "${{ web.PLOYZ_PRIVATE_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/instances/",
+        "port": 80,
+        "timeoutSeconds": 300
+      },
+      "key": "plane",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "makeplane/plane-proxy:v1.5.2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "plane",
+        "version": 2
+      }
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "web",
+      "source": {
+        "image": "makeplane/plane-frontend:v1.5.2",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/spaces/",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "space",
+      "source": {
+        "image": "makeplane/plane-space:v1.5.2",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/god-mode/",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "admin",
+      "source": {
+        "image": "makeplane/plane-admin:v1.5.2",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "API_BASE_URL": {
+          "value": "http://${{ api.PLOYZ_PRIVATE_DOMAIN }}:8000"
+        },
+        "LIVE_SERVER_SECRET_KEY": {
+          "value": "${{ api.LIVE_SERVER_SECRET_KEY }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/live/health",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "live",
+      "source": {
+        "image": "makeplane/plane-live:v1.5.2",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "AMQP_URL": {
+          "value": "${{ redis.REDIS_URL }}/1"
+        },
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_S3_BUCKET_NAME": {
+          "value": "uploads"
+        },
+        "AWS_S3_ENDPOINT_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DEBUG": {
+          "value": "0"
+        },
+        "FILE_SIZE_LIMIT": {
+          "value": "5242880"
+        },
+        "GUNICORN_WORKERS": {
+          "value": "1"
+        },
+        "LIVE_SERVER_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "MINIO_ENDPOINT_SSL": {
+          "value": "1"
+        },
+        "NUM_PROXIES": {
+          "value": "2"
+        },
+        "PORT": {
+          "value": "8000"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "USE_MINIO": {
+          "value": "1"
+        },
+        "WEB_URL": {
+          "value": "https://${{ plane.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=4)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "api",
+      "preDeployCommand": [
+        "./bin/docker-entrypoint-migrator.sh"
+      ],
+      "preDeployTimeout": 900,
+      "source": {
+        "image": "makeplane/plane-backend:v1.5.2",
+        "kind": "image"
+      }
+    },
+    {
+      "after": [
+        "api"
+      ],
+      "env": {
+        "AMQP_URL": {
+          "value": "${{ redis.REDIS_URL }}/1"
+        },
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_S3_BUCKET_NAME": {
+          "value": "uploads"
+        },
+        "AWS_S3_ENDPOINT_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DEBUG": {
+          "value": "0"
+        },
+        "FILE_SIZE_LIMIT": {
+          "value": "5242880"
+        },
+        "GUNICORN_WORKERS": {
+          "value": "1"
+        },
+        "LIVE_SERVER_SECRET_KEY": {
+          "value": "${{ api.LIVE_SERVER_SECRET_KEY }}"
+        },
+        "MINIO_ENDPOINT_SSL": {
+          "value": "1"
+        },
+        "NUM_PROXIES": {
+          "value": "2"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SECRET_KEY": {
+          "value": "${{ api.SECRET_KEY }}"
+        },
+        "USE_MINIO": {
+          "value": "1"
+        },
+        "WEB_URL": {
+          "value": "https://${{ plane.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "celery -A plane inspect ping -d celery@$(hostname) --timeout 2 | grep -q pong"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "makeplane/plane-backend:v1.5.2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "./bin/docker-entrypoint-worker.sh"
+      ]
+    },
+    {
+      "after": [
+        "api"
+      ],
+      "env": {
+        "AMQP_URL": {
+          "value": "${{ redis.REDIS_URL }}/1"
+        },
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_S3_BUCKET_NAME": {
+          "value": "uploads"
+        },
+        "AWS_S3_ENDPOINT_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DEBUG": {
+          "value": "0"
+        },
+        "FILE_SIZE_LIMIT": {
+          "value": "5242880"
+        },
+        "GUNICORN_WORKERS": {
+          "value": "1"
+        },
+        "LIVE_SERVER_SECRET_KEY": {
+          "value": "${{ api.LIVE_SERVER_SECRET_KEY }}"
+        },
+        "MINIO_ENDPOINT_SSL": {
+          "value": "1"
+        },
+        "NUM_PROXIES": {
+          "value": "2"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SECRET_KEY": {
+          "value": "${{ api.SECRET_KEY }}"
+        },
+        "USE_MINIO": {
+          "value": "1"
+        },
+        "WEB_URL": {
+          "value": "https://${{ plane.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "celery -A plane beat"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "beat",
+      "source": {
+        "image": "makeplane/plane-backend:v1.5.2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "./bin/docker-entrypoint-beat.sh"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "plane"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "uploads"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

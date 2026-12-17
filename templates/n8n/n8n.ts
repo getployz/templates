@@ -1,6 +1,6 @@
 import { group, hex, input, inputRef, postgres, redis, ref, service, template, volume, type EnvInput, type TemplateSpec } from "../../src/helpers.ts";
 
-const version = 8;
+const version = 9;
 
 /**
  * n8n, alone or in queue mode with `workers` worker replicas. Queue mode only adds services and env, so every member the
@@ -37,10 +37,9 @@ export function n8n(opts: { workers: number }): TemplateSpec {
   const app = service("n8n", {
     image: "docker.io/n8nio/n8n:2",
     template: { id: "n8n", version },
-    healthcheck: { path: "/healthz", timeoutSeconds: 60 },
+    healthcheck: { path: "/healthz", port: 5678, timeoutSeconds: 60 },
     public: { port: 5678 },
     env: {
-      PORT: "5678",
       N8N_HOST: "${{ PLOYZ_PUBLIC_DOMAIN }}",
       N8N_PORT: "5678",
       ...shared,
@@ -53,9 +52,8 @@ export function n8n(opts: { workers: number }): TemplateSpec {
     startCommand: ["worker"],
     replaceEntrypoint: false,
     replicas: opts.workers,
-    healthcheck: { path: "/healthz/readiness", timeoutSeconds: 120 },
+    healthcheck: { path: "/healthz/readiness", port: 5678, timeoutSeconds: 120 },
     env: {
-      PORT: "5678",
       QUEUE_HEALTH_CHECK_ACTIVE: "true",
       QUEUE_HEALTH_CHECK_PORT: "5678",
       ...shared,
@@ -68,6 +66,7 @@ export function n8n(opts: { workers: number }): TemplateSpec {
   return template({
     id: "n8n",
     version,
+    requires: ["healthcheck_port"],
     appVersion: "2",
     name: "n8n",
     description: "Automate workflows across your apps, APIs and AI models, backed by PostgreSQL.",

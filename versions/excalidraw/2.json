@@ -1,0 +1,72 @@
+{
+  "appVersion": "latest",
+  "category": "productivity",
+  "description": "A hand-drawn style whiteboard for sketches and diagrams, with live collaboration through your own room server.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "excalidraw",
+        "room"
+      ],
+      "name": "Excalidraw"
+    }
+  ],
+  "icon": "excalidraw",
+  "id": "excalidraw",
+  "name": "Excalidraw",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "COLLAB_URL": {
+          "value": "https://${{ room.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 80,
+        "timeoutSeconds": 60
+      },
+      "key": "excalidraw",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "excalidraw/excalidraw:latest",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "cd /usr/share/nginx/html && grep -rl https://oss-collab.excalidraw.com assets | xargs -r sed -i \"s#https://oss-collab.excalidraw.com#$COLLAB_URL#g\" && sed -i \"s#https://scripts.simpleanalyticscdn.com/latest.js#data:text/javascript,#\" index.html && exec nginx -g \"daemon off;\""
+      ],
+      "template": {
+        "id": "excalidraw",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "PORT": {
+          "value": "3002"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "timeoutSeconds": 60
+      },
+      "key": "room",
+      "public": {
+        "port": 3002
+      },
+      "source": {
+        "image": "excalidraw/excalidraw-room:sha-03ff435",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 2
+}

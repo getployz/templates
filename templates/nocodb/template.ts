@@ -71,11 +71,10 @@ const db = postgres("postgres", { database: "nocodb" });
 
 const app = service("nocodb", {
   image: "nocodb/nocodb:2026.11.0",
-  template: { id: "nocodb", version: 3 },
-  healthcheck: { path: "/api/v1/health", timeoutSeconds: 120 },
+  template: { id: "nocodb", version: 4 },
+  healthcheck: { path: "/api/v1/health", port: 8080, timeoutSeconds: 120 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     DATABASE_URL: db.env.DATABASE_URL,
     NC_AUTH_JWT_SECRET: hex(32),
     NC_PUBLIC_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -84,8 +83,8 @@ const app = service("nocodb", {
 
 export default template({
   id: "nocodb",
-  version: 3,
-  requires: [],
+  version: 4,
+  requires: ["healthcheck_port"],
   appVersion: "2026.11",
   name: "NocoDB",
   description: "A source-available Airtable alternative: spreadsheet-style tables, shared views and forms, backed by PostgreSQL.",

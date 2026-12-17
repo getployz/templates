@@ -73,7 +73,7 @@ export const meta: TemplateMeta = {
 
 import { base64, group, hex, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "baserow" });
 const cache = redis("redis");
@@ -116,7 +116,7 @@ const app = service("baserow", {
 export default template({
   id: "baserow",
   version,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "3.0",
   name: "Baserow",
   description: "An open source no-code database and Airtable alternative, with forms, apps and a REST API, on PostgreSQL, Redis and S3 storage.",

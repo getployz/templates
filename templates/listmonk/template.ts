@@ -85,16 +85,15 @@ const db = postgres("postgres", { database: "listmonk" });
 
 const app = service("listmonk", {
   image: "listmonk/listmonk:v6.2.0",
-  template: { id: "listmonk", version: 2 },
+  template: { id: "listmonk", version: 3 },
   startCommand: [
     "sh",
     "-c",
     "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && exec ./listmonk --config ''",
   ],
-  healthcheck: { path: "/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/health", port: 9000, timeoutSeconds: 120 },
   public: { port: 9000 },
   env: {
-    PORT: "9000",
     TZ: "Etc/UTC",
     LISTMONK_app__address: "0.0.0.0:9000",
     LISTMONK_db__host: db.env.PGHOST,
@@ -108,8 +107,8 @@ const app = service("listmonk", {
 
 export default template({
   id: "listmonk",
-  version: 2,
-  requires: [],
+  version: 3,
+  requires: ["healthcheck_port"],
   appVersion: "6.2",
   name: "listmonk",
   description: "Self-hosted newsletter and mailing list manager: lists, campaigns, templates and analytics on PostgreSQL, sent through your SMTP.",

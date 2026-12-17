@@ -12,14 +12,13 @@ const s3 = seaweedfs("s3", { sizeGb: 20, buckets: "affine-blobs,affine-avatars,a
 
 const app = service("affine", {
   image: "ghcr.io/toeverything/affine:0.27.4",
-  template: { id: "affine", version: 1 },
+  template: { id: "affine", version: 2 },
   startCommand: ["sh", "-c", "node /etc/affine/ployz-setup.mjs && exec node ./dist/main.js"],
   preDeployCommand: ["sh", "-c", "node /etc/affine/ployz-setup.mjs && node ./scripts/self-host-predeploy.js"],
   preDeployTimeout: 600,
-  healthcheck: { path: "/info", timeoutSeconds: 300 },
+  healthcheck: { path: "/info", port: 3010, timeoutSeconds: 300 },
   public: { port: 3010 },
   env: {
-    PORT: "3010",
     AFFINE_SERVER_PORT: "3010",
     AFFINE_SERVER_EXTERNAL_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     AFFINE_SERVER_HTTPS: "true",
@@ -38,8 +37,8 @@ const app = service("affine", {
 
 export default template({
   id: "affine",
-  version: 1,
-  requires: [],
+  version: 2,
+  requires: ["healthcheck_port"],
   appVersion: "0.27",
   name: "AFFiNE",
   description: "Open-source docs, whiteboards and databases in one workspace, a Notion and Miro alternative, on PostgreSQL, Redis and S3 storage.",

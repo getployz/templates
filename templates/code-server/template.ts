@@ -67,20 +67,19 @@ import { group, service, template, volume } from "../../src/helpers.ts";
 
 const app = service("code-server", {
   image: "codercom/code-server:4.149.1",
-  template: { id: "code-server", version: 1 },
-  healthcheck: { path: "/healthz", timeoutSeconds: 60 },
+  template: { id: "code-server", version: 2 },
+  healthcheck: { path: "/healthz", port: 8080, timeoutSeconds: 60 },
   public: { port: 8080, login: true, appAuthOff: "`--auth none` turns code-server's own password off." },
   startCommand: ["--auth", "none"],
   replaceEntrypoint: false,
   env: {
-    PORT: "8080",
   },
 });
 
 export default template({
   id: "code-server",
-  version: 1,
-  requires: ["login"],
+  version: 2,
+  requires: ["login", "healthcheck_port"],
   appVersion: "4.149",
   name: "code-server",
   description: "VS Code in your browser, with your files and extensions on a volume.",

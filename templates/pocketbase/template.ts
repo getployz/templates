@@ -92,13 +92,12 @@ const createSuperuser = [
 
 const app = service("pocketbase", {
   image: "ghcr.io/muchobien/pocketbase:0.40",
-  template: { id: "pocketbase", version: 2 },
+  template: { id: "pocketbase", version: 3 },
   startCommand: ["sh", "-c", createSuperuser],
   replaceEntrypoint: true,
-  healthcheck: { path: "/api/health", timeoutSeconds: 60 },
+  healthcheck: { path: "/api/health", port: 8090, timeoutSeconds: 60 },
   public: { port: 8090 },
   env: {
-    PORT: "8090",
     PB_ENCRYPTION_KEY: hex(16),
     PB_SUPERUSER_EMAIL: inputRef("ADMIN_EMAIL"),
     PB_SUPERUSER_PASSWORD: inputRef("ADMIN_PASSWORD"),
@@ -107,8 +106,8 @@ const app = service("pocketbase", {
 
 export default template({
   id: "pocketbase",
-  version: 2,
-  requires: [],
+  version: 3,
+  requires: ["healthcheck_port"],
   appVersion: "0.40",
   name: "PocketBase",
   description: "Self-hosted PocketBase, an open-source backend in one file: a database, auth, file storage, realtime and an admin dashboard.",

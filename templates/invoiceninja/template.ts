@@ -92,7 +92,7 @@ export const meta: TemplateMeta = {
 
 import { config, group, input, inputRef, mysql, redis, ref, seaweedfs, secret, service, template, volume } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 const bucket = "invoiceninja";
 
 const db = mysql("mysql", { database: "ninja" });
@@ -180,10 +180,9 @@ const site = `server {
 const web = service("invoiceninja", {
   image: "nginx:1.30-alpine",
   template: { id: "invoiceninja", version },
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/health", port: 8080, timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1",
     APP_HOST: ref("app", "PLOYZ_PRIVATE_DOMAIN"),
     S3_HOST: ref("s3", "PLOYZ_PRIVATE_DOMAIN"),
@@ -205,7 +204,7 @@ const publicFiles = volume(
 export default template({
   id: "invoiceninja",
   version,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "5.14",
   name: "Invoice Ninja",
   description: "Invoices, quotes, expenses and online payments for freelancers and small businesses, a QuickBooks alternative, on MySQL.",

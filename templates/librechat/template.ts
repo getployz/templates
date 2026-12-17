@@ -88,9 +88,8 @@ const llm = ollama("ollama", { models: inputRef("MODELS"), sizeGb: 10 });
 
 const rag = service("rag", {
   image: "ghcr.io/danny-avila/librechat-rag-api-dev-lite:v0.9.2",
-  healthcheck: { path: "/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/health", port: 8000, timeoutSeconds: 120 },
   env: {
-    PORT: "8000",
     RAG_PORT: "8000",
     DB_HOST: vectors.env.PGHOST,
     DB_PORT: vectors.env.PGPORT,
@@ -134,11 +133,10 @@ const librechatConfig = config(
 
 const app = service("librechat", {
   image: "librechat/librechat:v0.8.9",
-  template: { id: "librechat", version: 1 },
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  template: { id: "librechat", version: 2 },
+  healthcheck: { path: "/health", port: 3080, timeoutSeconds: 300 },
   public: { port: 3080 },
   env: {
-    PORT: "3080",
     HOST: "0.0.0.0",
     DOMAIN_CLIENT: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     DOMAIN_SERVER: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
@@ -163,7 +161,8 @@ const app = service("librechat", {
 
 export default template({
   id: "librechat",
-  version: 1,
+  version: 2,
+  requires: ["healthcheck_port"],
   appVersion: "0.8",
   name: "LibreChat",
   description: "An open-source ChatGPT-style app for every model provider, with Ollama, conversation search and file search.",

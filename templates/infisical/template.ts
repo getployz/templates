@@ -6,11 +6,10 @@ const cache = redis();
 
 const app = service("infisical", {
   image: "infisical/infisical:v0.167.23",
-  template: { id: "infisical", version: 2 },
-  healthcheck: { path: "/api/status", timeoutSeconds: 300 },
+  template: { id: "infisical", version: 3 },
+  healthcheck: { path: "/api/status", port: 8080, timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     SITE_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     ENCRYPTION_KEY: hex(16),
     AUTH_SECRET: base64(33),
@@ -120,8 +119,8 @@ export const meta: TemplateMeta = {
 
 export default template({
   id: "infisical",
-  version: 2,
-  requires: [],
+  version: 3,
+  requires: ["healthcheck_port"],
   appVersion: "0.167",
   name: "Infisical",
   description: "An open-source secrets manager, the self-hosted Doppler and HashiCorp Vault alternative, with PostgreSQL and Redis.",

@@ -1,0 +1,394 @@
+{
+  "appVersion": "5.14",
+  "category": "business",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "server {\n    listen 8080 default_server;\n    server_name _;\n    root /var/www/html/public;\n    index index.php;\n    charset utf-8;\n    client_max_body_size 64m;\n    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;\n    set $app ${APP_HOST}:9000;\n    set $s3 ${S3_HOST}:8333;\n\n    location / {\n        try_files $uri $uri/ /index.php?$query_string;\n    }\n\n    location ^~ /storage/ {\n        limit_except GET HEAD { deny all; }\n        rewrite ^/storage/(.*)$ /${S3_BUCKET}/$1 break;\n        proxy_pass http://$s3;\n    }\n\n    location = /favicon.ico { access_log off; log_not_found off; }\n    location = /robots.txt { access_log off; log_not_found off; }\n    error_page 404 /index.php;\n\n    location ~ \\.php$ {\n        fastcgi_pass $app;\n        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;\n        include fastcgi_params;\n        fastcgi_param HTTPS on;\n        fastcgi_read_timeout 300;\n    }\n\n    location ~ /\\.(?!well-known).* { deny all; }\n}\n",
+          "name": "default.conf.template"
+        }
+      ],
+      "key": "nginx",
+      "mounts": [
+        {
+          "path": "/etc/nginx/templates",
+          "service": "invoiceninja"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "{\"identities\":[{\"name\":\"anonymous\",\"actions\":[\"Read:invoiceninja/*\"]}]}",
+          "name": "s3.json"
+        }
+      ],
+      "key": "s3-config",
+      "mounts": [
+        {
+          "path": "/etc/seaweedfs-s3",
+          "service": "s3"
+        }
+      ]
+    }
+  ],
+  "description": "Invoices, quotes, expenses and online payments for freelancers and small businesses, a QuickBooks alternative, on MySQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "invoiceninja",
+        "app",
+        "mysql",
+        "redis",
+        "s3"
+      ],
+      "name": "Invoice Ninja"
+    }
+  ],
+  "icon": "invoiceninja",
+  "id": "invoiceninja",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Invoice Ninja with this email. Put your own.",
+      "key": "OWNER_EMAIL",
+      "kind": "string",
+      "label": "Owner email",
+      "required": true
+    },
+    {
+      "hint": "Only used to create the owner account; change it later in Invoice Ninja.",
+      "key": "OWNER_PASSWORD",
+      "kind": "secret",
+      "label": "Owner password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "Invoice Ninja",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "APP_HOST": {
+          "value": "${{ app.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "NGINX_ENTRYPOINT_LOCAL_RESOLVERS": {
+          "value": "1"
+        },
+        "S3_BUCKET": {
+          "value": "invoiceninja"
+        },
+        "S3_HOST": {
+          "value": "${{ s3.PLOYZ_PRIVATE_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "invoiceninja",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "nginx:1.30-alpine",
+        "kind": "image"
+      },
+      "template": {
+        "id": "invoiceninja",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "APP_DEBUG": {
+          "value": "false"
+        },
+        "APP_ENV": {
+          "value": "production"
+        },
+        "APP_KEY": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "APP_URL": {
+          "value": "https://${{ invoiceninja.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_BUCKET": {
+          "value": "invoiceninja"
+        },
+        "AWS_DEFAULT_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "AWS_URL": {
+          "value": "https://${{ invoiceninja.PLOYZ_PUBLIC_DOMAIN }}/storage"
+        },
+        "AWS_USE_PATH_STYLE_ENDPOINT": {
+          "value": "true"
+        },
+        "CACHE_DRIVER": {
+          "value": "redis"
+        },
+        "DB_CONNECTION": {
+          "value": "mysql"
+        },
+        "DB_DATABASE": {
+          "value": "${{ mysql.MYSQL_DATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ mysql.MYSQLHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ mysql.MYSQL_ROOT_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ mysql.MYSQLPORT }}"
+        },
+        "DB_USERNAME": {
+          "value": "${{ mysql.MYSQLUSER }}"
+        },
+        "FILESYSTEM_DISK": {
+          "value": "s3"
+        },
+        "IN_PASSWORD": {
+          "value": "${{ inputs.OWNER_PASSWORD }}"
+        },
+        "IN_USER_EMAIL": {
+          "value": "${{ inputs.OWNER_EMAIL }}"
+        },
+        "IS_DOCKER": {
+          "value": "true"
+        },
+        "MAIL_MAILER": {
+          "value": "array"
+        },
+        "PDF_GENERATOR": {
+          "value": "snappdf"
+        },
+        "QUEUE_CONNECTION": {
+          "value": "redis"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "REQUIRE_HTTPS": {
+          "value": "false"
+        },
+        "SCOUT_DRIVER": {
+          "value": "null"
+        },
+        "SESSION_DRIVER": {
+          "value": "redis"
+        },
+        "TRUSTED_PROXIES": {
+          "value": "*"
+        }
+      },
+      "healthcheck": {
+        "command": "REMOTE_ADDR=127.0.0.1 REQUEST_URI=/health REQUEST_METHOD=GET SCRIPT_FILENAME=/var/www/html/public/index.php cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q '\"status\":\"ok\"'",
+        "timeoutSeconds": 300
+      },
+      "key": "app",
+      "source": {
+        "image": "invoiceninja/invoiceninja-debian:5.14",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "MYSQLDATABASE": {
+          "exported": true,
+          "value": "${{ MYSQL_DATABASE }}"
+        },
+        "MYSQLHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MYSQLPASSWORD": {
+          "exported": true,
+          "value": "${{ MYSQL_ROOT_PASSWORD }}"
+        },
+        "MYSQLPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MYSQLUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MYSQL_DATABASE": {
+          "exported": true,
+          "value": "ninja"
+        },
+        "MYSQL_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MYSQL_URL": {
+          "exported": true,
+          "value": "mysql://${{ MYSQLUSER }}:${{ MYSQL_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MYSQL_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"
+      },
+      "key": "mysql",
+      "source": {
+        "image": "mysql:9.7",
+        "kind": "image"
+      },
+      "startCommand": "mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
+      "template": {
+        "id": "mysql",
+        "variant": "9-7",
+        "version": 5
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "invoiceninja"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false -s3.config=/etc/seaweedfs-s3/s3.json",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 3,
+  "volumes": [
+    {
+      "key": "public",
+      "mounts": [
+        {
+          "path": "/var/www/html/public",
+          "service": "app"
+        },
+        {
+          "path": "/var/www/html/public",
+          "service": "invoiceninja"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 1
+    },
+    {
+      "key": "mysql-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mysql"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

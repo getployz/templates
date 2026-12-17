@@ -149,11 +149,10 @@ const shared: Record<string, EnvInput> = {
 
 const proxy = service("plane", {
   image: `makeplane/plane-proxy:${release}`,
-  template: { id: "plane", version: 1 },
-  healthcheck: { path: "/api/instances/", timeoutSeconds: 300 },
+  template: { id: "plane", version: 2 },
+  healthcheck: { path: "/api/instances/", port: 80, timeoutSeconds: 300 },
   public: { port: 80 },
   env: {
-    PORT: "80",
     FILE_SIZE_LIMIT: fileSizeLimit,
     WEB_HOST: host("web"),
     SPACE_HOST: host("space"),
@@ -166,27 +165,23 @@ const proxy = service("plane", {
 
 const web = service("web", {
   image: `makeplane/plane-frontend:${release}`,
-  healthcheck: { path: "/", timeoutSeconds: 120 },
-  env: { PORT: "3000" },
+  healthcheck: { path: "/", port: 3000, timeoutSeconds: 120 },
 });
 
 const space = service("space", {
   image: `makeplane/plane-space:${release}`,
-  healthcheck: { path: "/spaces/", timeoutSeconds: 120 },
-  env: { PORT: "3000" },
+  healthcheck: { path: "/spaces/", port: 3000, timeoutSeconds: 120 },
 });
 
 const admin = service("admin", {
   image: `makeplane/plane-admin:${release}`,
-  healthcheck: { path: "/god-mode/", timeoutSeconds: 120 },
-  env: { PORT: "3000" },
+  healthcheck: { path: "/god-mode/", port: 3000, timeoutSeconds: 120 },
 });
 
 const live = service("live", {
   image: `makeplane/plane-live:${release}`,
-  healthcheck: { path: "/live/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/live/health", port: 3000, timeoutSeconds: 120 },
   env: {
-    PORT: "3000",
     API_BASE_URL: `http://${host("api")}:8000`,
     LIVE_SERVER_SECRET_KEY: ref("api", "LIVE_SERVER_SECRET_KEY"),
     REDIS_URL: cache.env.REDIS_URL,
@@ -230,8 +225,8 @@ const beat = service("beat", {
 
 export default template({
   id: "plane",
-  version: 1,
-  requires: [],
+  version: 2,
+  requires: ["healthcheck_port"],
   appVersion: "1.5",
   name: "Plane",
   description: "Open-source project management, a self-hosted Jira and Linear alternative, on PostgreSQL, Redis and S3 storage.",

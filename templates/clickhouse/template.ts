@@ -93,8 +93,8 @@ export default trackVariants("clickhouse", (version) => {
   });
   return template({
     id: "clickhouse",
-    version: 1,
-    requires: [],
+    version: 2,
+    requires: ["healthcheck_port"],
     appVersion: version,
     name: "ClickHouse",
     description: "A fast open-source columnar database for analytics, with SQL over HTTP and a built-in SQL console.",
@@ -103,9 +103,10 @@ export default trackVariants("clickhouse", (version) => {
     inputs: [
       input.string("USERNAME", {
         label: "Username",
-        hint: "You sign in to ClickHouse with it. Start with a letter or _, then letters, numbers and _ only.",
+        hint: "You sign in to ClickHouse with it.",
         required: true,
         default: "default",
+        pattern: "[A-Za-z_][A-Za-z0-9_]*",
       }),
       input.secret("PASSWORD", {
         label: "Password",

@@ -89,7 +89,7 @@ export const meta: TemplateMeta = {
 import { group, ref, secret, service, template } from "../../src/helpers.ts";
 import { nextcloudStack } from "../nextcloud/nextcloud.ts";
 
-const version = 2;
+const version = 3;
 
 const connect = `#!/bin/sh
 set -eu
@@ -106,10 +106,9 @@ occ config:app:set onlyoffice jwt_header --value=Authorization
 const office = service("onlyoffice", {
   image: "onlyoffice/documentserver:10.0",
   template: { id: "onlyoffice", version },
-  healthcheck: { path: "/healthcheck", timeoutSeconds: 300 },
+  healthcheck: { path: "/healthcheck", port: 80, timeoutSeconds: 300 },
   public: { port: 80 },
   env: {
-    PORT: "80",
     JWT_ENABLED: "true",
     JWT_SECRET: { value: secret(48, "a-zA-Z0-9"), exported: true },
     JWT_HEADER: "Authorization",
@@ -131,6 +130,7 @@ const stack = nextcloudStack({
 export default template({
   id: "onlyoffice",
   version,
+  requires: ["healthcheck_port"],
   appVersion: "10.0",
   name: "OnlyOffice Docs",
   description: "Edit Word, Excel and PowerPoint files together in the browser, a Google Docs alternative, with Nextcloud for files and sharing.",

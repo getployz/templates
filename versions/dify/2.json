@@ -1,0 +1,1026 @@
+{
+  "appVersion": "1.21.0",
+  "category": "ai",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "{\n\tadmin off\n\tauto_https off\n\tservers {\n\t\ttrusted_proxies static private_ranges\n\t}\n}\n\n:8080 {\n\t@api path /health /console/api /console/api/* /api /api/* /v1 /v1/* /openapi /openapi/* /files /files/* /mcp /mcp/* /triggers /triggers/* /callbacks/human-input/v2/im/* /.well-known/oauth-protected-resource* /.well-known/oauth-authorization-server*\n\thandle @api {\n\t\treverse_proxy {$DIFY_API}\n\t}\n\n\thandle /e/* {\n\t\treverse_proxy {$DIFY_PLUGIN_DAEMON} {\n\t\t\theader_up Dify-Hook-Url \"{http.request.header.X-Forwarded-Proto}://{http.request.host}{http.request.uri}\"\n\t\t}\n\t}\n\n\thandle {\n\t\treverse_proxy {$DIFY_WEB}\n\t}\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "caddy-config",
+      "mounts": [
+        {
+          "path": "/etc/dify",
+          "service": "dify"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "# Dify's SSRF proxy: the sandbox's code and the API's HTTP requests leave through it, and it refuses private\n# addresses. Based on docker/ssrf_proxy in langgenius/dify.\nacl client_localnet src 10.0.0.0/8\nacl client_localnet src 100.64.0.0/10\nacl client_localnet src 172.16.0.0/12\nacl client_localnet src 192.168.0.0/16\nacl client_localnet src fc00::/7\nacl client_localnet src fe80::/10\n\nacl to_private_networks dst 0.0.0.0/8\nacl to_private_networks dst 10.0.0.0/8\nacl to_private_networks dst 100.64.0.0/10\nacl to_private_networks dst 127.0.0.0/8\nacl to_private_networks dst 169.254.0.0/16\nacl to_private_networks dst 172.16.0.0/12\nacl to_private_networks dst 192.168.0.0/16\nacl to_private_networks dst 224.0.0.0/4\nacl to_private_networks dst 240.0.0.0/4\nacl to_private_networks dst ::/128\nacl to_private_networks dst ::1/128\nacl to_private_networks dst fc00::/7\nacl to_private_networks dst fe80::/10\n\nacl SSL_ports port 443\nacl Safe_ports port 80\nacl Safe_ports port 21\nacl Safe_ports port 443\nacl Safe_ports port 1025-65535\nacl CONNECT method CONNECT\nacl health urlpath_regex ^/squid-internal-mgr/info$\n\nhttp_access allow manager health\nhttp_access deny manager\nhttp_access deny !Safe_ports\nhttp_access deny CONNECT !SSL_ports\nhttp_access deny to_private_networks\nhttp_access allow client_localnet\nhttp_access allow localhost\nhttp_access deny all\n\nhttp_port 3128\npid_filename none\ncache deny all\ncache_mem 64 MB\ncoredump_dir /tmp\naccess_log stdio:/dev/stdout\ncache_log stdio:/dev/stderr\ncache_store_log none\nlogfile_rotate 0\nmax_filedescriptors 65536\nclient_request_buffer_max_size 100 MB\nconnect_timeout 30 seconds\nrequest_timeout 2 minutes\nread_timeout 2 minutes\nclient_lifetime 5 minutes\nshutdown_lifetime 5 seconds\ndns_timeout 30 seconds\n",
+          "name": "squid.conf"
+        }
+      ],
+      "key": "squid-config",
+      "mounts": [
+        {
+          "path": "/etc/dify-squid",
+          "service": "ssrf-proxy"
+        }
+      ]
+    }
+  ],
+  "description": "Build LLM apps, agents and RAG workflows on a visual canvas, with Qdrant for knowledge bases and S3 storage for files.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "dify",
+        "api",
+        "worker",
+        "beat",
+        "web",
+        "sandbox",
+        "plugin-daemon",
+        "ssrf-proxy",
+        "postgres",
+        "redis",
+        "qdrant",
+        "s3"
+      ],
+      "name": "Dify"
+    }
+  ],
+  "icon": "dify",
+  "id": "dify",
+  "name": "Dify",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DIFY_API": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}:5001"
+        },
+        "DIFY_PLUGIN_DAEMON": {
+          "value": "${{ plugin-daemon.PLOYZ_PRIVATE_DOMAIN }}:5002"
+        },
+        "DIFY_URL": {
+          "exported": true,
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DIFY_WEB": {
+          "value": "${{ web.PLOYZ_PRIVATE_DOMAIN }}:3000"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "dify",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "caddy",
+        "run",
+        "--config",
+        "/etc/dify/Caddyfile",
+        "--adapter",
+        "caddyfile"
+      ],
+      "template": {
+        "id": "dify",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "APP_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "APP_WEB_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "CELERY_BROKER_URL": {
+          "value": "${{ redis.REDIS_URL }}/1"
+        },
+        "CODE_EXECUTION_API_KEY": {
+          "exported": true,
+          "value": "${{ secret(48, \"0-9a-f\") }}"
+        },
+        "CODE_EXECUTION_ENDPOINT": {
+          "value": "http://${{ sandbox.PLOYZ_PRIVATE_DOMAIN }}:8194"
+        },
+        "CONSOLE_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "CONSOLE_WEB_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "DB_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_TYPE": {
+          "value": "postgresql"
+        },
+        "DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DEPLOY_ENV": {
+          "value": "PRODUCTION"
+        },
+        "ENABLE_COLLABORATION_MODE": {
+          "value": "false"
+        },
+        "ENDPOINT_URL_TEMPLATE": {
+          "value": "${{ dify.DIFY_URL }}/e/{hook_id}"
+        },
+        "FILES_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "GUNICORN_TIMEOUT": {
+          "value": "360"
+        },
+        "INNER_API_KEY_FOR_PLUGIN": {
+          "exported": true,
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "INTERNAL_FILES_URL": {
+          "value": "http://${{ api.PLOYZ_PRIVATE_DOMAIN }}:5001"
+        },
+        "LOG_LEVEL": {
+          "value": "INFO"
+        },
+        "MARKETPLACE_ENABLED": {
+          "value": "true"
+        },
+        "MIGRATION_ENABLED": {
+          "value": "true"
+        },
+        "MODE": {
+          "value": "api"
+        },
+        "PLUGIN_DAEMON_KEY": {
+          "exported": true,
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "PLUGIN_DAEMON_URL": {
+          "value": "http://${{ plugin-daemon.PLOYZ_PRIVATE_DOMAIN }}:5002"
+        },
+        "PLUGIN_REMOTE_INSTALL_HOST": {
+          "value": "${{ plugin-daemon.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PLUGIN_REMOTE_INSTALL_PORT": {
+          "value": "5003"
+        },
+        "QDRANT_API_KEY": {
+          "value": "${{ qdrant.QDRANT_API_KEY }}"
+        },
+        "QDRANT_CLIENT_TIMEOUT": {
+          "value": "20"
+        },
+        "QDRANT_GRPC_ENABLED": {
+          "value": "false"
+        },
+        "QDRANT_URL": {
+          "value": "${{ qdrant.QDRANT_URL }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "RESPECT_XFORWARD_HEADERS_ENABLED": {
+          "value": "true"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_ADDRESS_STYLE": {
+          "value": "path"
+        },
+        "S3_BUCKET_NAME": {
+          "value": "dify"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "SERVER_WORKER_CLASS": {
+          "value": "gevent"
+        },
+        "SERVICE_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "SSRF_PROXY_HTTPS_URL": {
+          "value": "http://${{ ssrf-proxy.PLOYZ_PRIVATE_DOMAIN }}:3128"
+        },
+        "SSRF_PROXY_HTTP_URL": {
+          "value": "http://${{ ssrf-proxy.PLOYZ_PRIVATE_DOMAIN }}:3128"
+        },
+        "STORAGE_TYPE": {
+          "value": "s3"
+        },
+        "TRIGGER_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "VECTOR_STORE": {
+          "value": "qdrant"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 5001,
+        "timeoutSeconds": 300
+      },
+      "key": "api",
+      "source": {
+        "image": "langgenius/dify-api:1.21.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "APP_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "APP_WEB_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "CELERY_BROKER_URL": {
+          "value": "${{ redis.REDIS_URL }}/1"
+        },
+        "CELERY_WORKER_AMOUNT": {
+          "value": "4"
+        },
+        "CODE_EXECUTION_API_KEY": {
+          "value": "${{ api.CODE_EXECUTION_API_KEY }}"
+        },
+        "CODE_EXECUTION_ENDPOINT": {
+          "value": "http://${{ sandbox.PLOYZ_PRIVATE_DOMAIN }}:8194"
+        },
+        "CONSOLE_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "CONSOLE_WEB_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "DB_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_TYPE": {
+          "value": "postgresql"
+        },
+        "DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DEPLOY_ENV": {
+          "value": "PRODUCTION"
+        },
+        "ENABLE_COLLABORATION_MODE": {
+          "value": "false"
+        },
+        "ENDPOINT_URL_TEMPLATE": {
+          "value": "${{ dify.DIFY_URL }}/e/{hook_id}"
+        },
+        "FILES_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "INNER_API_KEY_FOR_PLUGIN": {
+          "value": "${{ api.INNER_API_KEY_FOR_PLUGIN }}"
+        },
+        "INTERNAL_FILES_URL": {
+          "value": "http://${{ api.PLOYZ_PRIVATE_DOMAIN }}:5001"
+        },
+        "LOG_LEVEL": {
+          "value": "INFO"
+        },
+        "MARKETPLACE_ENABLED": {
+          "value": "true"
+        },
+        "MIGRATION_ENABLED": {
+          "value": "false"
+        },
+        "MODE": {
+          "value": "worker"
+        },
+        "PLUGIN_DAEMON_KEY": {
+          "value": "${{ api.PLUGIN_DAEMON_KEY }}"
+        },
+        "PLUGIN_DAEMON_URL": {
+          "value": "http://${{ plugin-daemon.PLOYZ_PRIVATE_DOMAIN }}:5002"
+        },
+        "PLUGIN_REMOTE_INSTALL_HOST": {
+          "value": "${{ plugin-daemon.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PLUGIN_REMOTE_INSTALL_PORT": {
+          "value": "5003"
+        },
+        "QDRANT_API_KEY": {
+          "value": "${{ qdrant.QDRANT_API_KEY }}"
+        },
+        "QDRANT_CLIENT_TIMEOUT": {
+          "value": "20"
+        },
+        "QDRANT_GRPC_ENABLED": {
+          "value": "false"
+        },
+        "QDRANT_URL": {
+          "value": "${{ qdrant.QDRANT_URL }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_ADDRESS_STYLE": {
+          "value": "path"
+        },
+        "S3_BUCKET_NAME": {
+          "value": "dify"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "SECRET_KEY": {
+          "value": "${{ api.SECRET_KEY }}"
+        },
+        "SERVICE_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "SSRF_PROXY_HTTPS_URL": {
+          "value": "http://${{ ssrf-proxy.PLOYZ_PRIVATE_DOMAIN }}:3128"
+        },
+        "SSRF_PROXY_HTTP_URL": {
+          "value": "http://${{ ssrf-proxy.PLOYZ_PRIVATE_DOMAIN }}:3128"
+        },
+        "STORAGE_TYPE": {
+          "value": "s3"
+        },
+        "TRIGGER_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "VECTOR_STORE": {
+          "value": "qdrant"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python",
+          "-c",
+          "import os, socket, sys; from celery import Celery; sys.exit(0 if Celery(broker=os.environ[\"CELERY_BROKER_URL\"]).control.ping(destination=[f\"celery@{socket.gethostname()}\"], timeout=1) else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "langgenius/dify-api:1.21.0",
+        "kind": "image"
+      }
+    },
+    {
+      "after": [
+        "worker"
+      ],
+      "env": {
+        "APP_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "APP_WEB_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "CELERY_BROKER_URL": {
+          "value": "${{ redis.REDIS_URL }}/1"
+        },
+        "CODE_EXECUTION_API_KEY": {
+          "value": "${{ api.CODE_EXECUTION_API_KEY }}"
+        },
+        "CODE_EXECUTION_ENDPOINT": {
+          "value": "http://${{ sandbox.PLOYZ_PRIVATE_DOMAIN }}:8194"
+        },
+        "CONSOLE_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "CONSOLE_WEB_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "DB_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_TYPE": {
+          "value": "postgresql"
+        },
+        "DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DEPLOY_ENV": {
+          "value": "PRODUCTION"
+        },
+        "ENABLE_COLLABORATION_MODE": {
+          "value": "false"
+        },
+        "ENDPOINT_URL_TEMPLATE": {
+          "value": "${{ dify.DIFY_URL }}/e/{hook_id}"
+        },
+        "FILES_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "INNER_API_KEY_FOR_PLUGIN": {
+          "value": "${{ api.INNER_API_KEY_FOR_PLUGIN }}"
+        },
+        "INTERNAL_FILES_URL": {
+          "value": "http://${{ api.PLOYZ_PRIVATE_DOMAIN }}:5001"
+        },
+        "LOG_LEVEL": {
+          "value": "INFO"
+        },
+        "MARKETPLACE_ENABLED": {
+          "value": "true"
+        },
+        "MIGRATION_ENABLED": {
+          "value": "false"
+        },
+        "MODE": {
+          "value": "beat"
+        },
+        "PLUGIN_DAEMON_KEY": {
+          "value": "${{ api.PLUGIN_DAEMON_KEY }}"
+        },
+        "PLUGIN_DAEMON_URL": {
+          "value": "http://${{ plugin-daemon.PLOYZ_PRIVATE_DOMAIN }}:5002"
+        },
+        "PLUGIN_REMOTE_INSTALL_HOST": {
+          "value": "${{ plugin-daemon.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PLUGIN_REMOTE_INSTALL_PORT": {
+          "value": "5003"
+        },
+        "QDRANT_API_KEY": {
+          "value": "${{ qdrant.QDRANT_API_KEY }}"
+        },
+        "QDRANT_CLIENT_TIMEOUT": {
+          "value": "20"
+        },
+        "QDRANT_GRPC_ENABLED": {
+          "value": "false"
+        },
+        "QDRANT_URL": {
+          "value": "${{ qdrant.QDRANT_URL }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_ADDRESS_STYLE": {
+          "value": "path"
+        },
+        "S3_BUCKET_NAME": {
+          "value": "dify"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "SECRET_KEY": {
+          "value": "${{ api.SECRET_KEY }}"
+        },
+        "SERVICE_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "SSRF_PROXY_HTTPS_URL": {
+          "value": "http://${{ ssrf-proxy.PLOYZ_PRIVATE_DOMAIN }}:3128"
+        },
+        "SSRF_PROXY_HTTP_URL": {
+          "value": "http://${{ ssrf-proxy.PLOYZ_PRIVATE_DOMAIN }}:3128"
+        },
+        "STORAGE_TYPE": {
+          "value": "s3"
+        },
+        "TRIGGER_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "VECTOR_STORE": {
+          "value": "qdrant"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python",
+          "-c",
+          "import os, socket, sys; from celery import Celery; sys.exit(0 if Celery(broker=os.environ[\"CELERY_BROKER_URL\"]).control.ping(destination=None, timeout=1) else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "beat",
+      "source": {
+        "image": "langgenius/dify-api:1.21.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "APP_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "APP_WEB_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "CONSOLE_API_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "CONSOLE_WEB_URL": {
+          "value": "${{ dify.DIFY_URL }}"
+        },
+        "MARKETPLACE_API_URL": {
+          "value": "https://marketplace.dify.ai"
+        },
+        "MARKETPLACE_URL": {
+          "value": "https://marketplace.dify.ai"
+        },
+        "NEXT_TELEMETRY_DISABLED": {
+          "value": "1"
+        },
+        "SERVER_CONSOLE_API_URL": {
+          "value": "http://${{ api.PLOYZ_PRIVATE_DOMAIN }}:5001"
+        },
+        "TEXT_GENERATION_TIMEOUT_MS": {
+          "value": "60000"
+        }
+      },
+      "healthcheck": {
+        "path": "/favicon.ico",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "web",
+      "source": {
+        "image": "langgenius/dify-web:1.21.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "API_KEY": {
+          "value": "${{ api.CODE_EXECUTION_API_KEY }}"
+        },
+        "ENABLE_NETWORK": {
+          "value": "true"
+        },
+        "GIN_MODE": {
+          "value": "release"
+        },
+        "HTTPS_PROXY": {
+          "value": "http://${{ ssrf-proxy.PLOYZ_PRIVATE_DOMAIN }}:3128"
+        },
+        "HTTP_PROXY": {
+          "value": "http://${{ ssrf-proxy.PLOYZ_PRIVATE_DOMAIN }}:3128"
+        },
+        "SANDBOX_PORT": {
+          "value": "8194"
+        },
+        "WORKER_TIMEOUT": {
+          "value": "15"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8194,
+        "timeoutSeconds": 120
+      },
+      "key": "sandbox",
+      "source": {
+        "image": "langgenius/dify-sandbox:0.2.15",
+        "kind": "image"
+      }
+    },
+    {
+      "after": [
+        "s3"
+      ],
+      "env": {
+        "AWS_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "DB_DATABASE": {
+          "value": "dify_plugin"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_SSL_MODE": {
+          "value": "disable"
+        },
+        "DB_TYPE": {
+          "value": "postgresql"
+        },
+        "DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DIFY_INNER_API_KEY": {
+          "value": "${{ api.INNER_API_KEY_FOR_PLUGIN }}"
+        },
+        "DIFY_INNER_API_URL": {
+          "value": "http://${{ api.PLOYZ_PRIVATE_DOMAIN }}:5001"
+        },
+        "FORCE_VERIFYING_SIGNATURE": {
+          "value": "true"
+        },
+        "MAX_PLUGIN_PACKAGE_SIZE": {
+          "value": "52428800"
+        },
+        "PLUGIN_MAX_EXECUTION_TIMEOUT": {
+          "value": "600"
+        },
+        "PLUGIN_PYTHON_ENV_INIT_TIMEOUT": {
+          "value": "300"
+        },
+        "PLUGIN_REMOTE_INSTALLING_HOST": {
+          "value": "0.0.0.0"
+        },
+        "PLUGIN_REMOTE_INSTALLING_PORT": {
+          "value": "5003"
+        },
+        "PLUGIN_STORAGE_OSS_BUCKET": {
+          "value": "dify-plugins"
+        },
+        "PLUGIN_STORAGE_TYPE": {
+          "value": "aws_s3"
+        },
+        "PLUGIN_WORKING_PATH": {
+          "value": "/app/storage/cwd"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_USE_AWS": {
+          "value": "false"
+        },
+        "S3_USE_AWS_MANAGED_IAM": {
+          "value": "false"
+        },
+        "S3_USE_PATH_STYLE": {
+          "value": "true"
+        },
+        "SERVER_KEY": {
+          "value": "${{ api.PLUGIN_DAEMON_KEY }}"
+        },
+        "SERVER_PORT": {
+          "value": "5002"
+        }
+      },
+      "healthcheck": {
+        "path": "/health/check",
+        "port": 5002,
+        "timeoutSeconds": 300
+      },
+      "key": "plugin-daemon",
+      "source": {
+        "image": "langgenius/dify-plugin-daemon:0.6.18-local",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/squid-internal-mgr/info",
+        "port": 3128,
+        "timeoutSeconds": 60
+      },
+      "key": "ssrf-proxy",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ubuntu/squid:7.2-26.04",
+        "kind": "image"
+      },
+      "startCommand": [
+        "/usr/sbin/squid-gnutls",
+        "-f",
+        "/etc/dify-squid/squid.conf",
+        "-NYC"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "dify"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "QDRANT_API_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "QDRANT_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:6333"
+        },
+        "QDRANT__SERVICE__API_KEY": {
+          "value": "${{ QDRANT_API_KEY }}"
+        },
+        "QDRANT__STORAGE__SNAPSHOTS_PATH": {
+          "value": "/qdrant/storage/snapshots"
+        },
+        "QDRANT__STORAGE__STORAGE_PATH": {
+          "value": "/qdrant/storage"
+        },
+        "QDRANT__TELEMETRY_DISABLED": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/readyz",
+        "port": 6333,
+        "timeoutSeconds": 120
+      },
+      "key": "qdrant",
+      "source": {
+        "image": "qdrant/qdrant:v1.20",
+        "kind": "image"
+      },
+      "template": {
+        "id": "qdrant",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "dify,dify-plugins"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "qdrant-data",
+      "mounts": [
+        {
+          "path": "/qdrant/storage",
+          "service": "qdrant"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

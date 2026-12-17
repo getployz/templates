@@ -87,11 +87,10 @@ const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "attachments", public: true })
 
 const app = service("outline", {
   image: "outlinewiki/outline:1.13",
-  template: { id: "outline", version: 1 },
-  healthcheck: { path: "/_health", timeoutSeconds: 300 },
+  template: { id: "outline", version: 2 },
+  healthcheck: { path: "/_health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
-    PORT: "3000",
     URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     SECRET_KEY: hex(32),
     UTILS_SECRET: hex(32),
@@ -113,8 +112,8 @@ const app = service("outline", {
 
 export default template({
   id: "outline",
-  version: 1,
-  requires: [],
+  version: 2,
+  requires: ["healthcheck_port"],
   appVersion: "1.13",
   name: "Outline",
   description: "A team wiki and knowledge base with real-time editing, a self-hosted Notion and Confluence alternative, on PostgreSQL, Redis and S3 storage.",

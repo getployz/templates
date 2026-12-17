@@ -1,6 +1,6 @@
 import { group, hex, input, inputRef, postgres, service, template, valkey, volume, type TemplateSpec } from "../../src/helpers.ts";
 
-export const version = 3;
+export const version = 4;
 
 /**
  * Paperless-ngx, alone or with Tika and Gotenberg for Office documents and email. The Office variant only adds the two
@@ -47,19 +47,18 @@ export function paperless(opts: { office: boolean }): TemplateSpec {
     image: "docker.io/gotenberg/gotenberg:8",
     // Paperless converts .eml files with Gotenberg's Chromium; upstream's compose turns off JavaScript and remote content.
     startCommand: ["gotenberg", "--chromium-disable-javascript=true", "--chromium-allow-list=^file:///tmp/.*"],
-    healthcheck: { path: "/health", timeoutSeconds: 120 },
-    env: { PORT: "3000" },
+    healthcheck: { path: "/health", port: 3000, timeoutSeconds: 120 },
   });
 
   const tika = service("tika", {
     image: "apache/tika:3.4.0.0",
-    healthcheck: { path: "/version", timeoutSeconds: 120 },
-    env: { PORT: "9998" },
+    healthcheck: { path: "/version", port: 9998, timeoutSeconds: 120 },
   });
 
   return template({
     id: "paperless-ngx",
     version,
+    requires: opts.office ? ["healthcheck_port"] : [],
     appVersion: "3.5",
     name: "Paperless-ngx",
     description: "Scan, OCR and search your paper documents: a self-hosted document archive backed by PostgreSQL.",

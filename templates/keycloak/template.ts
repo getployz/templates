@@ -87,16 +87,9 @@ const db = postgres("postgres", { database: "keycloak" });
 
 const app = service("keycloak", {
   image: "quay.io/keycloak/keycloak:26.8",
-  template: { id: "keycloak", version: 3 },
+  template: { id: "keycloak", version: 4 },
   startCommand: ["start"],
-  healthcheck: {
-    command: [
-      "bash",
-      "-c",
-      "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '",
-    ],
-    timeoutSeconds: 300,
-  },
+  healthcheck: { path: "/health/ready", port: 9000, timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
     KC_DB: "postgres",
@@ -117,8 +110,8 @@ const app = service("keycloak", {
 
 export default template({
   id: "keycloak",
-  version: 3,
-  requires: [],
+  version: 4,
+  requires: ["healthcheck_port"],
   appVersion: "26.8",
   name: "Keycloak",
   description: "Open-source single sign-on and identity management, a self-hosted Auth0 alternative, in production mode on PostgreSQL.",

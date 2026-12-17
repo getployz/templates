@@ -97,8 +97,8 @@ const admin = service("admin", {
 
 export default template({
   id: "seaweedfs",
-  version: 2,
-  requires: ["login"],
+  version: 3,
+  requires: ["login", "healthcheck_port"],
   appVersion: "4.57",
   name: "SeaweedFS",
   description: "An S3-compatible object store, a MinIO alternative, with a web admin behind your Ployz login.",
@@ -107,8 +107,9 @@ export default template({
   inputs: [
     input.string("BUCKETS", {
       label: "Buckets",
-      hint: "Comma-separated bucket names to create, such as photos,backups. Use 3 to 63 lowercase letters, digits, dots or hyphens; SeaweedFS skips any other name. Add more later in the web admin or from any S3 client.",
+      hint: "Comma-separated bucket names to create, such as photos,backups: lowercase letters, digits, dots and hyphens. Add more later in the web admin or from any S3 client.",
       default: "files",
+      pattern: "[a-z0-9.-]{3,63}(,[a-z0-9.-]{3,63})*",
     }),
   ],
   services: [s3.service, admin],

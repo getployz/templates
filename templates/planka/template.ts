@@ -77,7 +77,7 @@ export const meta: TemplateMeta = {
 
 import { group, hex, input, inputRef, postgres, seaweedfs, service, template } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 
 const db = postgres("postgres", { database: "planka" });
 const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "planka" });
@@ -88,7 +88,6 @@ const app = service("planka", {
   healthcheck: { command: ["node", "healthcheck.js"], timeoutSeconds: 120 },
   public: { port: 1337 },
   env: {
-    PORT: "1337",
     BASE_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     TRUST_PROXY: "true",
     DATABASE_URL: db.env.DATABASE_URL,
@@ -108,7 +107,7 @@ const app = service("planka", {
 export default template({
   id: "planka",
   version,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "2.3",
   name: "PLANKA",
   description: "Real-time kanban boards for teams, a self-hosted Trello alternative, on PostgreSQL and S3 storage.",

@@ -86,7 +86,7 @@ export const meta: TemplateMeta = {
 
 import { group, input, inputRef, mysql, ref, seaweedfs, secret, service, template } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 
 const db = mysql("mysql", { database: "bookstack" });
 const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "bookstack", public: true, publicRead: ["bookstack/uploads/images/*"] });
@@ -102,10 +102,9 @@ const app = service("bookstack", {
   template: { id: "bookstack", version },
   preDeployCommand: setAdmin,
   preDeployTimeout: 300,
-  healthcheck: { path: "/status", timeoutSeconds: 180 },
+  healthcheck: { path: "/status", port: 8080, timeoutSeconds: 180 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     APP_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     APP_KEY: secret(32, "a-zA-Z0-9"),
     DB_HOST: db.env.MYSQLHOST,
@@ -131,7 +130,7 @@ const app = service("bookstack", {
 export default template({
   id: "bookstack",
   version,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: "26.12",
   name: "BookStack",
   description: "A simple wiki for team documentation, organised into shelves, books, chapters and pages, on MySQL and S3 storage.",

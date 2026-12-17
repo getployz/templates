@@ -71,7 +71,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
-  verified: "2026-12-11",
+  verified: "2026-12-16",
   pairsWith: [
     "ghost",
     "n8n",
@@ -85,11 +85,10 @@ const db = postgres("postgres", { database: "umami" });
 
 const app = service("umami", {
   image: "ghcr.io/umami-software/umami:3",
-  template: { id: "umami", version: 7 },
-  healthcheck: { path: "/api/heartbeat", timeoutSeconds: 60 },
+  template: { id: "umami", version: 8 },
+  healthcheck: { path: "/api/heartbeat", port: 3000, timeoutSeconds: 60 },
   public: { port: 3000 },
   env: {
-    PORT: "3000",
     DATABASE_TYPE: "postgresql",
     DATABASE_URL: db.env.DATABASE_URL,
     APP_SECRET: hex(32),
@@ -98,7 +97,8 @@ const app = service("umami", {
 
 export default template({
   id: "umami",
-  version: 7,
+  version: 8,
+  requires: ["healthcheck_port"],
   appVersion: "3",
   name: "Umami",
   description: "Privacy-friendly website analytics without cookies, backed by PostgreSQL.",

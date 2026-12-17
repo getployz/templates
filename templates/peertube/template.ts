@@ -1,7 +1,7 @@
 import { group, hex, input, inputRef, postgres, redis, ref, seaweedfs, service, template, volume } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 2;
+const version = 3;
 
 const db = postgres("postgres", { database: "peertube" });
 const cache = redis("redis");
@@ -27,10 +27,9 @@ const s3PublicUrl = `https://${ref("s3", "PLOYZ_PUBLIC_DOMAIN")}/peertube`;
 const peertube = service("peertube", {
   image: "chocobozzz/peertube:v9.0.1",
   template: { id: "peertube", version },
-  healthcheck: { path: "/api/v1/ping", timeoutSeconds: 300 },
+  healthcheck: { path: "/api/v1/ping", port: 9000, timeoutSeconds: 300 },
   public: { port: 9000 },
   env: {
-    PORT: "9000",
     PEERTUBE_WEBSERVER_HOSTNAME: "${{ PLOYZ_PUBLIC_DOMAIN }}",
     PEERTUBE_SECRET: hex(32),
     PEERTUBE_ADMIN_EMAIL: inputRef("ADMIN_EMAIL"),
@@ -67,6 +66,7 @@ const peertube = service("peertube", {
 export default template({
   id: "peertube",
   version,
+  requires: ["healthcheck_port"],
   appVersion: "9",
   name: "PeerTube",
   description: "Your own video platform, a YouTube alternative that federates with other PeerTube sites, with videos in S3 storage.",

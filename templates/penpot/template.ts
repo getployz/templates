@@ -87,7 +87,7 @@ export const meta: TemplateMeta = {
 
 import { config, group, hex, postgres, ref, seaweedfs, service, template, valkey } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const image = "2.20";
 
 const db = postgres("postgres", { database: "penpot" });
@@ -117,10 +117,9 @@ const frontend = service("penpot", {
     "-c",
     `sed -i 's|proxy_set_header Authorization "";|& proxy_set_header X-Forwarded-Host "";|' /etc/nginx/nginx.conf && exec nginx -g "daemon off;"`,
   ],
-  healthcheck: { path: "/", timeoutSeconds: 120 },
+  healthcheck: { path: "/", port: 8080, timeoutSeconds: 120 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     PENPOT_FLAGS: ref("backend", "PENPOT_FLAGS"),
     PENPOT_PUBLIC_URI: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     PENPOT_BACKEND_URI: "http://penpot_backend",
@@ -130,9 +129,8 @@ const frontend = service("penpot", {
 
 const backend = service("backend", {
   image: `penpotapp/backend:${image}`,
-  healthcheck: { path: "/readyz", timeoutSeconds: 300 },
+  healthcheck: { path: "/readyz", port: 6060, timeoutSeconds: 300 },
   env: {
-    PORT: "6060",
     PENPOT_FLAGS: "disable-email-verification disable-admin-console",
     PENPOT_PUBLIC_URI: `https://${ref("penpot", "PLOYZ_PUBLIC_DOMAIN")}`,
     PENPOT_SECRET_KEY: hex(64),
@@ -151,9 +149,8 @@ const backend = service("backend", {
 
 const exporter = service("exporter", {
   image: `penpotapp/exporter:${image}`,
-  healthcheck: { path: "/readyz", timeoutSeconds: 120 },
+  healthcheck: { path: "/readyz", port: 6061, timeoutSeconds: 120 },
   env: {
-    PORT: "6061",
     PENPOT_FLAGS: ref("backend", "PENPOT_FLAGS"),
     PENPOT_PUBLIC_URI: ref("backend", "PENPOT_PUBLIC_URI"),
     PENPOT_INTERNAL_URI: "http://${{ penpot.PLOYZ_PRIVATE_DOMAIN }}:8080",
@@ -165,7 +162,7 @@ const exporter = service("exporter", {
 export default template({
   id: "penpot",
   version,
-  requires: [],
+  requires: ["healthcheck_port"],
   appVersion: image,
   name: "Penpot",
   description: "Open-source design and prototyping for teams, a Figma alternative, on PostgreSQL, Valkey and S3 storage.",

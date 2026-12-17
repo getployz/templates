@@ -1,0 +1,133 @@
+{
+  "appVersion": "12",
+  "category": "media",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "http:\n  port: 80\nserver:\n  disableUpdateCheck: true\n  sources:\n    - path: /srv\n      name: Media\n      config:\n        defaultEnabled: true\nauth:\n  methods:\n    noauth: true\n    password:\n      enabled: false\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "files-config",
+      "mounts": [
+        {
+          "path": "/etc/filebrowser",
+          "service": "files"
+        }
+      ]
+    }
+  ],
+  "description": "Your own media server for movies, shows and music, with a file manager to upload them.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "jellyfin",
+        "files"
+      ],
+      "name": "Jellyfin"
+    }
+  ],
+  "icon": "jellyfin",
+  "id": "jellyfin",
+  "name": "Jellyfin",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "JELLYFIN_PublishedServerUrl": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8096,
+        "timeoutSeconds": 120
+      },
+      "key": "jellyfin",
+      "public": {
+        "port": 8096
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "jellyfin/jellyfin:12",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "mkdir -p /media/Movies /media/Shows /media/Music && chown 1000:1000 /media /media/Movies /media/Shows /media/Music && exec /jellyfin/jellyfin"
+      ],
+      "template": {
+        "id": "jellyfin",
+        "version": 2
+      }
+    },
+    {
+      "after": [
+        "jellyfin"
+      ],
+      "env": {
+        "FILEBROWSER_CONFIG": {
+          "value": "/etc/filebrowser/config.yaml"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 80,
+        "timeoutSeconds": 60
+      },
+      "key": "files",
+      "public": {
+        "login": true,
+        "port": 80
+      },
+      "source": {
+        "image": "ghcr.io/gtsteffaniak/filebrowser:2-stable",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/config",
+          "service": "jellyfin"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "cache",
+      "mounts": [
+        {
+          "path": "/cache",
+          "service": "jellyfin"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "media",
+      "mounts": [
+        {
+          "path": "/media",
+          "service": "jellyfin"
+        },
+        {
+          "path": "/srv",
+          "service": "files"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 25
+    }
+  ]
+}

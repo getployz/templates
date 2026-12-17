@@ -1,0 +1,123 @@
+{
+  "appVersion": "0.65",
+  "category": "media",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "http:\n  port: 80\nserver:\n  disableUpdateCheck: true\n  sources:\n    - path: /srv\n      name: Music\n      config:\n        defaultEnabled: true\nauth:\n  methods:\n    noauth: true\n    password:\n      enabled: false\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "files-config",
+      "mounts": [
+        {
+          "path": "/etc/filebrowser",
+          "service": "files"
+        }
+      ]
+    }
+  ],
+  "description": "Your own music streaming server, a Spotify alternative for your own library, with a file manager to upload it.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "navidrome",
+        "files"
+      ],
+      "name": "Navidrome"
+    }
+  ],
+  "icon": "navidrome",
+  "id": "navidrome",
+  "name": "Navidrome",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ND_PASSWORDENCRYPTIONKEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 4533,
+        "timeoutSeconds": 60
+      },
+      "key": "navidrome",
+      "public": {
+        "port": 4533
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "deluan/navidrome:0.65.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "touch /music/.ployz && chown 1000:1000 /music /music/.ployz && exec /app/navidrome"
+      ],
+      "template": {
+        "id": "navidrome",
+        "version": 2
+      }
+    },
+    {
+      "after": [
+        "navidrome"
+      ],
+      "env": {
+        "FILEBROWSER_CONFIG": {
+          "value": "/etc/filebrowser/config.yaml"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 80,
+        "timeoutSeconds": 60
+      },
+      "key": "files",
+      "public": {
+        "login": true,
+        "port": 80
+      },
+      "source": {
+        "image": "ghcr.io/gtsteffaniak/filebrowser:2-stable",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "navidrome"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "music",
+      "mounts": [
+        {
+          "path": "/music",
+          "service": "navidrome"
+        },
+        {
+          "path": "/srv",
+          "service": "files"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 25
+    }
+  ]
+}

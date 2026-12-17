@@ -163,12 +163,11 @@ const celeryPing = (destination: string) =>
 
 const gateway = service("dify", {
   image: "caddy:2",
-  template: { id: "dify", version: 1 },
+  template: { id: "dify", version: 2 },
   startCommand: ["caddy", "run", "--config", "/etc/dify/Caddyfile", "--adapter", "caddyfile"],
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/health", port: 8080, timeoutSeconds: 300 },
   public: { port: 8080 },
   env: {
-    PORT: "8080",
     DIFY_API: "${{ api.PLOYZ_PRIVATE_DOMAIN }}:5001",
     DIFY_WEB: "${{ web.PLOYZ_PRIVATE_DOMAIN }}:3000",
     DIFY_PLUGIN_DAEMON: "${{ plugin-daemon.PLOYZ_PRIVATE_DOMAIN }}:5002",
@@ -178,10 +177,9 @@ const gateway = service("dify", {
 
 const api = service("api", {
   image: API_IMAGE,
-  healthcheck: { path: "/health", timeoutSeconds: 300 },
+  healthcheck: { path: "/health", port: 5001, timeoutSeconds: 300 },
   env: {
     ...appEnv,
-    PORT: "5001",
     MODE: "api",
     MIGRATION_ENABLED: "true",
     SERVER_WORKER_CLASS: "gevent",
@@ -218,9 +216,8 @@ const beat = service("beat", {
 
 const web = service("web", {
   image: `langgenius/dify-web:${VERSION}`,
-  healthcheck: { path: "/favicon.ico", timeoutSeconds: 120 },
+  healthcheck: { path: "/favicon.ico", port: 3000, timeoutSeconds: 120 },
   env: {
-    PORT: "3000",
     CONSOLE_API_URL: PUBLIC_URL,
     APP_API_URL: PUBLIC_URL,
     CONSOLE_WEB_URL: PUBLIC_URL,
@@ -235,9 +232,8 @@ const web = service("web", {
 
 const sandbox = service("sandbox", {
   image: "langgenius/dify-sandbox:0.2.15",
-  healthcheck: { path: "/health", timeoutSeconds: 120 },
+  healthcheck: { path: "/health", port: 8194, timeoutSeconds: 120 },
   env: {
-    PORT: "8194",
     SANDBOX_PORT: "8194",
     API_KEY: ref("api", "CODE_EXECUTION_API_KEY"),
     GIN_MODE: "release",
@@ -250,9 +246,8 @@ const sandbox = service("sandbox", {
 
 const pluginDaemon = service("plugin-daemon", {
   image: "langgenius/dify-plugin-daemon:0.6.18-local",
-  healthcheck: { path: "/health/check", timeoutSeconds: 300 },
+  healthcheck: { path: "/health/check", port: 5002, timeoutSeconds: 300 },
   env: {
-    PORT: "5002",
     SERVER_PORT: "5002",
     SERVER_KEY: ref("api", "PLUGIN_DAEMON_KEY"),
     DIFY_INNER_API_URL: API_URL,
@@ -291,13 +286,13 @@ const ssrfProxy = service("ssrf-proxy", {
   image: "ubuntu/squid:7.2-26.04",
   replaceEntrypoint: true,
   startCommand: ["/usr/sbin/squid-gnutls", "-f", "/etc/dify-squid/squid.conf", "-NYC"],
-  healthcheck: { path: "/squid-internal-mgr/info", timeoutSeconds: 60 },
-  env: { PORT: "3128" },
+  healthcheck: { path: "/squid-internal-mgr/info", port: 3128, timeoutSeconds: 60 },
 });
 
 export default template({
   id: "dify",
-  version: 1,
+  version: 2,
+  requires: ["healthcheck_port"],
   appVersion: VERSION,
   name: "Dify",
   description: "Build LLM apps, agents and RAG workflows on a visual canvas, with Qdrant for knowledge bases and S3 storage for files.",

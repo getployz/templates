@@ -104,7 +104,6 @@ const s3 = seaweedfs("s3", { buckets: "authentik", public: true });
 const image = "ghcr.io/goauthentik/server:2026.11";
 
 const shared: Record<string, EnvInput> = {
-  PORT: "9000",
   AUTHENTIK_POSTGRESQL__HOST: db.env.PGHOST,
   AUTHENTIK_POSTGRESQL__PORT: db.env.PGPORT,
   AUTHENTIK_POSTGRESQL__NAME: db.env.PGDATABASE,
@@ -126,7 +125,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("authentik", {
   image,
-  template: { id: "authentik", version: 3 },
+  template: { id: "authentik", version: 4 },
   startCommand: ["server"],
   healthcheck: {
     command: [
@@ -155,7 +154,7 @@ const app = service("authentik", {
 const worker = service("worker", {
   image,
   startCommand: ["worker"],
-  healthcheck: { path: "/-/health/ready/", timeoutSeconds: 300 },
+  healthcheck: { path: "/-/health/ready/", port: 9000, timeoutSeconds: 300 },
   env: {
     AUTHENTIK_SECRET_KEY: ref("authentik", "AUTHENTIK_SECRET_KEY"),
     ...shared,
@@ -164,8 +163,8 @@ const worker = service("worker", {
 
 export default template({
   id: "authentik",
-  version: 3,
-  requires: [],
+  version: 4,
+  requires: ["healthcheck_port"],
   appVersion: "2026.11",
   name: "authentik",
   description: "Open-source identity provider and single sign-on, a self-hosted Okta alternative, on PostgreSQL with S3 file storage.",

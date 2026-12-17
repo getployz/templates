@@ -86,11 +86,10 @@ const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "docuseal", public: true });
 
 const app = service("docuseal", {
   image: "docuseal/docuseal:3.4.3",
-  template: { id: "docuseal", version: 2 },
-  healthcheck: { path: "/up", timeoutSeconds: 300 },
+  template: { id: "docuseal", version: 3 },
+  healthcheck: { path: "/up", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
-    PORT: "3000",
     SECRET_KEY_BASE: hex(64),
     DATABASE_URL: db.env.DATABASE_URL,
     REDIS_URL: cache.env.REDIS_URL,
@@ -104,8 +103,8 @@ const app = service("docuseal", {
 
 export default template({
   id: "docuseal",
-  version: 2,
-  requires: [],
+  version: 3,
+  requires: ["healthcheck_port"],
   appVersion: "3.4",
   name: "DocuSeal",
   description: "Open-source document signing with PDF form fields and audit logs, on PostgreSQL, Redis and S3 storage.",

@@ -17,6 +17,7 @@ import {
   seaweedfs,
   service,
   template,
+  uuid,
   variants,
   volume,
   type CheckedService,
@@ -290,8 +291,8 @@ function sentry(full: boolean): TemplateSpec {
     startCommand: "api",
     preDeployCommand: ["snuba", "bootstrap", "--force"],
     preDeployTimeout: 1800,
-    healthcheck: { path: "/health", timeoutSeconds: 120 },
-    env: { ...snubaEnv, PORT: "1218" },
+    healthcheck: { path: "/health", port: 1218, timeoutSeconds: 120 },
+    env: { ...snubaEnv },
   });
 
   const web = service("web", {
@@ -299,7 +300,7 @@ function sentry(full: boolean): TemplateSpec {
     startCommand: "run web",
     preDeployCommand: `python3 /etc/sentry/s3_lifecycle.py && sentry upgrade --noinput --create-kafka-topics && sentry createuser --email "$SENTRY_ADMIN_EMAIL" --password "$SENTRY_ADMIN_PASSWORD" --superuser --no-input`,
     preDeployTimeout: 1800,
-    healthcheck: { path: "/_health/", timeoutSeconds: 300 },
+    healthcheck: { path: "/_health/", port: 9000, timeoutSeconds: 300 },
     after: ["snuba-api"],
     env: {
       ...sentryEnv,
@@ -309,7 +310,6 @@ function sentry(full: boolean): TemplateSpec {
       ...(full ? { LAUNCHPAD_RPC_SHARED_SECRET: hex(32) } : {}),
       SENTRY_ADMIN_EMAIL: inputRef("ADMIN_EMAIL"),
       SENTRY_ADMIN_PASSWORD: inputRef("ADMIN_PASSWORD"),
-      PORT: "9000",
     },
   });
 
@@ -353,16 +353,13 @@ function sentry(full: boolean): TemplateSpec {
   const relay = service("relay", {
     image: getsentry("relay"),
     startCommand: "run --config /etc/relay",
-    healthcheck: { path: "/api/relay/healthcheck/ready/", timeoutSeconds: 300 },
+    healthcheck: { path: "/api/relay/healthcheck/ready/", port: 3000, timeoutSeconds: 300 },
     after: ["web"],
     env: {
-      PORT: "3000",
       RELAY_UPSTREAM: "http://${{ web.PLOYZ_PRIVATE_DOMAIN }}:9000/",
       RELAY_KAFKA_BROKERS: kf.env.KAFKA_BROKERS,
       RELAY_REDIS_URL: cache.env.REDIS_URL,
-      RELAY_ID_HEAD: hex(4),
-      RELAY_ID_TAIL: hex(6),
-      RELAY_ID: "${{ RELAY_ID_HEAD }}-0000-4000-8000-${{ RELAY_ID_TAIL }}",
+      RELAY_ID: uuid(),
       RELAY_SECRET_KEY: keypair("RELAY_PUBLIC_KEY"),
     },
   });
@@ -370,17 +367,15 @@ function sentry(full: boolean): TemplateSpec {
   const symbolicator = service("symbolicator", {
     image: getsentry("symbolicator"),
     startCommand: "run -c /etc/symbolicator/config.yml",
-    healthcheck: { path: "/healthcheck" },
-    env: { PORT: "3021" },
+    healthcheck: { path: "/healthcheck", port: 3021 },
   });
 
   const featureServices: CheckedService[] = full
     ? [
         service("vroom", {
           image: getsentry("vroom"),
-          healthcheck: { path: "/health" },
+          healthcheck: { path: "/health", port: 8085 },
           env: {
-            PORT: "8085",
             SENTRY_KAFKA_BROKERS_PROFILING: kf.env.KAFKA_BROKERS,
             SENTRY_KAFKA_BROKERS_OCCURRENCES: kf.env.KAFKA_BROKERS,
             SENTRY_SNUBA_HOST: "http://${{ snuba-api.PLOYZ_PRIVATE_DOMAIN }}:1218",
@@ -422,11 +417,10 @@ function sentry(full: boolean): TemplateSpec {
 
   const proxy = service("sentry", {
     image: "nginx:1.31-alpine",
-    template: { id: "sentry", version: 2 },
-    healthcheck: { path: "/_health/", timeoutSeconds: 300 },
+    template: { id: "sentry", version: 3 },
+    healthcheck: { path: "/_health/", port: 80, timeoutSeconds: 300 },
     public: { port: 80 },
     env: {
-      PORT: "80",
       NGINX_ENVSUBST_OUTPUT_DIR: "/etc/nginx",
       SENTRY_RELAY_HOST: "${{ relay.PLOYZ_PRIVATE_DOMAIN }}",
       SENTRY_WEB_HOST: "${{ web.PLOYZ_PRIVATE_DOMAIN }}",
@@ -438,7 +432,8 @@ function sentry(full: boolean): TemplateSpec {
 
   return template({
     id: "sentry",
-    version: 2,
+    version: 3,
+    requires: ["uuid", "healthcheck_port"],
     appVersion: VERSION,
     name: "Sentry",
     description: "Self-hosted Sentry error tracking, with performance, replays, profiling and crons in the Full build.",

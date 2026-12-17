@@ -1,0 +1,288 @@
+{
+  "appVersion": "0.27",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "// Writes AFFiNE's private key and storage settings into ~/.affine/config before the server or its migrations start.\n// AFFiNE reads its S3 settings only from config.json or its admin panel, and Ployz config files can't hold secrets, so\n// this builds config.json from environment variables at each start. AFFiNE signs with a P-256 key in PEM form, which no\n// Ployz generator makes, so it derives one from the generated AFFINE_KEY_SEED: the same key on every start and replica.\nimport { createECDH, createPrivateKey } from \"node:crypto\";\nimport { mkdirSync, writeFileSync } from \"node:fs\";\nimport { homedir } from \"node:os\";\n\nconst env = (name) => {\n  const value = process.env[name];\n  if (!value) {\n    console.error(`${name} is not set.`);\n    process.exit(1);\n  }\n  return value;\n};\n\nconst dir = `${homedir()}/.affine/config`;\nmkdirSync(dir, { recursive: true });\n\nconst seed = Buffer.from(env(\"AFFINE_KEY_SEED\"), \"hex\");\nconst ecdh = createECDH(\"prime256v1\");\necdh.setPrivateKey(seed);\nconst point = ecdh.getPublicKey();\nconst key = createPrivateKey({\n  format: \"jwk\",\n  key: {\n    kty: \"EC\",\n    crv: \"P-256\",\n    d: seed.toString(\"base64url\"),\n    x: point.subarray(1, 33).toString(\"base64url\"),\n    y: point.subarray(33).toString(\"base64url\"),\n  },\n});\nwriteFileSync(`${dir}/private.key`, key.export({ type: \"pkcs8\", format: \"pem\" }), { mode: 0o600 });\n\nconst s3 = (bucket) => ({\n  provider: \"aws-s3\",\n  bucket,\n  config: {\n    endpoint: env(\"S3_ENDPOINT\"),\n    region: env(\"S3_REGION\"),\n    forcePathStyle: true,\n    credentials: { accessKeyId: env(\"S3_ACCESS_KEY_ID\"), secretAccessKey: env(\"S3_SECRET_ACCESS_KEY\") },\n  },\n});\nconst config = {\n  $schema: \"https://github.com/toeverything/affine/releases/latest/download/config.schema.json\",\n  storages: { \"blob.storage\": s3(\"affine-blobs\"), \"avatar.storage\": s3(\"affine-avatars\") },\n  copilot: { storage: s3(\"affine-copilot\") },\n};\nwriteFileSync(`${dir}/config.json`, JSON.stringify(config, null, 2), { mode: 0o600 });\n",
+          "name": "ployz-setup.mjs"
+        }
+      ],
+      "key": "affine-setup",
+      "mounts": [
+        {
+          "path": "/etc/affine",
+          "service": "affine"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source docs, whiteboards and databases in one workspace, a Notion and Miro alternative, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "affine",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "AFFiNE"
+    }
+  ],
+  "icon": "affine",
+  "id": "affine",
+  "name": "AFFiNE",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "AFFINE_INDEXER_ENABLED": {
+          "value": "false"
+        },
+        "AFFINE_KEY_SEED": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "AFFINE_SERVER_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "AFFINE_SERVER_HTTPS": {
+          "value": "true"
+        },
+        "AFFINE_SERVER_PORT": {
+          "value": "3010"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "REDIS_SERVER_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_SERVER_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_SERVER_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/info",
+        "port": 3010,
+        "timeoutSeconds": 300
+      },
+      "key": "affine",
+      "preDeployCommand": [
+        "sh",
+        "-c",
+        "node /etc/affine/ployz-setup.mjs && node ./scripts/self-host-predeploy.js"
+      ],
+      "preDeployTimeout": 600,
+      "public": {
+        "port": 3010
+      },
+      "source": {
+        "image": "ghcr.io/toeverything/affine:0.27.4",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "node /etc/affine/ployz-setup.mjs && exec node ./dist/main.js"
+      ],
+      "template": {
+        "id": "affine",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "affine"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "affine-blobs,affine-avatars,affine-copilot"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

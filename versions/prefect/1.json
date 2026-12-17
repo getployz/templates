@@ -1,0 +1,267 @@
+{
+  "appVersion": "3.9",
+  "category": "automation",
+  "description": "Orchestrate Python workflows with schedules, retries and a run dashboard: the Prefect server, a process worker, PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "prefect",
+        "worker",
+        "postgres",
+        "redis"
+      ],
+      "name": "Prefect"
+    }
+  ],
+  "icon": "prefect",
+  "id": "prefect",
+  "inputs": [
+    {
+      "hint": "At least 12 characters. Prefect asks for admin: followed by this password, and so does your Prefect client.",
+      "key": "PASSWORD",
+      "kind": "secret",
+      "label": "Password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Prefect",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "PREFECT_PASSWORD": {
+          "value": "${{ inputs.PASSWORD }}"
+        },
+        "PREFECT_REDIS_MESSAGING_URL": {
+          "value": "${{ redis.REDIS_URL }}/0"
+        },
+        "PREFECT_SERVER_ANALYTICS_ENABLED": {
+          "value": "false"
+        },
+        "PREFECT_SERVER_API_AUTH_STRING": {
+          "exported": true,
+          "value": "admin:${{ PREFECT_PASSWORD }}"
+        },
+        "PREFECT_SERVER_CONCURRENCY_LEASE_STORAGE": {
+          "value": "prefect_redis.lease_storage"
+        },
+        "PREFECT_SERVER_DATABASE_CONNECTION_URL": {
+          "value": "postgresql+asyncpg://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "PREFECT_SERVER_DOCKET_URL": {
+          "value": "${{ redis.REDIS_URL }}/1"
+        },
+        "PREFECT_SERVER_EVENTS_CAUSAL_ORDERING": {
+          "value": "prefect_redis.ordering"
+        },
+        "PREFECT_SERVER_EVENTS_MESSAGING_BROKER": {
+          "value": "prefect_redis.messaging"
+        },
+        "PREFECT_SERVER_EVENTS_MESSAGING_CACHE": {
+          "value": "prefect_redis.messaging"
+        },
+        "PREFECT_UI_API_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/api"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 4200,
+        "timeoutSeconds": 180
+      },
+      "key": "prefect",
+      "public": {
+        "port": 4200
+      },
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "prefecthq/prefect:3.9-python3.13",
+        "kind": "image"
+      },
+      "startCommand": [
+        "prefect",
+        "server",
+        "start",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "4200"
+      ],
+      "template": {
+        "id": "prefect",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "PREFECT_API_AUTH_STRING": {
+          "value": "${{ prefect.PREFECT_SERVER_API_AUTH_STRING }}"
+        },
+        "PREFECT_API_URL": {
+          "value": "http://${{ prefect.PLOYZ_PRIVATE_DOMAIN }}:4200/api"
+        },
+        "PREFECT_WORKER_WEBSERVER_HOST": {
+          "value": "0.0.0.0"
+        },
+        "PREFECT_WORKER_WEBSERVER_PORT": {
+          "value": "8080"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8080,
+        "timeoutSeconds": 180
+      },
+      "key": "worker",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "prefecthq/prefect:3.9-python3.13",
+        "kind": "image"
+      },
+      "startCommand": [
+        "prefect",
+        "worker",
+        "start",
+        "--pool",
+        "default",
+        "--type",
+        "process",
+        "--with-healthcheck"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "prefect"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

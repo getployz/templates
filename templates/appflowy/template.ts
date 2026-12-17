@@ -239,7 +239,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I invite people?",
-      a: "The free tier has one member seat and up to three guest editors. Share a page with **Share** at the top of the page to invite a guest editor to it. Without email, create the person's user in the admin console first and give them a password, so they can sign in. Adding more members needs a paid license from **Upgrade Plan** in the admin console.",
+      a: "The free tier has one member seat, which your first user takes, and up to three guest editors. Guests are invited by email from **Share** at the top of a page, so set up mail first: without it AppFlowy says \"We couldn't send the email\" and adds nobody, and the admin console can't create a second user once the seat is taken. Adding more members needs a paid license from **Upgrade Plan** in the admin console.",
     },
     {
       q: "Where does AppFlowy keep my data?",

@@ -78,10 +78,11 @@ export default trackVariants("redis", (version) => {
   const db = redis("redis", { version });
   return template({
     id: "redis",
-    version: 4,
+    version: 5,
     appVersion: version,
     name: "Redis",
     description: "An in-memory data store for caching, queues and sessions.",
+    kind: "database",
     category: "database",
     icon: "redis",
     services: [db.service],

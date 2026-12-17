@@ -1,0 +1,186 @@
+{
+  "appVersion": "2.6",
+  "category": "productivity",
+  "description": "A read-it-later app that saves web articles as clean, readable copies to read later in the browser, the mobile apps or on an e-reader, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "wallabag",
+        "postgres"
+      ],
+      "name": "wallabag"
+    }
+  ],
+  "icon": "wallabag",
+  "id": "wallabag",
+  "inputs": [
+    {
+      "hint": "At least 12 characters, any letters, numbers or symbols. You sign in to wallabag as wallabag with this password, so save it in your password manager.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "wallabag",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "PGDATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "PGHOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "PGPASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "PGUSER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SYMFONY__ENV__DATABASE_DRIVER": {
+          "value": "pdo_pgsql"
+        },
+        "SYMFONY__ENV__DATABASE_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "SYMFONY__ENV__DATABASE_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "SYMFONY__ENV__DATABASE_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SYMFONY__ENV__DATABASE_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "SYMFONY__ENV__DATABASE_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SYMFONY__ENV__DOMAIN_NAME": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SYMFONY__ENV__SECRET": {
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "WALLABAG_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/info",
+        "port": 80,
+        "timeoutSeconds": 300
+      },
+      "key": "wallabag",
+      "preDeployCommand": "set -e; cd /var/www/wallabag; envsubst < /etc/wallabag/parameters.template.yml > app/config/parameters.yml; installed=$(psql -v ON_ERROR_STOP=1 -tAc \"select to_regclass('wallabag_user') is not null\"); if [ \"$installed\" != t ]; then php bin/console wallabag:install --env=prod --no-interaction && php bin/console fos:user:change-password --env=prod wallabag \"$WALLABAG_ADMIN_PASSWORD\"; fi; php bin/console doctrine:migrations:migrate --env=prod --no-interaction",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "wallabag/wallabag:2.6",
+        "kind": "image"
+      },
+      "template": {
+        "id": "wallabag",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "wallabag"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "wallabag-images",
+      "mounts": [
+        {
+          "path": "/var/www/wallabag/web/assets/images",
+          "service": "wallabag"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

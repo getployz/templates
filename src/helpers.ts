@@ -1,4 +1,5 @@
 import type {
+  TemplateBuild,
   TemplateConfig,
   TemplateConfigFile,
   TemplateEnvEntry,
@@ -8,6 +9,7 @@ import type {
   TemplateLogin,
   TemplateMount,
   TemplateService,
+  TemplateSource,
   TemplateSpec,
   TemplateVolume,
 } from "./ployz.ts";
@@ -28,12 +30,14 @@ export type PublicOptions = { port?: number } & (
   | { login: TemplateLogin; appAuthOff: string }
 );
 
-export interface ServiceOptions extends Omit<TemplateService, "key" | "source" | "build" | "healthcheck" | "public" | "env"> {
-  image: string;
+type RepositorySource = Omit<Extract<TemplateSource, { kind: "repository" }>, "kind">;
+
+/** A service runs an `image`, or builds a `repository` (a public one, or one connected through GitHub) with `build`. */
+export type ServiceOptions = Omit<TemplateService, "key" | "source" | "build" | "healthcheck" | "public" | "env"> & {
   healthcheck: TemplateHealthcheck;
   public?: PublicOptions;
   env?: Record<string, EnvInput>;
-}
+} & ({ image: string; repository?: never; build?: never } | { image?: never; repository: RepositorySource; build?: TemplateBuild });
 
 /** A Service with a health check; `template()` takes only these. */
 export type CheckedService = TemplateService & { healthcheck: TemplateHealthcheck };
@@ -125,7 +129,7 @@ export const input = {
 };
 
 export function service(key: string, opts: ServiceOptions): CheckedService {
-  const { image, env: authored, public: publicOptions, ...settings } = opts;
+  const { image, repository, build, env: authored, public: publicOptions, ...settings } = opts;
   const env: Record<string, TemplateEnvEntry> = {};
   for (const [envKey, entry] of Object.entries(authored ?? {})) {
     env[envKey] = typeof entry === "string" ? { value: entry } : entry;
@@ -138,7 +142,8 @@ export function service(key: string, opts: ServiceOptions): CheckedService {
           ...(publicOptions.login !== undefined ? { login: publicOptions.login } : {}),
         },
       };
-  return { key, source: { kind: "image", image }, ...settings, ...published, env };
+  const source: TemplateSource = image !== undefined ? { kind: "image", image } : { kind: "repository", ...repository };
+  return { key, source, ...(build !== undefined ? { build } : {}), ...settings, ...published, env };
 }
 
 export function volume(key: string, mounts: TemplateMount[], opts?: { sizeGb?: number; sharedWrites?: boolean }): TemplateVolume {

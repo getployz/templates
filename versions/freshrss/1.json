@@ -1,0 +1,180 @@
+{
+  "appVersion": "1",
+  "category": "productivity",
+  "description": "A self-hosted RSS and Atom feed aggregator with multiple users, filters, extensions and sync for mobile apps, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "freshrss",
+        "postgres"
+      ],
+      "name": "FreshRSS"
+    }
+  ],
+  "icon": "freshrss",
+  "id": "freshrss",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "Your sign-in name for FreshRSS. 2 to 39 letters, numbers, dots, dashes, underscores and @, starting with a letter, number or underscore.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Admin username",
+      "pattern": "[A-Za-z0-9_][A-Za-z0-9_.@-]{1,38}",
+      "required": true
+    },
+    {
+      "hint": "7 to 72 characters, with no spaces, backslashes, *, ? or [, and not starting with a dash. You can change it in FreshRSS later.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 72,
+      "minLength": 7,
+      "pattern": "[^\\s\\\\*?\\[-][^\\s\\\\*?\\[]*",
+      "required": true
+    }
+  ],
+  "name": "FreshRSS",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "CRON_MIN": {
+          "value": "1,31"
+        },
+        "FRESHRSS_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "FRESHRSS_ADMIN_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "FRESHRSS_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "FRESHRSS_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "FRESHRSS_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "FRESHRSS_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "FRESHRSS_INSTALL": {
+          "value": "--api-enabled --db-type pgsql --db-host $FRESHRSS_DB_HOST --db-user $FRESHRSS_DB_USER --db-password $FRESHRSS_DB_PASSWORD --db-base $FRESHRSS_DB_NAME --default-user $FRESHRSS_ADMIN_USERNAME --language en"
+        },
+        "FRESHRSS_USER": {
+          "value": "--user $FRESHRSS_ADMIN_USERNAME --password $FRESHRSS_ADMIN_PASSWORD --language en"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "cli/health.php"
+        ],
+        "timeoutSeconds": 180
+      },
+      "key": "freshrss",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "freshrss/freshrss:1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "freshrss",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "freshrss"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "freshrss-data",
+      "mounts": [
+        {
+          "path": "/var/www/FreshRSS/data",
+          "service": "freshrss"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

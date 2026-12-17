@@ -1,0 +1,169 @@
+{
+  "appVersion": "5.1",
+  "category": "observability",
+  "description": "Cron job monitoring: your jobs ping a URL when they run, and you get an alert when one goes quiet, backed by PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "healthchecks",
+        "postgres"
+      ],
+      "name": "Healthchecks"
+    }
+  ],
+  "icon": "healthchecks",
+  "id": "healthchecks",
+  "name": "Healthchecks",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DB": {
+          "value": "postgres"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DEBUG": {
+          "value": "False"
+        },
+        "REGISTRATION_OPEN": {
+          "value": "False"
+        },
+        "REMOTE_USER_HEADER": {
+          "value": "HTTP_X_HC_USER"
+        },
+        "SECRET_KEY": {
+          "value": "${{ secret(50, \"a-zA-Z0-9\") }}"
+        },
+        "SITE_NAME": {
+          "value": "Healthchecks"
+        },
+        "SITE_ROOT": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8000,
+        "timeoutSeconds": 120
+      },
+      "key": "healthchecks",
+      "public": {
+        "login": {
+          "open": [
+            "/ping/*",
+            "/api/*",
+            "/badge/*",
+            "/b/*"
+          ],
+          "userHeader": "X-Hc-User"
+        },
+        "port": 8000
+      },
+      "source": {
+        "image": "healthchecks/healthchecks:v5.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "healthchecks",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "healthchecks"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

@@ -69,7 +69,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do updates work?",
-      a: "The Appwrite services follow the `2.8` tag, so a deploy picks up Appwrite 2.8's patch releases, and Appwrite migrates its own tables when the API starts. Moving to a new minor version is a template update: read Appwrite's release notes and back up your MariaDB volume first.",
+      a: "The Appwrite services follow the `2.8` tag, so a deploy picks up Appwrite 2.8's patch releases, and Appwrite migrates its own tables when the API starts. The Console is pinned to the version Appwrite ships with 2.8 and moves with template updates. Moving to a new minor version is a template update: read Appwrite's release notes and back up your MariaDB volume first.",
     },
   ],
   license: "BSD-3-Clause",

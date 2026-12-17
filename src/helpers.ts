@@ -39,7 +39,7 @@ export interface ServiceOptions extends Omit<TemplateService, "key" | "source" |
   env?: Record<string, EnvInput>;
 }
 
-/** A Service made by `service()`, with a health check unless its image can't run one; `template()` takes only these. */
+/** A Service made by `service()`, with a health check unless its image can't run one, which `pnpm check` enforces (rule 4). */
 export type CheckedService = TemplateService & { healthcheck?: TemplateHealthcheck };
 
 /** Brackets the call number `pnpm check` appends to each generated value while tracing (rule 19). */

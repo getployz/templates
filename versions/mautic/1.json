@@ -1,0 +1,334 @@
+{
+  "appVersion": "7",
+  "category": "marketing",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "[supervisord]\nnodaemon=true\nlogfile=/dev/null\nlogfile_maxbytes=0\nuser=root\n\n[program:messenger-consume-email]\ncommand=php /var/www/html/bin/console messenger:consume email --time-limit=60\nuser=www-data\nnumprocs=%(ENV_DOCKER_MAUTIC_WORKERS_CONSUME_EMAIL)s\nstartsecs=0\nautostart=true\nautorestart=true\nstartretries=10\nprocess_name=%(program_name)s_%(process_num)02d\nstdout_logfile=/dev/fd/1\nstdout_logfile_maxbytes=0\nredirect_stderr=true\n\n[program:messenger-consume-hit]\ncommand=php /var/www/html/bin/console messenger:consume hit --time-limit=60\nuser=www-data\nnumprocs=%(ENV_DOCKER_MAUTIC_WORKERS_CONSUME_HIT)s\nstartsecs=0\nautostart=true\nautorestart=true\nstartretries=10\nprocess_name=%(program_name)s_%(process_num)02d\nstdout_logfile=/dev/fd/1\nstdout_logfile_maxbytes=0\nredirect_stderr=true\n\n[program:messenger-consume-failed]\ncommand=php /var/www/html/bin/console messenger:consume failed --time-limit=60\nuser=www-data\nnumprocs=%(ENV_DOCKER_MAUTIC_WORKERS_CONSUME_FAILED)s\nstartsecs=0\nautostart=true\nautorestart=true\nstartretries=10\nprocess_name=%(program_name)s_%(process_num)02d\nstdout_logfile=/dev/fd/1\nstdout_logfile_maxbytes=0\nredirect_stderr=true\n",
+          "name": "supervisord.conf"
+        }
+      ],
+      "key": "supervisor",
+      "mounts": [
+        {
+          "path": "/etc/supervisor/conf.d",
+          "service": "worker"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source marketing automation: contacts, segments, emails, landing pages, forms and campaigns, on MySQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "mautic",
+        "cron",
+        "worker",
+        "mysql"
+      ],
+      "name": "Mautic"
+    }
+  ],
+  "icon": "mautic",
+  "id": "mautic",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Mautic with this email. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters, any letters, numbers or symbols. Only used to create the admin account; change it later in Mautic.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "Mautic",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DOCKER_MAUTIC_ROLE": {
+          "value": "mautic_web"
+        },
+        "INSTALL_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "INSTALL_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "MAUTIC_CONFIG_PARAMETERS": {
+          "value": "{\"site_url\":\"${{ MAUTIC_SITE_URL }}\"}"
+        },
+        "MAUTIC_DB_DATABASE": {
+          "value": "${{ mysql.MYSQL_DATABASE }}"
+        },
+        "MAUTIC_DB_HOST": {
+          "value": "${{ mysql.MYSQLHOST }}"
+        },
+        "MAUTIC_DB_PASSWORD": {
+          "value": "${{ mysql.MYSQL_ROOT_PASSWORD }}"
+        },
+        "MAUTIC_DB_PORT": {
+          "value": "${{ mysql.MYSQLPORT }}"
+        },
+        "MAUTIC_DB_USER": {
+          "value": "${{ mysql.MYSQLUSER }}"
+        },
+        "MAUTIC_MESSENGER_DSN_EMAIL": {
+          "value": "doctrine://default?queue_name=email"
+        },
+        "MAUTIC_MESSENGER_DSN_FAILED": {
+          "value": "doctrine://default?queue_name=failed"
+        },
+        "MAUTIC_MESSENGER_DSN_HIT": {
+          "value": "doctrine://default?queue_name=hit"
+        },
+        "MAUTIC_SITE_URL": {
+          "value": "https://${{ mautic.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/s/login",
+        "port": 80,
+        "timeoutSeconds": 300
+      },
+      "key": "mautic",
+      "preDeployCommand": "set -e; cd /var/www/html; chown www-data:www-data config docroot/media/files docroot/media/images; [ -f config/local.php ] || install -o www-data -g www-data -m 644 /templates/local.php config/local.php; if php -r 'include \"config/local.php\"; exit(empty($parameters[\"site_url\"]) ? 1 : 0);'; then su -s /bin/sh www-data -c 'php bin/console doctrine:migrations:migrate --no-interaction'; else su -s /bin/sh www-data -c 'php bin/console mautic:install --force --no-interaction --admin_username=admin --admin_firstname=Mautic --admin_lastname=Admin --admin_email=\"$INSTALL_ADMIN_EMAIL\" --admin_password=\"$INSTALL_ADMIN_PASSWORD\" \"$MAUTIC_SITE_URL\"'; fi",
+      "preDeployTimeout": 900,
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "mautic/mautic:7-apache",
+        "kind": "image"
+      },
+      "template": {
+        "id": "mautic",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "mautic"
+      ],
+      "env": {
+        "DOCKER_MAUTIC_ROLE": {
+          "value": "mautic_cron"
+        },
+        "MAUTIC_CONFIG_PARAMETERS": {
+          "value": "{\"site_url\":\"${{ MAUTIC_SITE_URL }}\"}"
+        },
+        "MAUTIC_DB_DATABASE": {
+          "value": "${{ mysql.MYSQL_DATABASE }}"
+        },
+        "MAUTIC_DB_HOST": {
+          "value": "${{ mysql.MYSQLHOST }}"
+        },
+        "MAUTIC_DB_PASSWORD": {
+          "value": "${{ mysql.MYSQL_ROOT_PASSWORD }}"
+        },
+        "MAUTIC_DB_PORT": {
+          "value": "${{ mysql.MYSQLPORT }}"
+        },
+        "MAUTIC_DB_USER": {
+          "value": "${{ mysql.MYSQLUSER }}"
+        },
+        "MAUTIC_MESSENGER_DSN_EMAIL": {
+          "value": "doctrine://default?queue_name=email"
+        },
+        "MAUTIC_MESSENGER_DSN_FAILED": {
+          "value": "doctrine://default?queue_name=failed"
+        },
+        "MAUTIC_MESSENGER_DSN_HIT": {
+          "value": "doctrine://default?queue_name=hit"
+        },
+        "MAUTIC_SITE_URL": {
+          "value": "https://${{ mautic.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-x",
+          "cron"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "cron",
+      "source": {
+        "image": "mautic/mautic:7-apache",
+        "kind": "image"
+      }
+    },
+    {
+      "after": [
+        "mautic"
+      ],
+      "env": {
+        "DOCKER_MAUTIC_ROLE": {
+          "value": "mautic_worker"
+        },
+        "MAUTIC_CONFIG_PARAMETERS": {
+          "value": "{\"site_url\":\"${{ MAUTIC_SITE_URL }}\"}"
+        },
+        "MAUTIC_DB_DATABASE": {
+          "value": "${{ mysql.MYSQL_DATABASE }}"
+        },
+        "MAUTIC_DB_HOST": {
+          "value": "${{ mysql.MYSQLHOST }}"
+        },
+        "MAUTIC_DB_PASSWORD": {
+          "value": "${{ mysql.MYSQL_ROOT_PASSWORD }}"
+        },
+        "MAUTIC_DB_PORT": {
+          "value": "${{ mysql.MYSQLPORT }}"
+        },
+        "MAUTIC_DB_USER": {
+          "value": "${{ mysql.MYSQLUSER }}"
+        },
+        "MAUTIC_MESSENGER_DSN_EMAIL": {
+          "value": "doctrine://default?queue_name=email"
+        },
+        "MAUTIC_MESSENGER_DSN_FAILED": {
+          "value": "doctrine://default?queue_name=failed"
+        },
+        "MAUTIC_MESSENGER_DSN_HIT": {
+          "value": "doctrine://default?queue_name=hit"
+        },
+        "MAUTIC_SITE_URL": {
+          "value": "https://${{ mautic.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "messenger:consume email"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "mautic/mautic:7-apache",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "MYSQLDATABASE": {
+          "exported": true,
+          "value": "${{ MYSQL_DATABASE }}"
+        },
+        "MYSQLHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MYSQLPASSWORD": {
+          "exported": true,
+          "value": "${{ MYSQL_ROOT_PASSWORD }}"
+        },
+        "MYSQLPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MYSQLUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MYSQL_DATABASE": {
+          "exported": true,
+          "value": "mautic"
+        },
+        "MYSQL_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MYSQL_URL": {
+          "exported": true,
+          "value": "mysql://${{ MYSQLUSER }}:${{ MYSQL_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MYSQL_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"
+      },
+      "key": "mysql",
+      "source": {
+        "image": "mysql:9.7",
+        "kind": "image"
+      },
+      "startCommand": "mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
+      "template": {
+        "id": "mysql",
+        "variant": "9-7",
+        "version": 5
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/var/www/html/config",
+          "service": "mautic"
+        },
+        {
+          "path": "/var/www/html/config",
+          "service": "cron"
+        },
+        {
+          "path": "/var/www/html/config",
+          "service": "worker"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 1
+    },
+    {
+      "key": "files",
+      "mounts": [
+        {
+          "path": "/var/www/html/docroot/media/files",
+          "service": "mautic"
+        },
+        {
+          "path": "/var/www/html/docroot/media/files",
+          "service": "worker"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 5
+    },
+    {
+      "key": "images",
+      "mounts": [
+        {
+          "path": "/var/www/html/docroot/media/images",
+          "service": "mautic"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "mysql-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mysql"
+        }
+      ]
+    }
+  ]
+}

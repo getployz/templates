@@ -193,7 +193,7 @@
       "template": {
         "id": "clickhouse",
         "variant": "26-8",
-        "version": 3
+        "version": 4
       }
     }
   ],

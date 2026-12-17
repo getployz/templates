@@ -1,7 +1,7 @@
 import type { TemplateMeta } from "../../src/meta.ts";
 import { config, group, hex, postgres, ref, seaweedfs, service, template } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 const revision = "fa68909b90cbb3d19f59ba9155bc9b86dbc54008";
 const buckets = {
   S3_STORAGE_EXPORTS_BUCKET: "convex-exports",
@@ -91,7 +91,7 @@ export default template({
   appVersion: revision.slice(0, 7),
   name: "Convex",
   description: "The open-source reactive backend: a realtime database, server functions and file storage, with its dashboard behind your Ployz login.",
-  category: "database",
+  category: "development",
   icon: "convex",
   services: [backend, site, dashboard, adminKey, db.service, s3.service],
   volumes: [...db.volumes, ...s3.volumes],

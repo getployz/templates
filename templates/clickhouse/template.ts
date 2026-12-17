@@ -94,14 +94,16 @@ export default trackVariants("clickhouse", (version) => {
     password: inputRef("PASSWORD"),
     public: true,
     sizeGb: 20,
+    configKey: "config",
   });
   return template({
     id: "clickhouse",
-    version: 3,
+    version: 4,
     requires: ["healthcheck_port"],
     appVersion: version,
     name: "ClickHouse",
     description: "A fast open-source columnar database for analytics, with SQL over HTTP and a built-in SQL console.",
+    kind: "database",
     category: "database",
     icon: "clickhouse",
     inputs: [

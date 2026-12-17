@@ -208,12 +208,15 @@ export function trackVariants<E extends EngineId>(engine: E, build: (version: Ve
 /**
  * A catalog template. Ployz ignores fields it doesn't know, so an optional field needs nothing more; a field whose
  * meaning a reader must implement goes with its feature in `requires`, and a Ployz without that feature hides the
- * template.
+ * template. Its own services' stamps take its version, so a helper's stamp follows a bump of the helper's template.
  */
 export function template(
   spec: Omit<TemplateSpec, "id" | "version" | "services"> & { id: string; version: number; services: CheckedService[] },
 ): TemplateSpec {
-  return spec;
+  const services = spec.services.map((service) =>
+    service.template?.id === spec.id ? { ...service, template: { ...service.template, version: spec.version } } : service,
+  );
+  return { ...spec, services };
 }
 
 /**
@@ -557,6 +560,7 @@ export function clickhouse(
     sizeGb?: number;
     configFile?: string;
     volumeKey?: string;
+    configKey?: string;
     env?: Record<string, string>;
   },
 ): Bundle<"CLICKHOUSE_HOST" | "CLICKHOUSE_PORT" | "CLICKHOUSE_HTTP_PORT" | "CLICKHOUSE_USER" | "CLICKHOUSE_PASSWORD"> {
@@ -565,7 +569,7 @@ export function clickhouse(
   return {
     service: service(key, {
       image: track.image,
-      template: { id: "clickhouse", version: 3, variant: track.id },
+      template: { id: "clickhouse", version: 4, variant: track.id },
       healthcheck: { path: "/ping", port: 8123, timeoutSeconds: 120 },
       ...(opts?.public === true ? { public: { port: 8123 } } : {}),
       env: {
@@ -583,7 +587,7 @@ export function clickhouse(
     volumes: [volume(volKey, [{ service: key, path: "/var/lib/clickhouse" }], sized(opts?.sizeGb))],
     configs: [
       config(
-        `${key}-config`,
+        opts?.configKey ?? `${key}-config`,
         [
           { name: "docker_related_config.xml", content: CLICKHOUSE_LISTEN },
           { name: "logs.xml", content: CLICKHOUSE_LOGS },

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { TemplateMeta } from "../../src/meta.ts";
 import { config, group, secret, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const file = (name: string) => readFileSync(new URL(`./files/${name}`, import.meta.url), "utf8");
 
 /**
@@ -48,7 +48,7 @@ export default template({
   appVersion: "9",
   name: "pgAdmin",
   description: "The web admin tool for PostgreSQL: browse tables, run queries and manage databases, behind your Ployz login.",
-  category: "database",
+  category: "development",
   icon: "pgadmin",
   services: [app],
   volumes: [volume("pgadmin-data", [{ service: "pgadmin", path: "/var/lib/pgadmin" }], { sizeGb: 1 })],

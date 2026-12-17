@@ -55,6 +55,8 @@ const onlyFullVersions: Record<string, string> = {
   "corentinth/it-tools": "IT-Tools publishes only date-and-commit release tags (2024.10.22-7ca5933), nightly and latest",
   "hasura/graphql-engine": "Hasura publishes only full release tags such as v2.51.10-ce, each also per base image (ubuntu, ubi) and with CLI migrations, and latest",
   "glanceapp/glance": "Glance publishes only full release tags, each also per architecture, and latest",
+  "tooljet/tooljet-ce": "ToolJet publishes only full release tags such as v4.0.15-lts, betas, ce-latest and ce-lts-latest",
+  "postgrest/postgrest": "PostgREST published three-part release tags such as v12.2.12 before v13, and ToolJet runs PostgREST 12.2",
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
@@ -161,7 +163,7 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-local|-community|-dev|-lts|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;

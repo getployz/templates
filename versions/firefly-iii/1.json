@@ -1,0 +1,195 @@
+{
+  "appVersion": "6",
+  "category": "productivity",
+  "description": "A personal finance manager for your accounts, spending, budgets, bills and savings goals, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "firefly-iii",
+        "postgres"
+      ],
+      "name": "Firefly III"
+    }
+  ],
+  "icon": "firefly-iii",
+  "id": "firefly-iii",
+  "inputs": [
+    {
+      "default": "UTC",
+      "hint": "Decides when each day starts for recurring transactions and reports. A time zone name such as Europe/Berlin or America/New_York: letters, digits, slashes, underscores, plus and minus signs.",
+      "key": "TZ",
+      "kind": "string",
+      "label": "Time zone",
+      "pattern": "[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*",
+      "required": true
+    }
+  ],
+  "name": "Firefly III",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "APP_KEY": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "APP_LOG_LEVEL": {
+          "value": "notice"
+        },
+        "APP_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "AUDIT_LOG_LEVEL": {
+          "value": "emergency"
+        },
+        "COOKIE_SECURE": {
+          "value": "true"
+        },
+        "DB_CONNECTION": {
+          "value": "pgsql"
+        },
+        "DB_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "LOG_CHANNEL": {
+          "value": "stdout"
+        },
+        "MAIL_MAILER": {
+          "value": "array"
+        },
+        "TRUSTED_PROXIES": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        },
+        "TZ": {
+          "value": "${{ inputs.TZ }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "firefly-iii",
+      "public": {
+        "port": 8080
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "fireflyiii/core:version-6",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "(while sleep 3600; do php /var/www/html/artisan firefly-iii:cron; done) & exec docker-php-serversideup-entrypoint /init"
+      ],
+      "template": {
+        "id": "firefly-iii",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "firefly"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "firefly-iii-upload",
+      "mounts": [
+        {
+          "path": "/var/www/html/storage/upload",
+          "service": "firefly-iii"
+        }
+      ],
+      "sizeGb": 2
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

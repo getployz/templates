@@ -1,0 +1,145 @@
+{
+  "appVersion": "2",
+  "category": "productivity",
+  "description": "Time tracking for freelancers and teams, with customers, projects, timesheets, reports and invoices, on MySQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "kimai",
+        "mysql"
+      ],
+      "name": "Kimai"
+    }
+  ],
+  "icon": "kimai",
+  "id": "kimai",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "The email of Kimai's admin account. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. Only used to create the admin account; change it later in Kimai.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "Kimai",
+  "services": [
+    {
+      "env": {
+        "ADMINMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMINPASS": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "APP_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ mysql.MYSQL_URL }}?charset=utf8mb4&serverVersion=9.7.0"
+        },
+        "TRUSTED_PROXIES": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null -b /tmp/healthcheck-cookie -c /tmp/healthcheck-cookie http://127.0.0.1:8001/en/login",
+        "timeoutSeconds": 300
+      },
+      "key": "kimai",
+      "public": {
+        "port": 8001
+      },
+      "source": {
+        "image": "kimai/kimai2:2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "kimai",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MYSQLDATABASE": {
+          "exported": true,
+          "value": "${{ MYSQL_DATABASE }}"
+        },
+        "MYSQLHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MYSQLPASSWORD": {
+          "exported": true,
+          "value": "${{ MYSQL_ROOT_PASSWORD }}"
+        },
+        "MYSQLPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MYSQLUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MYSQL_DATABASE": {
+          "exported": true,
+          "value": "kimai"
+        },
+        "MYSQL_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MYSQL_URL": {
+          "exported": true,
+          "value": "mysql://${{ MYSQLUSER }}:${{ MYSQL_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MYSQL_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"
+      },
+      "key": "mysql",
+      "source": {
+        "image": "mysql:9.7",
+        "kind": "image"
+      },
+      "startCommand": "mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
+      "template": {
+        "id": "mysql",
+        "variant": "9-7",
+        "version": 5
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "kimai-data",
+      "mounts": [
+        {
+          "path": "/opt/kimai/var/data",
+          "service": "kimai"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "mysql-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mysql"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "appVersion": "2026.11.30",
+  "category": "automation",
+  "configs": [],
+  "description": "Build agents that watch websites, feeds and APIs, then act on what they find: alerts, digests, webhooks and more, on PostgreSQL with a background worker.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "huginn",
+        "worker",
+        "postgres"
+      ],
+      "name": "Huginn"
+    }
+  ],
+  "icon": "huginn",
+  "id": "huginn",
+  "inputs": [
+    {
+      "hint": "The username you sign in to Huginn with. 3 to 190 letters, digits, dashes and underscores.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Admin username",
+      "maxLength": 190,
+      "minLength": 3,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    },
+    {
+      "format": "email",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "8 to 128 characters, with no spaces. You sign in to Huginn with it.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 128,
+      "minLength": 8,
+      "pattern": "[^\\s]+",
+      "required": true
+    }
+  ],
+  "name": "Huginn",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "APP_SECRET_TOKEN": {
+          "exported": true,
+          "value": "${{ secret(128, \"0-9a-f\") }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DOMAIN": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DO_NOT_CREATE_DATABASE": {
+          "value": "true"
+        },
+        "INVITATION_CODE": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "SEED_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "SEED_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "SEED_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "TIMEZONE": {
+          "value": "UTC"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "huginn",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/huginn/huginn-single-process:v2026.11.30",
+        "kind": "image"
+      },
+      "template": {
+        "id": "huginn",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "APP_SECRET_TOKEN": {
+          "value": "${{ huginn.APP_SECRET_TOKEN }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "DOMAIN": {
+          "value": "${{ huginn.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DO_NOT_CREATE_DATABASE": {
+          "value": "true"
+        },
+        "TIMEZONE": {
+          "value": "UTC"
+        },
+        "WORKER_CMD": {
+          "value": "bin/threaded.rb"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "bin/threaded.rb"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "ghcr.io/huginn/huginn-single-process:v2026.11.30",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "huginn"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

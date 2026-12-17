@@ -1,0 +1,257 @@
+{
+  "appVersion": "5.2",
+  "category": "productivity",
+  "description": "Self-hosted URL shortener with its web client: short links on your own domain, QR codes and visit stats, on PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "shlink",
+        "web",
+        "postgres",
+        "redis"
+      ],
+      "name": "Shlink"
+    }
+  ],
+  "icon": "shlink",
+  "id": "shlink",
+  "inputs": [
+    {
+      "hint": "The key the web client and your other apps use to manage links. At least 32 characters, using only letters, digits, dashes and underscores. Keep it in your password manager.",
+      "key": "API_KEY",
+      "kind": "secret",
+      "label": "API key",
+      "maxLength": 128,
+      "minLength": 32,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    },
+    {
+      "hint": "Optional. A free key from maxmind.com lets Shlink show the country and city of each visit. Leave it empty to skip locations.",
+      "key": "GEOLITE_LICENSE_KEY",
+      "kind": "secret",
+      "label": "MaxMind GeoLite2 license key",
+      "required": false
+    }
+  ],
+  "name": "Shlink",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DB_DRIVER": {
+          "value": "postgres"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "DEFAULT_DOMAIN": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "GEOLITE_LICENSE_KEY": {
+          "value": "${{ inputs.GEOLITE_LICENSE_KEY }}"
+        },
+        "INITIAL_API_KEY": {
+          "exported": true,
+          "value": "${{ inputs.API_KEY }}"
+        },
+        "IS_HTTPS_ENABLED": {
+          "value": "true"
+        },
+        "REDIS_SERVERS": {
+          "value": "${{ redis.REDIS_URL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/rest/health",
+        "port": 8080,
+        "timeoutSeconds": 180
+      },
+      "key": "shlink",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "shlinkio/shlink:5.2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "shlink",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "SHLINK_SERVER_API_KEY": {
+          "value": "${{ shlink.INITIAL_API_KEY }}"
+        },
+        "SHLINK_SERVER_NAME": {
+          "value": "Shlink"
+        },
+        "SHLINK_SERVER_URL": {
+          "value": "https://${{ shlink.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 8080,
+        "timeoutSeconds": 60
+      },
+      "key": "web",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "source": {
+        "image": "shlinkio/shlink-web-client:4.9",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "shlink"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

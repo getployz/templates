@@ -42,10 +42,10 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Firefly III address, shown on the firefly-iii service in the dashboard, once the deploy finishes. The first start sets up the database, which takes under a minute.",
-    "Firefly III opens on **Register a new account**. Enter your email and a password of at least 16 characters and choose **Register**. This first account is the owner, and registration closes behind it.",
-    "Step through the welcome form: name your main bank account, enter its current balance, pick your currency and language, and choose **Submit**. Firefly III also makes a savings account and a cash wallet for you.",
-    "Choose **Transactions** → **Expenses** → **Create new withdrawal** (or the **+** button at the top), enter a description, pick your bank account as the source, type a shop as the destination, enter the amount and choose **Submit**. The home page now shows the money leaving your account.",
-    "Under **Budgets**, set an amount for this month, then edit the withdrawal and pick the budget, so the home page shows how much of it is left.",
+    "Firefly III opens on **Register a new account**. Enter your email and a password, twice, and choose **Register**. This first account is the owner, and registration closes behind it.",
+    "On the **Getting started** form, enter your bank's name and your main account's current balance, pick the currency next to it and your language, and choose **Submit**. Firefly III also makes a savings account and a cash wallet for you. A short tour opens on each page the first time; close it or step through.",
+    "On the home page, choose **Create** next to your bank account and then **Create new withdrawal**. Enter a description, type a shop as the destination, enter the amount and choose **Submit**. The home page now shows the money leaving your account.",
+    "Under **Budgets**, choose **Create a budget**, name it, set **Auto-budget** to **Set a fixed amount every period** with an amount, and choose **Store new budget**. Open the withdrawal, choose **Actions** → **Edit**, pick the budget and choose **Submit**; **Budgets** now shows how much is left this month.",
   ],
   faqs: [
     {
@@ -54,23 +54,23 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What is the default Firefly III login?",
-      a: "There isn't one. On a new install Firefly III opens on its registration page, and the first account you register becomes the owner, the only one that can see **Administration**. Register right after the deploy finishes. Firefly III then closes registration (its **Single user mode**, on by default), so nobody else can sign up. The owner can open it again under **Administration** → **Configuration** for family members, or invite them under **Administration** → **User management**.",
+      a: "There isn't one. On a new install Firefly III opens on its registration page, and the first account you register becomes the owner, the only one who sees **System settings** in the profile menu at the top right. Register right after the deploy finishes. Firefly III then closes registration (**Single user mode**, on by default), so nobody else can sign up. To add family members, invite them under **System settings** → **All users** → **Invite user**, or untick **Disable user registration** under **System settings** → **Firefly III configuration**.",
     },
     {
       q: "Who can open my Firefly III?",
-      a: "Only people with a Firefly III account. Anyone with the address sees the sign-in page. Firefly III keeps its own accounts, and its API and the phone apps sign in with Firefly III's own tokens, so there's no Ployz login in front of it. Turn on two-factor authentication under **Options** → **Profile** → **Enable two-factor authentication**.",
+      a: "Only people with a Firefly III account. Anyone with the address sees the sign-in page. Firefly III keeps its own accounts, and its API and the phone apps sign in with Firefly III's own tokens, so there's no Ployz login in front of it. Turn on two-factor authentication from the profile menu at the top right, under **Profile** → **Enable multi-factor authentication**.",
     },
     {
       q: "Can I import my bank transactions?",
-      a: "Firefly III itself doesn't read CSV or bank files. Firefly III's separate Data Importer does: it reads CSV, CAMT.053 and bank connections such as GoCardless and SimpleFIN, and sends the transactions in through the API. Run it next to this template, point it at your Firefly III address, and give it a personal access token from **Options** → **Profile** → **OAuth** → **Personal Access Tokens**. Rules under **Automation** → **Rules** can then sort imported transactions into categories and budgets.",
+      a: "Firefly III itself doesn't read CSV or bank files. Firefly III's separate Data Importer does: it reads CSV, CAMT.053 and bank connections such as GoCardless and SimpleFIN, and sends the transactions in through the API. Run it next to this template, point it at your Firefly III address, and give it a personal access token from the profile menu, under **Remote access and tokens** → **Personal Access Tokens**. Rules under **Automation** → **Rules** can then sort imported transactions into categories and budgets.",
     },
     {
       q: "Does Firefly III send email?",
-      a: "Not with this template: `MAIL_MAILER` is `array`, which drops every message, so **Forgot your password?** sends nothing and no reset link lands in the logs. If you forget your password and you're the only user, register again isn't possible, so keep it in a password manager. To send mail, set `MAIL_MAILER` to `smtp` on the firefly-iii service and add `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` (as a Sealed variable), `MAIL_ENCRYPTION`, `MAIL_FROM` and `SITE_OWNER` (your own email), then deploy. Firefly III can also notify you through ntfy, Slack or Pushover, under **Administration** → **Notifications**.",
+      a: "Not with this template: `MAIL_MAILER` is `array`, which drops every message, so **Forgot your password?** sends nothing and no reset link lands in the logs. If you're the only user, nobody can reset a forgotten password for you, so keep it in a password manager. To send mail, set `MAIL_MAILER` to `smtp` on the firefly-iii service and add `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` (as a Sealed variable), `MAIL_ENCRYPTION`, `MAIL_FROM` and `SITE_OWNER` (your own email), then deploy. Firefly III can also notify you through ntfy, Slack or Pushover, under **Notifications** in the profile menu.",
     },
     {
       q: "Do recurring transactions and bill reminders run on their own?",
-      a: "Yes. The firefly-iii service runs Firefly III's daily jobs every hour in the background, and each job does its work once a day: it creates recurring transactions, fills auto-budgets, sends bill warnings and downloads exchange rates when you've turned that on. There's no cron job or token to set up.",
+      a: "Yes. The firefly-iii service runs Firefly III's daily jobs in the background five minutes after it starts and then every hour, and each job does its work once a day: it creates recurring transactions, fills auto-budgets, sends bill warnings and downloads exchange rates when you've turned that on. There's no cron job or token to set up.",
     },
     {
       q: "Where does Firefly III keep my data?",
@@ -82,7 +82,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I back up Firefly III?",
-      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `firefly-iii-postgres-data` and `firefly-iii-upload` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together. Firefly III can also export every transaction as CSV under **Options** → **Export data**.",
+      a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `firefly-iii-postgres-data` and `firefly-iii-upload` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together. Firefly III can also export every transaction as CSV under **Export data** in the menu.",
     },
   ],
   pairsWith: ["actual", "paperless-ngx", "invoiceninja"],
@@ -96,10 +96,11 @@ const db = postgres("postgres", { database: "firefly" });
 
 /**
  * Firefly III's daily jobs (recurring transactions, auto-budgets, bill warnings) run from `firefly-iii:cron`. Each job
- * remembers when it last ran and does its work once a day, so an hourly loop catches up soon after a restart. s6's
+ * remembers when it last ran and does its work once a day, so a loop that runs it five minutes after each start and then
+ * hourly catches up soon after a restart. s6's
  * `/init` must be PID 1, so the loop starts first and the image's entrypoint replaces the shell.
  */
-const start = "(while sleep 3600; do php /var/www/html/artisan firefly-iii:cron; done) & exec docker-php-serversideup-entrypoint /init";
+const start = "(sleep 300; while true; do php /var/www/html/artisan firefly-iii:cron; sleep 3600; done) & exec docker-php-serversideup-entrypoint /init";
 
 const app = service("firefly-iii", {
   image: "fireflyiii/core:version-6",

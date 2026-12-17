@@ -95,7 +95,7 @@
       "startCommand": [
         "sh",
         "-c",
-        "(while sleep 3600; do php /var/www/html/artisan firefly-iii:cron; done) & exec docker-php-serversideup-entrypoint /init"
+        "(sleep 300; while true; do php /var/www/html/artisan firefly-iii:cron; sleep 3600; done) & exec docker-php-serversideup-entrypoint /init"
       ],
       "template": {
         "id": "firefly-iii",

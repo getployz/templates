@@ -86,36 +86,10 @@ export const meta: TemplateMeta = {
 
 import { base64, clickhouse, group, postgres, service, template } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "plausible" });
 const clickhouseConfig = `<clickhouse>
-    <listen_host>::</listen_host>
-    <listen_host>0.0.0.0</listen_host>
-    <listen_try>1</listen_try>
-    <logger>
-        <level>warning</level>
-        <console>true</console>
-    </logger>
-    <query_log replace="1">
-        <database>system</database>
-        <table>query_log</table>
-        <flush_interval_milliseconds>7500</flush_interval_milliseconds>
-        <engine>
-            ENGINE = MergeTree
-            PARTITION BY event_date
-            ORDER BY (event_time)
-            TTL event_date + interval 30 day
-            SETTINGS ttl_only_drop_parts=1
-        </engine>
-    </query_log>
-    <metric_log remove="remove" />
-    <asynchronous_metric_log remove="remove" />
-    <query_thread_log remove="remove" />
-    <text_log remove="remove" />
-    <trace_log remove="remove" />
-    <session_log remove="remove" />
-    <part_log remove="remove" />
     <mark_cache_size>524288000</mark_cache_size>
 </clickhouse>
 `;

@@ -519,11 +519,36 @@ export function memcached(key = "memcached", opts?: { itemSizeMb?: number }): Bu
   };
 }
 
+const CLICKHOUSE_LISTEN = `<clickhouse>
+    <listen_host>::</listen_host>
+    <listen_host>0.0.0.0</listen_host>
+    <listen_try>1</listen_try>
+</clickhouse>
+`;
+
+const CLICKHOUSE_LOGS = `<clickhouse>
+    <logger>
+        <level>warning</level>
+        <console>true</console>
+    </logger>
+    <metric_log remove="remove" />
+    <asynchronous_metric_log remove="remove" />
+    <query_metric_log remove="remove" />
+    <text_log remove="remove" />
+    <trace_log remove="remove" />
+    <background_schedule_pool_log remove="remove" />
+    <opentelemetry_span_log remove="remove" />
+${["query_log", "query_thread_log", "query_views_log", "part_log", "error_log"]
+  .map((table) => `    <${table}>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </${table}>\n`)
+  .join("")}</clickhouse>
+`;
+
 /**
  * ClickHouse on `version`, a line in src/tracks.ts (its default when unset), signed in as `user` (`default` when unset)
  * with `password` (generated when unset). `public` serves its HTTP interface on the service's public domain, which every
- * client reaches with that user and password. `configFile` lands in `config.d/server.xml`; `env` adds the app's own
- * variables.
+ * client reaches with that user and password. Its `config.d` keeps the image's listen settings and turns off the system
+ * logs that ClickHouse keeps forever, giving the rest 30 days, as ClickHouse advises below 16 GB of memory. `configFile`
+ * lands beside them in `config.d/server.xml`; `env` adds the app's own variables.
  */
 export function clickhouse(
   key = "clickhouse",
@@ -535,6 +560,7 @@ export function clickhouse(
     sizeGb?: number;
     configFile?: string;
     volumeKey?: string;
+    configKey?: string;
     env?: Record<string, string>;
   },
 ): Bundle<"CLICKHOUSE_HOST" | "CLICKHOUSE_PORT" | "CLICKHOUSE_HTTP_PORT" | "CLICKHOUSE_USER" | "CLICKHOUSE_PASSWORD"> {
@@ -543,7 +569,7 @@ export function clickhouse(
   return {
     service: service(key, {
       image: track.image,
-      template: { id: "clickhouse", version: 2, variant: track.id },
+      template: { id: "clickhouse", version: 4, variant: track.id },
       healthcheck: { path: "/ping", port: 8123, timeoutSeconds: 120 },
       ...(opts?.public === true ? { public: { port: 8123 } } : {}),
       env: {
@@ -559,9 +585,17 @@ export function clickhouse(
       },
     }),
     volumes: [volume(volKey, [{ service: key, path: "/var/lib/clickhouse" }], sized(opts?.sizeGb))],
-    configs: opts?.configFile !== undefined
-      ? [config(`${key}-config`, [{ name: "server.xml", content: opts.configFile }], [{ service: key, path: "/etc/clickhouse-server/config.d" }])]
-      : [],
+    configs: [
+      config(
+        opts?.configKey ?? `${key}-config`,
+        [
+          { name: "docker_related_config.xml", content: CLICKHOUSE_LISTEN },
+          { name: "logs.xml", content: CLICKHOUSE_LOGS },
+          ...(opts?.configFile !== undefined ? [{ name: "server.xml", content: opts.configFile }] : []),
+        ],
+        [{ service: key, path: "/etc/clickhouse-server/config.d" }],
+      ),
+    ],
     env: refs(key, {
       CLICKHOUSE_HOST: "CLICKHOUSE_HOST",
       CLICKHOUSE_PORT: "CLICKHOUSE_PORT",

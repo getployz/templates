@@ -41,7 +41,7 @@ export const meta: TemplateMeta = {
     "Open your Docmost address, shown on the docmost service in the Ployz dashboard, once the deploy finishes.",
     "Docmost opens on **Create workspace**. Enter a workspace name, your name, your email and a password of at least 8 characters, and choose **Create workspace**. Docmost makes you the workspace owner and signs you in, so do it right after the deploy.",
     "Choose **Spaces** in the sidebar, then **Create space**, name it and choose **Create**. In the space, choose **New page**, give the page a title and some text, then type `/image` and pick an image from your computer. Docmost saves as you type.",
-    "Invite a teammate (see adding your team below), add them under **Space settings** → **Members** → **Add space members**, and open the page together: you see each other's cursors and edits as you type.",
+    "Invite a teammate under **Settings** → **Members** → **Invite members**, then copy their link from the **Pending** tab and send it. Once they join, add them to your space under **Space settings** → **Members** → **Add space members**, and open the page together: you see each other's cursors and edits as you type.",
   ],
   faqs: [
     {
@@ -66,7 +66,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use my own domain?",
-      a: "Yes. Add the domain to the docmost service and deploy: Docmost's `APP_URL` follows the service's public address, so links and real-time editing move to the new domain.",
+      a: "Yes. Add the domain to the docmost service and deploy: Docmost's `APP_URL` follows the service's public address, so the links Docmost builds, such as invitation links, use the new domain.",
     },
     {
       q: "Is self-hosted Docmost free?",

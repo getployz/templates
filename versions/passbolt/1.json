@@ -1,0 +1,264 @@
+{
+  "appVersion": "5.19",
+  "category": "security",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "#!/usr/bin/env bash\nset -eo pipefail\n\nregister_admin() {\n  until curl -fsS -o /dev/null http://127.0.0.1:8080/healthcheck/status.json; do\n    sleep 5\n  done\n  if /usr/share/php/passbolt/bin/cake passbolt register_user -q \\\n    -u \"$PASSBOLT_ADMIN_EMAIL\" -f \"$PASSBOLT_ADMIN_FIRST_NAME\" -l \"$PASSBOLT_ADMIN_LAST_NAME\" -r admin >/dev/null 2>&1; then\n    echo \"Ployz: registered $PASSBOLT_ADMIN_EMAIL as the first admin and emailed the setup link.\"\n  fi\n}\n\nregister_admin &\n\nexec /docker-entrypoint.sh\n",
+          "name": "start.sh"
+        }
+      ],
+      "key": "start",
+      "mounts": [
+        {
+          "path": "/etc/passbolt-ployz",
+          "service": "passbolt"
+        }
+      ]
+    }
+  ],
+  "description": "An open-source password manager for teams, with end-to-end encrypted sharing, browser extensions and mobile apps, on MariaDB.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "passbolt",
+        "mariadb"
+      ],
+      "name": "Passbolt"
+    }
+  ],
+  "icon": "passbolt",
+  "id": "passbolt",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "Passbolt emails the first admin account's setup link to this address.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "key": "ADMIN_FIRST_NAME",
+      "kind": "string",
+      "label": "Admin first name",
+      "maxLength": 64,
+      "minLength": 1,
+      "required": true
+    },
+    {
+      "key": "ADMIN_LAST_NAME",
+      "kind": "string",
+      "label": "Admin last name",
+      "maxLength": 64,
+      "minLength": 1,
+      "required": true
+    },
+    {
+      "hint": "Passbolt invites every user, the first admin included, by email, so it needs a mail server, such as smtp.resend.com or smtp-relay.brevo.com. Letters, digits, dots and dashes only.",
+      "key": "SMTP_HOST",
+      "kind": "string",
+      "label": "SMTP server",
+      "pattern": "[A-Za-z0-9.-]+",
+      "required": true
+    },
+    {
+      "default": 587,
+      "hint": "587 for STARTTLS, which most providers offer.",
+      "key": "SMTP_PORT",
+      "kind": "number",
+      "label": "SMTP port",
+      "max": 65535,
+      "min": 1,
+      "required": true
+    },
+    {
+      "hint": "The username your SMTP provider gives you, often an email address or a fixed word such as resend or apikey.",
+      "key": "SMTP_USERNAME",
+      "kind": "string",
+      "label": "SMTP username",
+      "required": true
+    },
+    {
+      "hint": "Your SMTP password or API key.",
+      "key": "SMTP_PASSWORD",
+      "kind": "secret",
+      "label": "SMTP password",
+      "required": true
+    },
+    {
+      "format": "email",
+      "hint": "The address Passbolt's emails come from, which your SMTP provider must accept, such as passbolt@yourdomain.com.",
+      "key": "SMTP_FROM",
+      "kind": "string",
+      "label": "Sender address",
+      "required": true
+    }
+  ],
+  "name": "Passbolt",
+  "services": [
+    {
+      "env": {
+        "APP_FULL_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DATASOURCES_DEFAULT_DATABASE": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "DATASOURCES_DEFAULT_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "DATASOURCES_DEFAULT_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "DATASOURCES_DEFAULT_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "DATASOURCES_DEFAULT_USERNAME": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "EMAIL_DEFAULT_FROM": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "EMAIL_TRANSPORT_DEFAULT_HOST": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "EMAIL_TRANSPORT_DEFAULT_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "EMAIL_TRANSPORT_DEFAULT_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "EMAIL_TRANSPORT_DEFAULT_TLS": {
+          "value": "true"
+        },
+        "EMAIL_TRANSPORT_DEFAULT_USERNAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        },
+        "PASSBOLT_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "PASSBOLT_ADMIN_FIRST_NAME": {
+          "value": "${{ inputs.ADMIN_FIRST_NAME }}"
+        },
+        "PASSBOLT_ADMIN_LAST_NAME": {
+          "value": "${{ inputs.ADMIN_LAST_NAME }}"
+        },
+        "PASSBOLT_KEY_EMAIL": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthcheck/status.json",
+        "timeoutSeconds": 300
+      },
+      "key": "passbolt",
+      "public": {
+        "port": 8080
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "passbolt/passbolt:5.19.0-1-ce-non-root",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bash",
+        "/etc/passbolt-ployz/start.sh"
+      ],
+      "template": {
+        "id": "passbolt",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "passbolt"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:12.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0"
+      ]
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "passbolt-gpg",
+      "mounts": [
+        {
+          "path": "/etc/passbolt/gpg",
+          "service": "passbolt"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "passbolt-jwt",
+      "mounts": [
+        {
+          "path": "/etc/passbolt/jwt",
+          "service": "passbolt"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    }
+  ]
+}

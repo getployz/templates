@@ -18,7 +18,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Rallly, the open-source Doodle alternative",
   summary: "Run Rallly on PostgreSQL and S3 storage on a server you rent: create scheduling polls, share a link and pick the time that suits everyone.",
   about:
-    "Rallly is an open-source app for finding a time to meet, in the spirit of Doodle. You create a poll with a few dates or time slots, share its link, and each participant marks which options work for them, with no account needed to vote. Rallly shows the results side by side, and when you pick the final time it emails everyone a calendar invite.\n\nIt suits anyone who schedules meetings, events or calls across people outside one calendar system. This template runs Rallly on PostgreSQL, with an S3 store for profile pictures and branding images, so the rallly service keeps nothing on disk. Rallly signs people in with a code sent by email until they set a password, so you give it your SMTP server when you install.",
+    "Rallly is an open-source app for finding a time to meet, in the spirit of Doodle. You create a poll with a few dates or time slots, share its link, and each participant marks which options work for them, with no account needed to vote. Rallly shows the results side by side, and when you pick the final time it emails everyone a calendar invite.\n\nIt suits anyone who schedules meetings, events or calls across people outside one calendar system. This template runs Rallly on PostgreSQL, with an S3 store for profile pictures, space icons and branding images, so the rallly service keeps nothing on disk. Rallly signs people in with a code sent by email until they set a password, so you give it your SMTP server when you install.",
   replaces: [
     {
       name: "Doodle Professional",
@@ -69,7 +69,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does Rallly keep my data?",
-      a: "Accounts, polls, votes and comments live in the PostgreSQL service. Profile pictures and branding images go to the `rallly` bucket in the S3 store, which is private: Rallly reads and serves them itself. The rallly service keeps nothing on disk, so it can move between servers. The template generates `SECRET_PASSWORD`, which encrypts sign-in sessions; keep it.",
+      a: "Accounts, polls, votes and comments live in the PostgreSQL service. Profile pictures, space icons and branding images go to the `rallly` bucket in the S3 store, which is private: Rallly reads and serves them itself. The rallly service keeps nothing on disk, so it can move between servers. The template generates `SECRET_PASSWORD`, which encrypts sign-in sessions; keep it.",
     },
   ],
   license: "AGPL-3.0-only",
@@ -137,11 +137,11 @@ export default template({
     }),
     input.string("SMTP_USERNAME", {
       label: "SMTP username",
-      hint: "Leave empty if your SMTP server needs no sign-in.",
+      hint: "Fill in both the username and the password, or leave both empty if your SMTP server needs no sign-in.",
     }),
     input.secret("SMTP_PASSWORD", {
       label: "SMTP password",
-      hint: "Your SMTP password or API key. Leave empty if your SMTP server needs no sign-in.",
+      hint: "Your SMTP password or API key. Fill in both the username and the password, or leave both empty if your SMTP server needs no sign-in.",
       required: false,
     }),
     input.string("SMTP_FROM", {

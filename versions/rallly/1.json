@@ -44,14 +44,14 @@
       "required": true
     },
     {
-      "hint": "Leave empty if your SMTP server needs no sign-in.",
+      "hint": "Fill in both the username and the password, or leave both empty if your SMTP server needs no sign-in.",
       "key": "SMTP_USERNAME",
       "kind": "string",
       "label": "SMTP username",
       "required": false
     },
     {
-      "hint": "Your SMTP password or API key. Leave empty if your SMTP server needs no sign-in.",
+      "hint": "Your SMTP password or API key. Fill in both the username and the password, or leave both empty if your SMTP server needs no sign-in.",
       "key": "SMTP_PASSWORD",
       "kind": "secret",
       "label": "SMTP password",

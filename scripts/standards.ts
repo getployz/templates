@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, ollama, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, valkey, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -118,6 +118,7 @@ const onlyFullVersions: Record<string, string> = {
   "appflowyinc/gotrue": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
   "appflowyinc/admin_frontend": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
   "appflowyinc/appflowy_web": "AppFlowy publishes only full release tags such as 0.23.0, test builds and latest, and ships its server images as a tested set",
+  "infiniflow/ragflow": "InfiniFlow publishes only full release tags such as v1.1.0, nightly and latest",
   "ghcr.io/teableio/teable-community": "Teable publishes only timestamped release builds such as release.2026-12-17T03-36-36Z.1742, alpha builds, develop and latest",
 };
 /** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
@@ -159,6 +160,8 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   meilisearch: (key) => [meilisearch(key)],
   qdrant: (key) => [qdrant(key)],
   ollama: (key) => [ollama(key)],
+  opensearch: (key) => [opensearch(key)],
+  nats: (key) => [nats(key)],
   temporal: (key) => {
     const built = temporal(key, { db: postgres() });
     return [built, { ...built, service: built.setup }];
@@ -183,6 +186,8 @@ const helperImages: Record<string, string> = {
   "getmeili/meilisearch": "meilisearch",
   "qdrant/qdrant": "qdrant",
   "ollama/ollama": "ollama",
+  "opensearchproject/opensearch": "opensearch",
+  nats: "nats",
   "temporalio/server": "temporal",
   "temporalio/admin-tools": "temporal",
 };

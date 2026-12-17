@@ -1,0 +1,461 @@
+{
+  "appVersion": "1.1",
+  "category": "ai",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "general:\n  heartbeat_interval: 3s\n  storage_engine: s3\napi:\n  host: 0.0.0.0\n  http_port: 9380\nadmin:\n  host: 0.0.0.0\n  http_port: 9381\nmysql:\n  name: '${MYSQL_DBNAME}'\n  user: '${MYSQL_USER}'\n  password: '${MYSQL_PASSWORD}'\n  host: '${MYSQL_HOST}'\n  port: ${MYSQL_PORT}\n  max_connections: 100\n  stale_timeout: 300\n  max_allowed_packet: 67108864\nos:\n  hosts: '${OPENSEARCH_URL}'\n  username: 'admin'\n  password: '${OPENSEARCH_PASSWORD}'\nkvrocks:\n  db: 1\n  username: '${REDIS_USER}'\n  password: '${REDIS_PASSWORD}'\n  host: '${REDIS_HOST}:${REDIS_PORT}'\nnats:\n  host: '${NATS_HOST}'\n  port: ${NATS_PORT}\ns3:\n  access_key: '${S3_ACCESS_KEY}'\n  secret_key: '${S3_SECRET_KEY}'\n  region: '${S3_REGION}'\n  endpoint_url: '${S3_ENDPOINT}'\n  bucket: 'ragflow'\n  signature_version: 'v4'\n  addressing_style: 'path'\ningestor:\n  host: 0.0.0.0\n  port: 9383\n  mq_type: 'nats'\n  concurrent_workers: 1\n  page_concurrency: 2\n  compiler_pool_size: 0\nfile_syncer:\n  host: 0.0.0.0\n  port: 9384\n  max_concurrent_syncs: 5\ndeepdoc:\n  name: 'deepdoc'\n  host: 'localhost'\n  port: 9388\n",
+          "name": "service_conf.yaml.template"
+        }
+      ],
+      "key": "conf",
+      "mounts": [
+        {
+          "path": "/etc/ragflow-conf",
+          "service": "ragflow"
+        }
+      ]
+    }
+  ],
+  "description": "An open-source RAG engine: chat with your documents and get answers that cite them, with Ollama models on your server.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "ragflow",
+        "mysql",
+        "redis",
+        "nats",
+        "opensearch",
+        "s3",
+        "ollama"
+      ],
+      "name": "RAGFlow"
+    }
+  ],
+  "icon": "ragflow",
+  "id": "ragflow",
+  "inputs": [
+    {
+      "hint": "You sign in to RAGFlow's admin console at /admin as admin@ragflow.io with this. Use at least 8 characters with no spaces.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin console password",
+      "maxLength": 128,
+      "minLength": 8,
+      "pattern": "[!-~]+",
+      "required": true
+    },
+    {
+      "default": "qwen2.5:1.5b nomic-embed-text",
+      "hint": "Space-separated Ollama model names: a chat model and an embedding model, such as qwen2.5:1.5b nomic-embed-text. Ollama downloads them when it starts.",
+      "key": "MODELS",
+      "kind": "string",
+      "label": "Models to download",
+      "required": false
+    }
+  ],
+  "name": "RAGFlow",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "CONNECTOR_KEY_BASE64": {
+          "value": "${{ secret(43, \"A-Za-z0-9+/\") }}"
+        },
+        "DB_TYPE": {
+          "value": "mysql"
+        },
+        "DEFAULT_SUPERUSER_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "DOC_ENGINE": {
+          "value": "opensearch"
+        },
+        "MYSQL_DBNAME": {
+          "value": "${{ mysql.MYSQL_DATABASE }}"
+        },
+        "MYSQL_HOST": {
+          "value": "${{ mysql.MYSQLHOST }}"
+        },
+        "MYSQL_PASSWORD": {
+          "value": "${{ mysql.MYSQL_ROOT_PASSWORD }}"
+        },
+        "MYSQL_PORT": {
+          "value": "${{ mysql.MYSQLPORT }}"
+        },
+        "MYSQL_USER": {
+          "value": "${{ mysql.MYSQLUSER }}"
+        },
+        "NATS_HOST": {
+          "value": "${{ nats.NATS_HOST }}"
+        },
+        "NATS_PORT": {
+          "value": "${{ nats.NATS_PORT }}"
+        },
+        "OPENSEARCH_PASSWORD": {
+          "value": "${{ opensearch.OPENSEARCH_INITIAL_ADMIN_PASSWORD }}"
+        },
+        "OPENSEARCH_URL": {
+          "value": "${{ opensearch.OPENSEARCH_URL }}"
+        },
+        "RAGFLOW_CONNECTOR_KEY": {
+          "value": "${{ CONNECTOR_KEY_BASE64 }}="
+        },
+        "RAGFLOW_SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "REDIS_USER": {
+          "value": "${{ redis.REDISUSER }}"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "STORAGE_IMPL": {
+          "value": "s3"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/system/healthz",
+        "timeoutSeconds": 300
+      },
+      "key": "ragflow",
+      "public": {
+        "port": 80
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "infiniflow/ragflow:v1.1.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "cp /etc/ragflow-conf/service_conf.yaml.template conf/service_conf.yaml.template && exec ./entrypoint.sh"
+      ],
+      "template": {
+        "id": "ragflow",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MYSQLDATABASE": {
+          "exported": true,
+          "value": "${{ MYSQL_DATABASE }}"
+        },
+        "MYSQLHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MYSQLPASSWORD": {
+          "exported": true,
+          "value": "${{ MYSQL_ROOT_PASSWORD }}"
+        },
+        "MYSQLPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MYSQLUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MYSQL_DATABASE": {
+          "exported": true,
+          "value": "rag_flow"
+        },
+        "MYSQL_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MYSQL_URL": {
+          "exported": true,
+          "value": "mysql://${{ MYSQLUSER }}:${{ MYSQL_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MYSQL_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"
+      },
+      "key": "mysql",
+      "source": {
+        "image": "mysql:8.4",
+        "kind": "image"
+      },
+      "startCommand": "mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
+      "template": {
+        "id": "mysql",
+        "variant": "8-4",
+        "version": 5
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "NATS_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "NATS_PORT": {
+          "exported": true,
+          "value": "4222"
+        },
+        "NATS_URL": {
+          "exported": true,
+          "value": "nats://${{ PLOYZ_PRIVATE_DOMAIN }}:4222"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz?js-enabled-only=true",
+        "port": 8222,
+        "timeoutSeconds": 60
+      },
+      "key": "nats",
+      "source": {
+        "image": "nats:2.15",
+        "kind": "image"
+      },
+      "startCommand": [
+        "-js",
+        "-sd",
+        "/data",
+        "--http_port",
+        "8222"
+      ]
+    },
+    {
+      "env": {
+        "DASHBOARDS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI": {
+          "value": "true"
+        },
+        "OPENSEARCH_ADMIN_KEY": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "OPENSEARCH_INITIAL_ADMIN_PASSWORD": {
+          "exported": true,
+          "value": "Os1-${{ OPENSEARCH_ADMIN_KEY }}"
+        },
+        "OPENSEARCH_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:9200"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null -u \"kibanaserver:$DASHBOARDS_PASSWORD\" \"http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=1s\"",
+        "timeoutSeconds": 300
+      },
+      "key": "opensearch",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "opensearchproject/opensearch:3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bash",
+        "-c",
+        "set -eo pipefail\ntools=plugins/opensearch-security/tools\nif ! bash $tools/install_demo_configuration.sh -y -i -s > /tmp/security-setup.log 2>&1; then\n  if grep -q \"failed validation\" /tmp/security-setup.log; then\n    echo \"OpenSearch refused the admin password as too easy to guess. Set OPENSEARCH_INITIAL_ADMIN_PASSWORD to a longer one that mixes uppercase and lowercase letters, digits and symbols, then deploy again.\" >&2\n  else\n    echo \"OpenSearch's security setup failed before the first start.\" >&2\n  fi\n  rm -f /tmp/security-setup.log\n  exit 1\nfi\nrm -f /tmp/security-setup.log\nadmin=$($tools/hash.sh -env OPENSEARCH_INITIAL_ADMIN_PASSWORD | tail -n 1)\ndashboards=$($tools/hash.sh -env DASHBOARDS_PASSWORD | tail -n 1)\ncat > config/opensearch-security/internal_users.yml <<EOF\n_meta:\n  type: internalusers\n  config_version: 2\nadmin:\n  hash: \"$admin\"\n  reserved: true\n  backend_roles: [admin]\n  description: Admin user\nkibanaserver:\n  hash: \"$dashboards\"\n  reserved: true\n  description: OpenSearch Dashboards server user\nEOF\nexport DISABLE_INSTALL_DEMO_CONFIG=true\nexec ./opensearch-docker-entrypoint.sh opensearch -Ediscovery.type=single-node -Eplugins.security.ssl.http.enabled=false -Ecluster.default_number_of_replicas=0 -Etransport.host=127.0.0.1\n"
+      ],
+      "template": {
+        "id": "opensearch",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "ragflow"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "OLLAMA_BASE_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:11434"
+        },
+        "OLLAMA_HOST": {
+          "value": "0.0.0.0:11434"
+        },
+        "PULL_MODELS": {
+          "value": "${{ inputs.MODELS }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/version",
+        "port": 11434,
+        "timeoutSeconds": 60
+      },
+      "key": "ollama",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ollama/ollama:0.40.21",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "(until ollama list >/dev/null 2>&1; do sleep 1; done; for model in $PULL_MODELS; do ollama pull \"$model\"; done) & exec ollama serve"
+      ],
+      "template": {
+        "id": "ollama",
+        "version": 2
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "mysql-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mysql"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "nats-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "nats"
+        }
+      ]
+    },
+    {
+      "key": "opensearch-data",
+      "mounts": [
+        {
+          "path": "/usr/share/opensearch/data",
+          "service": "opensearch"
+        }
+      ],
+      "sizeGb": 20
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    },
+    {
+      "key": "ollama-data",
+      "mounts": [
+        {
+          "path": "/root/.ollama",
+          "service": "ollama"
+        }
+      ],
+      "sizeGb": 15
+    }
+  ]
+}

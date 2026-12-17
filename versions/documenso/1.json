@@ -1,0 +1,369 @@
+{
+  "appVersion": "2.23",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "import { execFileSync } from \"node:child_process\";\nimport { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from \"node:fs\";\nimport { createRequire } from \"node:module\";\nimport { dirname, join } from \"node:path\";\n\nconst { S3Client, GetObjectCommand, PutObjectCommand } = createRequire(\"/app/apps/remix/\")(\"@aws-sdk/client-s3\");\nconst env = process.env;\nconst object = { Bucket: env.NEXT_PRIVATE_UPLOAD_BUCKET, Key: \"signing/cert.p12\" };\nconst s3 = new S3Client({\n  endpoint: env.NEXT_PRIVATE_UPLOAD_ENDPOINT,\n  region: env.NEXT_PRIVATE_UPLOAD_REGION,\n  forcePathStyle: true,\n  requestChecksumCalculation: \"WHEN_REQUIRED\",\n  credentials: { accessKeyId: env.NEXT_PRIVATE_UPLOAD_ACCESS_KEY_ID, secretAccessKey: env.NEXT_PRIVATE_UPLOAD_SECRET_ACCESS_KEY },\n});\n\nconst saved = async () => {\n  try {\n    return await (await s3.send(new GetObjectCommand(object))).Body.transformToByteArray();\n  } catch (error) {\n    if (error.name === \"NoSuchKey\") return null;\n    throw error;\n  }\n};\n\nconst create = () => {\n  const dir = mkdtempSync(\"/tmp/cert-\");\n  const openssl = (...args) => execFileSync(\"openssl\", args, { cwd: dir, stdio: [\"ignore\", \"ignore\", \"inherit\"] });\n  openssl(\"req\", \"-quiet\", \"-x509\", \"-newkey\", \"rsa:2048\", \"-nodes\", \"-keyout\", \"key.pem\", \"-out\", \"cert.pem\", \"-days\", \"3650\", \"-subj\", `/O=Documenso/CN=${new URL(env.NEXT_PUBLIC_WEBAPP_URL).hostname}`);\n  openssl(\"pkcs12\", \"-export\", \"-inkey\", \"key.pem\", \"-in\", \"cert.pem\", \"-out\", \"cert.p12\", \"-passout\", \"env:NEXT_PRIVATE_SIGNING_PASSPHRASE\");\n  const p12 = readFileSync(join(dir, \"cert.p12\"));\n  rmSync(dir, { recursive: true });\n  return p12;\n};\n\nlet p12 = await saved();\nif (p12 === null) {\n  p12 = create();\n  try {\n    await s3.send(new PutObjectCommand({ ...object, Body: p12, IfNoneMatch: \"*\" }));\n    console.log(\"Created a signing certificate and saved it to S3\");\n  } catch (error) {\n    if (error.$metadata?.httpStatusCode !== 412) throw error;\n    p12 = await saved();\n  }\n}\nmkdirSync(dirname(env.NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH), { recursive: true });\nwriteFileSync(env.NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH, p12, { mode: 0o600 });\n",
+          "name": "signing-cert.mjs"
+        }
+      ],
+      "key": "signing",
+      "mounts": [
+        {
+          "path": "/etc/documenso-signing",
+          "service": "documenso"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source document signing, a DocuSign alternative, with its own signing certificate, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "documenso",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Documenso"
+    }
+  ],
+  "icon": "documenso",
+  "id": "documenso",
+  "inputs": [
+    {
+      "hint": "Documenso emails signing links and confirms new accounts by email, so it needs a mail server, such as smtp.resend.com or smtp-relay.brevo.com. Letters, digits, dots and dashes only.",
+      "key": "SMTP_HOST",
+      "kind": "string",
+      "label": "SMTP server",
+      "pattern": "[A-Za-z0-9.-]+",
+      "required": true
+    },
+    {
+      "default": 587,
+      "hint": "587 for STARTTLS, which most providers offer.",
+      "key": "SMTP_PORT",
+      "kind": "number",
+      "label": "SMTP port",
+      "max": 65535,
+      "min": 1,
+      "required": true
+    },
+    {
+      "hint": "Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_USERNAME",
+      "kind": "string",
+      "label": "SMTP username",
+      "required": false
+    },
+    {
+      "hint": "Your SMTP password or API key. Leave empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_PASSWORD",
+      "kind": "secret",
+      "label": "SMTP password",
+      "required": false
+    },
+    {
+      "format": "email",
+      "hint": "The address Documenso's emails come from, which your SMTP provider must accept, such as sign@yourdomain.com.",
+      "key": "SMTP_FROM",
+      "kind": "string",
+      "label": "Sender address",
+      "required": true
+    }
+  ],
+  "name": "Documenso",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "NEXTAUTH_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "NEXT_PRIVATE_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "NEXT_PRIVATE_ENCRYPTION_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "NEXT_PRIVATE_INTERNAL_WEBAPP_URL": {
+          "value": "http://localhost:3000"
+        },
+        "NEXT_PRIVATE_JOBS_PROVIDER": {
+          "value": "bullmq"
+        },
+        "NEXT_PRIVATE_REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH": {
+          "value": "/tmp/documenso/cert.p12"
+        },
+        "NEXT_PRIVATE_SIGNING_PASSPHRASE": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "NEXT_PRIVATE_SIGNING_TRANSPORT": {
+          "value": "local"
+        },
+        "NEXT_PRIVATE_SMTP_FROM_ADDRESS": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "NEXT_PRIVATE_SMTP_FROM_NAME": {
+          "value": "Documenso"
+        },
+        "NEXT_PRIVATE_SMTP_HOST": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "NEXT_PRIVATE_SMTP_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "NEXT_PRIVATE_SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "NEXT_PRIVATE_SMTP_TRANSPORT": {
+          "value": "smtp-auth"
+        },
+        "NEXT_PRIVATE_SMTP_USERNAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        },
+        "NEXT_PRIVATE_UPLOAD_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "NEXT_PRIVATE_UPLOAD_BUCKET": {
+          "value": "documenso"
+        },
+        "NEXT_PRIVATE_UPLOAD_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "NEXT_PRIVATE_UPLOAD_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "NEXT_PRIVATE_UPLOAD_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "NEXT_PRIVATE_UPLOAD_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "NEXT_PUBLIC_UPLOAD_TRANSPORT": {
+          "value": "s3"
+        },
+        "NEXT_PUBLIC_WEBAPP_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "documenso",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "documenso/documenso:v2.23.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "node /etc/documenso-signing/signing-cert.mjs && exec sh start.sh"
+      ],
+      "template": {
+        "id": "documenso",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "documenso"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "documenso"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

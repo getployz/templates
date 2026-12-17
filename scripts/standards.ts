@@ -105,6 +105,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/danny-avila/librechat-rag-api-dev-lite": "LibreChat publishes the RAG API only as full release tags such as v0.9.2, commit builds and latest",
   "calcom/cal.com": "Cal.com publishes only full release tags such as v6.2.0, -arm builds and latest",
   "docuseal/docuseal": "DocuSeal publishes only full release tags such as 3.4.3, and latest",
+  "documenso/documenso": "Documenso publishes only full release tags such as v2.23.1, a tag per commit, and latest",
   "excalidraw/excalidraw-room": "Excalidraw publishes the collaboration server only as commit builds such as sha-03ff435, and latest",
   "ghcr.io/toeverything/affine": "AFFiNE publishes only full release tags such as 0.27.4, stable, beta and canary",
   "makeplane/plane-proxy": "Plane publishes only full release tags such as v1.5.2, release candidates, stable and latest",

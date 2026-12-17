@@ -203,9 +203,10 @@ function namesSiblingHost(value: string, keys: readonly string[], envName: strin
   return null;
 }
 
-function sameAsHelper(service: TemplateService, helper: string): boolean {
+/** The helper's build that runs this service, or null when the service runs the helper's image by hand. */
+function helperBuild(service: TemplateService, helper: string): Bundle<string> | null {
   const shape = (s: TemplateService) => JSON.stringify([s.source, s.healthcheck, s.template?.id]);
-  return helpers[helper]!(service.key).some((built) => shape(built.service) === shape(service));
+  return helpers[helper]!(service.key).find((built) => shape(built.service) === shape(service)) ?? null;
 }
 
 /** The files a helper mounts on its service that the spec leaves out, such as a template that forgets `db.configs`. */
@@ -213,9 +214,9 @@ function droppedHelperFiles(spec: TemplateSpec, service: TemplateService, helper
   const mounted = new Set(
     (spec.configs ?? []).flatMap((c) => c.mounts.filter((m) => m.service === service.key).flatMap((m) => c.files.map((f) => `${m.path}/${f.name}`))),
   );
-  const built = helpers[helper]!(service.key)[0]!;
-  return built.configs
-    .flatMap((c) => c.mounts.filter((m) => m.service === service.key).flatMap((m) => c.files.map((f) => `${m.path}/${f.name}`)))
+  const built = helperBuild(service, helper);
+  return (built?.configs ?? [])
+    .flatMap((c) => c.mounts.filter((m) => m.service === built!.service.key).flatMap((m) => c.files.map((f) => `${m.path}/${f.name}`)))
     .filter((path) => !mounted.has(path));
 }
 
@@ -293,7 +294,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
         found.push(`${untracked} (service ${service.key})`);
       }
       const helper = helperFor(image);
-      if (helper !== null && !sameAsHelper(service, helper)) {
+      if (helper !== null && helperBuild(service, helper) === null) {
         found.push(`rule 11: service ${service.key} runs ${image} by hand; use ${helper}() from src/helpers.ts`);
       }
       for (const missing of helper === null ? [] : droppedHelperFiles(spec, service, helper)) {

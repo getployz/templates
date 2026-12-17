@@ -1,0 +1,321 @@
+{
+  "appVersion": "6.1",
+  "category": "analytics",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "CREATE DATABASE \"examples\";\n",
+          "name": "databases.sql"
+        }
+      ],
+      "key": "postgres-init",
+      "mounts": [
+        {
+          "path": "/docker-entrypoint-initdb.d",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "import os\n\nfrom cachelib.redis import RedisCache\nfrom redis import Redis\n\nSECRET_KEY = os.environ[\"SUPERSET_SECRET_KEY\"]\nSQLALCHEMY_DATABASE_URI = os.environ[\"DATABASE_URL\"]\nSQLALCHEMY_EXAMPLES_URI = os.environ[\"EXAMPLES_DATABASE_URL\"]\nREDIS_URL = os.environ[\"REDIS_URL\"]\n\nCACHE_CONFIG = {\n    \"CACHE_TYPE\": \"RedisCache\",\n    \"CACHE_DEFAULT_TIMEOUT\": 300,\n    \"CACHE_KEY_PREFIX\": \"superset_\",\n    \"CACHE_REDIS_URL\": f\"{REDIS_URL}/1\",\n}\nDATA_CACHE_CONFIG = {**CACHE_CONFIG, \"CACHE_KEY_PREFIX\": \"superset_data_\"}\nRESULTS_BACKEND = RedisCache(host=Redis.from_url(f\"{REDIS_URL}/1\"), key_prefix=\"superset_results_\")\nRATELIMIT_STORAGE_URI = f\"{REDIS_URL}/2\"\n\n\nclass CeleryConfig:\n    broker_url = f\"{REDIS_URL}/0\"\n    result_backend = f\"{REDIS_URL}/0\"\n    imports = (\"superset.sql_lab\", \"superset.tasks.cache\")\n    worker_prefetch_multiplier = 1\n    task_acks_late = False\n\n\nCELERY_CONFIG = CeleryConfig\nENABLE_PROXY_FIX = True\nSESSION_COOKIE_SECURE = True\n",
+          "name": "superset_config.py"
+        },
+        {
+          "content": "#!/bin/sh\nset -e\nsuperset db upgrade\nsuperset fab create-admin --username \"$ADMIN_USERNAME\" --email \"$ADMIN_EMAIL\" --password \"$ADMIN_PASSWORD\" --firstname Superset --lastname Admin\nsuperset init\nmarker() {\n  python - \"$1\" <<'PY'\nimport os, sys\nimport sqlalchemy as sa\nengine = sa.create_engine(os.environ[\"EXAMPLES_DATABASE_URL\"])\nif sys.argv[1] == \"check\":\n    sys.exit(0 if sa.inspect(engine).has_table(\"ployz_examples_loaded\") else 1)\nwith engine.begin() as conn:\n    conn.execute(sa.text(\"CREATE TABLE IF NOT EXISTS ployz_examples_loaded ()\"))\nPY\n}\nif [ \"$SUPERSET_LOAD_EXAMPLES\" = \"yes\" ] && ! marker check; then\n  superset load-examples\n  marker set\nfi\n",
+          "name": "setup.sh"
+        }
+      ],
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/etc/superset",
+          "service": "superset"
+        },
+        {
+          "path": "/etc/superset",
+          "service": "worker"
+        }
+      ]
+    }
+  ],
+  "description": "Explore data and build dashboards with a no-code chart builder and a SQL editor, on PostgreSQL with a Celery worker and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "superset",
+        "worker",
+        "postgres",
+        "redis"
+      ],
+      "name": "Superset"
+    }
+  ],
+  "icon": "superset",
+  "id": "superset",
+  "inputs": [
+    {
+      "hint": "The username you sign in to Superset with. Letters, digits, dots, dashes and underscores.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Admin username",
+      "maxLength": 64,
+      "pattern": "[A-Za-z0-9._-]+",
+      "required": true
+    },
+    {
+      "format": "email",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 12 characters. You sign in to Superset with it.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Apache Superset",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "ADMIN_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "EXAMPLES_DATABASE_URL": {
+          "value": "postgresql://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/examples"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SUPERSET_CONFIG_PATH": {
+          "value": "/etc/superset/superset_config.py"
+        },
+        "SUPERSET_LOAD_EXAMPLES": {
+          "value": "yes"
+        },
+        "SUPERSET_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8088,
+        "timeoutSeconds": 180
+      },
+      "key": "superset",
+      "preDeployCommand": [
+        "sh",
+        "/etc/superset/setup.sh"
+      ],
+      "preDeployTimeout": 1800,
+      "public": {
+        "port": 8088
+      },
+      "source": {
+        "image": "apache/superset:6.1.0-dev",
+        "kind": "image"
+      },
+      "template": {
+        "id": "superset",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "superset"
+      ],
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "EXAMPLES_DATABASE_URL": {
+          "value": "postgresql://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/examples"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SUPERSET_CONFIG_PATH": {
+          "value": "/etc/superset/superset_config.py"
+        },
+        "SUPERSET_SECRET_KEY": {
+          "value": "${{ superset.SUPERSET_SECRET_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python",
+          "-c",
+          "import os, socket, sys; from celery import Celery; sys.exit(0 if Celery(broker=os.environ[\"REDIS_URL\"] + \"/0\").control.ping(destination=[\"celery@\" + socket.gethostname()], timeout=2) else 1)"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "worker",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "apache/superset:6.1.0-dev",
+        "kind": "image"
+      },
+      "startCommand": [
+        "celery",
+        "--app=superset.tasks.celery_app:app",
+        "worker",
+        "-O",
+        "fair",
+        "-l",
+        "INFO",
+        "--concurrency=2"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "superset"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

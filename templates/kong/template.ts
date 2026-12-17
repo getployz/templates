@@ -174,11 +174,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I use the Admin API from scripts or decK?",
-      a: "The Admin API is on the manager's address under `/api`, behind the Ployz login, so it's easiest to call from a service in the same project. Add a variable `KONG_ADMIN_URL` with `${{ manager.KONG_ADMIN_URL }}` to that service; it points at the Admin API on the private network. decK reads it with `--kong-addr`.",
+      a: "The Admin API is on the manager's address under `/api`, behind the Ployz login, so it's easiest to call from a service in the same project. Add a variable `KONG_ADMIN_URL` with `${{ kong-manager.KONG_ADMIN_URL }}` to that service (use the name as it shows on your canvas); it points at the Admin API on the private network. decK reads it with `--kong-addr`.",
     },
     {
       q: "Where does Kong keep its configuration?",
-      a: "Every service, route, consumer, plugin and certificate is in the postgres service. Both Kong nodes read it from there and pick up a change within about five seconds, so the kong and kong-manager services keep nothing on disk and a redeploy loses nothing. Kong runs its database migrations before every deploy of the kong service.",
+      a: "Every service, route, consumer, plugin and certificate is in the kong-postgres service. Both Kong nodes read it from there and pick up a change within about five seconds, so the kong and kong-manager services keep nothing on disk and a redeploy loses nothing. Kong runs its database migrations before every deploy of the kong service.",
     },
     {
       q: "Can Kong reach apps in the same project?",

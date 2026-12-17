@@ -5,8 +5,8 @@ Kong Gateway is an open-source API gateway: it proxies your APIs and microservic
 ## What gets deployed
 
 - **kong** (`kong:3.9`), the gateway, public on port `8000` with no Ployz login, since API clients call it directly. It has no Admin API or Kong Manager of its own, and runs Kong's database migrations before each deploy. Its health check is Kong's `/status/ready` on the status port `8100`. It keeps nothing on disk.
-- **manager** (`kong:3.9`), a second Kong node on the same database that proxies nothing. It serves Kong Manager at its address and the Admin API under `/api`, behind the Ployz login, because Kong Gateway OSS has no accounts or Admin API auth. Its `KONG_ADMIN_URL` variable points at the Admin API on the private network, for other services in the project.
-- **postgres** (PostgreSQL), which holds every service, route, consumer, plugin and certificate.
+- **kong-manager** (`kong:3.9`), a second Kong node on the same database that proxies nothing. It serves Kong Manager at its address and the Admin API under `/api`, behind the Ployz login, because Kong Gateway OSS has no accounts or Admin API auth. Its `KONG_ADMIN_URL` variable points at the Admin API on the private network, for other services in the project.
+- **kong-postgres** (PostgreSQL), which holds every service, route, consumer, plugin and certificate.
 
 ## First sign-in
 

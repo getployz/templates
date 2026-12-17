@@ -74,11 +74,17 @@
         "VIKUNJA_SERVICE_ENABLEREGISTRATION": {
           "value": "true"
         },
+        "VIKUNJA_SERVICE_IPEXTRACTIONMETHOD": {
+          "value": "xff"
+        },
         "VIKUNJA_SERVICE_PUBLICURL": {
           "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
         },
         "VIKUNJA_SERVICE_SECRET": {
           "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "VIKUNJA_SERVICE_TRUSTEDPROXIES": {
+          "value": "10.210.0.0/16,fdcd::/16"
         }
       },
       "healthcheck": {

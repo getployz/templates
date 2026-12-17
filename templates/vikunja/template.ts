@@ -16,6 +16,8 @@ const app = service("vikunja", {
     VIKUNJA_SERVICE_PUBLICURL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}/",
     VIKUNJA_SERVICE_SECRET: secret(48),
     VIKUNJA_SERVICE_ENABLEREGISTRATION: "true",
+    VIKUNJA_SERVICE_IPEXTRACTIONMETHOD: "xff",
+    VIKUNJA_SERVICE_TRUSTEDPROXIES: "10.210.0.0/16,fdcd::/16",
     VIKUNJA_DATABASE_TYPE: "postgres",
     VIKUNJA_DATABASE_HOST: db.env.PGHOST,
     VIKUNJA_DATABASE_USER: db.env.PGUSER,
@@ -68,7 +70,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Vikunja with Docker, an open-source to-do and kanban app",
   summary: "Run Vikunja on your own server with PostgreSQL, Redis and S3 storage: to-do lists, kanban boards, Gantt charts and an API for your tasks and projects.",
   about:
-    "Vikunja is a to-do app that grows into a project tool. Tasks live in projects, and every project opens as a list, a Gantt chart, a table or a kanban board, so the same tasks work as a checklist for one person or a board for a team. Tasks take due dates, reminders, repeats, labels, priorities, assignees, comments and attachments, and a quick-add box understands phrases like `Pay rent *bills tomorrow`. Share a project with other users, teams or a public link, sync tasks to your phone's calendar over CalDAV, and import from Todoist, Trello or Microsoft To Do.\n\nThis template runs Vikunja's single container, which serves both the web app and its REST API, with PostgreSQL for tasks and users, Redis as its shared cache, and every attachment, avatar and project background in an S3 bucket on SeaweedFS, so the vikunja service keeps nothing on disk.",
+    "Vikunja is a to-do app that grows into a project tool. Tasks live in projects, and every project opens as a list, a Gantt chart, a table or a kanban board, so the same tasks work as a checklist for one person or a board for a team. Tasks take due dates, reminders, repeats, labels, priorities, assignees, comments and attachments, and a quick-add box understands phrases like `Pay rent *bills tomorrow`. Share a project with other users, teams or a public link, sync tasks to your phone's calendar over CalDAV, and import from TickTick, WeKan, Planka or a CSV file.\n\nThis template runs Vikunja's single container, which serves both the web app and its REST API, with PostgreSQL for tasks and users, Redis as its shared cache, and every attachment, avatar and project background in an S3 bucket on SeaweedFS, so the vikunja service keeps nothing on disk.",
   replaces: [
     {
       name: "Todoist Pro",
@@ -111,7 +113,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why don't password reset emails arrive?",
-      a: "The template doesn't set up email, so Vikunja sends no mail at all: **Forgot your password?** says a reset link was sent, but none is, and reminders show only in the app. Nothing about the reset is written to the logs either. Keep your password in a password manager; once signed in, change it under **Settings** → **Update Your Password**. To send mail, set `VIKUNJA_MAILER_ENABLED` to `true` with `VIKUNJA_MAILER_HOST`, `VIKUNJA_MAILER_PORT`, `VIKUNJA_MAILER_USERNAME`, `VIKUNJA_MAILER_PASSWORD` (as a Sealed variable) and `VIKUNJA_MAILER_FROMEMAIL` on the vikunja service and deploy: see Vikunja's [configuration options](https://vikunja.io/docs/config-options/#mailer).",
+      a: "The template doesn't set up email, so Vikunja sends no mail at all: **Forgot your password?** says a reset link was sent, but none is, and reminders show only in the app. Nothing about the reset is written to the logs either. Keep your password in a password manager; once signed in, change it under **Settings** → **Update Your Password**. To send mail, set `VIKUNJA_MAILER_ENABLED` to `true` with `VIKUNJA_MAILER_HOST`, `VIKUNJA_MAILER_PORT`, `VIKUNJA_MAILER_USERNAME`, `VIKUNJA_MAILER_PASSWORD` (as a Sealed variable) and `VIKUNJA_MAILER_FROMEMAIL` on the vikunja service and deploy, plus `VIKUNJA_MAILER_FORCESSL` set to `true` for a server on port 465: see Vikunja's [configuration options](https://vikunja.io/docs/config-options/#mailer).",
     },
     {
       q: "Where are my tasks and attachments stored?",
@@ -123,7 +125,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use the Vikunja mobile app or my phone's calendar?",
-      a: "Yes. Vikunja's own web app installs as an app from your phone's browser, and community apps such as Vikunja for Android sign in with your address. Tasks sync to calendar and reminders apps over CalDAV at `https://<your address>/dav/`: see Vikunja's [CalDAV guide](https://vikunja.io/docs/caldav).",
+      a: "Yes. The official Vikunja app for Android, iPhone and iPad signs in with your address, and the web app also installs from your phone's browser. Tasks sync to calendar and reminders apps over CalDAV at `https://<your address>/dav/`: see Vikunja's [CalDAV guide](https://vikunja.io/docs/caldav).",
     },
     {
       q: "Can I import from Todoist, Trello or Microsoft To Do?",

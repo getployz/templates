@@ -158,8 +158,8 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Open your Zulip address, shown on the zulip service in the dashboard, once the deploy finishes. The first deploy sets up Zulip and its database first, which takes several minutes.",
     "Sign in with the email and password you gave at install. You're the owner of the organization the template created. Zulip shows once who can see your email address; choose **Continue**.",
-    "Open **#general**, pick a topic such as `hello`, and send your first message. Every message in a channel goes to a topic, so each conversation keeps its own thread.",
-    "Choose the gear icon → **Invite users**, enter your teammates' emails or choose **Generate invite link**, and send them the link. Once email is set up, Zulip emails invitations itself.",
+    "Close the welcome video, open **#general** in the left sidebar, press **c**, give the message a topic such as `hello`, and send your first message. Every message in a channel goes to a topic, so each conversation keeps its own thread.",
+    "Choose **Invite to organization** under the user list, then **Invitation link** → **Create link**, and send the link to your teammates. Once email is set up, **Email invitation** sends invitations from Zulip itself.",
   ],
   faqs: [
     {

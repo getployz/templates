@@ -24,7 +24,7 @@ Zulip publishes only fully pinned image tags such as `13.5-0`, so the template p
 
 1. Open your Zulip address, shown on the zulip service in the Ployz dashboard, and sign in with your email and password.
 2. Send a message in **#general** under a topic of your choice.
-3. Choose the gear icon → **Invite users** and send your team an invite link.
+3. Choose **Invite to organization** → **Invitation link** → **Create link** and send it to your team.
 
 ## Logins
 

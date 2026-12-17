@@ -1,0 +1,43 @@
+{
+  "appVersion": "2024.10.22",
+  "category": "development",
+  "description": "A collection of handy developer tools in one web page, from JWT and Base64 decoders to UUID, hash and cron helpers, that run entirely in your browser.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "it-tools"
+      ],
+      "name": "IT-Tools"
+    }
+  ],
+  "icon": "it-tools",
+  "id": "it-tools",
+  "name": "IT-Tools",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/",
+        "port": 80,
+        "timeoutSeconds": 60
+      },
+      "key": "it-tools",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "corentinth/it-tools:2024.10.22-7ca5933",
+        "kind": "image"
+      },
+      "template": {
+        "id": "it-tools",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

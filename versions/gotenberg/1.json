@@ -1,0 +1,73 @@
+{
+  "appVersion": "9",
+  "category": "development",
+  "description": "A document conversion API: turn HTML, URLs, Markdown and Office files into PDFs with Chromium and LibreOffice, then merge, split and fill them, behind basic auth.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "gotenberg"
+      ],
+      "name": "Gotenberg"
+    }
+  ],
+  "icon": "gotenberg",
+  "id": "gotenberg",
+  "inputs": [
+    {
+      "default": "gotenberg",
+      "hint": "The username your apps send with each request. Letters, numbers, dots, dashes (-) and underscores (_) only.",
+      "key": "USERNAME",
+      "kind": "string",
+      "label": "API username",
+      "pattern": "[A-Za-z0-9._-]+",
+      "required": true
+    },
+    {
+      "hint": "At least 16 characters, with no colon (:). Your apps send it with each request, so save it in your password manager.",
+      "key": "PASSWORD",
+      "kind": "secret",
+      "label": "API password",
+      "minLength": 16,
+      "pattern": "[^:]+",
+      "required": true
+    }
+  ],
+  "name": "Gotenberg",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "API_ENABLE_BASIC_AUTH": {
+          "value": "true"
+        },
+        "GOTENBERG_API_BASIC_AUTH_PASSWORD": {
+          "value": "${{ inputs.PASSWORD }}"
+        },
+        "GOTENBERG_API_BASIC_AUTH_USERNAME": {
+          "value": "${{ inputs.USERNAME }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 3000,
+        "timeoutSeconds": 60
+      },
+      "key": "gotenberg",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "gotenberg/gotenberg:9",
+        "kind": "image"
+      },
+      "template": {
+        "id": "gotenberg",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

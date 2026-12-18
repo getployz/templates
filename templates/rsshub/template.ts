@@ -91,7 +91,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where do I find my access key?",
-      a: "It's the key you typed at install; Ployz seals it, so the dashboard can't show it again. To pick a new one, set a new value for `ACCESS_KEY` on the rsshub service in the dashboard and deploy, then update the feed addresses in your reader.",
+      a: "It's the key you typed at install; Ployz seals it, so the dashboard can't show it again. To pick a new one, set a new value for `ACCESS_KEY` on the rsshub service in the dashboard, with the same rules (16 or more letters, numbers, dashes or underscores), and deploy, then update the feed addresses in your reader.",
     },
     {
       q: "How do I share one feed without giving away my key?",
@@ -103,7 +103,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Some routes say they need a cookie or API key. How do I add one?",
-      a: "Routes for sites such as X (Twitter), Instagram, YouTube and GitHub need an account's cookie or token, listed on each route's page with the variable name, such as `GITHUB_ACCESS_TOKEN` or `YOUTUBE_KEY`. Add that variable to the rsshub service in the dashboard and deploy. Ployz keeps it on your Server only.",
+      a: "Routes for sites such as X (Twitter), Instagram, YouTube and GitHub need an account's cookie or token, listed on each route's page with the variable name, such as `GITHUB_ACCESS_TOKEN` or `YOUTUBE_KEY`. Add that variable to the rsshub service in the dashboard, tick **Sealed** so only your Server can read it, and deploy.",
     },
     {
       q: "Why does a feed show old items, or a route fail?",

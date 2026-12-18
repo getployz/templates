@@ -1,0 +1,286 @@
+{
+  "appVersion": "v1.0.58",
+  "category": "ai",
+  "description": "An open-source AI agent that runs browser tasks from a plain-language prompt, with a web UI, workflows and an API, on PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "skyvern",
+        "ui",
+        "postgres"
+      ],
+      "name": "Skyvern"
+    }
+  ],
+  "icon": "skyvern",
+  "id": "skyvern",
+  "inputs": [
+    {
+      "default": "https://api.openai.com/v1",
+      "hint": "The OpenAI-compatible API address of your model provider, starting with https:// or http://, such as https://api.openai.com/v1, https://openrouter.ai/api/v1 or https://generativelanguage.googleapis.com/v1beta/openai.",
+      "key": "LLM_API_BASE",
+      "kind": "string",
+      "label": "LLM API base URL",
+      "pattern": "https?://.+",
+      "required": true
+    },
+    {
+      "hint": "A model that reads images, written the way your provider names it, such as gpt-5.5 on OpenAI. Letters, numbers and the characters . : / _ @ - only.",
+      "key": "LLM_MODEL",
+      "kind": "string",
+      "label": "LLM model",
+      "pattern": "[A-Za-z0-9._:/@-]+",
+      "required": true
+    },
+    {
+      "hint": "Your provider's API key. Skyvern calls the model with it on every step of a run. For a provider that needs no key, such as Ollama, enter any text.",
+      "key": "LLM_API_KEY",
+      "kind": "secret",
+      "label": "LLM API key",
+      "required": true
+    }
+  ],
+  "name": "Skyvern",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ARTIFACT_CONTENT_HMAC_KEYRING": {
+          "value": "{\"current_kid\":\"ployz\",\"keys\":{\"ployz\":{\"secret\":\"${{ ARTIFACT_URL_SIGNING_SECRET }}\",\"created_at\":\"2026-12-18\"}}}"
+        },
+        "ARTIFACT_STORAGE_PATH": {
+          "value": "/data/artifacts"
+        },
+        "ARTIFACT_URL_SIGNING_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "BROWSER_SESSION_BASE_PATH": {
+          "value": "/data/browser_sessions"
+        },
+        "BROWSER_STREAMING_MODE": {
+          "value": "cdp"
+        },
+        "BROWSER_TYPE": {
+          "value": "chromium-headful"
+        },
+        "CREDENTIAL_VAULT_TYPE": {
+          "value": "skyvern"
+        },
+        "DATABASE_STRING": {
+          "value": "postgresql+psycopg://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}"
+        },
+        "DOWNLOAD_PATH": {
+          "value": "/data/downloads"
+        },
+        "ENABLE_CODE_BLOCK": {
+          "value": "true"
+        },
+        "ENABLE_ENCRYPTION": {
+          "value": "true"
+        },
+        "ENABLE_LOCAL_CREDENTIAL_VAULT": {
+          "value": "true"
+        },
+        "ENABLE_OPENAI_COMPATIBLE": {
+          "value": "true"
+        },
+        "ENCRYPTOR_AES_SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "HAR_PATH": {
+          "value": "/data/har"
+        },
+        "LLM_KEY": {
+          "value": "OPENAI_COMPATIBLE"
+        },
+        "LOCAL_CREDENTIAL_VAULT_PATH": {
+          "value": "/data/credential_vault"
+        },
+        "LOG_PATH": {
+          "value": "/data/log"
+        },
+        "LOG_RAW_API_REQUESTS": {
+          "value": "false"
+        },
+        "OPENAI_COMPATIBLE_API_BASE": {
+          "value": "${{ inputs.LLM_API_BASE }}"
+        },
+        "OPENAI_COMPATIBLE_API_KEY": {
+          "value": "${{ inputs.LLM_API_KEY }}"
+        },
+        "OPENAI_COMPATIBLE_MODEL_NAME": {
+          "value": "${{ inputs.LLM_MODEL }}"
+        },
+        "OPENAI_COMPATIBLE_SUPPORTS_VISION": {
+          "value": "true"
+        },
+        "SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SKYVERN_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SKYVERN_CREDENTIALS_FILE": {
+          "value": "/data/.skyvern/credentials.toml"
+        },
+        "SKYVERN_TELEMETRY": {
+          "value": "false"
+        },
+        "VIDEO_PATH": {
+          "value": "/data/videos"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/heartbeat",
+        "port": 8000,
+        "timeoutSeconds": 300
+      },
+      "key": "skyvern",
+      "public": {
+        "port": 8000
+      },
+      "source": {
+        "image": "public.ecr.aws/skyvern/skyvern:v1.0.58",
+        "kind": "image"
+      },
+      "template": {
+        "id": "skyvern",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "SKYVERN_API_BASE_URL": {
+          "value": "http://${{ skyvern.PLOYZ_PRIVATE_DOMAIN }}:8000/api/v1"
+        },
+        "SKYVERN_CREDENTIALS_FILE": {
+          "value": "/data/.skyvern/credentials.toml"
+        },
+        "VITE_API_BASE_URL": {
+          "value": "https://${{ skyvern.PLOYZ_PUBLIC_DOMAIN }}/api/v1"
+        },
+        "VITE_BROWSER_STREAMING_MODE": {
+          "value": "cdp"
+        },
+        "VITE_ENABLE_CODE_BLOCK": {
+          "value": "true"
+        },
+        "VITE_WSS_BASE_URL": {
+          "value": "wss://${{ skyvern.PLOYZ_PUBLIC_DOMAIN }}/api/v1"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "ui",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "source": {
+        "image": "public.ecr.aws/skyvern/skyvern-ui:v1.0.58",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "skyvern"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "skyvern"
+        },
+        {
+          "path": "/data",
+          "service": "ui"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

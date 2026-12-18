@@ -40,7 +40,7 @@
       "required": true
     },
     {
-      "hint": "Only for the openai-compatible provider: the API's address ending in /v1, such as http://litellm.internal:4000/v1 for a LiteLLM service in this environment. Leave it empty for the other providers.",
+      "hint": "Required for the openai-compatible provider, and only used by it: the API's address ending in /v1, such as http://litellm.internal:4000/v1 for a LiteLLM service in this environment. Leave it empty for the other providers.",
       "key": "MODEL_BASE_URL",
       "kind": "string",
       "label": "OpenAI-compatible base URL",

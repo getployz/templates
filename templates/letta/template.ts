@@ -88,7 +88,7 @@ export default template({
     }),
     input.string("MODEL_BASE_URL", {
       label: "OpenAI-compatible base URL",
-      hint: "Only for the openai-compatible provider: the API's address ending in /v1, such as http://litellm.internal:4000/v1 for a LiteLLM service in this environment. Leave it empty for the other providers.",
+      hint: "Required for the openai-compatible provider, and only used by it: the API's address ending in /v1, such as http://litellm.internal:4000/v1 for a LiteLLM service in this environment. Leave it empty for the other providers.",
     }),
     input.string("MODEL", {
       label: "Agent model",

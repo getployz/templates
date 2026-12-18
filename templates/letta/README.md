@@ -28,7 +28,7 @@ The chat app is behind the Ployz login: members of your Ployz organization get i
 
 ## Notes
 
-- **Agents run commands:** Letta agents have a shell and files in the letta container, where the provider key is an environment variable, so anyone who can chat with them can read it. `/workspace` starts empty after each deploy; their memory is kept on the volume.
+- **Agents run commands:** Letta agents have a shell and files in the letta container, where the provider key is an environment variable or, with `openai-compatible`, in Letta's provider settings, so anyone who can chat with them can read it. `/workspace` starts empty after each deploy; their memory is kept on the volume.
 - **Changing the App Server token:** the chat app saves its connection on its first start. After you change `APP_SERVER_TOKEN` on the letta service, update the key in the chat app too, under **Admin Panel → Settings → Connections**.
 - **Changing the key or provider:** edit `MODEL_PROVIDER`, `MODEL_API_KEY` and, for an OpenAI-compatible API, `MODEL_BASE_URL` on the letta service and deploy. With `openai-compatible`, Letta also keeps the key in its provider settings on the volume. Existing agents keep their model, so set a new one from the SDK if you switch providers.
 - **Image:** Letta publishes only full version tags, several a week, so the template pins one. The old Python Letta server (port 8283, PostgreSQL, the ADE) is end-of-life upstream and isn't what this template runs.

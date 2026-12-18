@@ -1,0 +1,72 @@
+{
+  "appVersion": "3.9",
+  "category": "productivity",
+  "description": "A privacy-first personal knowledge base with block references, two-way links, databases and flashcards, in Markdown you edit as you see it.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "siyuan"
+      ],
+      "name": "SiYuan"
+    }
+  ],
+  "icon": "siyuan",
+  "id": "siyuan",
+  "inputs": [
+    {
+      "hint": "At least 12 characters, without spaces. You type it on SiYuan's lock screen to open your notes, so save it in your password manager.",
+      "key": "ACCESS_AUTH_CODE",
+      "kind": "secret",
+      "label": "Access authorization code",
+      "minLength": 12,
+      "pattern": "\\S+",
+      "required": true
+    }
+  ],
+  "name": "SiYuan",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "SIYUAN_ACCESS_AUTH_CODE": {
+          "value": "${{ inputs.ACCESS_AUTH_CODE }}"
+        },
+        "TZ": {
+          "value": "UTC"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/system/version",
+        "port": 6806,
+        "timeoutSeconds": 120
+      },
+      "key": "siyuan",
+      "public": {
+        "port": 6806
+      },
+      "source": {
+        "image": "b3log/siyuan:v3.9.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "siyuan",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "siyuan-data",
+      "mounts": [
+        {
+          "path": "/siyuan/workspace",
+          "service": "siyuan"
+        }
+      ]
+    }
+  ]
+}

@@ -40,6 +40,7 @@ const onlyFullVersions: Record<string, string> = {
   "letta/letta": "Letta publishes only full release tags such as 0.34.104, several a week, and latest",
   "appwrite/geo": "Appwrite publishes its geo service only as full release tags such as 0.3.2",
   "apache/airflow": "Apache Airflow publishes only full release tags, each also per Python version and slim, and latest",
+  "b3log/siyuan": "SiYuan publishes only full release tags (v3.9.0), alphas, betas, release candidates and latest",
   "codercom/code-server": "Coder publishes no major or minor tags",
   "databasus/databasus": "Databasus publishes only full release tags (v3.81.0), a tag per commit and latest",
   "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",

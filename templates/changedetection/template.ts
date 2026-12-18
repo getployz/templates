@@ -35,7 +35,7 @@ export default template({
   requires: ["login", "healthcheck_port"],
   appVersion: "0.71",
   name: "changedetection.io",
-  description: "Watch web pages for changes, prices and restocks, and get alerts by email, Discord, ntfy or 90 other services, with a real Chrome for JavaScript pages.",
+  description: "Watch web pages for changes, prices and restocks, and get alerts by email, Discord, ntfy or over 170 other services, with a real Chrome for JavaScript pages.",
   category: "productivity",
   icon: "changedetection",
   services: [app, browser],
@@ -61,7 +61,7 @@ export const meta: TemplateMeta = {
   title: "Self-host changedetection.io: web page change and price alerts",
   summary: "Run changedetection.io on a server you rent: watch pages for changes, prices and restocks, with a real Chrome for JavaScript sites, behind your Ployz login.",
   about:
-    "changedetection.io checks web pages on a schedule and tells you when they change: a new job posting, a price drop, a product back in stock, an edited policy or a new release. You can watch a whole page or only the part you care about, picked with a CSS or XPath filter or the visual selector, ignore text that changes every time, and trigger only on words appearing or disappearing. Each change is kept with a side-by-side diff and a screenshot, and alerts go out through Apprise to email, Discord, Slack, Telegram, ntfy, Matrix, webhooks and about 90 other services.\n\nThis template runs changedetection.io next to Sockpuppetbrowser, its maker's headless Chrome service, so pages that only render with JavaScript, browser steps such as logging in or clicking, and screenshots work out of the box. Watches, history and settings are kept on a volume. The web app sits behind your Ployz login, while its API, RSS feeds and MCP server stay reachable with their own keys.",
+    "changedetection.io checks web pages on a schedule and tells you when they change: a new job posting, a price drop, a product back in stock, an edited policy or a new release. You can watch a whole page or only the part you care about, picked with a CSS or XPath filter or the visual selector, ignore text that changes every time, and trigger only on words appearing or disappearing. Each change is kept with a side-by-side diff and a screenshot, and alerts go out through Apprise to email, Discord, Slack, Telegram, ntfy, Matrix, webhooks and over 170 other services.\n\nThis template runs changedetection.io next to Sockpuppetbrowser, its maker's headless Chrome service, so pages that only render with JavaScript, browser steps such as logging in or clicking, and screenshots work out of the box. Watches, history and settings are kept on a volume. The web app sits behind your Ployz login, while its API, RSS feeds and MCP server stay reachable with their own keys.",
   replaces: [
     {
       name: "Visualping Personal 5K",
@@ -115,7 +115,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I connect an AI assistant to it?",
-      a: "Yes. changedetection.io has an MCP server at `https://<your address>/mcp/v1`. It's off until you turn it on under **Settings** → **AI / LLM / MCP**; create a named access token with read or write permission there, and give your assistant the address and the token. The same tab adds an AI provider key for change summaries.",
+      a: "Yes. changedetection.io has an MCP server at `https://<your address>/mcp/v1`. It's off until you turn it on under **Settings** → **AI / LLM / MCP**; create a named access token with read or write permission there, and give your assistant the address and the token. Assistants that can only connect by signing in (OAuth) need an app password set under **Settings** → **General** first, which adds changedetection.io's own sign-in behind the Ployz one. The same tab adds an AI provider key for change summaries.",
     },
     {
       q: "Can it watch sites on my private network?",

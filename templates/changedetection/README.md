@@ -1,6 +1,6 @@
 # changedetection.io
 
-changedetection.io watches web pages and tells you when they change: a price drop, a restock, a new job posting or an edited page. It keeps a diff and a screenshot of every change and sends alerts through Apprise to email, Discord, Slack, Telegram, ntfy, webhooks and about 90 other services. This template self-hosts it with a headless Chrome for JavaScript pages, behind your Ployz login.
+changedetection.io watches web pages and tells you when they change: a price drop, a restock, a new job posting or an edited page. It keeps a diff and a screenshot of every change and sends alerts through Apprise to email, Discord, Slack, Telegram, ntfy, webhooks and over 170 other services. This template self-hosts it with a headless Chrome for JavaScript pages, behind your Ployz login.
 
 ## What gets deployed
 
@@ -18,8 +18,9 @@ changedetection.io has no user accounts, only an optional shared password that's
 These paths skip the Ployz login and use changedetection.io's own keys, so feed readers, scripts and AI assistants can reach them:
 
 - `/rss` and `/rss/…`: RSS feeds, with the token the orange RSS button above the watch list carries as `?token=`.
-- `/api/…`: the REST API, with the API key from **Settings** → **API** as the `x-api-key` header.
-- `/mcp/…`, `/.well-known/…`, `/oauth/token` and `/oauth/register`: the MCP server for AI assistants, with a token from **Settings** → **AI / LLM / MCP**, where you turn the MCP server on first.
+- `/api/…`: the REST API, with the API key from **Settings** → **API** as the `x-api-key` header. Keep the key check on that tab switched on: with it off, anyone can use the API.
+- `/mcp/…`: the MCP server for AI assistants, with a named token from **Settings** → **AI / LLM / MCP**, where you turn the MCP server on first.
+- `/.well-known/…`, `/oauth/token` and `/oauth/register`: the MCP server's OAuth sign-in, for assistants that can only sign in that way. changedetection.io offers it only once an app password is set under **Settings** → **General**, which adds its own sign-in behind the Ployz one; until then these answer 404.
 
 ## First watch
 

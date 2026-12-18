@@ -126,7 +126,7 @@ export const meta: TemplateMeta = {
       a: "The node and template library is built into each n8n-MCP release, which tracks n8n's releases closely. The service runs the `ghcr.io/czlonkowski/n8n-mcp:2` tag, so each deploy picks up the newest 2.x release with the newest nodes. The service has no volume; a redeploy only clears n8n-MCP's own workflow backups, while your workflows stay in n8n.",
     },
   ],
-  pairsWith: ["n8n", "litellm", "open-webui"],
+  pairsWith: ["n8n", "mcphub", "litellm", "open-webui"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

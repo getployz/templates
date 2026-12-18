@@ -128,5 +128,5 @@ export const meta: TemplateMeta = {
       nextchat: 57,
     },
   },
-  pairsWith: ["litellm", "ollama"],
+  pairsWith: ["9router", "litellm", "ollama"],
 };

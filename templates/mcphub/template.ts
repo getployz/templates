@@ -123,7 +123,7 @@ export const meta: TemplateMeta = {
       a: "The 2 GB mcphub-data volume holds what MCPHub keeps on disk: MCPB bundles you upload, Skills and files staged for download. Packages that STDIO servers download sit in the container and are fetched again after a redeploy, which slows their first start a little. Everything else is in PostgreSQL.",
     },
   ],
-  pairsWith: ["litellm", "open-webui", "n8n"],
+  pairsWith: ["n8n-mcp", "litellm", "open-webui", "n8n"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

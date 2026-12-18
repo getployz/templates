@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { config, group, hex, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { config, group, hex, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 const file = (path: string) => readFileSync(new URL(`./files/${path}`, import.meta.url), "utf8");
 
 // Formbricks' and Hub's migrations create the pgvector extension, which the VectorChord build carries. SpiceDB and
@@ -11,7 +11,7 @@ const file = (path: string) => readFileSync(new URL(`./files/${path}`, import.me
 const db = postgres("postgres", { database: "formbricks", vectorchord: true, databases: ["spicedb", "hub"] });
 const dbUrl = (name: string) => `postgresql://${db.env.PGUSER}:${db.env.PGPASSWORD}@${db.env.PGHOST}:${db.env.PGPORT}/${name}?sslmode=disable`;
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "formbricks", public: true });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "formbricks", public: true });
 
 const cubeAudience = { CUBEJS_JWT_ISSUER: "formbricks-web", CUBEJS_JWT_AUDIENCE: "formbricks-cube" };
 
@@ -159,7 +159,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Formbricks, the open-source survey platform, with Docker",
   summary: "Run Formbricks on PostgreSQL and S3 storage on your own server: link surveys, in-app and website surveys, and NPS, with every response kept on your server.",
   about:
-    "Formbricks is an open-source survey and experience management platform. You build surveys in a visual editor with logic, hidden fields and many question types, then share them as a link, embed them on a website, or show them inside your web or mobile app with Formbricks' SDKs. Responses land in one place with summaries, filters, tags, CSV export, webhooks and integrations.\n\nIt suits a product team, researcher or business that wants Typeform, SurveyMonkey or Qualtrics-style feedback without sending respondents' answers to a third party. This template runs Formbricks 6.3 the way its own Docker Compose file does: the web app on PostgreSQL, Valkey for caching and background jobs, SpiceDB for permissions, Formbricks Hub and its worker for the unified feedback records, Cube for analytics, and an S3 bucket on SeaweedFS for uploaded files.",
+    "Formbricks is an open-source survey and experience management platform. You build surveys in a visual editor with logic, hidden fields and many question types, then share them as a link, embed them on a website, or show them inside your web or mobile app with Formbricks' SDKs. Responses land in one place with summaries, filters, tags, CSV export, webhooks and integrations.\n\nIt suits a product team, researcher or business that wants Typeform, SurveyMonkey or Qualtrics-style feedback without sending respondents' answers to a third party. This template runs Formbricks 6.3 the way its own Docker Compose file does: the web app on PostgreSQL, Valkey for caching and background jobs, SpiceDB for permissions, Formbricks Hub and its worker for the unified feedback records, Cube for analytics, and an S3 bucket on RustFS for uploaded files.",
   replaces: [
     {
       name: "Typeform Basic",
@@ -202,7 +202,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are uploaded files kept?",
-      a: "In the `formbricks` bucket on the s3 service (SeaweedFS), which has its own public address: respondents' browsers upload files from a **File Upload** question straight to it with a short-lived signed link. Formbricks reads files back and serves them itself, so the bucket allows no anonymous reads.",
+      a: "In the `formbricks` bucket on the s3 service (RustFS), which has its own public address: respondents' browsers upload files from a **File Upload** question straight to it with a short-lived signed link. Formbricks reads files back and serves them itself, so the bucket allows no anonymous reads.",
     },
     {
       q: "What are SpiceDB, Hub and Cube for?",
@@ -210,7 +210,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How much memory does Formbricks need?",
-      a: "Give it 4 GB. The web app takes most of it, and PostgreSQL, Valkey, SpiceDB, Hub, Cube and SeaweedFS add a few hundred megabytes together.",
+      a: "Give it 4 GB. The web app takes most of it, and PostgreSQL, Valkey, SpiceDB, Hub, Cube and RustFS add a few hundred megabytes together.",
     },
     {
       q: "How do I update Formbricks?",

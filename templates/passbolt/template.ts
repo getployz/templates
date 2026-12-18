@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { TemplateMeta } from "../../src/meta.ts";
 import { config, group, input, inputRef, mariadb, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const file = (name: string) => readFileSync(new URL(`./files/${name}`, import.meta.url), "utf8");
 
 const db = mariadb("mariadb", { database: "passbolt" });

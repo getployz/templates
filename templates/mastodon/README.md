@@ -9,7 +9,7 @@ Mastodon is open-source social networking software, the best-known server in the
 - **streaming** (`ghcr.io/mastodon/mastodon-streaming:v5.0`) runs the streaming server on port `4000` with its own public address, which pushes new posts and notifications to open browsers and apps.
 - **postgres**: PostgreSQL from the shared `postgres()` block, with a generated password.
 - **redis**: Redis from the shared `redis()` block, for Sidekiq's queue and the home feeds.
-- **s3**: SeaweedFS from the shared `seaweedfs()` block, holding uploads, avatars and cached remote media in the `mastodon` bucket (10 GB to start). It has its own public address, because browsers and other servers load media straight from it: anyone with a media file's link can read it, as on any Mastodon server. Account archives stay private. Cached copies of other servers' media are deleted after 14 days, a setting the first deploy makes under **Administration** → **Server settings** → **Content retention**.
+- **s3**: RustFS from the shared `rustfs()` block, holding uploads, avatars and cached remote media in the `mastodon` bucket (10 GB to start). It has its own public address, because browsers and other servers load media straight from it: anyone with a media file's link can read it, as on any Mastodon server. Account archives stay private. Cached copies of other servers' media are deleted after 14 days, a setting the first deploy makes under **Administration** → **Server settings** → **Content retention**.
 
 None of the Mastodon services keeps a volume, so each can move between Servers or run more replicas. Mastodon's secret key and Active Record encryption keys are generated at install and shared by the web app and Sidekiq.
 

@@ -7,7 +7,7 @@ Grist is a spreadsheet that is also a relational database: typed columns, refere
 - **grist** (`gristlabs/grist-oss:1.7`) on port `8484`, public behind the Ployz login, with Grist's own `/status` check. Its pre-deploy step turns on versioning for the `grist-docs` bucket, which Grist needs before it starts. It keeps nothing on disk.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for users, sites, workspaces and sharing.
 - **redis** (`redis:8.2`) for sessions and for coordinating which document is open where.
-- **s3** (SeaweedFS), private, holding every document and attachment in the versioned `grist-docs` bucket. Grist reads its document snapshots from the bucket's versions.
+- **s3** (RustFS), private, holding every document and attachment in the versioned `grist-docs` bucket. Grist reads its document snapshots from the bucket's versions.
 
 Formulas run in Grist's gVisor sandbox (`GRIST_SANDBOX_FLAVOR=gvisor`), so they can't reach the server or its secrets.
 

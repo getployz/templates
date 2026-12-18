@@ -1,7 +1,7 @@
-import { config, group, hex, input, inputRef, postgres, redis, ref, seaweedfs, secret, service, template, volume, type EnvInput } from "../../src/helpers.ts";
+import { config, group, hex, input, inputRef, postgres, redis, ref, rustfs, secret, service, template, volume, type EnvInput } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const image = "apache/airflow:3.4.1";
 const dags = "/opt/airflow/dags";
@@ -30,13 +30,13 @@ auth:
 
 /**
  * Airflow 3 on the CeleryExecutor: the API server (UI and REST API), scheduler, DAG processor, triggerer and a Celery
- * worker, on PostgreSQL with Redis as the Celery broker. Task logs go to S3 on SeaweedFS, so the UI
+ * worker, on PostgreSQL with Redis as the Celery broker. Task logs go to S3 on RustFS, so the UI
  * reads them after a worker is replaced. DAG files live on one volume that FileBrowser writes behind the Ployz login and
  * the DAG processor and workers read.
  */
 const db = postgres("postgres", { database: "airflow" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { buckets: "airflow-logs" });
+const s3 = rustfs("s3", { buckets: "airflow-logs" });
 
 const sqlConn = `postgresql+psycopg2://${db.env.PGUSER}:${db.env.PGPASSWORD}@${db.env.PGHOST}:${db.env.PGPORT}/${db.env.PGDATABASE}`;
 const s3Conn = `{"conn_type": "aws", "login": "${s3.env.S3_ACCESS_KEY_ID}", "password": "${s3.env.S3_SECRET_ACCESS_KEY}", "extra": {"endpoint_url": "${s3.env.S3_ENDPOINT}", "region_name": "${s3.env.S3_REGION}"}}`;

@@ -1,13 +1,13 @@
-import { config, group, postgres, seaweedfs, service, template } from "../../src/helpers.ts";
+import { config, group, postgres, rustfs, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "memos" });
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "memos" });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "memos" });
 
 /**
- * Memos applies the files in /etc/memos/config at every start. This one makes the template's SeaweedFS the default
+ * Memos applies the files in /etc/memos/config at every start. This one makes the template's RustFS the default
  * attachment storage, so the memos service keeps nothing on disk. Each `${env:…}` is resolved by Memos from the
  * service's environment, so the keys stay in Sealed variables.
  */
@@ -20,7 +20,7 @@ const storage = JSON.stringify(
           storages: [
             {
               id: "s3",
-              name: "SeaweedFS",
+              name: "RustFS",
               type: "S3",
               s3Config: {
                 endpoint: "${env:S3_ENDPOINT}",
@@ -91,7 +91,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Memos with Docker, a lightweight note-taking app",
   summary: "Run Memos with PostgreSQL and S3 storage on a server you rent: jot down quick notes in Markdown, tag them, attach files and reach them from any device.",
   about:
-    "Memos is a place for the notes you'd otherwise lose: a thought, a link, a code snippet, a photo of a whiteboard. You type into one box at the top, in Markdown, and each memo lands in a timeline you can search, filter by tag and browse by day on a calendar. Memos can be private, shared with others signed in to your instance, or public with their own link.\n\nIt's quick because it's small: one Go service that opens in a second, with a REST API and access tokens for scripts, shortcuts and browser clippers. This template runs Memos on PostgreSQL, with attachments in an S3 bucket on SeaweedFS, so the app service keeps nothing on disk.",
+    "Memos is a place for the notes you'd otherwise lose: a thought, a link, a code snippet, a photo of a whiteboard. You type into one box at the top, in Markdown, and each memo lands in a timeline you can search, filter by tag and browse by day on a calendar. Memos can be private, shared with others signed in to your instance, or public with their own link.\n\nIt's quick because it's small: one Go service that opens in a second, with a REST API and access tokens for scripts, shortcuts and browser clippers. This template runs Memos on PostgreSQL, with attachments in an S3 bucket on RustFS, so the app service keeps nothing on disk.",
   replaces: [
     {
       name: "Evernote Personal",
@@ -105,7 +105,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Memos, PostgreSQL and SeaweedFS use about 400 MB of memory for a few people, so it fits beside other apps.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Memos, PostgreSQL and RustFS use about 400 MB of memory for a few people, so it fits beside other apps.",
   },
   firstSteps: [
     "Open your Memos address, shown on the memos service in the dashboard, once the deploy finishes.",
@@ -129,7 +129,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my memos and attachments stored?",
-      a: "Memos, tags and users are in the PostgreSQL service. Attachments go to the `memos` bucket on the s3 service (SeaweedFS), which Memos reads and serves itself, so the bucket stays private. The template sets that storage at every start, so **Settings** → **Storage** shows it as **Managed by configuration**.",
+      a: "Memos, tags and users are in the PostgreSQL service. Attachments go to the `memos` bucket on the s3 service (RustFS), which Memos reads and serves itself, so the bucket stays private. The template sets that storage at every start, so **Settings** → **Storage** shows it as **Managed by configuration**.",
     },
     {
       q: "How do I use the Memos API?",

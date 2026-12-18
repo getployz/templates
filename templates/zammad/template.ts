@@ -1,7 +1,7 @@
-import { elasticsearch, group, memcached, postgres, redis, ref, seaweedfs, service, template, variants, type EnvInput } from "../../src/helpers.ts";
+import { elasticsearch, group, memcached, postgres, redis, ref, rustfs, service, template, variants, type EnvInput } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 const image = "ghcr.io/zammad/zammad:7";
 
 /**
@@ -21,7 +21,7 @@ function zammad(opts: { search: boolean }) {
   const db = postgres("postgres", { database: "zammad", settings: { max_connections: "200" } });
   const cache = redis("redis");
   const mc = memcached("memcached");
-  const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "zammad" });
+  const s3 = rustfs("s3", { sizeGb: 10, buckets: "zammad" });
   const es = opts.search ? elasticsearch("elasticsearch", { sizeGb: 10 }) : null;
 
   const shared: Record<string, EnvInput> = {

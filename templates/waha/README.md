@@ -6,7 +6,7 @@
 
 - **waha** (`devlikeapro/waha`, GOWS engine) on port `3000`, public: the API with its Swagger docs at the address itself and the dashboard at `/dashboard`. It keeps nothing on disk, so it can move between Servers. The image is built for x86 (amd64) only; on an Arm Server, use the matching `gows-arm-` tag.
 - **postgres**: sessions, their WhatsApp login keys, API keys and apps. WAHA creates one database per session next to its own.
-- **s3** (SeaweedFS): media from received messages, in the `waha` bucket. WAHA serves it to your apps through its own address, behind the API key, so the bucket stays private.
+- **s3** (RustFS): media from received messages, in the `waha` bucket. WAHA serves it to your apps through its own address, behind the API key, so the bucket stays private.
 
 ## Inputs
 

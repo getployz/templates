@@ -7,7 +7,7 @@ Formbricks is an open-source survey and experience management platform: link sur
 - **formbricks** (`ghcr.io/formbricks/formbricks:6.3`), public on port `3000`, with Formbricks' `/health/ready` check. A pre-deploy step runs Formbricks' database migrations and prepares SpiceDB's permission schema before each new version starts. `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY` and `CRON_SECRET` are generated at install and sealed.
 - **postgres**: PostgreSQL from the shared `postgres()` block, on the VectorChord build, which carries the pgvector extension Formbricks' migrations create. It holds three databases: `formbricks` for the app, `hub` for Hub's feedback records, and `spicedb` for permissions.
 - **redis**: Valkey-compatible Redis from the shared `redis()` block, for caching, rate limits and background jobs.
-- **s3**: SeaweedFS from the shared `seaweedfs()` block, with a `formbricks` bucket for uploaded files. It has its own public address, because respondents' browsers upload files straight to it with a signed link. Nothing in it is readable without one.
+- **s3**: RustFS from the shared `rustfs()` block, with a `formbricks` bucket for uploaded files. It has its own public address, because respondents' browsers upload files straight to it with a signed link. Nothing in it is readable without one.
 - **spicedb** (`authzed/spicedb`): Formbricks 6's permission service, private, with a generated pre-shared key. Its pre-deploy step migrates its datastore.
 - **hub** (`ghcr.io/formbricks/hub:0.15`): Formbricks Hub, which stores responses as feedback records, private on port `8080`. Its pre-deploy step runs Hub's migrations.
 - **hub-worker**: Hub's background worker on the same image, for Hub webhooks and enrichments.

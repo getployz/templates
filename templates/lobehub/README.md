@@ -7,7 +7,7 @@
 - **lobehub** (`lobehub/lobehub`) on port `3210`, public, checked at `/api/auth/ok`. It migrates its database on every start and keeps nothing on disk. Its start script, in the **lobehub-start** config, derives LobeHub's RS256 signing key (`JWKS_KEY`) from the generated `JWKS_SEED` before it starts LobeHub; file parsing and embedding run as internal calls signed with that key.
 - **postgres**: PostgreSQL with pgvector, holding accounts, chats, agents, settings and file vectors.
 - **redis**: sessions and caches.
-- **s3**: a SeaweedFS S3 store for uploads, on its own public address, because browsers upload and download files through signed links.
+- **s3**: a RustFS S3 store for uploads, on its own public address, because browsers upload and download files through signed links.
 - **ollama**: local models, `bge-m3` for embeddings and the chat model you pick, downloaded after it starts.
 - **searxng**: a private SearXNG that LobeHub's web-search skill searches with.
 

@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why are there two variants, Local volume and S3 primary storage?",
-      a: "**Local volume** (the default) keeps files as plain files on the Nextcloud volume, as Nextcloud's own docs recommend for most installs. It's simpler, and the files stay readable on disk. **S3 primary storage** keeps every file as an object in a bundled S3 store (SeaweedFS), which grows separately from the app. Nextcloud can't switch primary storage after install, so pick before the first deploy.",
+      a: "**Local volume** (the default) keeps files as plain files on the Nextcloud volume, as Nextcloud's own docs recommend for most installs. It's simpler, and the files stay readable on disk. **S3 primary storage** keeps every file as an object in a bundled S3 store (RustFS), which grows separately from the app. Nextcloud can't switch primary storage after install, so pick before the first deploy.",
     },
     {
       q: "How do I connect the desktop app, the phone app or a WebDAV client?",
@@ -91,7 +91,7 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-or-later",
   verified: "2026-12-10",
-  pairsWith: ["seaweedfs", "vaultwarden", "uptime-kuma"],
+  pairsWith: ["rustfs", "vaultwarden", "uptime-kuma"],
 };
 
 export default variants({

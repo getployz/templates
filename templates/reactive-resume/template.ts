@@ -1,11 +1,11 @@
-import { group, hex, postgres, redis, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, rustfs, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "reactive_resume" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { buckets: "reactive-resume" });
+const s3 = rustfs("s3", { buckets: "reactive-resume" });
 
 const app = service("reactive-resume", {
   image: "amruthpillai/reactive-resume:v6",
@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Reactive Resume, the free and open-source resume builder",
   summary: "Run Reactive Resume on a server you rent: build resumes and cover letters in your browser, share them by link and export PDFs, with your data on your server.",
   about:
-    "Reactive Resume is a free and open-source resume builder. You fill in your experience, education, skills and projects in an editor that shows the page as you type, pick one of its templates, change fonts, colors and layout, and download a PDF. It also writes cover letters, keeps several resumes side by side, tracks the jobs you apply to, and gives each resume a public link you can share or lock with a password. It imports from LinkedIn exports and JSON Resume files, and an optional AI assistant can rewrite and tailor your resume with your own provider key.\n\nThis template runs the official image with PostgreSQL for accounts and resumes, Redis for shared rate limits and the assistant's live replies, and an S3 store (SeaweedFS) for profile pictures and other uploads, so the reactive-resume service keeps nothing on disk. PDFs are made by the app itself, with no headless browser to run. Each person signs up with their own account, and you can close sign-up once yours exists.",
+    "Reactive Resume is a free and open-source resume builder. You fill in your experience, education, skills and projects in an editor that shows the page as you type, pick one of its templates, change fonts, colors and layout, and download a PDF. It also writes cover letters, keeps several resumes side by side, tracks the jobs you apply to, and gives each resume a public link you can share or lock with a password. It imports from LinkedIn exports and JSON Resume files, and an optional AI assistant can rewrite and tailor your resume with your own provider key.\n\nThis template runs the official image with PostgreSQL for accounts and resumes, Redis for shared rate limits and the assistant's live replies, and an S3 store (RustFS) for profile pictures and other uploads, so the reactive-resume service keeps nothing on disk. PDFs are made by the app itself, with no headless browser to run. Each person signs up with their own account, and you can close sign-up once yours exists.",
   replaces: [
     {
       name: "Resume.io",

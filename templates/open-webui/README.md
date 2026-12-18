@@ -8,7 +8,7 @@ Open WebUI is a private, ChatGPT-style chat app for large language models, with 
 - **ollama** (`ollama/ollama`) serving local models on the private network, with a 10 GB **ollama-data** volume.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for users, chats, settings and document search (pgvector).
 - **redis** (`redis:8`) for live updates across Open WebUI replicas.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store for uploaded files.
+- **s3** (`rustfs/rustfs`), an S3-compatible store for uploaded files.
 
 ## Install
 

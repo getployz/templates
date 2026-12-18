@@ -1,12 +1,12 @@
-import { group, hex, postgres, ref, seaweedfs, service, template, type EnvInput } from "../../src/helpers.ts";
+import { group, hex, postgres, ref, rustfs, service, template, type EnvInput } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const image = "lightdash/lightdash:3.553.9";
 
 const db = postgres("postgres", { database: "lightdash" });
-const s3 = seaweedfs("s3", { buckets: "lightdash" });
+const s3 = rustfs("s3", { buckets: "lightdash" });
 
 const browser = service("browser", {
   image: "ghcr.io/browserless/chromium:v2.66.0",

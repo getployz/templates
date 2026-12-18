@@ -1,0 +1,351 @@
+{
+  "appVersion": "2026.11",
+  "category": "security",
+  "description": "Open-source identity provider and single sign-on, a self-hosted Okta alternative, on PostgreSQL with S3 file storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "authentik",
+        "worker",
+        "postgres",
+        "s3"
+      ],
+      "name": "authentik"
+    }
+  ],
+  "icon": "authentik",
+  "id": "authentik",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "The email address on the akadmin account. Use your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "You sign in to authentik as akadmin with this password.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "authentik",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "AUTHENTIK_BOOTSTRAP_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "AUTHENTIK_BOOTSTRAP_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        },
+        "AUTHENTIK_POSTGRESQL__HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "AUTHENTIK_POSTGRESQL__NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "AUTHENTIK_POSTGRESQL__PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "AUTHENTIK_POSTGRESQL__PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "AUTHENTIK_POSTGRESQL__USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "AUTHENTIK_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(60, \"a-zA-Z0-9\") }}"
+        },
+        "AUTHENTIK_STORAGE__BACKEND": {
+          "value": "s3"
+        },
+        "AUTHENTIK_STORAGE__S3__ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "AUTHENTIK_STORAGE__S3__ADDRESSING_STYLE": {
+          "value": "path"
+        },
+        "AUTHENTIK_STORAGE__S3__BUCKET_NAME": {
+          "value": "authentik"
+        },
+        "AUTHENTIK_STORAGE__S3__CUSTOM_DOMAIN": {
+          "value": "${{ s3.PLOYZ_PUBLIC_DOMAIN }}/authentik"
+        },
+        "AUTHENTIK_STORAGE__S3__ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "AUTHENTIK_STORAGE__S3__REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AUTHENTIK_STORAGE__S3__SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "AUTHENTIK_WEB__BASE_URL": {
+          "value": "https://${{ authentik.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import http.client as h\ndef get(p):\n    c = h.HTTPConnection('localhost', 9000, timeout=4)\n    c.request('GET', p)\n    return c.getresponse()\nassert get('/-/health/ready/').status == 200\nr = get('/setup')\nassert r.status == 302 and r.getheader('Location') == '/', 'akadmin was not created; check AUTHENTIK_BOOTSTRAP_EMAIL'"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "authentik",
+      "public": {
+        "port": 9000
+      },
+      "source": {
+        "image": "ghcr.io/goauthentik/server:2026.11",
+        "kind": "image"
+      },
+      "startCommand": [
+        "server"
+      ],
+      "template": {
+        "id": "authentik",
+        "version": 5
+      }
+    },
+    {
+      "env": {
+        "AUTHENTIK_BOOTSTRAP_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "AUTHENTIK_BOOTSTRAP_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        },
+        "AUTHENTIK_POSTGRESQL__HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "AUTHENTIK_POSTGRESQL__NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "AUTHENTIK_POSTGRESQL__PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "AUTHENTIK_POSTGRESQL__PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "AUTHENTIK_POSTGRESQL__USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "AUTHENTIK_SECRET_KEY": {
+          "value": "${{ authentik.AUTHENTIK_SECRET_KEY }}"
+        },
+        "AUTHENTIK_STORAGE__BACKEND": {
+          "value": "s3"
+        },
+        "AUTHENTIK_STORAGE__S3__ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "AUTHENTIK_STORAGE__S3__ADDRESSING_STYLE": {
+          "value": "path"
+        },
+        "AUTHENTIK_STORAGE__S3__BUCKET_NAME": {
+          "value": "authentik"
+        },
+        "AUTHENTIK_STORAGE__S3__CUSTOM_DOMAIN": {
+          "value": "${{ s3.PLOYZ_PUBLIC_DOMAIN }}/authentik"
+        },
+        "AUTHENTIK_STORAGE__S3__ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "AUTHENTIK_STORAGE__S3__REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AUTHENTIK_STORAGE__S3__SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "AUTHENTIK_WEB__BASE_URL": {
+          "value": "https://${{ authentik.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/-/health/ready/",
+        "port": 9000,
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "ghcr.io/goauthentik/server:2026.11",
+        "kind": "image"
+      },
+      "startCommand": [
+        "worker"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "authentik"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "authentik"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 5,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

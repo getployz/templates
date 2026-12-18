@@ -1,0 +1,78 @@
+{
+  "appVersion": "5.2",
+  "category": "ai",
+  "description": "Run open models for chat, embeddings, images and speech on your server's CPU, behind an OpenAI-compatible API with its own accounts and keys.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "localai"
+      ],
+      "name": "LocalAI"
+    }
+  ],
+  "icon": "localai",
+  "id": "localai",
+  "name": "LocalAI",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "LOCALAI_API_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080/v1"
+        },
+        "LOCALAI_AUTH": {
+          "value": "true"
+        },
+        "LOCALAI_BACKENDS_PATH": {
+          "value": "/data/backends"
+        },
+        "LOCALAI_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LOCALAI_CONFIG_DIR": {
+          "value": "/data/configuration"
+        },
+        "LOCALAI_MODELS_PATH": {
+          "value": "/data/models"
+        },
+        "LOCALAI_REGISTRATION_MODE": {
+          "value": "approval"
+        }
+      },
+      "healthcheck": {
+        "path": "/readyz",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "localai",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "localai/localai:v5.2.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "localai",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "localai-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "localai"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

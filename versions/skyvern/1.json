@@ -33,7 +33,7 @@
       "required": true
     },
     {
-      "hint": "Your provider's API key. Skyvern calls the model with it on every step of a run.",
+      "hint": "Your provider's API key. Skyvern calls the model with it on every step of a run. For a provider that needs no key, such as Ollama, enter any text.",
       "key": "LLM_API_KEY",
       "kind": "secret",
       "label": "LLM API key",

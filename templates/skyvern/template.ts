@@ -100,7 +100,7 @@ export default template({
     }),
     input.secret("LLM_API_KEY", {
       label: "LLM API key",
-      hint: "Your provider's API key. Skyvern calls the model with it on every step of a run.",
+      hint: "Your provider's API key. Skyvern calls the model with it on every step of a run. For a provider that needs no key, such as Ollama, enter any text.",
     }),
   ],
   services: [api, ui, db.service],

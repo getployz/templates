@@ -1,0 +1,64 @@
+{
+  "appVersion": "5.2",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "<?php\n\n$ployzDatabases = [];\nforeach (getenv() as $key => $url) {\n    if (!preg_match('~^DATABASE_URL_([A-Z0-9_]+)$~', $key, $match)) {\n        continue;\n    }\n    $parts = parse_url($url);\n    if (!is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), ['mysql', 'mariadb'], true) || !isset($parts['host'])) {\n        continue;\n    }\n    $ployzDatabases[strtolower($match[1])] = $parts;\n}\nksort($ployzDatabases);\n\nif (!$ployzDatabases) {\n    header('Content-Type: text/html; charset=utf-8');\n    echo \"<!doctype html><title>phpMyAdmin</title><body style='font-family: sans-serif; max-width: 40em; margin: 4em auto'>\"\n        . \"<h1>phpMyAdmin</h1><p>No databases yet. On this service's <b>Variables</b> in Ployz, add <code>DATABASE_URL_&lt;NAME&gt;</code> set to a reference to your MySQL or MariaDB database's URL, then deploy.</p>\";\n    exit;\n}\n\n$cfg['Servers'] = [];\n$i = 0;\nforeach ($ployzDatabases as $name => $parts) {\n    $i++;\n    $cfg['Servers'][$i] = [\n        'verbose' => $name,\n        'host' => $parts['host'],\n        'port' => (string) ($parts['port'] ?? ''),\n        'auth_type' => 'config',\n        'user' => rawurldecode($parts['user'] ?? ''),\n        'password' => rawurldecode($parts['pass'] ?? ''),\n        'compress' => false,\n        'AllowNoPassword' => true,\n    ];\n}\n$cfg['AllowArbitraryServer'] = false;\n$cfg['PmaNoRelation_DisableWarning'] = true;\n",
+          "name": "ployz.inc.php"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/phpmyadmin/conf.d",
+          "service": "phpmyadmin"
+        }
+      ]
+    }
+  ],
+  "description": "The classic web admin for MySQL and MariaDB: browse tables, edit rows, run SQL and import or export databases, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "phpmyadmin"
+      ],
+      "name": "phpMyAdmin"
+    }
+  ],
+  "icon": "phpmyadmin",
+  "id": "phpmyadmin",
+  "name": "phpMyAdmin",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "UPLOAD_LIMIT": {
+          "value": "128M"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "timeoutSeconds": 60
+      },
+      "key": "phpmyadmin",
+      "public": {
+        "login": true,
+        "port": 80
+      },
+      "source": {
+        "image": "phpmyadmin:5.2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "phpmyadmin",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

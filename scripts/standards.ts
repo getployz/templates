@@ -68,6 +68,8 @@ const onlyFullVersions: Record<string, string> = {
   "postgrest/postgrest": "PostgREST publishes only full release tags (v12.2.12) and latest; ToolJet runs 12.2",
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
+  "public.ecr.aws/skyvern/skyvern": "Skyvern publishes only full release tags (v1.0.58), a tag per commit, dated main builds and latest",
+  "public.ecr.aws/skyvern/skyvern-ui": "Skyvern publishes its UI only as full release tags (v1.0.58), a tag per commit, dated main builds and latest, and asks for the same release as the API",
   "rustfs/rustfs": "RustFS publishes only full release tags (1.0.7), previews and release candidates, each also -glibc, and latest",
   "clusterzx/paperless-ai": "Paperless-AI publishes only full release tags (4.11.0), each also -cpu and -cuda, nightly and latest",
   "openobserve/openobserve": "OpenObserve publishes only full release tags (v1.2.0), each also per architecture, simd and debug, release candidates and latest",
@@ -205,7 +207,7 @@ const databases: Record<string, string> = {
 const fullVersion = /^(?:(?:slim-|gows-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta\.\d+|-self-hosted|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
-const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;
+const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$|^LLM_KEY$/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const traceMark = new RegExp(`${generatedMark}(\\d+)${generatedMark}`, "g");

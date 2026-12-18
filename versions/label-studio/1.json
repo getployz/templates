@@ -1,0 +1,286 @@
+{
+  "appVersion": "1.23",
+  "category": "ai",
+  "description": "A data labeling tool for images, text, audio, video and time series, for training and evaluating ML and LLM models, on PostgreSQL and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "label-studio",
+        "postgres",
+        "s3"
+      ],
+      "name": "Label Studio"
+    }
+  ],
+  "icon": "label-studio",
+  "id": "label-studio",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Label Studio with it, as its first user.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Your email",
+      "required": true
+    },
+    {
+      "hint": "At least 12 characters. You sign in to Label Studio with it, so save it in your password manager.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Your password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Label Studio",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "COLLECT_ANALYTICS": {
+          "value": "false"
+        },
+        "CSRF_TRUSTED_ORIGINS": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DJANGO_DB": {
+          "value": "default"
+        },
+        "FRONTEND_SENTRY_DSN": {
+          "value": ""
+        },
+        "LABEL_STUDIO_DISABLE_SIGNUP_WITHOUT_LINK": {
+          "value": "true"
+        },
+        "LABEL_STUDIO_HOST": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LABEL_STUDIO_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "LABEL_STUDIO_USERNAME": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "POSTGRE_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRE_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRE_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRE_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRE_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SECRET_KEY": {
+          "value": "${{ secret(50, \"a-zA-Z0-9\") }}"
+        },
+        "SENTRY_DSN": {
+          "value": ""
+        },
+        "SESSION_COOKIE_SECURE": {
+          "value": "1"
+        },
+        "STORAGE_AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "STORAGE_AWS_BUCKET_NAME": {
+          "value": "label-studio"
+        },
+        "STORAGE_AWS_ENDPOINT_URL": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "STORAGE_AWS_REGION_NAME": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "STORAGE_AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "STORAGE_TYPE": {
+          "value": "s3"
+        },
+        "USE_NGINX_FOR_UPLOADS": {
+          "value": "false"
+        }
+      },
+      "healthcheck": {
+        "path": "/health/",
+        "port": 8000,
+        "timeoutSeconds": 300
+      },
+      "key": "label-studio",
+      "public": {
+        "port": 8000
+      },
+      "source": {
+        "image": "heartexlabs/label-studio:1.23.2",
+        "kind": "image"
+      },
+      "startCommand": "label-studio-uwsgi",
+      "template": {
+        "id": "label-studio",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "labelstudio"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "label-studio"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

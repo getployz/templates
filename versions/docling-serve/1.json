@@ -1,0 +1,60 @@
+{
+  "appVersion": "1.43",
+  "category": "ai",
+  "description": "An API that turns PDFs, Office files, HTML and images into Markdown, JSON and chunks for RAG, with layout, table and OCR models running on the CPU, behind an API key.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "docling-serve"
+      ],
+      "name": "Docling Serve"
+    }
+  ],
+  "icon": "docling-serve",
+  "id": "docling-serve",
+  "inputs": [
+    {
+      "hint": "At least 16 characters. Your apps send it in the X-Api-Key header, and the web UI asks for it, so save it in your password manager.",
+      "key": "API_KEY",
+      "kind": "secret",
+      "label": "API key",
+      "minLength": 16,
+      "required": true
+    }
+  ],
+  "name": "Docling Serve",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DOCLING_SERVE_API_KEY": {
+          "value": "${{ inputs.API_KEY }}"
+        },
+        "DOCLING_SERVE_ENABLE_UI": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/ready",
+        "port": 5001,
+        "timeoutSeconds": 300
+      },
+      "key": "docling-serve",
+      "public": {
+        "port": 5001
+      },
+      "source": {
+        "image": "ghcr.io/docling-project/docling-serve-cpu:v1.43.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "docling-serve",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

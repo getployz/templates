@@ -1,0 +1,201 @@
+{
+  "appVersion": "8",
+  "category": "business",
+  "description": "IT asset management for hardware, software licenses, accessories and consumables, with check-out to people and audits, on MariaDB.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "snipe-it",
+        "mariadb"
+      ],
+      "name": "Snipe-IT"
+    }
+  ],
+  "icon": "snipe-it",
+  "id": "snipe-it",
+  "inputs": [
+    {
+      "default": "UTC",
+      "hint": "The time zone Snipe-IT shows dates in and runs its scheduled reports and alerts by. A time zone name such as Europe/Berlin or America/New_York: letters, digits, slashes, underscores, plus and minus signs.",
+      "key": "TZ",
+      "kind": "string",
+      "label": "Time zone",
+      "pattern": "[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*",
+      "required": true
+    }
+  ],
+  "name": "Snipe-IT",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "APP_DEBUG": {
+          "value": "false"
+        },
+        "APP_ENV": {
+          "value": "production"
+        },
+        "APP_KEY": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "APP_TIMEZONE": {
+          "value": "${{ inputs.TZ }}"
+        },
+        "APP_TRUSTED_PROXIES": {
+          "value": "10.210.0.0/16,fdcd::/16"
+        },
+        "APP_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "DB_CONNECTION": {
+          "value": "mariadb"
+        },
+        "DB_DATABASE": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "DB_USERNAME": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "LOG_CHANNEL": {
+          "value": "stderr"
+        },
+        "MAIL_FROM_ADDR": {
+          "value": ""
+        },
+        "MAIL_FROM_NAME": {
+          "value": "Snipe-IT"
+        },
+        "MAIL_MAILER": {
+          "value": "array"
+        },
+        "MAIL_REPLYTO_ADDR": {
+          "value": "${{ MAIL_FROM_ADDR }}"
+        },
+        "MAIL_REPLYTO_NAME": {
+          "value": "Snipe-IT"
+        },
+        "MAIL_TLS_VERIFY_PEER": {
+          "value": "true"
+        },
+        "SECURE_COOKIES": {
+          "value": "true"
+        },
+        "SESSION_DRIVER": {
+          "value": "database"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 80,
+        "timeoutSeconds": 300
+      },
+      "key": "snipe-it",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "snipe/snipe-it:v8-latest",
+        "kind": "image"
+      },
+      "template": {
+        "id": "snipe-it",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "snipeit"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:12.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0"
+      ],
+      "template": {
+        "id": "mariadb",
+        "variant": "12-3",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "snipe-it-data",
+      "mounts": [
+        {
+          "path": "/var/lib/snipeit",
+          "service": "snipe-it"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    }
+  ]
+}

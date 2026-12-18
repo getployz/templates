@@ -106,7 +106,7 @@ export const meta: TemplateMeta = {
       a: "No. CloudBeaver Community has no email features, and with the Ployz login there are no CloudBeaver passwords to reset.",
     },
   ],
-  pairsWith: ["postgres", "mysql", "pgadmin", "adminer"],
+  pairsWith: ["postgres", "mysql", "pgadmin", "adminer", "mariadb"],
   license: "Apache-2.0",
   verified: "2026-12-18",
 };

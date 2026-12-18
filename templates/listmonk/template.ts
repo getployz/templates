@@ -78,7 +78,7 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-only",
   verified: "2026-12-16",
-  pairsWith: ["umami", "n8n", "ghost"],
+  pairsWith: ["umami", "n8n", "ghost", "mailpit"],
 };
 
 const db = postgres("postgres", { database: "listmonk" });

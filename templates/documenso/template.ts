@@ -88,7 +88,7 @@ export const meta: TemplateMeta = {
     },
     diskMb: 17,
   },
-  pairsWith: ["n8n", "twenty", "calcom"],
+  pairsWith: ["n8n", "twenty", "calcom", "mailpit"],
 };
 
 const db = postgres("postgres", { database: "documenso" });

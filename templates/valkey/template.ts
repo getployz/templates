@@ -75,6 +75,7 @@ export const meta: TemplateMeta = {
     "mysql",
     "mongodb",
     "redis",
+    "redis-insight",
   ],
 };
 

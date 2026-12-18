@@ -1,6 +1,6 @@
 # Mailpit
 
-Mailpit is an email testing tool for developers. It's an SMTP server that keeps every email your apps send instead of delivering it, and a web inbox where you read them: HTML and text versions, headers, attachments and raw source, with checks for HTML that email clients don't support, broken links and spam scores. This template runs Mailpit from its official Docker image, behind your Ployz login.
+Mailpit is an email testing tool for developers. It's an SMTP server that keeps every email your apps send instead of delivering it, and a web inbox where you read them: HTML and text versions, headers, attachments and raw source, with checks for HTML that email clients don't support and for broken links. This template runs Mailpit from its official Docker image, behind your Ployz login.
 
 ## What gets deployed
 
@@ -26,7 +26,7 @@ Point an app's SMTP settings at Mailpit's private address:
 | TLS / STARTTLS | off |
 | Username and password | any, or none |
 
-Use your Mailpit service's name in place of `mailpit`. When an app takes its mail settings in its own form rather than from variables, type the **Private address** shown under the mailpit service's **Networking** as the host and `1025` as the port.
+Use your Mailpit service's name in place of `mailpit`. When an app takes its mail settings in its own form or install form rather than from variables, type the **Private address** shown under the mailpit service's **Networking** as the host and `1025` as the port.
 
 Mailpit accepts any username and password, so an app that insists on SMTP sign-in still sends. It delivers nothing, so use it for staging and preview environments, never for mail real people should get.
 

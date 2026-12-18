@@ -51,7 +51,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Mailpit with Docker, behind your Ployz login",
   summary: "Run Mailpit, the email testing tool, behind your Ployz login: point your apps' SMTP at it and read every email they send in a web inbox, with nothing delivered.",
   about:
-    "Mailpit is an email testing tool for developers. It acts as an SMTP server that accepts every email your apps send and keeps it, instead of delivering it, and shows it in a fast web inbox. You see each message as its recipient would, in HTML or plain text, with its headers, attachments and raw source, and Mailpit checks it for HTML that email clients don't support, broken links and spam scores. It has a REST API for tests, and it's the maintained successor to MailHog.\n\nThis template runs Mailpit from its official Docker image behind your Ployz login. Its SMTP server stays on your private network, where every service in the environment can send to it by reference: `${{ mailpit.SMTP_HOST }}` on port `${{ mailpit.SMTP_PORT }}`, with any username and password or none. Use it for staging and preview environments, so sign-up, password-reset and notification emails land in one inbox instead of real people's.",
+    "Mailpit is an email testing tool for developers. It acts as an SMTP server that accepts every email your apps send and keeps it, instead of delivering it, and shows it in a fast web inbox. You see each message as its recipient would, in HTML or plain text, with its headers, attachments and raw source, and Mailpit checks it for HTML that email clients don't support and for broken links. It has a REST API for tests, and it's the maintained successor to MailHog.\n\nThis template runs Mailpit from its official Docker image behind your Ployz login. Its SMTP server stays on your private network, where every service in the environment can send to it by reference: `${{ mailpit.SMTP_HOST }}` on port `${{ mailpit.SMTP_PORT }}`, with any username and password or none. Use it for staging and preview environments, so sign-up, password-reset and notification emails land in one inbox instead of real people's.",
   replaces: [
     { name: "Mailtrap Email Sandbox Basic", url: "https://mailtrap.io/pricing/", price: "$17 a month, or $14 a month billed yearly, for 500 test emails" },
   ],
@@ -62,7 +62,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Add Mailpit to the environment that runs your apps, from **Create** → **Template** on its canvas, and deploy.",
-    "Point an app's email at Mailpit: set its SMTP host to `${{ mailpit.SMTP_HOST }}` and its port to `${{ mailpit.SMTP_PORT }}` in its variables, with TLS off and any username and password, or none. In an app's own mail settings form, type the **Private address** from the mailpit service's **Networking** and port `1025` instead.",
+    "Point an app's email at Mailpit: set its SMTP host to `${{ mailpit.SMTP_HOST }}` and its port to `${{ mailpit.SMTP_PORT }}` in its variables, with TLS off and any username and password, or none. In an app's own mail settings form or install form, type the **Private address** from the mailpit service's **Networking** and port `1025` instead.",
     "Open the address shown on the mailpit service in the dashboard, choose **Continue with Ployz** and sign in as you do to Ployz.",
     "Send an email from your app, such as a sign-up or a test email from its mail settings. It appears in Mailpit's inbox within seconds: open it to read it as its recipient would, with its **Headers**, **Raw** source and **Link Check** tabs, plus **HTML Check** for an HTML email.",
   ],
@@ -93,7 +93,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is Mailpit a replacement for MailHog?",
-      a: "Yes. Mailpit was written as a maintained successor to MailHog, which stopped getting releases in 2020. It takes email the same way, on SMTP port 1025, and adds HTML and link checks, tags, search and a REST API.",
+      a: "Yes. Mailpit was written as a maintained successor to MailHog, which stopped getting releases in 2020. It takes email the same way, on SMTP port 1025, and adds HTML and link checks, tags and a faster web UI.",
     },
   ],
   pairsWith: ["rallly", "documenso", "listmonk"],

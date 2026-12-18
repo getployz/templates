@@ -16,11 +16,11 @@ The image is pinned to a full release, because Wallos publishes no major or mino
 
 Open your Wallos address from the wallos service in the Ployz dashboard. Wallos opens on its registration form: the first account becomes the admin, so register right after the deploy. Registration then closes; the admin adds more accounts under **Admin** → **Create User**, or turns registrations back on under **Admin** → **Registrations**. Wallos keeps its own accounts, so there's no Ployz login in front of it.
 
-Each start writes a setup token to the logs. It only lets someone restore a backup from the registration form, which is gone once the first account exists.
+The first start writes a setup token to the logs. It only lets someone restore a backup from the registration form, which is gone once the first account exists.
 
 ## Email
 
-Wallos sends no email until you fill in **Admin** → **SMTP Settings**. Until then the sign-in page has no **Forgot password** link, and Wallos has no admin password reset: the admin can only delete an account under **Admin** → **User Management** and create it again. Reminders go only through the other channels under **Settings** → **Notifications**.
+Wallos sends no email until you fill in **Admin** → **SMTP Settings**, and shows **Forgot password** only once **Server URL** under **Admin** → **Registrations** is set too. Until then the sign-in page has no **Forgot password** link, and Wallos has no admin password reset: the admin can only delete an account under **Admin** → **User Management** and create it again. Reminders go only through the other channels under **Settings** → **Notifications**.
 
 ## Links
 

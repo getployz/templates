@@ -58,7 +58,7 @@ export const meta: TemplateMeta = {
     diskGb: 10,
   },
   monthlyCost: {
-    usd: 5,
+    usd: 7,
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 18 December 2026. Wallos uses about 25 MB of memory at rest, so it fits beside other apps on a server you already have.",
   },
   firstSteps: [
@@ -82,7 +82,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does Wallos send email?",
-      a: "Only once you give it a mail server. Without one there's no **Forgot password** link on the sign-in page and Wallos has no admin password reset, so keep your password in a password manager; the admin can only delete an account under **Admin** → **User Management** and create it again. Reminders then go only to the other channels you set up. To send mail, fill in **Admin** → **SMTP Settings**, choose **Test**, then **Save**. Wallos keeps it in its database, so it survives redeploys.",
+      a: "Only once you give it a mail server. Without one there's no **Forgot password** link on the sign-in page and Wallos has no admin password reset, so keep your password in a password manager; the admin can only delete an account under **Admin** → **User Management** and create it again. Reminders then go only to the other channels you set up. To send mail, fill in **Admin** → **SMTP Settings**, choose **Test**, then **Save**, and set **Server URL** under **Admin** → **Registrations** to your Wallos address; **Forgot password** appears once both are set. Wallos keeps them in its database, so they survive redeploys.",
     },
     {
       q: "Why does the template set TZ, and how do I change it?",

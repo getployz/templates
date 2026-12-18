@@ -1,0 +1,73 @@
+{
+  "appVersion": "1",
+  "category": "development",
+  "description": "Catches the email your apps send and shows it in a web inbox instead of delivering it, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "mailpit"
+      ],
+      "name": "Mailpit"
+    }
+  ],
+  "icon": "mailpit",
+  "id": "mailpit",
+  "name": "Mailpit",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "MP_DATABASE": {
+          "value": "/data/mailpit.db"
+        },
+        "MP_SMTP_AUTH_ACCEPT_ANY": {
+          "value": "true"
+        },
+        "MP_SMTP_AUTH_ALLOW_INSECURE": {
+          "value": "true"
+        },
+        "SMTP_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "SMTP_PORT": {
+          "exported": true,
+          "value": "1025"
+        }
+      },
+      "healthcheck": {
+        "path": "/readyz",
+        "timeoutSeconds": 60
+      },
+      "key": "mailpit",
+      "public": {
+        "login": true,
+        "port": 8025
+      },
+      "source": {
+        "image": "axllent/mailpit:v1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "mailpit",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "mailpit-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "mailpit"
+        }
+      ],
+      "sizeGb": 1
+    }
+  ]
+}

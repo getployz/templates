@@ -146,5 +146,5 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-18",
-  pairsWith: ["umami", "plausible", "n8n"],
+  pairsWith: ["umami", "plausible", "n8n", "zipline"],
 };

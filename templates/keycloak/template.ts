@@ -79,6 +79,8 @@ export const meta: TemplateMeta = {
     "postgres",
     "n8n",
     "apache-answer",
+    "guacamole",
+    "outline",
   ],
 };
 

@@ -143,5 +143,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 14,
   },
-  pairsWith: ["chatwoot", "n8n", "umami", "plane"],
+  pairsWith: ["chatwoot", "n8n", "umami", "plane", "formbricks"],
 };

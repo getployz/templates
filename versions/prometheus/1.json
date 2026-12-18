@@ -1,0 +1,82 @@
+{
+  "appVersion": "3",
+  "category": "observability",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "# Prometheus reads this file when it starts. Edit it here, then deploy to apply it.\n# Reference: https://prometheus.io/docs/prometheus/latest/configuration/configuration/\n\nglobal:\n  scrape_interval: 30s\n  evaluation_interval: 30s\n\nstorage:\n  tsdb:\n    # OpenTelemetry senders batch and retry, so their samples can arrive a little out of order.\n    out_of_order_time_window: 30m\n\nscrape_configs:\n  - job_name: prometheus\n    static_configs:\n      - targets: [\"localhost:9090\"]\n\n  # Scrape a service on your Servers by its private address (shown on the\n  # service in the dashboard) and the port its metrics are on:\n  #\n  # - job_name: my-app\n  #   metrics_path: /metrics\n  #   static_configs:\n  #     - targets: [\"my-app.internal:8080\"]\n",
+          "name": "prometheus.yml"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/prometheus-ployz",
+          "service": "prometheus"
+        }
+      ]
+    }
+  ],
+  "description": "Metrics monitoring with Prometheus: scrape your services, take OpenTelemetry and remote-write pushes, and query with PromQL, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "prometheus"
+      ],
+      "name": "Prometheus"
+    }
+  ],
+  "icon": "prometheus",
+  "id": "prometheus",
+  "name": "Prometheus",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/-/ready",
+        "port": 9090,
+        "timeoutSeconds": 300
+      },
+      "key": "prometheus",
+      "public": {
+        "login": true,
+        "port": 9090
+      },
+      "source": {
+        "image": "prom/prometheus:v3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "--config.file=/etc/prometheus-ployz/prometheus.yml",
+        "--storage.tsdb.path=/prometheus",
+        "--storage.tsdb.retention.time=30d",
+        "--storage.tsdb.retention.size=8GB",
+        "--web.enable-remote-write-receiver",
+        "--web.enable-otlp-receiver"
+      ],
+      "template": {
+        "id": "prometheus",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "prometheus-data",
+      "mounts": [
+        {
+          "path": "/prometheus",
+          "service": "prometheus"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "appVersion": "1.0",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "import http from 'node:http';\nimport configDefault from './config.default.js';\n\nconst connections = Object.keys(process.env)\n  .filter((key) => /^DATABASE_URL_[A-Z0-9_]+$/.test(key))\n  .sort()\n  .flatMap((key) => {\n    const match = /^mongodb(?:\\+srv)?:\\/\\/[^/?]+(?:\\/([^?]*))?/i.exec(process.env[key]);\n    if (!match) {\n      return [];\n    }\n    return [{\n      ...configDefault.mongodb,\n      connectionString: process.env[key],\n      connectionName: key.slice('DATABASE_URL_'.length).toLowerCase(),\n      admin: !match[1],\n      connectionOptions: { maxPoolSize: 4 },\n    }];\n  });\n\nif (connections.length === 0) {\n  const hint = \"<!doctype html><title>mongo-express</title><body style='font-family: sans-serif; max-width: 40em; margin: 4em auto'>\"\n    + \"<h1>mongo-express</h1><p>No databases yet. On this service's <b>Variables</b> in Ployz, add <code>DATABASE_URL_&lt;NAME&gt;</code> set to a reference to your MongoDB database's URL, then deploy.</p>\";\n  http.createServer((req, res) => {\n    if (req.url === configDefault.healthCheck.path) {\n      res.writeHead(200, { 'Content-Type': 'application/json' }).end('{\"status\":\"ok\"}');\n    } else {\n      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(hint);\n    }\n  }).listen(configDefault.site.port, configDefault.site.host);\n  console.log('No DATABASE_URL_<NAME> variables with a mongodb:// URL; serving the setup hint.');\n  await new Promise(() => {});\n}\n\nconfigDefault.mongodb = connections;\n\nexport default {};\n",
+          "name": "config.js"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/mongo-express-ployz",
+          "service": "mongo-express"
+        }
+      ]
+    }
+  ],
+  "description": "A web admin for MongoDB: browse databases and collections, edit documents and run queries, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "mongo-express"
+      ],
+      "name": "mongo-express"
+    }
+  ],
+  "icon": "mongo-express",
+  "id": "mongo-express",
+  "name": "mongo-express",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "ME_CONFIG_BASICAUTH": {
+          "value": "false"
+        },
+        "ME_CONFIG_SITE_COOKIESECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "ME_CONFIG_SITE_SESSIONSECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "VCAP_APP_HOST": {
+          "value": "::"
+        }
+      },
+      "healthcheck": {
+        "path": "/status",
+        "timeoutSeconds": 60
+      },
+      "key": "mongo-express",
+      "public": {
+        "login": true,
+        "port": 8081
+      },
+      "source": {
+        "image": "mongo-express:1.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "cp /etc/mongo-express-ployz/config.js /app/config.js && exec node app"
+      ],
+      "template": {
+        "id": "mongo-express",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

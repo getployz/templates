@@ -64,6 +64,7 @@ export const meta: TemplateMeta = {
     "ghost",
     "grafana",
     "redis",
+    "phpmyadmin",
   ],
 };
 

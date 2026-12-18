@@ -1,0 +1,47 @@
+{
+  "appVersion": "32.8.8",
+  "category": "productivity",
+  "description": "The diagram editor behind diagrams.net: flowcharts, network and architecture diagrams, UML and org charts, drawn in your browser and saved as files you keep.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "drawio"
+      ],
+      "name": "draw.io"
+    }
+  ],
+  "icon": "drawio",
+  "id": "drawio",
+  "name": "draw.io",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DRAWIO_SERVER_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "drawio",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "jgraph/drawio:32.8.8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "drawio",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

@@ -107,4 +107,5 @@ export const meta: TemplateMeta = {
   ],
   pairsWith: ["mysql", "adminer"],
   license: "GPL-2.0-only",
+  verified: "2026-12-18",
 };

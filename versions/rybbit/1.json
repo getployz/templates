@@ -1,0 +1,365 @@
+{
+  "appVersion": "2.10.0",
+  "category": "analytics",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "<clickhouse>\n    <listen_host>::</listen_host>\n    <listen_host>0.0.0.0</listen_host>\n    <listen_try>1</listen_try>\n</clickhouse>\n",
+          "name": "docker_related_config.xml"
+        },
+        {
+          "content": "<clickhouse>\n    <logger>\n        <level>warning</level>\n        <console>true</console>\n    </logger>\n    <metric_log remove=\"remove\" />\n    <asynchronous_metric_log remove=\"remove\" />\n    <query_metric_log remove=\"remove\" />\n    <text_log remove=\"remove\" />\n    <trace_log remove=\"remove\" />\n    <background_schedule_pool_log remove=\"remove\" />\n    <opentelemetry_span_log remove=\"remove\" />\n    <query_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_log>\n    <query_thread_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_thread_log>\n    <query_views_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_views_log>\n    <part_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </part_log>\n    <error_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </error_log>\n</clickhouse>\n",
+          "name": "logs.xml"
+        }
+      ],
+      "key": "clickhouse-config",
+      "mounts": [
+        {
+          "path": "/etc/clickhouse-server/config.d",
+          "service": "clickhouse"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "{\n\tadmin off\n\tauto_https off\n\tservers {\n\t\ttrusted_proxies static private_ranges\n\t}\n}\n\n:8080 {\n\tencode zstd gzip\n\n\trequest_body {\n\t\tmax_size 50MiB\n\t}\n\n\t@backend path /api/* /.well-known/oauth-* /.well-known/openid-configuration*\n\thandle @backend {\n\t\treverse_proxy {$RYBBIT_BACKEND}\n\t}\n\n\thandle {\n\t\treverse_proxy {$RYBBIT_CLIENT}\n\t}\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "gateway",
+      "mounts": [
+        {
+          "path": "/etc/caddy",
+          "service": "rybbit"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source, cookie-free web and product analytics with sessions, funnels, goals and session replay, on PostgreSQL and ClickHouse.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "rybbit",
+        "backend",
+        "client",
+        "postgres",
+        "redis",
+        "clickhouse"
+      ],
+      "name": "Rybbit"
+    }
+  ],
+  "icon": "rybbit",
+  "id": "rybbit",
+  "name": "Rybbit",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "RYBBIT_BACKEND": {
+          "value": "${{ backend.PLOYZ_PRIVATE_DOMAIN }}:3001"
+        },
+        "RYBBIT_CLIENT": {
+          "value": "${{ client.PLOYZ_PRIVATE_DOMAIN }}:3002"
+        },
+        "RYBBIT_URL": {
+          "exported": true,
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "rybbit",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "rybbit",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "BASE_URL": {
+          "value": "${{ rybbit.RYBBIT_URL }}"
+        },
+        "BETTER_AUTH_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "CLICKHOUSE_DB": {
+          "value": "analytics"
+        },
+        "CLICKHOUSE_HOST": {
+          "value": "http://${{ clickhouse.CLICKHOUSE_HOST }}:${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_QUERY_PASSWORD": {
+          "value": "${{ secret(48, \"0-9a-f\") }}"
+        },
+        "CLUSTER_WORKERS": {
+          "value": "2"
+        },
+        "DISABLE_SIGNUP": {
+          "value": "false"
+        },
+        "DISABLE_TELEMETRY": {
+          "value": "true"
+        },
+        "NODE_ENV": {
+          "value": "production"
+        },
+        "POSTGRES_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRES_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRES_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRES_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRES_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 3001,
+        "timeoutSeconds": 300
+      },
+      "key": "backend",
+      "source": {
+        "image": "ghcr.io/rybbit-io/rybbit-backend:v2.10.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "NODE_ENV": {
+          "value": "production"
+        }
+      },
+      "healthcheck": {
+        "path": "/login",
+        "port": 3002,
+        "timeoutSeconds": 120
+      },
+      "key": "client",
+      "source": {
+        "image": "ghcr.io/rybbit-io/rybbit-client:v2.10.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "rybbit"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "CLICKHOUSE_DB": {
+          "value": "analytics"
+        },
+        "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": {
+          "exported": true,
+          "value": "1"
+        },
+        "CLICKHOUSE_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "exported": true,
+          "value": "8123"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "exported": true,
+          "value": "9000"
+        },
+        "CLICKHOUSE_USER": {
+          "exported": true,
+          "value": "default"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 8123,
+        "timeoutSeconds": 120
+      },
+      "key": "clickhouse",
+      "source": {
+        "image": "clickhouse/clickhouse-server:26.8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "clickhouse",
+        "variant": "26-8",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "clickhouse-data",
+      "mounts": [
+        {
+          "path": "/var/lib/clickhouse",
+          "service": "clickhouse"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

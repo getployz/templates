@@ -236,9 +236,6 @@
         "LAGO_FRONT_URL": {
           "value": "https://${{ lago.PLOYZ_PUBLIC_DOMAIN }}"
         },
-        "LAGO_LOG_LEVEL": {
-          "value": "error"
-        },
         "LAGO_OAUTH_PROXY_URL": {
           "value": "https://proxy.getlago.com"
         },

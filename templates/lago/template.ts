@@ -87,7 +87,7 @@ const worker = service("worker", {
   image: apiImage,
   startCommand: withKey("./scripts/start.worker.sh"),
   healthcheck: { path: "/", port: 8080, timeoutSeconds: 300 },
-  env: { ...keys(false), ...backend, LAGO_LOG_LEVEL: "error" },
+  env: { ...keys(false), ...backend },
 });
 
 const clock = service("clock", {
@@ -166,11 +166,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why are there two addresses?",
-      a: "Lago's web app and its API are separate services. The **lago** service's address is the web app you sign in to. The **api** service's address is Lago's API: the web app calls it from your browser, your product sends events and creates customers through it, and payment providers send their webhooks to it. Lago keeps its own accounts and API keys, so there's no Ployz login in front of either. To use your own domains, add one to each service; each reads the other's address on the next deploy.",
+      a: "Lago's web app and its API are separate services. The **lago** service's address is the web app you sign in to. The **api** service's address is Lago's API: the web app calls it from your browser, your product sends events and creates customers through it, and payment providers send their webhooks to it. Lago keeps its own accounts and API keys, so there's no Ployz login in front of either. To use your own domains, add one to each service; each reads the other's address on the next deploy. Webhook tokens name the api address as their issuer, so receivers that check it need the new address.",
     },
     {
       q: "How does my product send usage to Lago?",
-      a: "Through the API, with the API key under **Developers** → **API keys & ID**. Send each event to `POST /api/v1/events` on your api address, or up to 100 at once to `/api/v1/events/batch`, with a unique `transaction_id`, the subscription's external ID and the billable metric's code. Lago refuses a second event with the same `transaction_id`, so a retry never counts twice. Lago's SDKs for Node.js, Python, Ruby, Go and other languages wrap the same calls.",
+      a: "Through the API, with the API key under **Developers** → **API keys & ID**. Send each event to `POST /api/v1/events` on your api address, or up to 100 at once to `/api/v1/events/batch`, with a unique `transaction_id`, the subscription's external ID and the billable metric's code. Lago refuses a second event with the same `transaction_id` for that subscription, so a retry never counts twice. Lago's SDKs for Node.js, Python, Ruby, Go and other languages wrap the same calls.",
     },
     {
       q: "Does Lago send email?",

@@ -6,7 +6,7 @@ Lago is an open-source billing platform for usage-based pricing: it meters the e
 
 - **lago** (`getlago/front`) on port `8080`, public: Lago's web app, where you sign in and set up metrics, plans and customers. It's static files, so it keeps nothing.
 - **api** (`getlago/api`) on port `3000`, public: Lago's API. The web app talks to it, your product sends events and manages customers through it, and payment providers send their webhooks to it. Before each deploy it migrates the database. Its health check is `/health`.
-- **worker** (`getlago/api`): Lago's background jobs, which aggregate events, make invoices and their PDFs, and send webhooks and email. It logs only errors.
+- **worker** (`getlago/api`): Lago's background jobs, which aggregate events, make invoices and their PDFs, and send webhooks and email.
 - **clock** (`getlago/api`): Lago's scheduler, which queues the hourly and daily jobs, such as billing subscriptions when their period ends.
 - **pdf** (`ghcr.io/getlago/lago-gotenberg`), private: Lago's build of Gotenberg, which turns invoices into PDFs.
 - **postgres** for organizations, customers, plans, events, invoices and users.
@@ -46,8 +46,8 @@ At the end of the billing period Lago bills the subscription and makes the invoi
 - Lago sends no email until you give the worker service an SMTP server: add `LAGO_SMTP_ADDRESS`, `LAGO_SMTP_PORT`, `LAGO_SMTP_USERNAME`, `LAGO_SMTP_PASSWORD` (as a Sealed variable) and `LAGO_FROM_EMAIL`, and deploy. Until then **Forgot password** sends nothing and no reset link is written to the logs.
 - Lago's own payment integrations (Stripe, Adyen, GoCardless and others) are under **Settings** → **Integrations**; their webhooks go to the api address.
 - Some features, such as custom member roles, progressive billing, emailing invoices to your customers and the extra revenue dashboards, need a paid Lago Premium license, which you add as `LAGO_LICENSE` on the api, worker and clock services.
-- Lago's own setup partitions the events table with PostgreSQL's `pg_partman`, which this template's PostgreSQL doesn't have. Lago then keeps events in one table, which works the same and only matters at very high event volumes.
-- To use your own domains, add one to the lago service and one to the api service. Both services read each other's address on the next deploy.
+- Lago's own setup partitions its enriched events table with PostgreSQL's `pg_partman`, which this template's PostgreSQL doesn't have. Lago then keeps them in one table, which works the same and only matters at very high event volumes.
+- To use your own domains, add one to the lago service and one to the api service. Both services read each other's address on the next deploy. Webhook tokens name the api address as their issuer, so receivers that check it need the new address.
 
 ## Links
 

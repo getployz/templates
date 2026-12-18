@@ -1,0 +1,120 @@
+{
+  "appVersion": "latest",
+  "category": "productivity",
+  "description": "Turn thousands of websites and social accounts into RSS feeds for your reader, with Redis caching and a bundled Chromium, locked with your access key.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "rsshub",
+        "redis"
+      ],
+      "name": "RSSHub"
+    }
+  ],
+  "icon": "rsshub",
+  "id": "rsshub",
+  "inputs": [
+    {
+      "hint": "At least 16 characters: letters, numbers, dashes (-) and underscores (_) only. Every feed address ends in ?key= and this key, so save it in your password manager.",
+      "key": "ACCESS_KEY",
+      "kind": "secret",
+      "label": "Access key",
+      "minLength": 16,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    }
+  ],
+  "name": "RSSHub",
+  "services": [
+    {
+      "env": {
+        "ACCESS_KEY": {
+          "value": "${{ inputs.ACCESS_KEY }}"
+        },
+        "CACHE_TYPE": {
+          "value": "redis"
+        },
+        "DEBUG_INFO": {
+          "value": "false"
+        },
+        "DISALLOW_ROBOT": {
+          "value": "true"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null \"http://127.0.0.1:1200/healthz?key=$ACCESS_KEY\"",
+        "timeoutSeconds": 120
+      },
+      "key": "rsshub",
+      "public": {
+        "port": 1200
+      },
+      "source": {
+        "image": "diygod/rsshub:chromium-bundled",
+        "kind": "image"
+      },
+      "template": {
+        "id": "rsshub",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

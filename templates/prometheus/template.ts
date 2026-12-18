@@ -149,7 +149,7 @@ export const meta: TemplateMeta = {
       a: "Not on its own. Server metrics come from node exporter, which reads the host's `/proc` and `/sys`, and this template doesn't run it. Ployz shows each service's and Server's CPU, memory, network and disk on its **Monitoring** tab in the dashboard instead.",
     },
   ],
-  pairsWith: ["grafana", "uptime-kuma", "n8n"],
+  pairsWith: ["grafana", "loki", "uptime-kuma", "n8n"],
   license: "Apache-2.0",
   verified: "2026-12-18",
   measured: {

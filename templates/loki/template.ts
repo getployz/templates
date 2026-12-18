@@ -150,14 +150,14 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I add Prometheus or other data sources to this Grafana?",
-      a: "Yes. With a Prometheus running in the same environment, open **Connections** → **Data sources** → **Add data source** → **Prometheus** and enter `http://<prometheus private address>:9090`. Metrics and logs then sit side by side in the same dashboards.",
+      a: "Yes. Add the Prometheus template to the same environment, then in Grafana open **Connections** → **Data sources** → **Add data source** → **Prometheus** and enter `http://<prometheus private address>:9090`. Metrics and logs then sit side by side in the same dashboards.",
     },
     {
       q: "Loki or Elasticsearch?",
       a: "Loki indexes only labels and keeps lines compressed in S3, so it needs far less memory and disk than Elasticsearch, but a search that isn't narrowed by labels reads more data. Pick Elasticsearch or OpenSearch for full-text relevance search across everything; pick Loki for cheap, long retention you search by service and grep.",
     },
   ],
-  pairsWith: ["openobserve", "signoz", "uptime-kuma"],
+  pairsWith: ["prometheus", "openobserve", "signoz", "uptime-kuma"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
   measured: {

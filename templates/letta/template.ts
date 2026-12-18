@@ -12,7 +12,7 @@ case "$MODEL_PROVIDER" in
 esac
 umask 077
 if [ "$MODEL_PROVIDER" = openai-compatible ]; then
-  letta --backend local connect openai-compatible --base-url "$MODEL_BASE_URL" --api-key "$MODEL_API_KEY" > /dev/null || echo "Couldn't reach the OpenAI-compatible API at $MODEL_BASE_URL with the key given; check MODEL_BASE_URL and MODEL_API_KEY." >&2
+  letta --backend local connect openai-compatible --base-url "$MODEL_BASE_URL" --api-key "$MODEL_API_KEY" > /dev/null
 fi
 unset MODEL_API_KEY
 printf %s "$LETTA_APP_SERVER_TOKEN" > /tmp/letta-app-server-token

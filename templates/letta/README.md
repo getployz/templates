@@ -11,7 +11,7 @@
 ## Inputs
 
 - **Model provider** and **Provider API key** (required): Anthropic, OpenAI, Gemini, OpenRouter, or `openai-compatible` for any other OpenAI-compatible API, such as a LiteLLM proxy or vLLM. Letta's agents need a large model with tool calling, so the template uses an API rather than a local model.
-- **OpenAI-compatible base URL**: only for `openai-compatible`, the API's address ending in `/v1`, such as the private address of a LiteLLM service in the same environment plus `:4000/v1`. Letta checks it with the key on every start and logs a line if it can't reach it.
+- **OpenAI-compatible base URL**: only for `openai-compatible`, the API's address ending in `/v1`, such as the private address of a LiteLLM service in the same environment plus `:4000/v1`. Letta saves it with the key on every start without checking it, so a wrong address or key shows up as an error on your first chat.
 - **Agent model**: the first agent's model as `provider/model`, `anthropic/claude-sonnet-4-6` by default. Pick one from the provider you chose; with `openai-compatible` it's `openai-compatible/` plus a model name that API lists.
 - **App Server token** (required): at least 32 letters and digits. The SDK and other apps sign in with it, and the chat app uses it too. Keep a copy: it's Sealed, and Ployz doesn't show it again.
 

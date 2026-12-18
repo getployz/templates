@@ -167,7 +167,7 @@ export const meta: TemplateMeta = {
       a: "Not from this template. Rybbit sends a daily anonymous usage count unless `DISABLE_TELEMETRY` is `true`, and the template sets it. Set it to `false` on the backend service to help the project.",
     },
   ],
-  pairsWith: ["ghost", "wordpress", "plausible", "umami"],
+  pairsWith: ["umami", "plausible", "matomo", "openpanel", "ghost", "wordpress"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
   measured: {

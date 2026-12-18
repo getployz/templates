@@ -92,7 +92,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What can the databasus user do on my database?",
-      a: "Everything your database's own user can, and create other users: it's a member of that user, so Databasus can create its read-only backup user and restore backups. Tables it restores belong to it. Databasus keeps only the read-only user's password for backups unless you skip that step. Anyone who knows the backup password and can reach the database on your private network can use it, so keep it as safe as a database password. Removing the `DATABASE_URL_<NAME>` variable stops the updates but leaves the user on the database.",
+      a: "Use and own everything your database's own user owns, and create other users: it's a member of that user, so Databasus can create its read-only backup user and restore backups. Tables it restores belong to it. Databasus keeps only the read-only user's password for backups unless you skip that step. Anyone who knows the backup password and can reach the database on your private network can use it, so keep it as safe as a database password. Removing the `DATABASE_URL_<NAME>` variable stops the updates but leaves the user on the database.",
     },
     {
       q: "Can it back up MySQL, MariaDB or MongoDB?",

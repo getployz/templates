@@ -100,7 +100,7 @@ export const meta: TemplateMeta = {
     "Your two addresses are in the dashboard: the S3 API on the rustfs service, and the console on the rustfs-console service.",
     "Open the console's address and sign in: your access key goes in **Account** and your secret key in **Key**, as you chose them at install.",
     "Choose **Create Bucket**, name it and choose **Create**. Open the bucket and use **Upload File/Folder** to upload your first file.",
-    "Make a key for your app: **Access Keys** → **Add Access Key**, give it a name and **Submit**, then copy the access key and secret key it shows. Point any S3 client at the rustfs address with those keys, region `us-east-1` and path-style addressing. Apps in the same project can use `${{ rustfs.S3_ENDPOINT }}`, `${{ rustfs.RUSTFS_ACCESS_KEY }}` and `${{ rustfs.RUSTFS_SECRET_KEY }}` instead.",
+    "Make a key for your app: **Access Keys** → **Add Access Key**, give it a name and **Submit**, then copy the access key and secret key it shows once. Point any S3 client at the rustfs address with those keys, region `us-east-1` and path-style addressing. Apps in the same project can use `${{ rustfs.S3_ENDPOINT }}`, `${{ rustfs.RUSTFS_ACCESS_KEY }}` and `${{ rustfs.RUSTFS_SECRET_KEY }}` instead.",
   ],
   faqs: [
     {

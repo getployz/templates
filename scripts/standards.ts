@@ -41,6 +41,7 @@ const onlyFullVersions: Record<string, string> = {
   "guacamole/guacd": "Apache Guacamole publishes guacd only as full release tags (1.6.0), release candidates and latest",
   "usesend/usesend": "useSend publishes only full release tags such as v1.11.1, a tag per commit and latest",
   "getfider/fider": "Fider publishes only full release tags (v0.42.0), a tag per commit and pull request, main and stable",
+  "leantime/leantime": "Leantime publishes only full release tags (3.18.0) and latest",
   "lakhansamani/authorizer": "Authorizer publishes only full release tags such as 2.5.3, release candidates and latest",
   "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",
   "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",

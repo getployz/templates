@@ -179,5 +179,5 @@ export const meta: TemplateMeta = {
   ],
   license: "GPL-2.0-or-later",
   verified: "2026-12-18",
-  pairsWith: ["n8n", "chatwoot", "uptime-kuma"],
+  pairsWith: ["n8n", "chatwoot", "uptime-kuma", "libretranslate"],
 };

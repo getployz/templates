@@ -22,7 +22,7 @@ Anyone with the address reaches 9Router's sign-in page, and the API answers requ
 
 ## First run
 
-1. Open the address on the **9router** service and sign in with your dashboard password. The sign-in page and **Endpoint & Key** still mention the default password `123456`, because 9Router only counts a password set in its own settings; `123456` doesn't work, and yours does.
+1. Open the address on the **9router** service and sign in with your dashboard password. The sign-in page still mentions the default password `123456`, and **Endpoint & Key** asks you to change the default dashboard password before turning on the tunnel, because 9Router only counts a password set in its own settings. Ignore both: `123456` doesn't work, and yours does.
 2. Go to **Providers** and connect one: pick a provider and add your API key, or choose **Add OpenAI Compatible** for any other endpoint, then **Add API Key** on it.
 3. On **Endpoint & Key**, copy the **Default Key** or create one per tool.
 4. Set your tool's base URL to your 9Router address followed by `/v1`, its API key to the 9Router key, and its model to a name 9Router lists. **CLI Tools** shows the settings for each supported tool.

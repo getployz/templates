@@ -1,0 +1,94 @@
+{
+  "appVersion": "3.12",
+  "category": "development",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "const { writeFileSync } = require(\"node:fs\");\n\nconst databases = [];\nfor (const [key, value] of Object.entries(process.env).sort(([a], [b]) => a.localeCompare(b))) {\n  const match = /^DATABASE_URL_([A-Z0-9_]+)$/.exec(key);\n  if (!match || !value) continue;\n  let url;\n  try {\n    url = new URL(value);\n  } catch {\n    console.warn(`${key} is not a URL, skipped`);\n    continue;\n  }\n  if (url.protocol !== \"redis:\" && url.protocol !== \"rediss:\") {\n    console.warn(`${key} is not a redis:// or rediss:// URL, skipped`);\n    continue;\n  }\n  const name = match[1].toLowerCase();\n  const db = Number.parseInt(url.pathname.slice(1), 10);\n  databases.push({\n    id: `ployz-${name}`,\n    name,\n    host: url.hostname.replace(/^\\[(.*)\\]$/, \"$1\"),\n    port: Number.parseInt(url.port, 10) || 6379,\n    db: Number.isNaN(db) ? 0 : db,\n    username: url.username ? decodeURIComponent(url.username) : null,\n    password: url.password ? decodeURIComponent(url.password) : null,\n    tls: url.protocol === \"rediss:\",\n  });\n}\n\nwriteFileSync(process.env.RI_PRE_SETUP_DATABASES_PATH, JSON.stringify(databases));\nconsole.log(`Redis Insight: ${databases.length} database(s) from DATABASE_URL_ variables: ${databases.map((d) => d.name).join(\", \") || \"none\"}`);\n",
+          "name": "databases.js"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/redis-insight-ployz",
+          "service": "redis-insight"
+        }
+      ]
+    }
+  ],
+  "description": "Redis's own GUI: browse and edit keys, run commands in a workbench, and profile memory and slow queries, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "redis-insight"
+      ],
+      "name": "Redis Insight"
+    }
+  ],
+  "icon": "redis-insight",
+  "id": "redis-insight",
+  "name": "Redis Insight",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "RI_APP_HOST": {
+          "value": "::"
+        },
+        "RI_ENCRYPTION_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "RI_FILES_LOGGER": {
+          "value": "false"
+        },
+        "RI_PRE_SETUP_DATABASES_PATH": {
+          "value": "/tmp/ployz-databases.json"
+        },
+        "RI_STDOUT_LOGGER": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "timeoutSeconds": 60
+      },
+      "key": "redis-insight",
+      "public": {
+        "login": true,
+        "port": 5540
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "redis/redisinsight:3.12",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "node /etc/redis-insight-ployz/databases.js && exec ./docker-entry.sh node redisinsight/api/dist/src/main"
+      ],
+      "template": {
+        "id": "redis-insight",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "redis-insight-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis-insight"
+        }
+      ],
+      "sizeGb": 1
+    }
+  ]
+}

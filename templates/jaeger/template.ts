@@ -123,7 +123,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Jaeger with Docker: OpenTelemetry tracing on ClickHouse",
   summary: "Run Jaeger v2 on a server you rent, with traces in ClickHouse and the Jaeger UI behind your Ployz login. Apps send traces over OpenTelemetry.",
   about:
-    "Jaeger is the distributed tracing system that started at Uber and graduated from the CNCF. Each request through your apps becomes a trace: a timeline of every service, database call and queue hop it touched, with how long each took and where it failed. You search traces by service, operation, tags and duration, compare two of them side by side, and see which services call which on the dependency graph.\n\nJaeger v2 is built on the OpenTelemetry Collector, so your apps send it traces over OTLP with any OpenTelemetry SDK. This template runs Jaeger 2.23 with its traces in ClickHouse, where they expire after 7 days, and the Monitor tab showing each service's request rate, error rate and latency from the same data. The Jaeger UI is behind your Ployz login, and apps on your Servers send traces to its private address.",
+    "Jaeger is the distributed tracing system that started at Uber and graduated from the CNCF. Each request through your apps becomes a trace: a timeline of every service, database call and queue hop it touched, with how long each took and where it failed. You search traces by service, operation, tags and duration, and compare two of them side by side to see what changed.\n\nJaeger v2 is built on the OpenTelemetry Collector, so your apps send it traces over OTLP with any OpenTelemetry SDK. This template runs Jaeger 2.23 with its traces in ClickHouse, where they expire after 7 days, and the Monitor tab showing each service's request rate, error rate and latency from the same data. The Jaeger UI is behind your Ployz login, and apps on your Servers send traces to its private address.",
   replaces: [
     {
       name: "Datadog APM",
@@ -186,7 +186,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Jaeger or Grafana Tempo or SigNoz?",
-      a: "Jaeger is tracing only, with the classic trace search, timeline and comparison views and a dependency graph. Tempo also stores only traces, but you read them in Grafana next to metrics and logs. SigNoz keeps traces, logs and metrics together in one app with dashboards and alerts. Pick Jaeger for a light, focused tracing UI; pick SigNoz if you want logs and metrics in the same place.",
+      a: "Jaeger is tracing only, with the classic trace search, timeline and comparison views and per-service request rates, errors and latency. Tempo also stores only traces, but you read them in Grafana next to metrics and logs. SigNoz keeps traces, logs and metrics together in one app with dashboards and alerts. Pick Jaeger for a light, focused tracing UI; pick SigNoz if you want logs and metrics in the same place.",
     },
   ],
   pairsWith: ["prometheus", "loki", "signoz", "openobserve"],

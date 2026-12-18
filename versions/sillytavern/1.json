@@ -1,0 +1,67 @@
+{
+  "appVersion": "1.19",
+  "category": "ai",
+  "description": "The power-user chat and roleplay front end for LLMs, with characters, lorebooks and 20+ API providers, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "sillytavern"
+      ],
+      "name": "SillyTavern"
+    }
+  ],
+  "icon": "sillytavern",
+  "id": "sillytavern",
+  "name": "SillyTavern",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "SILLYTAVERN_BROWSERLAUNCH_ENABLED": {
+          "value": "false"
+        },
+        "SILLYTAVERN_SECURITYOVERRIDE": {
+          "value": "true"
+        },
+        "SILLYTAVERN_WHITELISTMODE": {
+          "value": "false"
+        }
+      },
+      "healthcheck": {
+        "path": "/version",
+        "port": 8000,
+        "timeoutSeconds": 120
+      },
+      "key": "sillytavern",
+      "public": {
+        "login": true,
+        "port": 8000
+      },
+      "source": {
+        "image": "ghcr.io/sillytavern/sillytavern:1.19.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "sillytavern",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "sillytavern-data",
+      "mounts": [
+        {
+          "path": "/home/node/app/data",
+          "service": "sillytavern"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

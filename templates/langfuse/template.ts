@@ -56,7 +56,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How is this different from Langfuse's Docker Compose file?",
-      a: "It runs the same containers as Langfuse's own docker-compose.yml: langfuse-web, langfuse-worker, PostgreSQL, ClickHouse, Redis and an S3 store (SeaweedFS in place of MinIO). Ployz puts Langfuse on HTTPS at its own address and sets `NEXTAUTH_URL` from it, generates `NEXTAUTH_SECRET`, `SALT`, `ENCRYPTION_KEY` and every database password instead of Compose's placeholders, creates your account, and turns open sign-up off.",
+      a: "It runs the same containers as Langfuse's own docker-compose.yml: langfuse-web, langfuse-worker, PostgreSQL, ClickHouse, Redis and an S3 store (RustFS in place of MinIO). Ployz puts Langfuse on HTTPS at its own address and sets `NEXTAUTH_URL` from it, generates `NEXTAUTH_SECRET`, `SALT`, `ENCRYPTION_KEY` and every database password instead of Compose's placeholders, creates your account, and turns open sign-up off.",
     },
     {
       q: "Is this Langfuse v3 or v4?",
@@ -96,13 +96,13 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { clickhouse, group, hex, input, inputRef, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { clickhouse, group, hex, input, inputRef, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 import type { EnvInput } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "langfuse" });
 const cache = redis("redis");
 const events = clickhouse("clickhouse", { sizeGb: 20 });
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "langfuse", public: true });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "langfuse", public: true });
 
 const publicUrl = `https://${ref("langfuse", "PLOYZ_PUBLIC_DOMAIN")}`;
 const s3PublicUrl = `https://${ref("s3", "PLOYZ_PUBLIC_DOMAIN")}`;
@@ -137,7 +137,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("langfuse", {
   image: "langfuse/langfuse:4",
-  template: { id: "langfuse", version: 7 },
+  template: { id: "langfuse", version: 8 },
   healthcheck: { path: "/api/public/health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -171,7 +171,7 @@ const worker = service("worker", {
 
 export default template({
   id: "langfuse",
-  version: 7,
+  version: 8,
   requires: ["healthcheck_port"],
   appVersion: "4",
   name: "Langfuse",

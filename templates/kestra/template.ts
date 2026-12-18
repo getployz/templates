@@ -1,18 +1,18 @@
-import { group, postgres, ref, seaweedfs, secret, service, template, type EnvInput } from "../../src/helpers.ts";
+import { group, postgres, ref, rustfs, secret, service, template, type EnvInput } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const image = "kestra/kestra:v2.1";
 
 /**
  * Kestra on PostgreSQL (flows, executions, logs and the JDBC queue) with its internal storage, which holds task inputs,
- * outputs and namespace files, on S3 in SeaweedFS. The kestra service runs every server role except the worker, and its
+ * outputs and namespace files, on S3 in RustFS. The kestra service runs every server role except the worker, and its
  * embedded Worker Controller hands jobs to the worker service over gRPC on 50051, with a generated password both sides
  * present. A standalone server binds its controller to loopback unless told otherwise. Neither keeps anything on disk.
  */
 const db = postgres("postgres", { database: "kestra" });
-const s3 = seaweedfs("s3", { buckets: "kestra" });
+const s3 = rustfs("s3", { buckets: "kestra" });
 
 const configuration = `datasources:
   postgres:

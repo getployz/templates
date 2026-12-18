@@ -7,7 +7,7 @@ DocuSeal is an open-source app for signing documents online: upload a PDF, place
 - **docuseal** (`docuseal/docuseal`) on port `3000`, public, with the `/up` health check. It serves the app, the signing pages and the API, runs its background jobs, and upgrades the database each time it starts.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for users, templates, submissions and audit logs.
 - **redis** (`redis:8`) for DocuSeal's background job queue.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `docuseal` bucket for documents, signatures and signed PDFs. It has a public address because DocuSeal sends browsers signed links to page images in it.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `docuseal` bucket for documents, signatures and signed PDFs. It has a public address because DocuSeal sends browsers signed links to page images in it.
 
 The docuseal service keeps no volume, so it can move between servers. The template generates `SECRET_KEY_BASE`, which signs sessions and file links and encrypts saved settings such as SMTP; keep it.
 

@@ -1,4 +1,4 @@
-import { group, postgres, redis, ref, seaweedfs, secret, service, template } from "../../src/helpers.ts";
+import { group, postgres, redis, ref, rustfs, secret, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
 export const meta: TemplateMeta = {
@@ -92,11 +92,11 @@ export const meta: TemplateMeta = {
   verified: "2026-12-18",
 };
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "hievents" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "hievents-public,hievents-private", public: true, publicRead: ["hievents-public/*"] });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "hievents-public,hievents-private", public: true, publicRead: ["hievents-public/*"] });
 const s3Public = `https://${ref("s3", "PLOYZ_PUBLIC_DOMAIN")}`;
 
 /** The sign-in page is rendered by the web app's server, which calls the API for it, so a 200 means both answer. */
@@ -144,7 +144,7 @@ const app = service("hi-events", {
 export default template({
   id: "hi-events",
   version,
-  requires: ["healthcheck_port"],
+  requires: [],
   appVersion: "2.2",
   name: "Hi.Events",
   description: "Open-source event ticketing and check-in, an Eventbrite alternative with no fee per ticket, on PostgreSQL, Redis and S3 storage.",

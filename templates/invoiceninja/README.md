@@ -8,7 +8,7 @@ Invoice Ninja is a source-available invoicing and billing app, a self-hosted alt
 - **app** (`invoiceninja/invoiceninja-debian:5.14`), Invoice Ninja's official image: PHP-FPM, two queue workers, the scheduler, and Chrome for PDFs. On every start it runs the database migrations; on the first, it creates your owner account. Its check calls Invoice Ninja's own health endpoint over FastCGI.
 - **mysql** (MySQL) for clients, invoices, payments and settings.
 - **redis** (Redis) for the queue, cache and sessions.
-- **s3** (`chrislusf/seaweedfs`), a private S3-compatible store with an `invoiceninja` bucket for logos and documents.
+- **s3** (`rustfs/rustfs`), a private S3-compatible store with an `invoiceninja` bucket for logos and documents.
 
 The `public` volume (1 GB) holds the web app's static files, which the app copies there on each start for the invoiceninja service to serve. The template generates `APP_KEY`, which encrypts saved gateway keys and passwords; keep it.
 

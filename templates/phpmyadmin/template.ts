@@ -86,7 +86,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which databases does phpMyAdmin work with?",
-      a: "MySQL and MariaDB, from URLs starting with `mysql://` or `mariadb://`. For PostgreSQL, use the Adminer or pgAdmin template.",
+      a: "MySQL and MariaDB, from URLs starting with `mysql://` or `mariadb://`. For PostgreSQL, use the Adminer or pgAdmin template; for MongoDB, use mongo-express.",
     },
     {
       q: "Can phpMyAdmin connect to any server I type?",
@@ -105,7 +105,7 @@ export const meta: TemplateMeta = {
       a: "phpMyAdmin goes deeper on MySQL and MariaDB, with user and privilege management, server status pages, a visual designer and more import and export formats. Adminer is a single lighter page that also covers PostgreSQL.",
     },
   ],
-  pairsWith: ["mysql", "adminer"],
+  pairsWith: ["mysql", "adminer", "mongo-express"],
   license: "GPL-2.0-only",
   verified: "2026-12-18",
 };

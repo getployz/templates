@@ -29,7 +29,7 @@ A database's generated password is sealed: the dashboard never shows it, so you 
 | Dragonfly service `dragonfly` | `DATABASE_URL_DRAGONFLY` = `${{ dragonfly.DRAGONFLY_URL }}` |
 | A Redis outside the environment | `DATABASE_URL_CACHE` = `rediss://default:password@host:6380` |
 
-URLs starting with `redis://` and `rediss://` (TLS) work; others are skipped and named in the service's logs. A number after the port, such as `/2`, picks the logical database. Names use capital letters, digits and underscores. Removing a variable removes its database from Redis Insight on the next deploy.
+URLs starting with `redis://` and `rediss://` (TLS, with a certificate from a public CA) work; others are skipped and named in the service's logs. A number after the port, such as `/2`, picks the logical database. Names use capital letters, digits and underscores. Removing a variable removes its database from Redis Insight on the next deploy.
 
 You can still add a database whose password you know from **Connect existing database** in Redis Insight. It's kept on the volume.
 

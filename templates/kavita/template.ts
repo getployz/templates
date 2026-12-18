@@ -98,10 +98,10 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, and fits beside other apps. Kavita needs a few hundred MB of memory, more while it scans a large library. The disk is what grows: a manga volume is often 50 to 150 MB, so size the disk from your collection.",
   },
   firstSteps: [
-    "Open your Kavita address, shown on the kavita service in the dashboard, and create the admin account on Kavita's first screen. Whoever fills in this form first becomes the admin, so do it right after the deploy.",
-    "Open the kavita-files service's address and choose **Continue with Ployz**. You land in FileBrowser on your **Library** with the folders `Manga`, `Comics` and `Books`. Open one, make a folder per series and upload its files with **File actions** → **Upload**, or drag them in.",
-    "Back in Kavita, open **Settings** → **Libraries** and choose **Add Library**. Name it, pick its type (such as **Manga**), choose **Next**, then **Browse for Media Folders** → `/library/Manga`, and **Save**. Kavita scans the folder; open a series and choose **Read**.",
-    "Add the people you share with under **Settings** → **Users** → **Invite**, and copy the invite link Kavita shows to send it yourself. For a reading app, copy the OPDS address from **Settings** → **Account** → **API Key / OPDS** into Panels, Chunky, Paperback or KOReader.",
+    "Open your Kavita address, shown on the kavita service in the dashboard, and create the admin account on Kavita's **Register** screen. Whoever fills in this form first becomes the admin, so do it right after the deploy.",
+    "Open the kavita-files service's address and choose **Continue with Ployz**. You land in FileBrowser on your **Library** with the folders `Manga`, `Comics` and `Books`. Open one, make a folder per series with **File actions** → **New folder**, open it and choose **File actions** → **Upload**, or drag the files in.",
+    "Back in Kavita, choose **Add Library** on the home page. Name it, keep or change its **Type** (such as **Manga**) and choose **Next**, then **Choose a folder** → `/library` → `Manga` → **Select**, and **Next** until you can **Save**. Kavita scans the folder; open a series and choose **Read**.",
+    "Add the people you share with under **Settings** → **Users** → **Invite**, and copy the invite link Kavita shows to send it yourself. For a reading app, copy the OPDS address from **Settings** → **Auth Keys / OPDS** into Panels, Chunky, Paperback or KOReader.",
   ],
   faqs: [
     {
@@ -118,15 +118,19 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which apps work with Kavita?",
-      a: "Kavita's own web reader works in any browser, phones and tablets included, and you can add it to your home screen. Reading apps that speak OPDS connect with the OPDS address from your account settings: Panels and Chunky on iPad, Paperback, Mihon (with the Kavita extension), KOReader and Moon+ Reader. Kobo e-readers sync books and progress with Kavita directly, set up under your account settings.",
+      a: "Kavita's own web reader works in any browser, phones and tablets included, and you can add it to your home screen. Reading apps that speak OPDS connect with the OPDS address from **Settings** → **Auth Keys / OPDS**: Panels and Chunky on iPad, Paperback, Mihon (with the Kavita extension), KOReader and Moon+ Reader. Kobo e-readers sync books and progress with Kavita directly, set up under **Settings** → **Kobo Sync**.",
     },
     {
       q: "Who can sign in?",
       a: "Kavita keeps its own users: the admin you create on the first screen, and anyone the admin invites under **Settings** → **Users**, each with their own libraries, progress and age rating limits. There's no public sign-up. There's no Ployz login in front of Kavita, because reading apps sign in with Kavita users. FileBrowser is the other way round: its own login is off, and only members of your Ployz organization reach it through **Continue with Ployz**. Any service on your Servers, in any project, can reach FileBrowser on its private address without a login and read or change your library, so run only services you trust there.",
     },
     {
+      q: "Why does the invite link start with http://?",
+      a: "Kavita builds invite links from the address it was reached on and doesn't see that Ployz served it over HTTPS. The link still works: Ployz sends `http://` on to the same `https://` address. To have Kavita write `https://` links, put your full address, such as `https://kavita.example.com`, in **Settings** → **General** → **Host Name**.",
+    },
+    {
       q: "I forgot my password. Does Kavita send a reset email?",
-      a: "Not until you set up email under **Settings** → **Email**; the template sets up none. Until then an admin changes any user's password under **Settings** → **Users**, so keep the admin password in a password manager. Kavita also writes every reset and invite link to its console; the template drops those lines from the service's logs in the dashboard, and only Kavita's own log file on the `kavita-data` volume keeps them.",
+      a: "Not until you set up email under **Settings** → **Email**; the template sets up none, and **Forgot password** then says email isn't enabled. Until then an admin changes any user's password under **Settings** → **Users**, so keep the admin password in a password manager. Kavita also writes every reset and invite link to its console; the template drops those lines from the service's logs in the dashboard, and only Kavita's own log file on the `kavita-data` volume keeps them.",
     },
     {
       q: "How much disk does it use?",
@@ -148,4 +152,13 @@ export const meta: TemplateMeta = {
   pairsWith: ["audiobookshelf", "jellyfin", "navidrome"],
   license: "GPL-3.0-only",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 365,
+    services: {
+      kavita: 327,
+      files: 38,
+    },
+    diskMb: 2,
+  },
 };

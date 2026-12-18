@@ -14,8 +14,8 @@ Kavita publishes only full release tags such as `0.9.2.0`, so the template pins 
 
 1. Open your Kavita address, shown on the kavita service in the Ployz dashboard, and create the admin account on Kavita's first screen. Whoever fills in this form first becomes the admin, so do it right after the deploy.
 2. Open the kavita-files service's address and choose **Continue with Ployz**. In **Library**, open `Manga`, `Comics` or `Books`, make a folder per series and upload its files with **File actions** → **Upload**, or drag them in.
-3. In Kavita, add a library for each folder you use, such as `/library/Manga` as a Manga library, and Kavita scans it. Open a series and choose **Read**.
-4. Point a reading app with OPDS, such as Panels, Chunky or KOReader, at the OPDS address on your Kavita profile.
+3. In Kavita, choose **Add Library** on the home page and add a library for each folder you use, such as `/library/Manga` as a Manga library, and Kavita scans it. Open a series and choose **Read**.
+4. Point a reading app with OPDS, such as Panels, Chunky or KOReader, at the OPDS address under **Settings** → **Auth Keys / OPDS**.
 
 ## Logins
 
@@ -25,7 +25,7 @@ FileBrowser's own login is off (`auth.methods.noauth: true` in its config). On i
 
 ## Email and logs
 
-The template doesn't set up email. Kavita then shows invite links for you to copy, and **Forgot password** doesn't work: the admin changes passwords under **Settings** → **Users**.
+The template doesn't set up email. Kavita then shows invite links for you to copy, and **Forgot password** doesn't work: the admin changes passwords under **Settings** → **Users**. Invite links start with `http://`, because Kavita doesn't see that Ployz served it over HTTPS; Ployz sends them on to `https://`, or set **Settings** → **General** → **Host Name** to your `https://` address.
 
 Kavita writes every invite and password-reset link to its console, whether or not email is set up. The template drops those lines from what Kavita prints, so they never reach the service's logs in the dashboard; Kavita's own log file on the `kavita-data` volume still has them.
 

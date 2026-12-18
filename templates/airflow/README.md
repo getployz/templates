@@ -10,7 +10,7 @@ Apache Airflow schedules and monitors data pipelines written in Python. This tem
 - **airflow-dags** volume: the DAGs folder, shared by the file manager, the DAG processor and the workers.
 - **airflow-postgres** with its volume: Airflow's metadata database and Celery's results.
 - **airflow-redis** with its volume: the Celery task queue.
-- **airflow-s3** (SeaweedFS) with its volume: task logs, so they stay readable after a worker is replaced.
+- **airflow-s3** (RustFS) with its volume: task logs, so they stay readable after a worker is replaced.
 
 ## First run
 

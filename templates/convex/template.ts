@@ -1,7 +1,7 @@
 import type { TemplateMeta } from "../../src/meta.ts";
-import { config, group, hex, postgres, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { config, group, hex, postgres, ref, rustfs, service, template } from "../../src/helpers.ts";
 
-const version = 3;
+const version = 4;
 const revision = "fa68909b90cbb3d19f59ba9155bc9b86dbc54008";
 const buckets = {
   S3_STORAGE_EXPORTS_BUCKET: "convex-exports",
@@ -12,7 +12,7 @@ const buckets = {
 };
 
 const db = postgres("postgres", { database: "convex_self_hosted" });
-const s3 = seaweedfs("s3", { buckets: Object.values(buckets).join(",") });
+const s3 = rustfs("s3", { buckets: Object.values(buckets).join(",") });
 
 const backend = service("convex", {
   image: `ghcr.io/convex/convex-backend:${revision}`,
@@ -87,7 +87,7 @@ const dashboard = service("dashboard", {
 export default template({
   id: "convex",
   version,
-  requires: ["login", "healthcheck_port"],
+  requires: ["login"],
   appVersion: revision.slice(0, 7),
   name: "Convex",
   description: "The open-source reactive backend: a realtime database, server functions and file storage, with its dashboard behind your Ployz login.",
@@ -113,7 +113,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Convex, the open-source reactive backend",
   summary: "Run the self-hosted Convex backend on your own server, on PostgreSQL and S3 storage, with the Convex dashboard behind your Ployz login.",
   about:
-    "Convex is a backend for web and mobile apps that you write in TypeScript. Your queries, mutations and actions live next to your frontend code in a `convex/` folder, and `npx convex deploy` pushes them to the backend. The database is reactive: a page that reads a query over a websocket updates the moment the data changes, with no polling or cache to manage. You also get file storage, scheduled functions and crons, text and vector search, and HTTP actions for webhooks.\n\nThis template runs Convex's official self-hosted backend and dashboard images. The backend stores its data in PostgreSQL and its files, search indexes and code in an S3 store (SeaweedFS), so the backend itself keeps nothing on disk. The client API and HTTP actions each get their own https address, as on Convex Cloud, and the dashboard sits behind the Ployz login with your admin key filled in.",
+    "Convex is a backend for web and mobile apps that you write in TypeScript. Your queries, mutations and actions live next to your frontend code in a `convex/` folder, and `npx convex deploy` pushes them to the backend. The database is reactive: a page that reads a query over a websocket updates the moment the data changes, with no polling or cache to manage. You also get file storage, scheduled functions and crons, text and vector search, and HTTP actions for webhooks.\n\nThis template runs Convex's official self-hosted backend and dashboard images. The backend stores its data in PostgreSQL and its files, search indexes and code in an S3 store (RustFS), so the backend itself keeps nothing on disk. The client API and HTTP actions each get their own https address, as on Convex Cloud, and the dashboard sits behind the Ployz login with your admin key filled in.",
   replaces: [
     { name: "Convex Professional", url: "https://www.convex.dev/pricing", price: "$25 per developer a month, plus usage" },
     { name: "Firebase Blaze", url: "https://firebase.google.com/pricing", price: "Pay as you go" },
@@ -170,5 +170,5 @@ export const meta: TemplateMeta = {
   license: "FSL-1.1-Apache-2.0",
   licenseNote: "Convex is source-available under the Functional Source License: you can run and change it for any purpose except a competing commercial service, and each release becomes Apache 2.0 two years after it ships.",
   verified: "2026-12-17",
-  pairsWith: ["postgres", "seaweedfs"],
+  pairsWith: ["postgres", "rustfs"],
 };

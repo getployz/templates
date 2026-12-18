@@ -1,6 +1,6 @@
 # Dify
 
-Dify is a source-available platform for building LLM apps: chatbots, agents and workflows on a visual canvas, with knowledge bases from your own documents. This template runs Dify's own services the way its Docker Compose file does, with PostgreSQL, Redis, Qdrant for knowledge-base vectors and SeaweedFS for files, behind one https address.
+Dify is a source-available platform for building LLM apps: chatbots, agents and workflows on a visual canvas, with knowledge bases from your own documents. This template runs Dify's own services the way its Docker Compose file does, with PostgreSQL, Redis, Qdrant for knowledge-base vectors and RustFS for files, behind one https address.
 
 ## What gets deployed
 
@@ -12,9 +12,9 @@ Dify is a source-available platform for building LLM apps: chatbots, agents and 
 - **sandbox** (`langgenius/dify-sandbox:0.2.15`) on port `8194`: runs the code in workflow Code nodes.
 - **plugin-daemon** (`langgenius/dify-plugin-daemon:0.6.18-local`) on port `5002`: installs and runs plugins such as model providers and tools.
 - **ssrf-proxy** (`ubuntu/squid:7.2-26.04`) on port `3128`: the sandbox and HTTP Request nodes reach the internet only through it, and it refuses private addresses.
-- **postgres**, **redis**, **qdrant** and **s3** (SeaweedFS), each with its own volume and a generated password or key.
+- **postgres**, **redis**, **qdrant** and **s3** (RustFS), each with its own volume and a generated password or key.
 
-No Dify service keeps a volume: uploaded files go to the `dify` bucket and plugin packages to `dify-plugins` in SeaweedFS.
+No Dify service keeps a volume: uploaded files go to the `dify` bucket and plugin packages to `dify-plugins` in RustFS.
 
 ## Install
 

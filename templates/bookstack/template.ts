@@ -84,12 +84,12 @@ export const meta: TemplateMeta = {
   verified: "2026-12-16",
 };
 
-import { group, input, inputRef, mysql, ref, seaweedfs, secret, service, template } from "../../src/helpers.ts";
+import { group, input, inputRef, mysql, ref, rustfs, secret, service, template } from "../../src/helpers.ts";
 
-const version = 3;
+const version = 4;
 
 const db = mysql("mysql", { database: "bookstack" });
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "bookstack", public: true, publicRead: ["bookstack/uploads/images/*"] });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "bookstack", public: true, publicRead: ["bookstack/uploads/images/*"] });
 
 const setAdmin = [
   "set -e",

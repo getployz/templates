@@ -79,6 +79,7 @@ export const meta: TemplateMeta = {
   pairsWith: [
     "uptime-kuma",
     "code-server",
+    "privatebin",
   ],
 };
 

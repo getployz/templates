@@ -168,7 +168,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `mealie-data` and `mealie-postgres-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together.",
     },
   ],
-  pairsWith: ["nextcloud", "immich", "paperless-ngx"],
+  pairsWith: ["nextcloud", "immich", "paperless-ngx", "homebox"],
   license: "AGPL-3.0-only",
   verified: "2026-12-17",
 };

@@ -19,14 +19,14 @@ export const meta: TemplateMeta = {
   title: "Self-host Homepage, the start page for all your apps",
   summary: "Run Homepage on your own server: every app you host on one page, with live status, service widgets, bookmarks and search, behind your Ployz login.",
   about:
-    "Homepage is a fast, static start page for the apps and sites you run. Each one gets a tile with its link, a live up or down dot, and, for more than 100 apps such as Immich, Jellyfin, Uptime Kuma, Grafana, Paperless-ngx and Home Assistant, a widget with its own numbers: library sizes, queue lengths, monitors down. A bar across the top holds the date, the weather, a search box and other info widgets, and bookmarks sit underneath.\n\nIt suits anyone hosting more than a couple of apps who wants one address to start from instead of a folder of browser bookmarks. Homepage calls the apps' APIs from the server, so API keys stay out of the browser.\n\nThis template runs Homepage's official image with a starter page in its config files, on your domain with https. Homepage has no accounts of its own, so the Ployz login keeps the page and the keys behind it yours. You change the page by editing `services.yaml` and the other files in the dashboard and deploying.",
+    "Homepage is a fast, static start page for the apps and sites you run. Each one gets a tile with its link, a live up or down dot, and, for more than 100 apps such as Immich, Jellyfin, Uptime Kuma, Grafana, Paperless-ngx and Home Assistant, a widget with its own numbers: library sizes, queue lengths, monitors down. A bar across the top holds the date, the weather, a search box and other info widgets, and bookmarks sit underneath.\n\nIt suits anyone hosting more than a couple of apps who wants one address to start from instead of a folder of browser bookmarks. Homepage calls the apps' APIs from the server, so API keys stay out of the browser.\n\nThis template runs Homepage's official image with a starter page in its config files, on your domain with https. Homepage's own sign-in is off here, so the Ployz login keeps the page and the keys behind it yours. You change the page by editing `services.yaml` and the other files in the dashboard and deploying.",
   minServer: {
     memoryGb: 1,
     diskGb: 10,
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Homepage used about 125 MB of memory on our test deploy, so it fits beside the apps it links to.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Homepage used about 120 MB of memory on our test deploy, so it fits beside the apps it links to.",
   },
   firstSteps: [
     "Open your Homepage address, shown on the homepage service in the dashboard.",
@@ -60,8 +60,8 @@ export const meta: TemplateMeta = {
       a: "Not on Ployz. Homepage's Docker integration and its automatic service discovery read the Docker socket, and Ployz doesn't give apps the host's Docker. List your apps in `services.yaml` instead, with a `siteMonitor` for each status dot. Kubernetes discovery is off for the same reason.",
     },
     {
-      q: "Why does Homepage say \"Host validation failed\" on my own domain?",
-      a: "Homepage answers only on the addresses in its `HOMEPAGE_ALLOWED_HOSTS` variable, to stop other sites from reaching its widget API through your browser. The template sets it to the service's generated address. When you add a custom domain, edit that variable on the homepage service to list every address Homepage should answer on, separated by commas, such as `home.example.com,homepage.example.ployz.app`, and deploy.",
+      q: "Why does my generated address say \"Host validation failed\" after I added a domain?",
+      a: "Homepage answers only on the addresses in its `HOMEPAGE_ALLOWED_HOSTS` variable, to stop other sites from reaching its widget API through your browser. The template sets it to `${{ PLOYZ_PUBLIC_DOMAIN }}`, the service's first custom domain or, without one, its generated address. So after you add a custom domain and deploy, Homepage answers on the custom domain and refuses the generated one. To keep both, edit the variable on the homepage service to `${{ PLOYZ_PUBLIC_DOMAIN }},<generated address>` and deploy.",
     },
     {
       q: "How do I update Homepage?",

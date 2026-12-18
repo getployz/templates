@@ -7,7 +7,7 @@
 - **homepage** (`ghcr.io/gethomepage/homepage:v2`) on port `3000`, public behind the Ployz login, with a health check on Homepage's own `/api/healthcheck`. It has no database and no volume.
 - **homepage-config**, a config mounted at `/app/config` with the starter page: `settings.yaml`, `services.yaml`, `widgets.yaml` and `bookmarks.yaml`, plus `docker.yaml`, `kubernetes.yaml`, `proxmox.yaml`, `custom.css` and `custom.js`, which Homepage expects to find.
 
-`HOMEPAGE_ALLOWED_HOSTS` is set to the service's public address, which Homepage requires before it answers on a domain. Logs go to the service's log stream only (`LOG_TARGETS=stdout`), since the config folder is read-only.
+`HOMEPAGE_ALLOWED_HOSTS` is set to `${{ PLOYZ_PUBLIC_DOMAIN }}`, the service's first custom domain or else its generated address, since Homepage answers only on the hosts listed there. Logs go to the service's log stream only (`LOG_TARGETS=stdout`), since the config folder is read-only.
 
 ## First visit
 
@@ -26,7 +26,7 @@ Keep API keys out of the files: add each one as a Sealed variable on the homepag
 
 ## Who can reach it
 
-Only members of your Ployz organization, through **Continue with Ployz**. Homepage's own sign-in (`HOMEPAGE_AUTH_ENABLED`) is off. The login is set per domain, so turn on **Require Ployz login** on a custom domain before you deploy it, and add the custom domain to `HOMEPAGE_ALLOWED_HOSTS` with a comma.
+Only members of your Ployz organization, through **Continue with Ployz**. Homepage's own sign-in (`HOMEPAGE_AUTH_ENABLED`) is off. The login is set per domain, so turn on **Require Ployz login** on a custom domain before you deploy it. Once a custom domain is deployed, `HOMEPAGE_ALLOWED_HOSTS` follows it and the generated address answers "Host validation failed"; set the variable to `${{ PLOYZ_PUBLIC_DOMAIN }},<generated address>` to keep both.
 
 ## What doesn't work on Ployz
 

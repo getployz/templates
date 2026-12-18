@@ -90,6 +90,7 @@ export default template({
       label: "LLM API base URL",
       hint: "The OpenAI-compatible API address of your model provider, starting with https:// or http://, such as https://api.openai.com/v1, https://openrouter.ai/api/v1 or https://generativelanguage.googleapis.com/v1beta/openai.",
       required: true,
+      default: "https://api.openai.com/v1",
       pattern: "https?://.+",
     }),
     input.string("LLM_MODEL", {

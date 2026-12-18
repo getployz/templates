@@ -17,6 +17,7 @@
   "id": "skyvern",
   "inputs": [
     {
+      "default": "https://api.openai.com/v1",
       "hint": "The OpenAI-compatible API address of your model provider, starting with https:// or http://, such as https://api.openai.com/v1, https://openrouter.ai/api/v1 or https://generativelanguage.googleapis.com/v1beta/openai.",
       "key": "LLM_API_BASE",
       "kind": "string",

@@ -1,0 +1,273 @@
+{
+  "appVersion": "2.1",
+  "category": "automation",
+  "description": "Declarative workflow orchestration in YAML, with a code editor, schedules, webhooks and a scalable worker, on PostgreSQL and S3.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "kestra",
+        "worker",
+        "postgres",
+        "s3"
+      ],
+      "name": "Kestra"
+    }
+  ],
+  "icon": "kestra",
+  "id": "kestra",
+  "name": "Kestra",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "KESTRA_CONFIGURATION": {
+          "value": "datasources:\n  postgres:\n    url: jdbc:postgresql://${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}\n    driver-class-name: org.postgresql.Driver\n    username: ${{ postgres.PGUSER }}\n    password: ${KESTRA_DB_PASSWORD}\nkestra:\n  url: ${KESTRA_URL}\n  encryption:\n    secret-key: ${KESTRA_ENCRYPTION_KEY}\n  repository:\n    type: postgres\n  queue:\n    type: postgres\n  storage:\n    type: minio\n    minio:\n      endpoint: ${{ s3.PLOYZ_PRIVATE_DOMAIN }}\n      port: 8333\n      secure: false\n      access-key: ${KESTRA_S3_ACCESS_KEY}\n      secret-key: ${KESTRA_S3_SECRET_KEY}\n      region: ${{ s3.S3_REGION }}\n      bucket: kestra\n  controller:\n    bind-address: 0.0.0.0\n  grpc:\n    basic-auth:\n      enabled: true\n      username: kestra\n      password: ${KESTRA_GRPC_PASSWORD}\n  worker:\n    controllers:\n      static:\n        endpoints:\n          - host: ${{ kestra.PLOYZ_PRIVATE_DOMAIN }}\n            port: 50051\n  anonymous-usage-report:\n    enabled: false\n"
+        },
+        "KESTRA_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "KESTRA_ENCRYPTION_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "KESTRA_GRPC_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "KESTRA_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "KESTRA_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "KESTRA_URL": {
+          "exported": true,
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8081,
+        "timeoutSeconds": 300
+      },
+      "key": "kestra",
+      "public": {
+        "port": 8080
+      },
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "kestra/kestra:v2.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "server",
+        "standalone",
+        "--worker-thread=0"
+      ],
+      "stopGracePeriod": 360,
+      "template": {
+        "id": "kestra",
+        "version": 2
+      }
+    },
+    {
+      "after": [
+        "kestra"
+      ],
+      "env": {
+        "KESTRA_CONFIGURATION": {
+          "value": "datasources:\n  postgres:\n    url: jdbc:postgresql://${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/${{ postgres.PGDATABASE }}\n    driver-class-name: org.postgresql.Driver\n    username: ${{ postgres.PGUSER }}\n    password: ${KESTRA_DB_PASSWORD}\nkestra:\n  url: ${KESTRA_URL}\n  encryption:\n    secret-key: ${KESTRA_ENCRYPTION_KEY}\n  repository:\n    type: postgres\n  queue:\n    type: postgres\n  storage:\n    type: minio\n    minio:\n      endpoint: ${{ s3.PLOYZ_PRIVATE_DOMAIN }}\n      port: 8333\n      secure: false\n      access-key: ${KESTRA_S3_ACCESS_KEY}\n      secret-key: ${KESTRA_S3_SECRET_KEY}\n      region: ${{ s3.S3_REGION }}\n      bucket: kestra\n  controller:\n    bind-address: 0.0.0.0\n  grpc:\n    basic-auth:\n      enabled: true\n      username: kestra\n      password: ${KESTRA_GRPC_PASSWORD}\n  worker:\n    controllers:\n      static:\n        endpoints:\n          - host: ${{ kestra.PLOYZ_PRIVATE_DOMAIN }}\n            port: 50051\n  anonymous-usage-report:\n    enabled: false\n"
+        },
+        "KESTRA_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "KESTRA_ENCRYPTION_KEY": {
+          "value": "${{ kestra.KESTRA_ENCRYPTION_KEY }}"
+        },
+        "KESTRA_GRPC_PASSWORD": {
+          "value": "${{ kestra.KESTRA_GRPC_PASSWORD }}"
+        },
+        "KESTRA_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "KESTRA_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "KESTRA_URL": {
+          "value": "${{ kestra.KESTRA_URL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8081,
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "kestra/kestra:v2.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "server",
+        "worker"
+      ],
+      "stopGracePeriod": 360
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "kestra"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "kestra"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "appVersion": "0.36",
+  "category": "productivity",
+  "description": "A bookmark and read-it-later app that saves links, notes and images, tags them with AI and makes them searchable, with headless Chrome, Meilisearch and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "karakeep",
+        "chrome",
+        "meilisearch",
+        "s3"
+      ],
+      "name": "Karakeep"
+    }
+  ],
+  "icon": "karakeep",
+  "id": "karakeep",
+  "inputs": [
+    {
+      "hint": "Optional. Turns on AI tags and summaries for what you save. Leave it empty to tag by hand.",
+      "key": "OPENAI_API_KEY",
+      "kind": "secret",
+      "label": "OpenAI API key",
+      "required": false
+    }
+  ],
+  "name": "Karakeep",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ASSET_STORE_S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "ASSET_STORE_S3_BUCKET": {
+          "value": "karakeep"
+        },
+        "ASSET_STORE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "ASSET_STORE_S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "ASSET_STORE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "ASSET_STORE_S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "BROWSER_WEB_URL": {
+          "value": "http://${{ chrome.PLOYZ_PRIVATE_DOMAIN }}:9222"
+        },
+        "DATA_DIR": {
+          "value": "/data"
+        },
+        "DB_WAL_MODE": {
+          "value": "true"
+        },
+        "LOG_LEVEL": {
+          "value": "info"
+        },
+        "MEILI_ADDR": {
+          "value": "${{ meilisearch.MEILI_URL }}"
+        },
+        "MEILI_MASTER_KEY": {
+          "value": "${{ meilisearch.MEILI_MASTER_KEY }}"
+        },
+        "NEXTAUTH_SECRET": {
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "NEXTAUTH_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENAI_API_KEY": {
+          "value": "${{ inputs.OPENAI_API_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "karakeep",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/karakeep-app/karakeep:0.36.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "karakeep",
+        "version": 2
+      }
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/json/version",
+        "port": 9222,
+        "timeoutSeconds": 120
+      },
+      "key": "chrome",
+      "source": {
+        "image": "ghcr.io/karakeep-app/karakeep-chrome:158.0.8127.88-r2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "--disable-gpu",
+        "--disable-dev-shm-usage",
+        "--hide-scrollbars",
+        "--disable-blink-features=AutomationControlled",
+        "--window-size=1440,900"
+      ]
+    },
+    {
+      "env": {
+        "MEILI_DB_PATH": {
+          "value": "/meili_data/data.ms"
+        },
+        "MEILI_ENV": {
+          "value": "production"
+        },
+        "MEILI_MASTER_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "MEILI_NO_ANALYTICS": {
+          "value": "true"
+        },
+        "MEILI_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:7700"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 7700,
+        "timeoutSeconds": 60
+      },
+      "key": "meilisearch",
+      "source": {
+        "image": "getmeili/meilisearch:v1.60",
+        "kind": "image"
+      },
+      "template": {
+        "id": "meilisearch",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "karakeep"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "karakeep-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "karakeep"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "meilisearch-data",
+      "mounts": [
+        {
+          "path": "/meili_data",
+          "service": "meilisearch"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

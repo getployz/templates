@@ -102,4 +102,5 @@ export const meta: TemplateMeta = {
   ],
   pairsWith: ["mongodb"],
   license: "MIT",
+  verified: "2026-12-18",
 };

@@ -10,8 +10,11 @@ case "$MODEL_PROVIDER" in
   gemini) export GEMINI_API_KEY="$MODEL_API_KEY" ;;
   openrouter) export OPENROUTER_API_KEY="$MODEL_API_KEY" ;;
 esac
-unset MODEL_API_KEY
 umask 077
+if [ "$MODEL_PROVIDER" = openai-compatible ]; then
+  letta --backend local connect openai-compatible --base-url "$MODEL_BASE_URL" --api-key "$MODEL_API_KEY" > /dev/null || echo "Couldn't reach the OpenAI-compatible API at $MODEL_BASE_URL with the key given; check MODEL_BASE_URL and MODEL_API_KEY." >&2
+fi
+unset MODEL_API_KEY
 printf %s "$LETTA_APP_SERVER_TOKEN" > /tmp/letta-app-server-token
 if ! letta --backend local agents list --limit 1 | grep -q '"id"'; then
   letta --backend local agents create --name "$LETTA_FIRST_AGENT" --model "$LETTA_FIRST_MODEL" > /dev/null
@@ -27,6 +30,7 @@ const app = service("letta", {
   env: {
     MODEL_PROVIDER: inputRef("MODEL_PROVIDER"),
     MODEL_API_KEY: inputRef("MODEL_API_KEY"),
+    MODEL_BASE_URL: inputRef("MODEL_BASE_URL"),
     LETTA_FIRST_MODEL: inputRef("MODEL"),
     LETTA_FIRST_AGENT: "Letta",
     LETTA_APP_SERVER_TOKEN: { value: inputRef("APP_SERVER_TOKEN"), exported: true },
@@ -72,22 +76,26 @@ export default template({
   inputs: [
     input.select("MODEL_PROVIDER", {
       label: "Model provider",
-      hint: "The provider whose API key you enter below. Letta's agents need a large model with tool calling; local CPU models are too slow for them.",
+      hint: "The provider whose API key you enter below. Pick openai-compatible for any other OpenAI-compatible API, such as a LiteLLM proxy or vLLM, and give its base URL. Letta's agents need a large model with tool calling; local CPU models are too slow for them.",
       required: true,
       default: "anthropic",
-      options: ["anthropic", "openai", "gemini", "openrouter"],
+      options: ["anthropic", "openai", "gemini", "openrouter", "openai-compatible"],
     }),
     input.secret("MODEL_API_KEY", {
       label: "Provider API key",
-      hint: "The API key from your provider's console, such as an Anthropic key starting with sk-ant-.",
+      hint: "The API key from your provider's console, such as an Anthropic key starting with sk-ant-. For an OpenAI-compatible API that takes no key, enter any 8 characters.",
       minLength: 8,
+    }),
+    input.string("MODEL_BASE_URL", {
+      label: "OpenAI-compatible base URL",
+      hint: "Only for the openai-compatible provider: the API's address ending in /v1, such as http://litellm.internal:4000/v1 for a LiteLLM service in this environment. Leave it empty for the other providers.",
     }),
     input.string("MODEL", {
       label: "Agent model",
-      hint: "The first agent's model as provider/model, from the provider above, in lowercase letters, digits, dots, dashes, colons and slashes, such as anthropic/claude-sonnet-4-6, openai/gpt-5 or google/gemini-2.5-pro.",
+      hint: "The first agent's model as provider/model, from the provider above, such as anthropic/claude-sonnet-4-6, openai/gpt-5 or google/gemini-2.5-pro. For an OpenAI-compatible API, it's openai-compatible/ and the model name that API lists, such as openai-compatible/qwen3-coder.",
       required: true,
       default: "anthropic/claude-sonnet-4-6",
-      pattern: "[a-z0-9-]+/[a-z0-9._/:-]+",
+      pattern: "[a-z0-9-]+/[A-Za-z0-9._/:@-]+",
     }),
     input.secret("APP_SERVER_TOKEN", {
       label: "App Server token",
@@ -112,7 +120,7 @@ export const meta: TemplateMeta = {
   secondaryKeywords: ["letta server", "letta docker", "memgpt self hosted", "letta app server", "ai agents with memory"],
   title: "Self-host Letta, AI agents with memory, on your own server",
   summary: "Run a Letta App Server with a chat app: stateful agents that remember you across conversations, on your server, for your apps and the Letta SDK.",
-  about: "Letta (formerly MemGPT) builds stateful agents: each agent keeps its own memory, a set of files it rewrites as it learns about you and your work, so it remembers across conversations instead of starting fresh every time. The Letta App Server runs those agents as an always-on service that your apps reach through the Letta Agent SDK or an OpenAI-compatible API.\n\nThis template runs the App Server with agent state on its own volume, makes a first agent on your chosen model, and puts an Open WebUI chat app in front of it behind your Ployz login, where each Letta agent appears as a model. Agents think with the provider you pick (Anthropic, OpenAI, Gemini or OpenRouter); their memory and history stay on your server.",
+  about: "Letta (formerly MemGPT) builds stateful agents: each agent keeps its own memory, a set of files it rewrites as it learns about you and your work, so it remembers across conversations instead of starting fresh every time. The Letta App Server runs those agents as an always-on service that your apps reach through the Letta Agent SDK or an OpenAI-compatible API.\n\nThis template runs the App Server with agent state on its own volume, makes a first agent on your chosen model, and puts an Open WebUI chat app in front of it behind your Ployz login, where each Letta agent appears as a model. Agents think with the provider you pick (Anthropic, OpenAI, Gemini, OpenRouter, or any OpenAI-compatible API such as a LiteLLM proxy); their memory and history stay on your server.",
   minServer: {
     cpus: 2,
     memoryGb: 4,
@@ -135,7 +143,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why does it need an API key?",
-      a: "Letta's agents run a long system prompt and call tools on every turn, so they need a large model with tool calling. A CPU server answers a single turn of a small local model in many minutes, so the template uses a provider you choose: Anthropic, OpenAI, Gemini or OpenRouter. Your key is Sealed and goes only to the letta service. Letta's agents have a shell in that container, so anyone who can chat with them can ask for it; give the chat app only to people you'd trust with the key.",
+      a: "Letta's agents run a long system prompt and call tools on every turn, so they need a large model with tool calling. A CPU server answers a single turn of a small local model in many minutes, so the template uses a provider you choose: Anthropic, OpenAI, Gemini, OpenRouter, or any OpenAI-compatible API by its base URL, such as the LiteLLM template in the same environment. Your key is Sealed and goes only to the letta service; with an OpenAI-compatible API, Letta also saves it in its provider settings on the letta volume. Letta's agents have a shell in that container, so anyone who can chat with them can ask for it; give the chat app only to people you'd trust with the key.",
     },
     {
       q: "Who can use my Letta?",
@@ -155,5 +163,5 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "Apache-2.0",
-  pairsWith: ["open-webui", "n8n"],
+  pairsWith: ["litellm", "open-webui", "n8n"],
 };

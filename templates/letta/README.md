@@ -10,8 +10,9 @@
 
 ## Inputs
 
-- **Model provider** and **Provider API key** (required): Anthropic, OpenAI, Gemini or OpenRouter. Letta's agents need a large model with tool calling, so the template uses an API rather than a local model.
-- **Agent model**: the first agent's model as `provider/model`, `anthropic/claude-sonnet-4-6` by default. Pick one from the provider you chose.
+- **Model provider** and **Provider API key** (required): Anthropic, OpenAI, Gemini, OpenRouter, or `openai-compatible` for any other OpenAI-compatible API, such as a LiteLLM proxy or vLLM. Letta's agents need a large model with tool calling, so the template uses an API rather than a local model.
+- **OpenAI-compatible base URL**: only for `openai-compatible`, the API's address ending in `/v1`, such as the private address of a LiteLLM service in the same environment plus `:4000/v1`. Letta checks it with the key on every start and logs a line if it can't reach it.
+- **Agent model**: the first agent's model as `provider/model`, `anthropic/claude-sonnet-4-6` by default. Pick one from the provider you chose; with `openai-compatible` it's `openai-compatible/` plus a model name that API lists.
 - **App Server token** (required): at least 32 letters and digits. The SDK and other apps sign in with it, and the chat app uses it too. Keep a copy: it's Sealed, and Ployz doesn't show it again.
 
 ## Who can open it
@@ -29,7 +30,7 @@ The chat app is behind the Ployz login: members of your Ployz organization get i
 
 - **Agents run commands:** Letta agents have a shell and files in the letta container, where the provider key is an environment variable, so anyone who can chat with them can read it. `/workspace` starts empty after each deploy; their memory is kept on the volume.
 - **Changing the App Server token:** the chat app saves its connection on its first start. After you change `APP_SERVER_TOKEN` on the letta service, update the key in the chat app too, under **Admin Panel → Settings → Connections**.
-- **Changing the key or provider:** edit `MODEL_PROVIDER` and `MODEL_API_KEY` on the letta service and deploy. Existing agents keep their model, so set a new one from the SDK if you switch providers.
+- **Changing the key or provider:** edit `MODEL_PROVIDER`, `MODEL_API_KEY` and, for an OpenAI-compatible API, `MODEL_BASE_URL` on the letta service and deploy. With `openai-compatible`, Letta also keeps the key in its provider settings on the volume. Existing agents keep their model, so set a new one from the SDK if you switch providers.
 - **Image:** Letta publishes only full version tags, several a week, so the template pins one. The old Python Letta server (port 8283, PostgreSQL, the ADE) is end-of-life upstream and isn't what this template runs.
 - **License:** Letta is Apache-2.0. Open WebUI's license is BSD-3-Clause with a branding clause.
 

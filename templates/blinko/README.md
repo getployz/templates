@@ -17,7 +17,7 @@ Blinko is an open-source note-taking app for quick thoughts, with AI on top: wri
 
 ## Accounts
 
-After the first account, the admin adds people under **Settings** → **User List** → **Create User**, or turns on **Allow Registration** under **Settings** → **Basic Information**. Blinko sends no email, so the admin resets forgotten passwords from the user list.
+After the first account, the admin adds people under **Settings** → **User List** → **Create User**, or turns on **Allow Registration** under **Settings** → **Basic Information**. Blinko sends no email, so the admin resets other people's forgotten passwords from the user list. Nobody can reset the admin's own password, so keep it in a password manager.
 
 ## AI
 

@@ -96,7 +96,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "I forgot my Blinko password. How do I get back in?",
-      a: "Blinko sends no email, so there's no reset link. An admin can set a new password for any account under **Settings** → **User List**. Keep your password in a password manager, and make a second admin if more than one person relies on the instance.",
+      a: "Blinko sends no email, so there's no reset link. The admin can set a new password for any other account under **Settings** → **User List**, but nobody can do that for the admin, the only account with admin rights. Keep the admin password in a password manager.",
     },
     {
       q: "Does Blinko have an API or MCP server?",

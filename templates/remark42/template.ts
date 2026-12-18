@@ -152,7 +152,7 @@ export const meta: TemplateMeta = {
       a: "No. Without the SMTP fields, email sign-in and reply notifications stay off and Remark42 sends nothing. Your SMTP server must offer STARTTLS on the port you give, as most do on 587. For one that only offers TLS on port 465, set `SMTP_TLS` to `true` and `SMTP_STARTTLS` to `false` on the remark42 service.",
     },
   ],
-  pairsWith: ["ghost", "umami", "plausible"],
+  pairsWith: ["waline", "ghost", "plausible"],
   license: "MIT",
   verified: "2026-12-18",
   measured: {

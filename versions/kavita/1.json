@@ -5,7 +5,7 @@
     {
       "files": [
         {
-          "content": "mkdir -p /library/Manga /library/Comics /library/Books\nchown 1000:1000 /library /library/Manga /library/Comics /library/Books\ntrap 'kill -TERM \"$pid\" 2>/dev/null' TERM INT\n/entrypoint.sh > >(exec grep --line-buffered -v \"Email Link for\") 2>&1 &\npid=$!\nwhile kill -0 \"$pid\" 2>/dev/null; do wait \"$pid\"; status=$?; done\nexit \"$status\"\n",
+          "content": "mkdir -p /library/Manga /library/Comics /library/Books\nchown 1000:1000 /library /library/Manga /library/Comics /library/Books\ntrap 'kill -TERM \"$pid\" 2>/dev/null' TERM INT\n/entrypoint.sh > >(exec grep --line-buffered -v \"Email Link for\") 2>&1 &\npid=$!\nwait \"$pid\"; status=$?\nwhile kill -0 \"$pid\" 2>/dev/null; do wait \"$pid\"; status=$?; done\nwait\nexit \"$status\"\n",
           "name": "start.sh"
         }
       ],

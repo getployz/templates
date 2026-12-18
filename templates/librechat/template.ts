@@ -75,6 +75,8 @@ export const meta: TemplateMeta = {
     "ollama",
     "litellm",
     "open-webui",
+    "kokoro-fastapi",
+    "whisper-asr-webservice",
   ],
 };
 

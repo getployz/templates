@@ -1,0 +1,52 @@
+{
+  "appVersion": "0.10",
+  "category": "ai",
+  "description": "An OpenAI-compatible text-to-speech server for the Kokoro voice model, with a web player, running on your server's CPU behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "kokoro-fastapi"
+      ],
+      "name": "Kokoro-FastAPI"
+    }
+  ],
+  "icon": "kokoro-fastapi",
+  "id": "kokoro-fastapi",
+  "name": "Kokoro-FastAPI",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "API_LOG_LEVEL": {
+          "value": "WARNING"
+        },
+        "FORWARDED_ALLOW_IPS": {
+          "value": "*"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8880,
+        "timeoutSeconds": 300
+      },
+      "key": "kokoro-fastapi",
+      "public": {
+        "login": true,
+        "port": 8880
+      },
+      "source": {
+        "image": "ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "kokoro-fastapi",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

@@ -51,7 +51,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Docling Serve: a PDF and document to Markdown API",
   summary: "Run Docling Serve on a server you rent: one API call turns a PDF, Word, PowerPoint, HTML page or image into Markdown, JSON or RAG chunks, behind an API key.",
   about:
-    "Docling is IBM Research's open source document converter, now hosted by the LF AI & Data Foundation, and Docling Serve is its HTTP API. Send it a PDF, Word, PowerPoint or Excel file, an HTML page, an image or a URL, and it reads the page layout, reading order, tables, formulas and pictures with its own models, runs OCR on scanned pages, and returns Markdown, HTML, plain text or a structured DoclingDocument JSON. It can also split a document into chunks sized for embedding. Open WebUI, Dify, RAGFlow and n8n can use it as their document parser, and there's a web UI for trying conversions by hand.\n\nThis template runs the CPU build of the official image, which ships with Docling's layout, table and OCR models, so it needs no GPU and downloads nothing at start. Every API request needs the key you choose at install. Results are kept only until shortly after they're fetched, so the service has no volume.",
+    "Docling is IBM Research's open source document converter, now hosted by the LF AI & Data Foundation, and Docling Serve is its HTTP API. Send it a PDF, Word, PowerPoint or Excel file, an HTML page, an image or a URL, and it reads the page layout, reading order, tables, formulas and pictures with its own models, runs OCR on scanned pages, and returns Markdown, HTML, plain text or a structured DoclingDocument JSON. It can also split a document into chunks sized for embedding. Open WebUI can use it as its document parser, n8n can call it from an HTTP Request node, and there's a web UI for trying conversions by hand.\n\nThis template runs the CPU build of the official image, which ships with Docling's layout, table and OCR models, so it needs no GPU and downloads nothing at start. Every API request needs the key you choose at install. Results are kept only until shortly after they're fetched, so the service has no volume.",
   minServer: {
     cpus: 2,
     memoryGb: 4,
@@ -81,8 +81,8 @@ export const meta: TemplateMeta = {
       a: "It's the key you typed at install; Ployz seals it, so the dashboard can't show it again. If you've lost it, set a new value for `DOCLING_SERVE_API_KEY` on the docling-serve service in the dashboard and deploy, then update your apps.",
     },
     {
-      q: "How do I use it from Open WebUI, Dify or n8n?",
-      a: "Point the app at the docling-serve service with the API key. An app in the same Ployz project and environment calls it over the private network at `http://<private address>:5001`; the private address is on the docling-serve service's **Settings** in the dashboard, and in a variable you write it as `http://${{ docling-serve.PLOYZ_PRIVATE_DOMAIN }}:5001`. In Open WebUI, choose **Admin Panel** → **Settings** → **Documents**, set **Content Extraction Engine** to **Docling**, enter that URL and put the key in its API key field. Apps elsewhere use the public https address.",
+      q: "How do I use it from Open WebUI or n8n?",
+      a: "Point the app at the docling-serve service with the API key. An app in the same Ployz project and environment calls it over the private network at `http://<private address>:5001`; the private address is on the docling-serve service's **Settings** in the dashboard, and in a variable you write it as `http://${{ docling-serve.PLOYZ_PRIVATE_DOMAIN }}:5001`. In Open WebUI, choose **Admin Panel** → **Settings** → **Documents**, set **Content Extraction Engine** to **Docling**, enter that URL and put the key in its API key field. In n8n, add an **HTTP Request** node that POSTs the file to `<address>/v1/convert/file` as the form field `files`, with an `X-Api-Key` header holding the key. Apps elsewhere use the public https address.",
     },
     {
       q: "How long does a conversion take?",
@@ -98,7 +98,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
-  pairsWith: ["open-webui", "dify", "ragflow", "n8n"],
+  pairsWith: ["open-webui", "n8n"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

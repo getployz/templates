@@ -92,7 +92,7 @@ export const meta: TemplateMeta = {
       a: "Ployz runs the SillyTavern release named in the template. A new template version moves it to a newer release, and your data on the volume carries over. Extensions you installed from SillyTavern's own **Extensions** menu update themselves on start.",
     },
   ],
-  pairsWith: ["localai", "ollama", "litellm"],
+  pairsWith: ["localai", "ollama", "litellm", "kokoro-fastapi"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
   measured: {

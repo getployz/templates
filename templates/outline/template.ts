@@ -76,7 +76,7 @@ export const meta: TemplateMeta = {
   verified: "2026-12-16",
   license: "BUSL-1.1",
   licenseNote: "Outline's license is the Business Source License, so its source is public but it isn't OSI open source: you may not sell it as a hosted document service, and each release turns Apache 2.0 after four years.",
-  pairsWith: ["plane", "keycloak", "authentik"],
+  pairsWith: ["plane", "drawio", "keycloak", "authentik"],
 };
 
 import { group, hex, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";

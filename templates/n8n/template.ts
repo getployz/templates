@@ -83,6 +83,8 @@ export const meta: TemplateMeta = {
     "umami",
     "ghost",
     "grafana",
+    "kokoro-fastapi",
+    "whisper-asr-webservice",
   ],
 };
 

@@ -79,6 +79,9 @@ export const meta: TemplateMeta = {
   pairsWith: [
     "ollama",
     "n8n",
+    "docling-serve",
+    "kokoro-fastapi",
+    "whisper-asr-webservice",
   ],
 };
 

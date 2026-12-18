@@ -11,11 +11,11 @@ SiYuan publishes only full release tags such as `v3.9.0`, so the template pins o
 
 ## Install input
 
-- **Access authorization code**: at least 12 characters, without spaces. SiYuan's lock screen asks for it before it shows anything. It's stored as the Sealed variable `SIYUAN_ACCESS_AUTH_CODE`, which SiYuan reads at every start. To change the code, delete that variable, add it again with the new code and **Sealed** ticked, and deploy.
+- **Access authorization code**: at least 12 characters, without spaces. SiYuan's lock screen asks for it before it shows anything. It's stored as the Sealed variable `SIYUAN_ACCESS_AUTH_CODE`, which SiYuan reads at every start. To change the code, delete that variable, add it again with the new code and **Sealed** ticked, and deploy. A lock screen password changed under **Settings** → **Authentication** in SiYuan lasts only until the next restart, when the variable's code comes back.
 
 ## First run
 
-Open your SiYuan address from the siyuan service in the Ployz dashboard and type your access authorization code on the lock screen, then choose **Unlock access**. SiYuan is a single-user app with no accounts and keeps its own lock screen, so there's no Ployz login in front of it. **Welcome to SiYuan** asks for a **Simple** or **Full** interface and offers a **User Guide**; **Skip and start writing** opens your first document, **A Fresh Start**, in **My Notebook**.
+Open your SiYuan address from the siyuan service in the Ployz dashboard and type your access authorization code on the lock screen, then choose **Unlock access**. SiYuan is a single-user app with no accounts and keeps its own lock screen, so there's no Ployz login in front of it. **Welcome to SiYuan** opens over your first document, **A Fresh Start**, in **My Notebook**; choose **Simple** or **Full** for the interface, or **Skip and start writing** to keep the default.
 
 ## API and clipper
 
@@ -23,7 +23,7 @@ Copy the API token from **Settings** → **Authentication** and send it as `Auth
 
 ## Apps and sync
 
-SiYuan's desktop and mobile apps keep their own workspaces and sync through SiYuan Cloud, S3 or WebDAV on a paid plan; they don't connect to this server. Use the server from a browser on any device instead.
+SiYuan's desktop and mobile apps keep their own workspaces and sync through SiYuan Cloud, S3 or WebDAV on a paid plan; they don't connect to this server. Use the server from a browser on any device instead. Upstream lists the Docker server's limits: no PDF, HTML or Word export and no Markdown file import.
 
 ## Links
 

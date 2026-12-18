@@ -54,7 +54,7 @@ export const meta: TemplateMeta = {
   title: "Self-host SiYuan with Docker, a block-based personal knowledge base",
   summary: "Run SiYuan on a server you rent: a block-based notebook with two-way links, databases and flashcards you open from any browser, behind a code only you know.",
   about:
-    "SiYuan is a personal knowledge management app built around blocks. Every paragraph, heading, list item and image is a block you can link to, embed elsewhere or query with SQL, so notes connect at a finer grain than whole pages, and backlinks show where each block is used. You write in Markdown that renders as you type, and SiYuan adds database tables, flashcards with spaced repetition, PDF annotation, math, diagrams, templates, a plugin and theme marketplace, and an HTTP API.\n\nThis template runs SiYuan's official Docker server, so you use the full app from any desktop or phone browser at your address. A lock screen asks for the access authorization code you choose at install before anything opens. Your workspace, with every notebook, asset, setting and SiYuan's own data history, lives on one volume.",
+    "SiYuan is a personal knowledge management app built around blocks. Every paragraph, heading, list item and image is a block you can link to, embed elsewhere or query with SQL, so notes connect at a finer grain than whole pages, and backlinks show where each block is used. You write in Markdown that renders as you type, and SiYuan adds database tables, flashcards with spaced repetition, PDF annotation, math, diagrams, templates, a plugin and theme marketplace, and an HTTP API.\n\nThis template runs SiYuan's official Docker server, so you use SiYuan from any desktop or phone browser at your address. The Docker server can't export to PDF, HTML or Word or import Markdown files, which need SiYuan's desktop app. A lock screen asks for the access authorization code you choose at install before anything opens. Your workspace, with every notebook, asset, setting and SiYuan's own data history, lives on one volume.",
   replaces: [
     {
       name: "Notion Plus",
@@ -77,8 +77,8 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your SiYuan address, shown on the siyuan service in the dashboard, once the deploy finishes.",
-    "SiYuan opens on its lock screen. Type the access authorization code you chose at install and choose **Unlock access**; tick **Remember me for 30 days** on your own devices.",
-    "In **Welcome to SiYuan**, choose **Simple** or **Full** for the interface, then **Skip and start writing**. Your first document, **A Fresh Start**, is open in **My Notebook**.",
+    "SiYuan opens on its lock screen, which calls the code your lock screen password. Type the access authorization code you chose at install and choose **Unlock access**; tick **Remember me for 30 days** on your own devices.",
+    "**Welcome to SiYuan** opens over your first document, **A Fresh Start**, in **My Notebook**. Choose **Simple** or **Full** for the interface, or **Skip and start writing** to keep the default.",
     "Write in the document: SiYuan renders Markdown as you type, and `/` opens headings, lists, tables and more. For a second document, hover over **My Notebook** under **Documents** and choose **+**, then type `((` and a few words to link to any block you've written.",
   ],
   faqs: [
@@ -92,7 +92,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the access authorization code?",
-      a: "On the siyuan service in the dashboard, open **Variables** and delete `SIYUAN_ACCESS_AUTH_CODE`. Add it again with **New Variable**, the new code as its value and **Sealed** ticked, then deploy and confirm the change. SiYuan reads the code from that variable at every start, so the old code stops working and browsers that were signed in are asked for the new one.",
+      a: "On the siyuan service in the dashboard, open **Variables** and delete `SIYUAN_ACCESS_AUTH_CODE`. Add it again with **New Variable**, the new code as its value and **Sealed** ticked, then deploy and confirm the change. SiYuan reads the code from that variable at every start, so the old code stops working and browsers that were signed in are asked for the new one. Changing the lock screen password under **Settings** → **Authentication** in SiYuan lasts only until the next restart or deploy, when the variable's code comes back.",
     },
     {
       q: "I forgot my access authorization code. How do I get back in?",

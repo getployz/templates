@@ -1,0 +1,81 @@
+{
+  "appVersion": "1.11.0",
+  "category": "ai",
+  "description": "A self-hosted machine translation API and web translator for about 50 languages, running offline on your server's CPU behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "libretranslate"
+      ],
+      "name": "LibreTranslate"
+    }
+  ],
+  "icon": "libretranslate",
+  "id": "libretranslate",
+  "inputs": [
+    {
+      "default": "en,es,fr,de",
+      "hint": "Language codes separated by commas, with no spaces, such as en,es,fr,de. Keep en in the list: every model translates to or from English. Each language adds about 300 MB to download.",
+      "key": "LANGUAGES",
+      "kind": "string",
+      "label": "Languages",
+      "pattern": "(?:(?:ar|az|bg|bn|ca|cs|da|de|el|eo|es|et|eu|fa|fi|fr|ga|gl|he|hi|hu|id|it|ja|ko|ky|lt|lv|ms|nb|nl|pb|pl|pt|ro|ru|sk|sl|sq|sv|sw|th|tl|tr|uk|ur|vi|zh|zt|pt-BR|zh-Hans|zh-Hant|en),)*en(?:,(?:ar|az|bg|bn|ca|cs|da|de|el|eo|es|et|eu|fa|fi|fr|ga|gl|he|hi|hu|id|it|ja|ko|ky|lt|lv|ms|nb|nl|pb|pl|pt|ro|ru|sk|sl|sq|sv|sw|th|tl|tr|uk|ur|vi|zh|zt|pt-BR|zh-Hans|zh-Hant|en))*",
+      "required": true
+    }
+  ],
+  "name": "LibreTranslate",
+  "requires": [
+    "login",
+    "healthcheck_port",
+    "long_healthcheck"
+  ],
+  "services": [
+    {
+      "env": {
+        "FORWARDED_ALLOW_IPS": {
+          "value": "*"
+        },
+        "LT_LOAD_ONLY": {
+          "value": "${{ inputs.LANGUAGES }}"
+        },
+        "LT_THREADS": {
+          "value": "2"
+        },
+        "LT_UPDATE_MODELS": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 5000,
+        "timeoutSeconds": 1800
+      },
+      "key": "libretranslate",
+      "public": {
+        "login": true,
+        "port": 5000
+      },
+      "source": {
+        "image": "libretranslate/libretranslate:v1.11.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "libretranslate",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "models",
+      "mounts": [
+        {
+          "path": "/home/libretranslate/.local",
+          "service": "libretranslate"
+        }
+      ]
+    }
+  ]
+}

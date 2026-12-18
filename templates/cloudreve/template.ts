@@ -100,7 +100,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my files stored, and how much space is there?",
-      a: "On the `cloudreve-data` volume, 25 GB to start, through Cloudreve's default local storage policy. Grow it any time under the volume's **Settings** → **Storage limit** → **Grow** in the dashboard while Cloudreve keeps running. Each user's quota comes from their group: change it under **Dashboard** → **Groups**.",
+      a: "On the `cloudreve-data` volume, 25 GB to start, through Cloudreve's default local storage policy. Grow it any time under the volume's **Settings** → **Storage limit** → **Grow** in the dashboard while Cloudreve keeps running. Each user's quota comes from their group, 1 GB for new users at first: change it under **Dashboard** → **Groups**.",
     },
     {
       q: "Can Cloudreve store files in S3?",
@@ -108,7 +108,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I mount Cloudreve as a drive with WebDAV?",
-      a: "Yes. Choose **Connect & Mount** in the sidebar, then **Create new account**, give it a name and pick a folder. Connect your WebDAV client to `https://<your address>/dav` with your Cloudreve email and the password Cloudreve shows for that account.",
+      a: "Yes. Choose **Connect & Mount** in the sidebar, then **Create new account**, give it a name and pick a folder. Connect your WebDAV client to `https://<your address>/dav` with your Cloudreve email and the password Cloudreve shows for that account. Only the admin group has WebDAV at first: turn it on for other groups under **Dashboard** → **Groups**.",
     },
     {
       q: "Does Cloudreve send email?",
@@ -116,11 +116,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Do offline downloads work?",
-      a: "Yes, for HTTP, magnet and torrent links, through the aria2 that comes in Cloudreve's image. Torrents download, but other peers can't reach it on port 6888, because Ployz only publishes web addresses, so seeding is slow.",
+      a: "Yes, for HTTP, magnet and torrent links, through the aria2 that comes in Cloudreve's image. Torrents download, but other peers can't reach it on port 6888, because Ployz only publishes web addresses, so seeding is slow. Only the admin group can use offline downloads at first: turn them on for other groups under **Dashboard** → **Groups**.",
     },
     {
-      q: "Why does Cloudreve show times in UTC?",
-      a: "Cloudreve's image is set to China's time zone, so the template sets `TZ` to `UTC`. Change the `TZ` variable on the cloudreve service to your own zone, such as `Europe/Berlin`, and deploy.",
+      q: "Why does the template set TZ to UTC?",
+      a: "Cloudreve's image is set to China's time zone, which shows up in its logs and in date placeholders such as `{date}` in storage policy paths. The template sets `TZ` to `UTC` instead. To use your own zone, change the `TZ` variable on the cloudreve service, for example to `Europe/Berlin`, and deploy.",
     },
     {
       q: "How is this different from Cloudreve's Docker Compose?",

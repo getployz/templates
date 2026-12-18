@@ -1,0 +1,90 @@
+{
+  "appVersion": "2",
+  "category": "storage",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "http:\n  port: 80\n  trustProxyHeaders: true\n  trustedProxies: [10.210.0.0/16, fdcd::/16]\nserver:\n  disableUpdateCheck: true\n  sources:\n    - path: /home/filebrowser/data/files\n      name: Files\n      config:\n        defaultEnabled: true\nauth:\n  methods:\n    password:\n      enabled: false\n    proxy:\n      enabled: true\n      header: X-Filebrowser-User\nuserDefaults:\n  account:\n    permissions:\n      admin: true\n      api: true\n      share: true\n      realtime: true\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/filebrowser",
+          "service": "filebrowser"
+        }
+      ]
+    }
+  ],
+  "description": "A fast web file manager for your server: upload, preview, search and share files from the browser, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "filebrowser"
+      ],
+      "name": "File Browser Quantum"
+    }
+  ],
+  "icon": "filebrowser",
+  "id": "filebrowser",
+  "name": "File Browser Quantum",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "FILEBROWSER_CONFIG": {
+          "value": "/etc/filebrowser/config.yaml"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 80,
+        "timeoutSeconds": 60
+      },
+      "key": "filebrowser",
+      "public": {
+        "login": {
+          "open": [
+            "/public/*",
+            "/dav/*"
+          ],
+          "userHeader": "X-Filebrowser-User"
+        },
+        "port": 80
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ghcr.io/gtsteffaniak/filebrowser:2-stable",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "mkdir -p data/files && exec ./filebrowser"
+      ],
+      "template": {
+        "id": "filebrowser",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "filebrowser-data",
+      "mounts": [
+        {
+          "path": "/home/filebrowser/data",
+          "service": "filebrowser"
+        }
+      ],
+      "sizeGb": 25
+    }
+  ]
+}

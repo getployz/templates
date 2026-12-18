@@ -1,0 +1,218 @@
+{
+  "appVersion": "2.5",
+  "category": "security",
+  "description": "Open-source auth for your apps: sign-up, login, social sign-in, MFA, roles and OAuth 2.0 / OpenID Connect, on PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "authorizer",
+        "postgres",
+        "redis"
+      ],
+      "name": "Authorizer"
+    }
+  ],
+  "icon": "authorizer",
+  "id": "authorizer",
+  "inputs": [
+    {
+      "hint": "The password for Authorizer's admin dashboard. The dashboard is on a public address, so pick a long one: 12 to 100 characters, letters, digits and symbols all fine. Change it later on the authorizer service's variables.",
+      "key": "ADMIN_SECRET",
+      "kind": "secret",
+      "label": "Admin secret",
+      "maxLength": 100,
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Authorizer",
+  "requires": [
+    "uuid"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_SECRET": {
+          "value": "${{ inputs.ADMIN_SECRET }}"
+        },
+        "AUTHORIZER_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CLIENT_ID": {
+          "value": "${{ uuid() }}"
+        },
+        "CLIENT_SECRET": {
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "ENCRYPTION_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "GIN_MODE": {
+          "value": "release"
+        },
+        "JWT_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "timeoutSeconds": 120
+      },
+      "key": "authorizer",
+      "public": {
+        "port": 8080
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "lakhansamani/authorizer:2.5.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "exec ./authorizer --database-type=postgres --database-url=\"$DATABASE_URL\" --redis-url=\"$REDIS_URL\" --url=\"$AUTHORIZER_URL\" --admin-secret=\"$ADMIN_SECRET\" --client-id=\"$CLIENT_ID\" --client-secret=\"$CLIENT_SECRET\" --jwt-type=HS256 --jwt-secret=\"$JWT_SECRET\" --encryption-key=\"$ENCRYPTION_KEY\" --trusted-proxies=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16 --log-level=info ${SMTP_HOST:+\"--smtp-host=$SMTP_HOST\"} ${SMTP_PORT:+\"--smtp-port=$SMTP_PORT\"} ${SMTP_USERNAME:+\"--smtp-username=$SMTP_USERNAME\"} ${SMTP_PASSWORD:+\"--smtp-password=$SMTP_PASSWORD\"} ${SMTP_SENDER_EMAIL:+\"--smtp-sender-email=$SMTP_SENDER_EMAIL\"} ${SMTP_SENDER_NAME:+\"--smtp-sender-name=$SMTP_SENDER_NAME\"}"
+      ],
+      "template": {
+        "id": "authorizer",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "authorizer"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

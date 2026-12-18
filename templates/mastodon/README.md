@@ -4,7 +4,7 @@ Mastodon is open-source social networking software, the best-known server in the
 
 ## What gets deployed
 
-- **mastodon** (`ghcr.io/mastodon/mastodon:v5.0`) runs the web app with Puma on port `3000`, public, with Mastodon's own `/health` check. Its pre-deploy step migrates the database and, on the first deploy, creates your owner account from the install inputs.
+- **mastodon** (`ghcr.io/mastodon/mastodon:v5.0`) runs the web app with Puma on port `3000`, public, with Mastodon's own `/health` check. It logs warnings and errors only (`RAILS_LOG_LEVEL=warn`). Its pre-deploy step migrates the database and, on the first deploy, creates your owner account from the install inputs.
 - **sidekiq** runs Mastodon's Sidekiq worker on the same image: federation, notifications, media processing and scheduled cleanup. It logs only errors (`RAILS_LOG_LEVEL=error`).
 - **streaming** (`ghcr.io/mastodon/mastodon-streaming:v5.0`) runs the streaming server on port `4000` with its own public address, which pushes new posts and notifications to open browsers and apps.
 - **postgres**: PostgreSQL from the shared `postgres()` block, with a generated password.
@@ -32,7 +32,7 @@ Mastodon keeps its own accounts, and other fediverse servers and Mastodon's apps
 
 ## Email
 
-The template doesn't set up email. Mastodon then can't send password resets, notifications or sign-up confirmations, and logs nothing that holds a reset link: the sidekiq service logs only errors. To send mail, add `SMTP_SERVER`, `SMTP_PORT`, `SMTP_LOGIN`, a Sealed `SMTP_PASSWORD` and `SMTP_FROM_ADDRESS` to both the mastodon and sidekiq services and deploy.
+The template doesn't set up email. Mastodon then can't send password resets, notifications or sign-up confirmations, and logs nothing that holds a reset link. Rails logs a queued mail with its reset or confirmation token at info level, so the mastodon service logs warnings and up and the sidekiq service only errors; keep it that way. To send mail, add `SMTP_SERVER`, `SMTP_PORT`, `SMTP_LOGIN`, a Sealed `SMTP_PASSWORD` and `SMTP_FROM_ADDRESS` to both the mastodon and sidekiq services and deploy.
 
 ## What isn't included
 

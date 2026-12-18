@@ -1,0 +1,218 @@
+{
+  "appVersion": "4",
+  "category": "storage",
+  "description": "A light self-hosted cloud drive: upload, preview, share and sync files from the browser or WebDAV, on PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "cloudreve",
+        "postgres",
+        "redis"
+      ],
+      "name": "Cloudreve"
+    }
+  ],
+  "icon": "cloudreve",
+  "id": "cloudreve",
+  "name": "Cloudreve",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "CR_CONF_Database__Host": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "CR_CONF_Database__Name": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "CR_CONF_Database__Password": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "CR_CONF_Database__Port": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "CR_CONF_Database__Type": {
+          "value": "postgres"
+        },
+        "CR_CONF_Database__User": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "CR_CONF_Redis__Password": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "CR_CONF_Redis__Server": {
+          "value": "${{ redis.REDISHOST }}:${{ redis.REDISPORT }}"
+        },
+        "CR_CONF_System__SessionSecret": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "CR_SETTING_DEFAULT_siteURL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "TZ": {
+          "value": "UTC"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v4/site/ping",
+        "port": 5212,
+        "timeoutSeconds": 120
+      },
+      "key": "cloudreve",
+      "public": {
+        "port": 5212
+      },
+      "source": {
+        "image": "cloudreve/cloudreve:v4",
+        "kind": "image"
+      },
+      "template": {
+        "id": "cloudreve",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "cloudreve"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/cloudreve/data",
+          "service": "cloudreve"
+        }
+      ],
+      "sizeGb": 25
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    }
+  ]
+}

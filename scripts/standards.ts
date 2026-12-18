@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mssql, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mssql, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, rustfs, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { lineTag, tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -36,6 +36,7 @@ const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9.
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
   "lakhansamani/authorizer": "Authorizer publishes only full release tags such as 2.5.3, release candidates and latest",
+  "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",
   "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",
   "apache/kafka": "Apache publishes no major or minor tags",
   "kafbat/kafka-ui": "Kafbat publishes only full release tags (v1.5.1), a tag per commit, main and latest",
@@ -191,6 +192,7 @@ const onlyFullVersions: Record<string, string> = {
  * Each runs an app that keeps no data in a format a new release can't read.
  */
 const onlyLatest: Record<string, string> = {
+  "quay.io/jupyter/scipy-notebook:python-3.14": "Jupyter Docker Stacks publish no JupyterLab major or minor tags, only full ones (lab-4.7.0), dated and per-commit builds, latest and a python-X.Y tag for its default Python, rebuilt weekly with the newest JupyterLab until the default moves on (bump the template then). Notebooks are .ipynb files every JupyterLab reads",
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
   "diygod/rsshub:chromium-bundled": "RSSHub publishes only rolling latest and chromium-bundled builds from master, plus a frozen date and commit tag for each; it fixes broken routes almost daily. It keeps no data, only a Redis cache",
   "ghcr.io/khoj-ai/terrarium": "Khoj publishes its Terrarium code sandbox only as latest. It runs each piece of code in a fresh Pyodide sandbox and keeps nothing",
@@ -226,7 +228,7 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-|gows-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta(?:\.\d+)?|-self-hosted|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-|gows-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta(?:\.\d+)?|-self-hosted|-sql|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$|^LLM_KEY$/i;
@@ -250,6 +252,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   kafka: (key) => [kafka(key)],
   rabbitmq: (key) => [rabbitmq(key)],
   seaweedfs: (key) => [seaweedfs(key)],
+  rustfs: (key) => [rustfs(key)],
   meilisearch: (key) => [meilisearch(key)],
   qdrant: (key) => [qdrant(key)],
   typesense: (key) => [typesense(key)],
@@ -282,6 +285,7 @@ const helperImages: Record<string, string> = {
   "apache/kafka": "kafka",
   rabbitmq: "rabbitmq",
   "chrislusf/seaweedfs": "seaweedfs",
+  "rustfs/rustfs": "rustfs",
   "getmeili/meilisearch": "meilisearch",
   "qdrant/qdrant": "qdrant",
   "typesense/typesense": "typesense",
@@ -304,6 +308,10 @@ function portOnly(command: string): boolean {
 }
 const shellSyntax = /\$|[&|;<>`]/;
 const viaShell = /^\s*(?:\S*\/)?(?:sh|bash|ash|dash)\s+-[a-z]*c[a-z]*\s/;
+/** Templates that run a helper's image by hand because they are that block's own standalone template, with why. */
+const ownsHelperImage: Record<string, string> = {
+  rustfs: "the standalone RustFS template serves the RustFS console and uses the admin keys the person picks, while rustfs() turns the console off and generates its keys",
+};
 const helperFor = (image: string) => helperImages[imageName(image).replace(/^(?:docker\.io\/)?(?:library\/)?/, "")] ?? null;
 
 function imageName(image: string): string {
@@ -460,7 +468,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
         found.push(`${untracked} (service ${service.key})`);
       }
       const helper = helperFor(image);
-      if (helper !== null && helperBuild(service, helper) === null) {
+      if (helper !== null && !(spec.id === helper && spec.id in ownsHelperImage) && helperBuild(service, helper) === null) {
         found.push(`rule 11: service ${service.key} runs ${image} by hand; use ${helper}() from src/helpers.ts`);
       }
       for (const missing of helper === null ? [] : droppedHelperFiles(spec, service, helper)) {

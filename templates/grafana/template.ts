@@ -66,6 +66,7 @@ export const meta: TemplateMeta = {
     "postgres",
     "mysql",
     "n8n",
+    "influxdb",
   ],
 };
 

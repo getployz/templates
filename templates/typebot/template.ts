@@ -101,7 +101,7 @@ export const meta: TemplateMeta = {
     },
     diskMb: 15,
   },
-  pairsWith: ["n8n", "umami", "twenty"],
+  pairsWith: ["n8n", "umami", "twenty", "mailpit"],
 };
 
 const builderImage = "baptistearno/typebot-builder:3.19";

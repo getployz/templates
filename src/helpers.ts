@@ -1194,26 +1194,33 @@ export function weaviate(
   };
 }
 
+type SurrealdbEnv = "SURREAL_URL" | "SURREAL_USER" | "SURREAL_PASSWORD";
+
 /**
- * SurrealDB on the 2.x line in single-node mode, with RocksDB on a volume, reachable only on the private network. Every
- * client signs in as `root` with a generated password. Services in the project read `SURREAL_URL` (the WebSocket RPC
+ * SurrealDB in single-node mode on a volume, reachable on the private network, on the 4.1 line with SurrealKV unless
+ * `version` names the 2.x line, which runs RocksDB. Every client signs in as `root` with `password`, such as a secret
+ * input reference, or a generated one; SurrealDB creates that user only on its first start. `public` also serves its
+ * HTTP and WebSocket APIs on the service's public domain. Services in the project read `SURREAL_URL` (the WebSocket RPC
  * endpoint), `SURREAL_USER` and `SURREAL_PASSWORD`. The image has no shell and runs as UID 65532, so the volume mounts on
  * the home directory that user owns, and Docker's copy-up hands the empty volume to it.
  */
 export function surrealdb(
   key = "surrealdb",
-  opts?: { sizeGb?: number; volumeKey?: string },
-): Bundle<"SURREAL_URL" | "SURREAL_USER" | "SURREAL_PASSWORD"> {
+  opts?: { version?: "v4.1" | "v2"; password?: string; public?: boolean; sizeGb?: number; volumeKey?: string },
+): Bundle<SurrealdbEnv> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
+  const version = opts?.version ?? "v4.1";
   return {
     service: service(key, {
-      image: "surrealdb/surrealdb:v2",
+      image: `surrealdb/surrealdb:${version}`,
+      template: { id: "surrealdb", version: 1 },
       startCommand: ["start"],
       healthcheck: { path: "/health", port: 8000, timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 8000 } } : {}),
       env: {
-        SURREAL_PATH: "rocksdb:/home/nonroot/data",
+        SURREAL_PATH: version === "v2" ? "rocksdb:/home/nonroot/data" : "surrealkv:/home/nonroot/data",
         SURREAL_LOG: "info",
-        SURREAL_PASS: { value: secret(32), exported: true },
+        SURREAL_PASS: { value: opts?.password ?? secret(32), exported: true },
         ...exportedEnv({
           SURREAL_USER: "root",
           SURREAL_URL: `ws://${PRIVATE_HOST}:8000/rpc`,

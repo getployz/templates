@@ -1,0 +1,140 @@
+{
+  "appVersion": "v1.19.0",
+  "category": "cms",
+  "description": "A privacy-focused comment engine for blogs and sites, with no tracking, anonymous or email sign-in, and replies by email.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "remark42"
+      ],
+      "name": "Remark42"
+    }
+  ],
+  "icon": "remark42",
+  "id": "remark42",
+  "inputs": [
+    {
+      "hint": "Optional. Fill in the SMTP fields to let readers sign in by email and get reply notifications, such as smtp.resend.com. Letters, digits, dots and dashes only.",
+      "key": "SMTP_HOST",
+      "kind": "string",
+      "label": "SMTP server",
+      "pattern": "[A-Za-z0-9.-]+",
+      "required": false
+    },
+    {
+      "default": 587,
+      "hint": "587 for STARTTLS, which most providers offer.",
+      "key": "SMTP_PORT",
+      "kind": "number",
+      "label": "SMTP port",
+      "max": 65535,
+      "min": 1,
+      "required": true
+    },
+    {
+      "hint": "Fill in both the username and the password, or leave both empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_USERNAME",
+      "kind": "string",
+      "label": "SMTP username",
+      "required": false
+    },
+    {
+      "hint": "Your SMTP password or API key. Fill in both the username and the password, or leave both empty if your SMTP server needs no sign-in.",
+      "key": "SMTP_PASSWORD",
+      "kind": "secret",
+      "label": "SMTP password",
+      "required": false
+    },
+    {
+      "format": "email",
+      "hint": "The address Remark42's emails come from, which your SMTP provider must accept, such as comments@yourdomain.com. Email sign-in stays off while it's empty.",
+      "key": "SMTP_FROM",
+      "kind": "string",
+      "label": "Sender address",
+      "required": false
+    }
+  ],
+  "name": "Remark42",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "AUTH_ANON": {
+          "value": "true"
+        },
+        "AUTH_EMAIL_ENABLE": {
+          "value": "true"
+        },
+        "AUTH_EMAIL_FROM": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "NOTIFY_EMAIL_FROM": {
+          "value": "${{ inputs.SMTP_FROM }}"
+        },
+        "NOTIFY_USERS": {
+          "value": "email"
+        },
+        "REMARK_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SITE": {
+          "value": "remark"
+        },
+        "SMTP_HOST": {
+          "value": "${{ inputs.SMTP_HOST }}"
+        },
+        "SMTP_PASSWORD": {
+          "value": "${{ inputs.SMTP_PASSWORD }}"
+        },
+        "SMTP_PORT": {
+          "value": "${{ inputs.SMTP_PORT }}"
+        },
+        "SMTP_STARTTLS": {
+          "value": "true"
+        },
+        "SMTP_USERNAME": {
+          "value": "${{ inputs.SMTP_USERNAME }}"
+        },
+        "TIME_ZONE": {
+          "value": "UTC"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 8080,
+        "timeoutSeconds": 60
+      },
+      "key": "remark42",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "umputun/remark42:v1.19.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "remark42",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "remark42-data",
+      "mounts": [
+        {
+          "path": "/srv/var",
+          "service": "remark42"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

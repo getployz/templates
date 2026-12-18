@@ -82,7 +82,7 @@ export const meta: TemplateMeta = {
   ],
   verified: "2026-12-18",
   license: "AGPL-3.0-only",
-  pairsWith: ["grafana", "uptime-kuma", "gatus"],
+  pairsWith: ["grafana", "uptime-kuma", "gatus", "jaeger"],
 };
 
 import { group, input, inputRef, postgres, rustfs, service, template, volume } from "../../src/helpers.ts";

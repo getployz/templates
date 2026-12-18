@@ -35,6 +35,10 @@ const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\
 const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
+  "guacamole/guacamole": "Apache Guacamole publishes only full release tags (1.6.0), release candidates and latest",
+  "guacamole/guacd": "Apache Guacamole publishes guacd only as full release tags (1.6.0), release candidates and latest",
+  "usesend/usesend": "useSend publishes only full release tags such as v1.11.1, a tag per commit and latest",
+  "getfider/fider": "Fider publishes only full release tags (v0.42.0), a tag per commit and pull request, main and stable",
   "lakhansamani/authorizer": "Authorizer publishes only full release tags such as 2.5.3, release candidates and latest",
   "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",
   "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",
@@ -57,6 +61,7 @@ const onlyFullVersions: Record<string, string> = {
   "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
+  "lizheming/waline": "Waline publishes only full release tags (1.44.1), each also -alpine, plus alpine and latest",
   "ghcr.io/docling-project/docling-serve-cpu": "The Docling project publishes Docling Serve only as full release tags (v1.43.0), plus main, latest and a tag per digest",
   "heartexlabs/label-studio": "HumanSignal publishes Label Studio only as full release tags (1.23.2), plus a tag per commit and branch, develop and latest",
   "samanhappy/mcphub": "MCPHub publishes only full release tags such as 1.3.15, each also as -full, plus latest and edge",
@@ -69,6 +74,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/karakeep-app/karakeep-chrome": "Karakeep's Chrome image publishes only full Chrome versions with a build revision (-r1, -r2), release and latest",
   "milvusdb/milvus": "Milvus publishes only full release tags such as v3.0.8, plus dated branch builds and latest",
   "blinkospace/blinko": "Blinko publishes only full release tags (1.8.9), betas, release candidates, main, stable, latest and a tag per commit",
+  "umputun/remark42": "Remark42 publishes only full release tags (v1.19.0), master and latest",
   "miniflux/miniflux": "Miniflux publishes only full release tags, each also distroless, plus nightly and latest",
   "dgtlmoon/sockpuppetbrowser": "Sockpuppetbrowser, changedetection.io's Chrome service, publishes only full release tags such as 0.0.5, plus latest",
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
@@ -244,7 +250,7 @@ const databases: Record<string, string> = {
 const fullVersion = /^(?:(?:slim-|gows-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta(?:\.\d+)?|-self-hosted|-sql|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
-const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$|^LLM_KEY$/i;
+const notCredential = /_(?:DISABLED|ENABLED|LENGTH)$|^AUTHZED_SYSTEM_KEY$|^LLM_KEY$/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const traceMark = new RegExp(`${generatedMark}(\\d+)${generatedMark}`, "g");

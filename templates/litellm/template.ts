@@ -80,6 +80,7 @@ export const meta: TemplateMeta = {
     "open-webui",
     "ollama",
     "n8n",
+    "phoenix",
   ],
 };
 

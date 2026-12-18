@@ -125,7 +125,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the Audiobookshelf volumes to it: see [Back up volumes](/docs/services/backups). `audiobookshelf-data` holds your users, listening progress, bookmarks and library details; the other two hold your files. Audiobookshelf can also make its own backups of its database under **Settings** → **Backups**, which land on `audiobookshelf-data`.",
     },
   ],
-  pairsWith: ["navidrome", "jellyfin", "immich"],
+  pairsWith: ["navidrome", "jellyfin", "calibre-web-automated", "kavita"],
   license: "GPL-3.0-only",
   verified: "2026-12-18",
 };

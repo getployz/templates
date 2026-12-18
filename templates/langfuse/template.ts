@@ -93,6 +93,7 @@ export const meta: TemplateMeta = {
     "litellm",
     "open-webui",
     "n8n",
+    "phoenix",
   ],
 };
 

@@ -157,7 +157,7 @@ export const meta: TemplateMeta = {
       a: "Loki indexes only labels and keeps lines compressed in S3, so it needs far less memory and disk than Elasticsearch, but a search that isn't narrowed by labels reads more data. Pick Elasticsearch or OpenSearch for full-text relevance search across everything; pick Loki for cheap, long retention you search by service and grep.",
     },
   ],
-  pairsWith: ["prometheus", "openobserve", "signoz", "uptime-kuma"],
+  pairsWith: ["prometheus", "jaeger", "openobserve", "signoz", "uptime-kuma"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
   measured: {

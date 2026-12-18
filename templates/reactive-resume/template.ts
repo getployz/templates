@@ -115,7 +115,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
-  pairsWith: ["stirling-pdf", "documenso"],
+  pairsWith: ["stirling-pdf", "documenso", "gotenberg"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

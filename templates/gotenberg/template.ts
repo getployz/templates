@@ -115,7 +115,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
-  pairsWith: ["paperless-ngx", "n8n", "browserless"],
+  pairsWith: ["paperless-ngx", "reactive-resume", "n8n", "browserless"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

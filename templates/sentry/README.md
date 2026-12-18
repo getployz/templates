@@ -17,7 +17,7 @@ Pick one under **Customize** when you install. Both are Sentry's own self-hosted
 - **snuba-api** and the Snuba consumers (`ghcr.io/getsentry/snuba`). Snuba-api's pre-deploy step runs Snuba's ClickHouse migrations.
 - **symbolicator**, and **taskbroker** with its task store on a small volume. In Full also **vroom**, **uptime-checker** and **launchpad-taskworker**.
 - **postgres**, **redis**, **clickhouse** and **kafka**, each on its own volume, and **memcached**, which keeps nothing.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with `nodestore`, `files` and `profiles` buckets. Event payloads, attachments, debug files and profiles live there, so none of the Sentry services keeps a volume. Web's pre-deploy step expires event payloads and profiles after `SENTRY_EVENT_RETENTION_DAYS`.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with `nodestore`, `files` and `profiles` buckets. Event payloads, attachments, debug files and profiles live there, so none of the Sentry services keeps a volume. Web's pre-deploy step expires event payloads and profiles after `SENTRY_EVENT_RETENTION_DAYS`.
 
 ## Install
 

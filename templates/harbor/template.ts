@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import type { TemplateMeta } from "../../src/meta.ts";
-import { config, group, input, inputRef, postgres, redis, ref, seaweedfs, secret, service, template } from "../../src/helpers.ts";
+import { config, group, input, inputRef, postgres, redis, ref, rustfs, secret, service, template } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const release = "v2.16.0";
 const file = (name: string) => readFileSync(new URL(`./files/${name}`, import.meta.url), "utf8");
 
 const db = postgres("postgres", { database: "registry", settings: { max_connections: "900" } });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { buckets: "harbor", sizeGb: 10 });
+const s3 = rustfs("s3", { buckets: "harbor", sizeGb: 10 });
 
 const coreUrl = "http://${{ core.PLOYZ_PRIVATE_DOMAIN }}:8080";
 const registryUrl = "http://${{ registry.PLOYZ_PRIVATE_DOMAIN }}:5000";
@@ -204,7 +204,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Harbor, a private container registry",
   summary: "Run Harbor on your own server: a private Docker and OCI registry with projects, roles, robot accounts and replication, storing images in S3.",
   about:
-    "Harbor is a container registry from the CNCF, the same project behind many companies' internal registries. You `docker push` and `docker pull` images and Helm charts to your own address, group them into projects with members and roles, hand CI robot accounts with scoped tokens, and set quotas, tag retention and immutability rules. Harbor can also replicate images to and from Docker Hub, GHCR, ECR and other registries, and act as a pull-through cache so your servers stop hitting Docker Hub's rate limits.\n\nThis template runs Harbor's own services from its official images: core, the web portal, jobservice, the registry and registryctl, on PostgreSQL and Redis. Image layers go to an S3 store (SeaweedFS), so none of the Harbor services keeps anything on disk. Ployz gives it an https address, which is what `docker login` needs.",
+    "Harbor is a container registry from the CNCF, the same project behind many companies' internal registries. You `docker push` and `docker pull` images and Helm charts to your own address, group them into projects with members and roles, hand CI robot accounts with scoped tokens, and set quotas, tag retention and immutability rules. Harbor can also replicate images to and from Docker Hub, GHCR, ECR and other registries, and act as a pull-through cache so your servers stop hitting Docker Hub's rate limits.\n\nThis template runs Harbor's own services from its official images: core, the web portal, jobservice, the registry and registryctl, on PostgreSQL and Redis. Image layers go to an S3 store (RustFS), so none of the Harbor services keeps anything on disk. Ployz gives it an https address, which is what `docker login` needs.",
   replaces: [
     { name: "Docker Hub Team", url: "https://www.docker.com/pricing/", price: "$15 per user a month" },
     { name: "GitHub Packages (private, over the free allowance)", url: "https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-packages/about-billing-for-github-packages", price: "$0.25 per GB a month plus $0.50 per GB transferred" },
@@ -235,7 +235,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my images stored?",
-      a: "In the `harbor` bucket of the s3 service, a SeaweedFS store on the `s3-data` volume. The volume starts at 10 GB. Grow it any time in the dashboard under the volume's **Settings** → **Storage limit** → **Grow**. Deleting an image only marks its layers; run **Administration** → **Clean Up** → **GC Now** (or schedule it there) to free the space.",
+      a: "In the `harbor` bucket of the s3 service, a RustFS store on the `s3-data` volume. The volume starts at 10 GB. Grow it any time in the dashboard under the volume's **Settings** → **Storage limit** → **Grow**. Deleting an image only marks its layers; run **Administration** → **Clean Up** → **GC Now** (or schedule it there) to free the space.",
     },
     {
       q: "Can Ployz deploy images from my Harbor?",
@@ -260,5 +260,21 @@ export const meta: TemplateMeta = {
   ],
   pairsWith: ["gitea", "forgejo", "gitlab"],
   license: "Apache-2.0",
-  verified: "2026-12-17",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 261,
+    services: {
+      harbor: 31,
+      core: 52,
+      portal: 13,
+      jobservice: 19,
+      registry: 13,
+      registryctl: 15,
+      postgres: 76,
+      redis: 6,
+      s3: 36,
+    },
+    diskMb: 15,
+  },
 };

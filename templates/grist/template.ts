@@ -1,11 +1,11 @@
-import { group, hex, input, inputRef, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, input, inputRef, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "grist" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "grist-docs" });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "grist-docs" });
 
 /**
  * Grist keeps every document in S3 and refuses to start on a bucket without versioning, which it reads snapshots
@@ -59,7 +59,7 @@ const app = service("grist", {
 export default template({
   id: "grist",
   version,
-  requires: ["login", "healthcheck_port"],
+  requires: ["login"],
   appVersion: "1.7",
   name: "Grist",
   description: "A spreadsheet-database with typed columns, Python formulas, linked views and a REST API, behind your Ployz login, on PostgreSQL, Redis and S3.",

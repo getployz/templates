@@ -9,7 +9,7 @@ Convex is an open-source reactive backend: a document database, TypeScript serve
 - **dashboard** (`ghcr.io/convex/convex-dashboard`), public on port `6791`, behind the Ployz login. It shows your data, functions, logs, files, schedules and settings.
 - **admin-key**, private. It runs the backend image's own `generate_key` and hands the dashboard an admin key when the dashboard starts.
 - **postgres**: PostgreSQL from the shared `postgres()` block, with the `convex_self_hosted` database and a generated password. Convex keeps its documents and indexes here.
-- **s3**: SeaweedFS from the shared `seaweedfs()` block, private, with the five buckets Convex uses for uploaded files, search indexes, deployed code, snapshot exports and imports.
+- **s3**: RustFS from the shared `rustfs()` block, private, with the five buckets Convex uses for uploaded files, search indexes, deployed code, snapshot exports and imports.
 
 The backend's instance secret, which signs its admin keys, is generated at install and sealed. The backend and dashboard run the same Convex commit, as Convex asks.
 

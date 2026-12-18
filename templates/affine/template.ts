@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { config, group, hex, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { config, group, hex, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
 const setup = readFileSync(new URL("./files/ployz-setup.mjs", import.meta.url), "utf8");
@@ -8,11 +8,11 @@ const setup = readFileSync(new URL("./files/ployz-setup.mjs", import.meta.url), 
 const db = postgres("postgres", { database: "affine", vectorchord: true });
 const cache = redis("redis");
 // AFFiNE sends browsers presigned links straight to the S3 store for images and files, so the store needs a public address.
-const s3 = seaweedfs("s3", { sizeGb: 20, buckets: "affine-blobs,affine-avatars,affine-copilot", public: true });
+const s3 = rustfs("s3", { sizeGb: 20, buckets: "affine-blobs,affine-avatars,affine-copilot", public: true });
 
 const app = service("affine", {
   image: "ghcr.io/toeverything/affine:0.27.4",
-  template: { id: "affine", version: 2 },
+  template: { id: "affine", version: 3 },
   startCommand: ["sh", "-c", "node /etc/affine/ployz-setup.mjs && exec node ./dist/main.js"],
   preDeployCommand: ["sh", "-c", "node /etc/affine/ployz-setup.mjs && node ./scripts/self-host-predeploy.js"],
   preDeployTimeout: 600,
@@ -37,7 +37,7 @@ const app = service("affine", {
 
 export default template({
   id: "affine",
-  version: 2,
+  version: 3,
   requires: ["healthcheck_port"],
   appVersion: "0.27",
   name: "AFFiNE",

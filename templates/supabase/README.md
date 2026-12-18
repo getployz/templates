@@ -10,7 +10,7 @@ Supabase is the open-source Firebase alternative: a Postgres database with user 
 - **supabase-auth** (`supabase/gotrue`): sign-up, sign-in, sessions and JWTs.
 - **supabase-rest** (`postgrest/postgrest`): the REST API over your `public` schema.
 - **supabase-realtime** (`supabase/realtime`): Postgres changes, broadcast and presence over WebSockets.
-- **supabase-storage** (`supabase/storage-api`) with **supabase-s3** (`chrislusf/seaweedfs`), the S3 store that holds uploaded files, and **supabase-imgproxy** for image resizing.
+- **supabase-storage** (`supabase/storage-api`) with **supabase-s3** (`rustfs/rustfs`), the S3 store that holds uploaded files, and **supabase-imgproxy** for image resizing.
 - **supabase-meta** (`supabase/postgres-meta`): the database API Studio uses.
 - **supabase-functions** (`supabase/edge-runtime`): Deno edge functions from the `supabase-edge-functions` config.
 - **supabase-supavisor** (`supabase/supavisor`): the Postgres connection pooler, on the private network.

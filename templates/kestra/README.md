@@ -7,7 +7,7 @@ Kestra is a workflow orchestrator: you write flows in YAML, in its browser edito
 - **kestra** (`kestra/kestra:v2.1`, `server standalone --worker-thread=0`): the public address on port `8080`, with the UI, the API, webhooks, the executor, the scheduler and the indexer. Its embedded Worker Controller listens for workers on the private address, port `50051`, and asks them for a password the template generates.
 - **worker** (same image, `server worker`): runs every task. It connects to the kestra service over gRPC and reads and writes task files in S3. Raise its replicas to run more tasks at once.
 - **postgres** (`postgres()`): flows, executions, logs, the key-value store and Kestra's queue, on the **kestra-postgres-data** volume.
-- **s3** (`seaweedfs()`): Kestra's internal storage, the `kestra` bucket, holding task inputs and outputs, uploaded files and namespace files, on the **kestra-s3-data** volume.
+- **s3** (`rustfs()`): Kestra's internal storage, the `kestra` bucket, holding task inputs and outputs, uploaded files and namespace files, on the **kestra-s3-data** volume.
 
 Neither Kestra service keeps anything on disk, so both can run on any Server. Kestra's health check on each is its `/health` endpoint on the private management port `8081`.
 

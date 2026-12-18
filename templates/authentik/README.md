@@ -9,7 +9,7 @@ This template follows authentik's official Docker Compose setup, a server and a 
 - **authentik** (`ghcr.io/goauthentik/server:2026.11`, `server`) on port `9000`, public over your Server's HTTPS. Ployz checks `/-/health/ready/`. It trusts `X-Forwarded-*` headers only from your Servers' private network (`10.210.0.0/16`, `fdcd::/16`), where HTTPS ends, so a visitor can't spoof their address. The server also runs authentik's embedded outpost for proxy providers.
 - **worker** (the same image, `worker`) runs blueprints and background tasks. It has no public address.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for everything else: users, applications, sessions, the cache and the task queue. authentik no longer uses Redis.
-- **s3** (SeaweedFS) for application icons, brand logos and other uploads, on a public address because the browser loads them through short-lived signed links.
+- **s3** (RustFS) for application icons, brand logos and other uploads, on a public address because the browser loads them through short-lived signed links.
 
 The authentik and worker services keep nothing on disk, so either can move between Servers. `AUTHENTIK_SECRET_KEY` is generated once at install and shared by both.
 

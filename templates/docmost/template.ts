@@ -79,15 +79,15 @@ export const meta: TemplateMeta = {
   pairsWith: ["outline", "plane", "excalidraw"],
 };
 
-import { group, hex, postgres, redis, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, rustfs, service, template } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "docmost" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "docmost" });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "docmost" });
 
 const app = service("docmost", {
   image: "docmost/docmost:0.98",
-  template: { id: "docmost", version: 1 },
+  template: { id: "docmost", version: 2 },
   healthcheck: { path: "/api/health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -107,7 +107,7 @@ const app = service("docmost", {
 
 export default template({
   id: "docmost",
-  version: 1,
+  version: 2,
   requires: ["healthcheck_port"],
   appVersion: "0.98",
   name: "Docmost",

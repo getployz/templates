@@ -12,7 +12,7 @@ Harbor is an open-source container registry from the CNCF. You push and pull Doc
 - **registryctl** (`goharbor/harbor-registryctl`), private. Runs garbage collection against the registry's storage for jobservice.
 - **postgres**: PostgreSQL from the shared `postgres()` block, with the `registry` database and a generated password.
 - **redis**: Redis from the shared `redis()` block, for core's cache, the job queue and the registry's layer cache.
-- **s3**: SeaweedFS from the shared `seaweedfs()` block, private, with a `harbor` bucket that holds every image layer. Its volume starts at 10 GB.
+- **s3**: RustFS from the shared `rustfs()` block, private, with a `harbor` bucket that holds every image layer. Its volume starts at 10 GB.
 
 None of the Harbor services keeps anything on disk. Every secret Harbor's install generates (the core, jobservice and registry secrets, the CSRF key, the key that encrypts stored passwords, and the registry credential core uses) is generated at install and sealed.
 

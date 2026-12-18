@@ -7,7 +7,7 @@ Baserow is an open source no-code database, a self-hosted alternative to Airtabl
 - **baserow** (`baserow/baserow:3.0.1`, the all-in-one image) on port `80`, public, checked with Baserow's own backend health check. It serves the web app, the API and real-time updates, runs Baserow's background workers, and upgrades the database each time it starts.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for workspaces, databases, tables, rows and users.
 - **redis** (`redis:8.2`) for Baserow's job queue, cache and real-time updates.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `baserow` bucket for uploaded files, thumbnails and exports. It has a public address because Baserow links browsers straight to each file. Anyone with a file's link can read it, as in a standard Baserow install, but nobody can list the bucket without the store's generated keys.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `baserow` bucket for uploaded files, thumbnails and exports. It has a public address because Baserow links browsers straight to each file. Anyone with a file's link can read it, as in a standard Baserow install, but nobody can list the bucket without the store's generated keys.
 
 The baserow service keeps no volume, so it can move between servers. The template generates `SECRET_KEY`, `BASEROW_JWT_SIGNING_KEY` and `BASEROW_ENCRYPTION_KEY`; keep all three.
 

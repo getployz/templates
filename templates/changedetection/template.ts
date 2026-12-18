@@ -111,7 +111,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can my feed reader or scripts reach it behind the Ployz login?",
-      a: "Yes. The RSS feeds (`/rss`), the REST API (`/api/v1/…`) and the MCP server (`/mcp/v1`) skip the Ployz login and use changedetection.io's own keys instead. The orange RSS button above the watch list links to the feed of every watch, with its token: `https://<your address>/rss?token=<RSS token>`. Copy the API key from **Settings** → **API** and send it as the `x-api-key` header, such as `GET /api/v1/watch` to list watches.",
+      a: "Yes. The RSS feeds (`/rss`), the REST API (`/api/v1/…`) and the MCP server (`/mcp/v1`) skip the Ployz login and use changedetection.io's own keys instead. The orange RSS button above the watch list links to the feed of every watch, with its token: `https://<your address>/rss?token=<RSS token>`. Copy the API key from **Settings** → **API** and send it as the `x-api-key` header, such as `GET /api/v1/watch` to list watches. Keep the key check on that tab switched on: with it off, anyone on the internet can use the API.",
     },
     {
       q: "Can I connect an AI assistant to it?",

@@ -35,6 +35,8 @@ const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\
 const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
+  "getlago/api": "Lago publishes only full release tags (v1.58.0) and latest, and asks for the API and front on the same release",
+  "getlago/front": "Lago publishes only full release tags (v1.58.0) and latest, on the same release as its API",
   "usesend/usesend": "useSend publishes only full release tags such as v1.11.1, a tag per commit and latest",
   "lakhansamani/authorizer": "Authorizer publishes only full release tags such as 2.5.3, release candidates and latest",
   "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",

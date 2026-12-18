@@ -78,7 +78,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the it-tools service in the dashboard and point its DNS at your server. IT-Tools doesn't need to know its address, so it works on the new domain without other changes.",
     },
   ],
-  pairsWith: ["excalidraw", "stirling-pdf", "hoppscotch", "cyberchef"],
+  pairsWith: ["excalidraw", "stirling-pdf", "hoppscotch", "cyberchef", "privatebin"],
   license: "GPL-3.0-only",
   verified: "2026-12-17",
 };

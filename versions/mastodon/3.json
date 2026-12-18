@@ -1,0 +1,498 @@
+{
+  "appVersion": "5.0",
+  "category": "social",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "username = ENV.fetch(\"OWNER_USERNAME\")\nunless Account.find_local(username)\n  user = User.new(\n    email: ENV.fetch(\"OWNER_EMAIL\"),\n    password: ENV.fetch(\"OWNER_PASSWORD\"),\n    agreement: true,\n    approved: true,\n    role: UserRole.find_by!(name: \"Owner\"),\n    confirmed_at: Time.now.utc,\n    bypass_registration_checks: true,\n    account: Account.new(username: username)\n  )\n  user.define_singleton_method(:validate_email_dns?) { false }\n  user.save!\n  user.confirmed_at = nil\n  user.mark_email_as_confirmed!\n  user.approve!\n  Setting.media_cache_retention_period = 14\n  puts \"Created the owner account @#{username}\"\nend\n",
+          "name": "owner.rb"
+        }
+      ],
+      "key": "setup",
+      "mounts": [
+        {
+          "path": "/opt/ployz",
+          "service": "mastodon"
+        }
+      ]
+    }
+  ],
+  "description": "Your own Mastodon server in the fediverse, for yourself or a small community, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "mastodon",
+        "sidekiq",
+        "streaming",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Mastodon"
+    }
+  ],
+  "icon": "mastodon",
+  "id": "mastodon",
+  "inputs": [
+    {
+      "hint": "Your handle on the server, as in @you@your-domain, which can't change later. Letters, digits and underscores, up to 30.",
+      "key": "OWNER_USERNAME",
+      "kind": "string",
+      "label": "Your username",
+      "maxLength": 30,
+      "pattern": "[A-Za-z0-9_]+",
+      "required": true
+    },
+    {
+      "format": "email",
+      "hint": "You sign in to Mastodon with it. Mastodon makes this account the server's owner.",
+      "key": "OWNER_EMAIL",
+      "kind": "string",
+      "label": "Your email",
+      "required": true
+    },
+    {
+      "hint": "8 to 72 characters. You sign in with it; change it later in Mastodon.",
+      "key": "OWNER_PASSWORD",
+      "kind": "secret",
+      "label": "Your password",
+      "maxLength": 72,
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "Mastodon",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "LOCAL_DOMAIN": {
+          "value": "${{ mastodon.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OWNER_EMAIL": {
+          "value": "${{ inputs.OWNER_EMAIL }}"
+        },
+        "OWNER_PASSWORD": {
+          "value": "${{ inputs.OWNER_PASSWORD }}"
+        },
+        "OWNER_USERNAME": {
+          "value": "${{ inputs.OWNER_USERNAME }}"
+        },
+        "RAILS_LOG_LEVEL": {
+          "value": "warn"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_ALIAS_HOST": {
+          "value": "${{ s3.PLOYZ_PUBLIC_DOMAIN }}/mastodon"
+        },
+        "S3_BUCKET": {
+          "value": "mastodon"
+        },
+        "S3_ENABLED": {
+          "value": "true"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "SECRET_KEY_BASE": {
+          "exported": true,
+          "value": "${{ secret(128, \"0-9a-f\") }}"
+        },
+        "STREAMING_API_BASE_URL": {
+          "value": "wss://${{ streaming.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "mastodon",
+      "preDeployCommand": "bundle exec rails db:prepare && bundle exec rails runner /opt/ployz/owner.rb",
+      "preDeployTimeout": 900,
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/mastodon/mastodon:v5.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bundle",
+        "exec",
+        "puma",
+        "-C",
+        "config/puma.rb"
+      ],
+      "template": {
+        "id": "mastodon",
+        "version": 3
+      }
+    },
+    {
+      "env": {
+        "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY": {
+          "value": "${{ mastodon.ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "value": "${{ mastodon.ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT }}"
+        },
+        "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY": {
+          "value": "${{ mastodon.ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY }}"
+        },
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "LOCAL_DOMAIN": {
+          "value": "${{ mastodon.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "RAILS_LOG_LEVEL": {
+          "value": "error"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_ALIAS_HOST": {
+          "value": "${{ s3.PLOYZ_PUBLIC_DOMAIN }}/mastodon"
+        },
+        "S3_BUCKET": {
+          "value": "mastodon"
+        },
+        "S3_ENABLED": {
+          "value": "true"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "SECRET_KEY_BASE": {
+          "value": "${{ mastodon.SECRET_KEY_BASE }}"
+        },
+        "STREAMING_API_BASE_URL": {
+          "value": "wss://${{ streaming.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": "test -f /opt/mastodon/tmp/sidekiq_process_has_started_and_will_begin_processing_jobs",
+        "timeoutSeconds": 300
+      },
+      "key": "sidekiq",
+      "source": {
+        "image": "ghcr.io/mastodon/mastodon:v5.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bundle",
+        "exec",
+        "sidekiq"
+      ]
+    },
+    {
+      "env": {
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "LOCAL_DOMAIN": {
+          "value": "${{ mastodon.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/streaming/health",
+        "port": 4000,
+        "timeoutSeconds": 120
+      },
+      "key": "streaming",
+      "public": {
+        "port": 4000
+      },
+      "source": {
+        "image": "ghcr.io/mastodon/mastodon-streaming:v5.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "mastodon"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "mastodon"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": "arn:aws:s3:::mastodon/accounts/* arn:aws:s3:::mastodon/cache/* arn:aws:s3:::mastodon/custom_emojis/* arn:aws:s3:::mastodon/media_attachments/* arn:aws:s3:::mastodon/preview_card_providers/* arn:aws:s3:::mastodon/preview_cards/* arn:aws:s3:::mastodon/site_uploads/*"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 3,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

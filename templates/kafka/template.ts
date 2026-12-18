@@ -74,7 +74,7 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026.",
   },
   firstSteps: [
-    "Kafka UI's address is on the ui service in the dashboard. Open it and choose **Continue with Ployz**; Kafka UI opens on the **kafka** cluster's dashboard, with one broker online.",
+    "Kafka UI's address is on the kafka-ui service in the dashboard. Open it and choose **Continue with Ployz**. Kafka UI opens on its **Dashboard**, where the **kafka** cluster shows Online with one broker.",
     "Open **Topics**, choose **Add a Topic**, name it `orders`, leave one partition and choose **Create topic**.",
     "In the `orders` topic, choose **Produce Message**, type a value such as `{\"id\": 1, \"total\": 42}` and choose **Produce Message**. Open the **Messages** tab: your message is there, at offset 0, and stays until the topic's retention (7 days) passes.",
     "Connect your app. Apps in the same project add a variable such as `KAFKA_BROKERS` with the value `${{ kafka.KAFKA_BROKERS }}`, Kafka's private address and port, give it to their client as the bootstrap servers, then deploy.",
@@ -119,6 +119,15 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 407,
+    services: {
+      kafka: 265,
+      ui: 142,
+    },
+    diskMb: 1,
+  },
   pairsWith: [
     "rabbitmq",
     "nats",

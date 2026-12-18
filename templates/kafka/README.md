@@ -6,7 +6,7 @@ Apache Kafka is an open-source event log. Apps write events to topics, and Kafka
 
 - **kafka** (`apache/kafka:4.4.0`), one broker that is also its own KRaft controller, with no ZooKeeper. It listens on port 9092 on the private network only, in plain text with no passwords. Each install generates its own cluster ID.
 - **kafka-data**, a 20 GB volume holding topics, messages and consumer offsets. Messages are kept for 7 days by default.
-- **ui** ([Kafka UI](https://github.com/kafbat/kafka-ui), `kafbat/kafka-ui`) on the service's public address, behind your Ployz login. Its own sign-in is off, and its cluster settings come from the service's variables, so they can't be changed from the UI.
+- **kafka-ui** ([Kafka UI](https://github.com/kafbat/kafka-ui), `kafbat/kafka-ui`) on the service's public address, behind your Ployz login. Its own sign-in is off, and its cluster settings come from the service's variables, so they can't be changed from the UI.
 
 ## Install
 
@@ -14,7 +14,7 @@ In the Ployz dashboard, choose **Create**, pick Apache Kafka from the templates,
 
 ## First run
 
-Open the address on the ui service and choose **Continue with Ployz**. Kafka UI opens on the **kafka** cluster with one broker online. Under **Topics**, add a topic, then use **Produce Message** to send one and the **Messages** tab to read it back.
+Open the address on the kafka-ui service and choose **Continue with Ployz**. Kafka UI opens on its **Dashboard**, with the **kafka** cluster Online and one broker. Under **Topics**, add a topic, then use **Produce Message** to send one and the **Messages** tab to read it back.
 
 ## Connect your app
 

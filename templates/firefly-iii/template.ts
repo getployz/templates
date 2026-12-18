@@ -85,7 +85,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `firefly-iii-postgres-data` and `firefly-iii-upload` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together. Firefly III can also export every transaction as CSV under **Export data** in the menu.",
     },
   ],
-  pairsWith: ["actual", "ghostfolio", "sure", "paperless-ngx", "invoiceninja"],
+  pairsWith: ["actual", "ghostfolio", "sure", "paperless-ngx", "invoiceninja", "wallos"],
   license: "AGPL-3.0-or-later",
   verified: "2026-12-18",
 };

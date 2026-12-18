@@ -93,6 +93,8 @@ export const meta: TemplateMeta = {
     "gitea",
     "nextcloud",
     "apache-answer",
+    "guacamole",
+    "outline",
   ],
 };
 

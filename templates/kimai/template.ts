@@ -132,7 +132,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `kimai-mysql-data` and `kimai-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). The MySQL volume has your timesheets and the kimai volume has generated invoices; restore both together. **Time Tracking** → **Export** also exports timesheets to Excel, CSV or PDF.",
     },
   ],
-  pairsWith: ["invoiceninja", "vikunja", "n8n"],
+  pairsWith: ["invoiceninja", "dolibarr", "vikunja", "n8n"],
   license: "AGPL-3.0-or-later",
   verified: "2026-12-17",
 };

@@ -79,7 +79,7 @@ export const meta: TemplateMeta = {
       a: "BookStack has no official image. This template runs `solidnerd/bookstack`, a community image the BookStack docs list, because it publishes a tag per BookStack release line (`26.12`) that picks up patch releases, and it upgrades the database on every start. It's set up from environment variables only, with sessions and cache in MySQL and files in S3 instead of a `/config` volume.",
     },
   ],
-  pairsWith: ["drawio", "n8n", "vaultwarden", "gitea"],
+  pairsWith: ["drawio", "n8n", "snipe-it", "vaultwarden", "gitea"],
   license: "MIT",
   verified: "2026-12-16",
 };

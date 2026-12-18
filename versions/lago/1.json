@@ -1,0 +1,601 @@
+{
+  "appVersion": "1.58",
+  "category": "business",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "require \"openssl\"\nrequire \"base64\"\n\nseed = ENV.delete(\"LAGO_RSA_SEED\") or abort(\"LAGO_RSA_SEED is not set\")\ne = OpenSSL::BN.new(65537)\n\nbytes = lambda do |label, length|\n  (0...(length + 31) / 32).map { |i| OpenSSL::HMAC.digest(\"SHA256\", seed, \"#{label}/#{i}\") }.join.byteslice(0, length)\nend\n\nprime = lambda do |label|\n  (0..).each do |i|\n    candidate = bytes.call(\"#{label}/#{i}\", 128).bytes\n    candidate[0] |= 0xc0\n    candidate[-1] |= 1\n    p = OpenSSL::BN.new(candidate.pack(\"C*\"), 2)\n    break p if (p - 1) % e != 0 && p.prime?\n  end\nend\n\np = prime.call(\"p\")\nq = prime.call(\"q\")\nd = e.mod_inverse((p - 1) * (q - 1))\nfields = [0, p * q, e, d, p, q, d % (p - 1), d % (q - 1), q.mod_inverse(p)]\nder = OpenSSL::ASN1::Sequence(fields.map { |n| OpenSSL::ASN1::Integer(OpenSSL::BN.new(n)) }).to_der\nENV[\"LAGO_RSA_PRIVATE_KEY\"] = Base64.strict_encode64(OpenSSL::PKey::RSA.new(der).to_pem)\nexec(*ARGV)\n",
+          "name": "keys.rb"
+        }
+      ],
+      "key": "files",
+      "mounts": [
+        {
+          "path": "/etc/lago",
+          "service": "api"
+        },
+        {
+          "path": "/etc/lago",
+          "service": "worker"
+        },
+        {
+          "path": "/etc/lago",
+          "service": "clock"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source usage-based billing: metering, plans, subscriptions, invoices and payments, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "lago",
+        "api",
+        "worker",
+        "clock",
+        "pdf",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Lago"
+    }
+  ],
+  "icon": "lago",
+  "id": "lago",
+  "name": "Lago",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "API_URL": {
+          "value": "https://${{ api.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "APP_ENV": {
+          "value": "production"
+        },
+        "LAGO_DISABLE_SIGNUP": {
+          "exported": true,
+          "value": "false"
+        },
+        "LAGO_OAUTH_PROXY_URL": {
+          "value": "https://proxy.getlago.com"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "lago",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "getlago/front:v1.58.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "lago",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "LAGO_API_URL": {
+          "value": "https://${{ api.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LAGO_AWS_S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "LAGO_AWS_S3_BUCKET": {
+          "value": "lago"
+        },
+        "LAGO_AWS_S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LAGO_AWS_S3_PATH_STYLE": {
+          "value": "true"
+        },
+        "LAGO_AWS_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LAGO_AWS_S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "LAGO_DISABLE_SEGMENT": {
+          "value": "true"
+        },
+        "LAGO_DISABLE_SIGNUP": {
+          "value": "${{ lago.LAGO_DISABLE_SIGNUP }}"
+        },
+        "LAGO_ENCRYPTION_DETERMINISTIC_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "LAGO_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "LAGO_ENCRYPTION_PRIMARY_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "LAGO_FRONT_URL": {
+          "value": "https://${{ lago.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LAGO_OAUTH_PROXY_URL": {
+          "value": "https://proxy.getlago.com"
+        },
+        "LAGO_PDF_URL": {
+          "value": "http://${{ pdf.PLOYZ_PRIVATE_DOMAIN }}:3000"
+        },
+        "LAGO_REDIS_CACHE_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "LAGO_RSA_SEED": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "LAGO_SIDEKIQ_WEB": {
+          "value": "false"
+        },
+        "LAGO_USE_AWS_S3": {
+          "value": "true"
+        },
+        "RAILS_ENV": {
+          "value": "production"
+        },
+        "RAILS_LOG_TO_STDOUT": {
+          "value": "true"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SCHEMA": {
+          "value": "/nonexistent"
+        },
+        "SECRET_KEY_BASE": {
+          "exported": true,
+          "value": "${{ secret(128, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "api",
+      "preDeployCommand": [
+        "ruby",
+        "/etc/lago/keys.rb",
+        "./scripts/migrate.sh"
+      ],
+      "preDeployTimeout": 900,
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "getlago/api:v1.58.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "ruby",
+        "/etc/lago/keys.rb",
+        "./scripts/start.api.sh"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "LAGO_API_URL": {
+          "value": "https://${{ api.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LAGO_AWS_S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "LAGO_AWS_S3_BUCKET": {
+          "value": "lago"
+        },
+        "LAGO_AWS_S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LAGO_AWS_S3_PATH_STYLE": {
+          "value": "true"
+        },
+        "LAGO_AWS_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LAGO_AWS_S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "LAGO_DISABLE_SEGMENT": {
+          "value": "true"
+        },
+        "LAGO_DISABLE_SIGNUP": {
+          "value": "${{ lago.LAGO_DISABLE_SIGNUP }}"
+        },
+        "LAGO_ENCRYPTION_DETERMINISTIC_KEY": {
+          "value": "${{ api.LAGO_ENCRYPTION_DETERMINISTIC_KEY }}"
+        },
+        "LAGO_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "value": "${{ api.LAGO_ENCRYPTION_KEY_DERIVATION_SALT }}"
+        },
+        "LAGO_ENCRYPTION_PRIMARY_KEY": {
+          "value": "${{ api.LAGO_ENCRYPTION_PRIMARY_KEY }}"
+        },
+        "LAGO_FRONT_URL": {
+          "value": "https://${{ lago.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LAGO_OAUTH_PROXY_URL": {
+          "value": "https://proxy.getlago.com"
+        },
+        "LAGO_PDF_URL": {
+          "value": "http://${{ pdf.PLOYZ_PRIVATE_DOMAIN }}:3000"
+        },
+        "LAGO_REDIS_CACHE_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "LAGO_RSA_SEED": {
+          "value": "${{ api.LAGO_RSA_SEED }}"
+        },
+        "LAGO_SIDEKIQ_WEB": {
+          "value": "false"
+        },
+        "LAGO_USE_AWS_S3": {
+          "value": "true"
+        },
+        "RAILS_ENV": {
+          "value": "production"
+        },
+        "RAILS_LOG_TO_STDOUT": {
+          "value": "true"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SECRET_KEY_BASE": {
+          "value": "${{ api.SECRET_KEY_BASE }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "getlago/api:v1.58.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "ruby",
+        "/etc/lago/keys.rb",
+        "./scripts/start.worker.sh"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "LAGO_API_URL": {
+          "value": "https://${{ api.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LAGO_AWS_S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "LAGO_AWS_S3_BUCKET": {
+          "value": "lago"
+        },
+        "LAGO_AWS_S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LAGO_AWS_S3_PATH_STYLE": {
+          "value": "true"
+        },
+        "LAGO_AWS_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LAGO_AWS_S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "LAGO_DISABLE_SEGMENT": {
+          "value": "true"
+        },
+        "LAGO_DISABLE_SIGNUP": {
+          "value": "${{ lago.LAGO_DISABLE_SIGNUP }}"
+        },
+        "LAGO_ENCRYPTION_DETERMINISTIC_KEY": {
+          "value": "${{ api.LAGO_ENCRYPTION_DETERMINISTIC_KEY }}"
+        },
+        "LAGO_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "value": "${{ api.LAGO_ENCRYPTION_KEY_DERIVATION_SALT }}"
+        },
+        "LAGO_ENCRYPTION_PRIMARY_KEY": {
+          "value": "${{ api.LAGO_ENCRYPTION_PRIMARY_KEY }}"
+        },
+        "LAGO_FRONT_URL": {
+          "value": "https://${{ lago.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LAGO_OAUTH_PROXY_URL": {
+          "value": "https://proxy.getlago.com"
+        },
+        "LAGO_PDF_URL": {
+          "value": "http://${{ pdf.PLOYZ_PRIVATE_DOMAIN }}:3000"
+        },
+        "LAGO_REDIS_CACHE_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "LAGO_RSA_SEED": {
+          "value": "${{ api.LAGO_RSA_SEED }}"
+        },
+        "LAGO_SIDEKIQ_WEB": {
+          "value": "false"
+        },
+        "LAGO_USE_AWS_S3": {
+          "value": "true"
+        },
+        "RAILS_ENV": {
+          "value": "production"
+        },
+        "RAILS_LOG_TO_STDOUT": {
+          "value": "true"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "SECRET_KEY_BASE": {
+          "value": "${{ api.SECRET_KEY_BASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "clockwork"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "clock",
+      "source": {
+        "image": "getlago/api:v1.58.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "ruby",
+        "/etc/lago/keys.rb",
+        "./scripts/start.clock.sh"
+      ]
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/health",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "pdf",
+      "source": {
+        "image": "ghcr.io/getlago/lago-gotenberg:8.39",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "lago"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "lago"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

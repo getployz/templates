@@ -90,7 +90,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `sure-postgres-data` and `sure-s3-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together. Sure can also export all your data under **Settings** → **Exports**.",
     },
   ],
-  pairsWith: ["ghostfolio", "firefly-iii", "actual", "paperless-ngx"],
+  pairsWith: ["ghostfolio", "firefly-iii", "actual", "paperless-ngx", "wallos"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
   measured: {

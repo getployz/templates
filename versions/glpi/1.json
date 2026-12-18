@@ -1,0 +1,177 @@
+{
+  "appVersion": "12.0",
+  "category": "support",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "<?php\ndefine('GLPI_TRUSTED_REVERSE_PROXIES', ['PRIVATE_SUBNETS']);\ndefine('GLPI_REVERSE_PROXY_HEADERS', ['X-Forwarded-For', 'X-Forwarded-Proto', 'X-Forwarded-Host']);\n",
+          "name": "local_define.php"
+        }
+      ],
+      "key": "local-define",
+      "mounts": [
+        {
+          "path": "/var/www/glpi/config",
+          "service": "glpi"
+        }
+      ]
+    }
+  ],
+  "description": "IT service management with a help desk, asset inventory, licenses and contracts, an open-source ServiceNow alternative on MariaDB.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "glpi",
+        "mariadb"
+      ],
+      "name": "GLPI"
+    }
+  ],
+  "icon": "glpi",
+  "id": "glpi",
+  "inputs": [
+    {
+      "hint": "The password for GLPI's glpi account, at least 8 characters. Only used on the first deploy; change it later in GLPI.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "GLPI",
+  "services": [
+    {
+      "env": {
+        "GLPI_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "GLPI_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "GLPI_DB_NAME": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "GLPI_DB_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "GLPI_DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "GLPI_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "GLPI_URL_BASE": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -b /tmp/healthcheck-cookie -c /tmp/healthcheck-cookie 'http://127.0.0.1/status.php?service=db' | grep -q '\"status\":\"OK\"'",
+        "timeoutSeconds": 300
+      },
+      "key": "glpi",
+      "preDeployCommand": [
+        "bash",
+        "-c",
+        "set -euo pipefail\n/opt/glpi/entrypoint/init-volumes-directories.sh\n/opt/glpi/entrypoint/wait-for-db.sh pre-deploy\nfresh=false; [ -f \"$GLPI_CONFIG_DIR/config_db.php\" ] || fresh=true\n/opt/glpi/entrypoint/install.sh\nif $fresh; then\n  /var/www/glpi/bin/console user:reset_password glpi --password=\"$GLPI_ADMIN_PASSWORD\" --no-interaction\n  for user in tech normal post-only; do /var/www/glpi/bin/console user:disable \"$user\" --no-interaction; done\n  /var/www/glpi/bin/console database:enable_timezones --no-interaction\nfi\n/var/www/glpi/bin/console config:set url_base \"$GLPI_URL_BASE\" --no-interaction"
+      ],
+      "preDeployTimeout": 600,
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "glpi/glpi:12.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "glpi",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "glpi"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:12.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0"
+      ],
+      "template": {
+        "id": "mariadb",
+        "variant": "12-3",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "glpi-data",
+      "mounts": [
+        {
+          "path": "/var/glpi",
+          "service": "glpi"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    }
+  ]
+}

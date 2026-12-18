@@ -28,7 +28,7 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Your CouchDB address is on the **couchdb** service in the dashboard. Open it with `/_utils/` on the end, such as `https://your-address/_utils/`, to reach Fauxton, CouchDB's admin UI.",
     "Sign in as `admin` with the password you chose at install.",
-    "Choose **Create Database**, name it `notes`, keep it **Non-partitioned** and choose **Create**. In the new database, choose **+** next to **All Documents** → **New Doc**, add a field such as `\"title\": \"Hello\"` and choose **Create Document**.",
+    "Choose **Create Database**, name it `notes`, keep it **Non-partitioned** and choose **Create**. In the new database, choose **Create Document**, add a field after the `_id` line such as `\"title\": \"Hello\"` and choose **Create Document** again to save it.",
     "In the app that uses it, add a variable such as `COUCHDB_URL` with `${{ couchdb.COUCHDB_URL }}`, then deploy it. Apps and devices outside your project, such as PouchDB or Obsidian LiveSync, use the https address on port 443 with a CouchDB user.",
   ],
   faqs: [
@@ -46,15 +46,15 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I sync PouchDB or Obsidian LiveSync with it?",
-      a: "Point them at `https://your-address/<database>` with a CouchDB user and password. A web page on another domain also needs CORS: in Fauxton, open **Settings** → **CORS**, choose **Enable CORS** and add your page's origin. Ployz serves CouchDB over https on port 443, so use port 443 in the plugin's settings, not 5984.",
+      a: "Point them at `https://your-address/<database>` with a CouchDB user and password. A web page on another domain also needs CORS: in Fauxton, open **Configuration** → **CORS**, choose **Enable CORS** and add your page's origin. Ployz serves CouchDB over https on port 443, so use port 443 in the plugin's settings, not 5984.",
     },
     {
       q: "How do I change the admin password?",
-      a: "On the couchdb service's **Variables**, delete `COUCHDB_PASSWORD` and add it again as Sealed and Exported with the new password, then deploy. CouchDB signs the admin in with the new password from its next start, and apps that reference `${{ couchdb.COUCHDB_PASSWORD }}` or `COUCHDB_URL` get it when they deploy. A password you set in Fauxton's **Settings** instead is kept on the volume and wins over the variable.",
+      a: "In Fauxton, open **Your Account** → **Change Password**, enter the new password twice and choose **Change**. CouchDB keeps it on the volume, and from then on it wins over the password chosen at install. Then tell your apps: on the couchdb service's **Variables**, delete `COUCHDB_PASSWORD`, add it again as Sealed and Exported with the new password, and deploy. Apps that reference `${{ couchdb.COUCHDB_PASSWORD }}` or `COUCHDB_URL` get it when they deploy.",
     },
     {
       q: "Do settings I change in Fauxton survive a redeploy?",
-      a: "Yes. The template has CouchDB write configuration changes, such as CORS, admins and log level, to `settings.ini` on the couchdb-data volume, so they stay across restarts and redeploys.",
+      a: "Yes. The template has CouchDB write configuration changes, such as CORS, admin passwords and log level, to `settings.ini` on the couchdb-data volume, so they stay across restarts and redeploys.",
     },
     {
       q: "Can I replicate with another CouchDB?",
@@ -67,6 +67,14 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 81,
+    services: {
+      couchdb: 81,
+    },
+    diskMb: 1,
+  },
   pairsWith: ["n8n", "node-red"],
 };
 

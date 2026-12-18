@@ -16,7 +16,7 @@ CouchDB keeps its own users, so there's no Ployz login in front of it. Every new
 
 ## Settings
 
-Changes you make in Fauxton's **Settings**, such as CORS for a web page running PouchDB, are written to `/opt/couchdb/data/settings.ini` on the volume and survive redeploys. That file comes last, so a value there wins over the template's own.
+Changes you make in Fauxton's **Configuration** and **Your Account**, such as CORS for a web page running PouchDB or a new admin password, are written to `/opt/couchdb/data/settings.ini` on the volume and survive redeploys. That file comes last, so a value there wins over the template's own.
 
 ## Links
 

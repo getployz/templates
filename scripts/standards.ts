@@ -58,6 +58,7 @@ const onlyFullVersions: Record<string, string> = {
   "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
+  "libretranslate/libretranslate": "LibreTranslate publishes only full release tags (v1.11.0), each also as -cuda, plus latest",
   "lizheming/waline": "Waline publishes only full release tags (1.44.1), each also -alpine, plus alpine and latest",
   "ghcr.io/docling-project/docling-serve-cpu": "The Docling project publishes Docling Serve only as full release tags (v1.43.0), plus main, latest and a tag per digest",
   "heartexlabs/label-studio": "HumanSignal publishes Label Studio only as full release tags (1.23.2), plus a tag per commit and branch, develop and latest",

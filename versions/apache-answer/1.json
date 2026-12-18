@@ -96,7 +96,7 @@
         }
       },
       "healthcheck": {
-        "path": "/healthz",
+        "path": "/answer/api/v1/siteinfo",
         "port": 80,
         "timeoutSeconds": 180
       },

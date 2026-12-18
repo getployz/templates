@@ -13,12 +13,13 @@ const db = mysql("mysql", { database: "answer" });
 /**
  * With `AUTO_INSTALL` set, `answer init` writes its config file into /data from the DB_* variables and creates the
  * administrator from the install inputs, so the installer's database form, which would ask for the sealed MySQL
- * password, never shows. Once the tables exist, later starts skip the install.
+ * password, never shows. Once the tables exist, later starts skip the install. The health check reads the site info:
+ * `/healthz` also answers while only the installer runs, which redirects this path instead.
  */
 const app = service("apache-answer", {
   image: `apache/answer:${VERSION}`,
   template: { id: "apache-answer", version },
-  healthcheck: { path: "/healthz", port: 80, timeoutSeconds: 180 },
+  healthcheck: { path: "/answer/api/v1/siteinfo", port: 80, timeoutSeconds: 180 },
   public: { port: 80 },
   env: {
     AUTO_INSTALL: "true",

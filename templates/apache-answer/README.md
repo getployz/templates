@@ -4,11 +4,11 @@ Apache Answer is open-source Q&A software from the Apache Software Foundation, a
 
 ## What gets deployed
 
-- **apache-answer** (`apache/answer`) on port `80`, public, with Answer's own `/healthz` health check.
+- **apache-answer** (`apache/answer`) on port `80`, public, with a health check on Answer's site info API, which answers only once Answer itself runs, not its installer.
 - **apache-answer-data**, a volume at `/data` for Answer's config file, uploaded images and avatars, and its cache.
 - **mysql** (the shared MySQL block) for questions, answers, users and settings, on the `apache-answer-mysql-data` volume.
 
-Answer also runs on PostgreSQL, but Answer 2.0's installer creates the administrator with a fixed ID that PostgreSQL's counter doesn't see, so the first sign-up after install fails with a duplicate key ([apache/answer#1703](https://github.com/apache/answer/pull/1703) fixes it). MySQL's auto-increment counts that ID.
+Answer also runs on PostgreSQL, but Answer 2.0's installer creates the administrator with a fixed ID that PostgreSQL's counter doesn't see, so the first sign-up after install fails with a duplicate key (an open upstream pull request, [apache/answer#1703](https://github.com/apache/answer/pull/1703), fixes it). MySQL's auto-increment counts that ID.
 
 ## Install
 

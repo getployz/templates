@@ -104,7 +104,7 @@ export const meta: TemplateMeta = {
     {
       name: "HyperDX Cloud",
       url: "https://www.hyperdx.io/pricing",
-      price: "$0.40 per GB a month",
+      price: "$20 a month with 50 GB, then $0.40 per GB",
     },
   ],
   minServer: {
@@ -113,12 +113,12 @@ export const meta: TemplateMeta = {
     diskGb: 40,
   },
   monthlyCost: {
-    usd: 6,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €4.99 a month before VAT, as listed on 18 December 2026. Pick more memory and disk once you keep a lot of telemetry.",
+    usd: 7,
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 18 December 2026. Pick more memory and disk once you keep a lot of telemetry.",
   },
   firstSteps: [
     "Open your ClickStack address, shown on the clickstack service in the dashboard, once the deploy finishes.",
-    "Create your account on the form ClickStack opens with: an email and a password of 12 to 72 characters with an uppercase letter, a lowercase letter, a number and a symbol. The first account owns the team, and ClickStack connects it to the template's ClickHouse with Logs, Traces, Metrics and Sessions ready to search.",
+    "Create your account on the form ClickStack opens with: an email and a password of 12 to 72 characters with an uppercase letter, a lowercase letter, a number and one of these symbols: `! @ # $ % ^ & * ( ) , . ? \" : { } | < > ; - + =`. The first account owns the team, and ClickStack connects it to the template's ClickHouse with Logs, Traces, Metrics and Sessions ready to search.",
     "Copy your **Ingestion API key** from **Team settings** → **API keys**. On an app's service in the same environment, add `OTEL_EXPORTER_OTLP_ENDPOINT` with the value `http://${{ clickstack-collector.PLOYZ_PRIVATE_DOMAIN }}:4318` (use the collector's name as it shows on your canvas), `OTEL_EXPORTER_OTLP_HEADERS` as a Sealed variable with the value `authorization=<your key>`, and `OTEL_SERVICE_NAME` with the app's name, then deploy it.",
     "Use the app once and open **Search**: its logs show within seconds. Click a log line and choose **View Trace** to follow the request it belongs to.",
   ],
@@ -137,7 +137,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can anyone send data to my collector?",
-      a: "No. The collector refuses every request without your team's ingestion key, and until the first account exists it has no OTLP receiver at all. If a key leaks, rotate it under **Team settings** → **API keys** and update your apps.",
+      a: "No. The collector refuses every OTLP request without your team's ingestion key, and until the first account exists it has no OTLP receiver at all. If a key leaks, rotate it under **Team settings** → **API keys** and update your apps.",
     },
     {
       q: "Who can open my ClickStack?",
@@ -153,7 +153,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How long does ClickStack keep my data?",
-      a: "30 days. To change it, set `HYPERDX_OTEL_EXPORTER_TABLES_TTL` on the collector service to a duration such as `168h` (7 days) or `2160h` (90 days), and deploy; the collector applies it to the existing tables when it starts. `HYPERDX_OTEL_EXPORTER_LOGS_TTL`, `_TRACES_TTL` and `_METRICS_TTL` set one signal each. ClickHouse holds the data on a 20 GB volume, so grow the volume before you keep more.",
+      a: "30 days. To change it, set `HYPERDX_OTEL_EXPORTER_TABLES_TTL` on the collector service to a duration such as `168h` (7 days) or `2160h` (90 days), plus `HYPERDX_OTEL_EXPORTER_RECONCILE_TABLE_TTL` set to `true` so the collector applies it to the tables it already made, and deploy. `HYPERDX_OTEL_EXPORTER_LOGS_TTL`, `_TRACES_TTL`, `_METRICS_TTL` and `_SESSIONS_TTL` set one signal each. ClickHouse holds the data on a 20 GB volume, so grow the volume before you keep more.",
     },
     {
       q: "Where does ClickStack keep my data?",

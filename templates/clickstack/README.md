@@ -5,7 +5,7 @@ ClickStack is ClickHouse's open-source observability stack, built around the Hyp
 ## What gets deployed
 
 - **clickstack** (`clickhouse/clickstack:2`) on port `8080`, public, with the `/api/health` check. It serves the HyperDX UI and API, runs alerts, and configures the collector over OpAMP on its private port `4320`. It keeps nothing on disk.
-- **collector** (`clickhouse/clickstack-otel-collector:2`), ClickStack's OpenTelemetry Collector. Its OTLP/HTTP receiver on port `4318` is public, and OTLP/gRPC on `4317` is reachable on the private network. Every request needs the team's ingestion API key. On each start it creates or upgrades ClickStack's tables in ClickHouse. Its check is the collector's health endpoint on `13133`.
+- **collector** (`clickhouse/clickstack-otel-collector:2`), ClickStack's OpenTelemetry Collector. Its OTLP/HTTP receiver on port `4318` is public, and OTLP/gRPC on `4317` is reachable on the private network. Every OTLP request needs the team's ingestion API key. On each start it creates or upgrades ClickStack's tables in ClickHouse. Its check is the collector's health endpoint on `13133`.
 - **clickhouse** (`clickhouse()`), the telemetry, on a 20 GB volume. Its password is generated at install, and it's private.
 - **mongodb** (`mongodb()`), users, saved searches, dashboards, alerts and team settings.
 
@@ -13,7 +13,7 @@ The session secret and the key that encrypts stored Slack and OAuth tokens are g
 
 ## First sign-in
 
-Open the address shown on the **clickstack** service in the Ployz dashboard. ClickStack opens on a sign-up form: the first person to fill it in creates the account that owns the team, so do it right after the deploy. The password needs 12 to 72 characters with an uppercase letter, a lowercase letter, a number and a symbol. ClickStack then connects the team to this template's ClickHouse with Logs, Traces, Metrics and Sessions sources, and closes the sign-up page. ClickStack keeps its own accounts, so there's no Ployz login in front of it.
+Open the address shown on the **clickstack** service in the Ployz dashboard. ClickStack opens on a sign-up form: the first person to fill it in creates the account that owns the team, so do it right after the deploy. The password needs 12 to 72 characters with an uppercase letter, a lowercase letter, a number and one of `! @ # $ % ^ & * ( ) , . ? " : { } | < > ; - + =`. ClickStack then connects the team to this template's ClickHouse with Logs, Traces, Metrics and Sessions sources, and closes the sign-up page. ClickStack keeps its own accounts, so there's no Ployz login in front of it.
 
 ## Send data
 
@@ -33,7 +33,7 @@ ClickStack sends no email and writes no invite links to its logs. Invite people 
 
 ## Retention
 
-The collector keeps 30 days of data. Set `HYPERDX_OTEL_EXPORTER_TABLES_TTL` on the collector service (such as `168h`) and deploy to change it; it applies to the existing tables on start. Grow the ClickHouse volume before you keep more.
+The collector keeps 30 days of data. To change it, set `HYPERDX_OTEL_EXPORTER_TABLES_TTL` on the collector service (such as `168h`) and `HYPERDX_OTEL_EXPORTER_RECONCILE_TABLE_TTL=true`, which makes the collector apply it to the tables it already made, then deploy. Grow the ClickHouse volume before you keep more.
 
 ## License
 

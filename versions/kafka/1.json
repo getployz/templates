@@ -1,0 +1,133 @@
+{
+  "appVersion": "4.4",
+  "category": "development",
+  "description": "A single-node Apache Kafka broker in KRaft mode for your apps' event streams, with Kafka UI behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "kafka",
+        "ui"
+      ],
+      "name": "Apache Kafka"
+    }
+  ],
+  "icon": "kafka",
+  "id": "kafka",
+  "name": "Apache Kafka",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "CLUSTER_ID": {
+          "value": "${{ secret(22, \"A-Za-z0-9_\") }}"
+        },
+        "KAFKA_ADVERTISED_LISTENERS": {
+          "value": "PLAINTEXT://127.0.0.1:29092,EXTERNAL://${{ PLOYZ_PRIVATE_DOMAIN }}:9092"
+        },
+        "KAFKA_BROKERS": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}:9092"
+        },
+        "KAFKA_CONTROLLER_LISTENER_NAMES": {
+          "value": "CONTROLLER"
+        },
+        "KAFKA_CONTROLLER_QUORUM_VOTERS": {
+          "value": "1001@127.0.0.1:29093"
+        },
+        "KAFKA_INTER_BROKER_LISTENER_NAME": {
+          "value": "PLAINTEXT"
+        },
+        "KAFKA_LISTENERS": {
+          "value": "PLAINTEXT://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093"
+        },
+        "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP": {
+          "value": "PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT"
+        },
+        "KAFKA_LOG_DIRS": {
+          "value": "/var/lib/kafka/data/logs"
+        },
+        "KAFKA_NODE_ID": {
+          "value": "1001"
+        },
+        "KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS": {
+          "value": "1"
+        },
+        "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR": {
+          "value": "1"
+        },
+        "KAFKA_PROCESS_ROLES": {
+          "value": "broker,controller"
+        },
+        "KAFKA_TRANSACTION_STATE_LOG_MIN_ISR": {
+          "value": "1"
+        },
+        "KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "command": "KAFKA_HEAP_OPTS=-Xmx64m KAFKA_JVM_PERFORMANCE_OPTS=\"-XX:TieredStopAtLevel=1 -XX:+UseSerialGC\" /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server 127.0.0.1:29092 >/dev/null",
+        "timeoutSeconds": 120
+      },
+      "key": "kafka",
+      "source": {
+        "image": "apache/kafka:4.4.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "kafka",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "AUTH_TYPE": {
+          "value": "DISABLED"
+        },
+        "DYNAMIC_CONFIG_ENABLED": {
+          "value": "false"
+        },
+        "KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "KAFKA_CLUSTERS_0_NAME": {
+          "value": "kafka"
+        },
+        "LOGGING_LEVEL_IO_KAFBAT_UI": {
+          "value": "INFO"
+        }
+      },
+      "healthcheck": {
+        "path": "/actuator/health",
+        "port": 8080,
+        "timeoutSeconds": 180
+      },
+      "key": "ui",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "source": {
+        "image": "kafbat/kafka-ui:v1.5.1",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "kafka-data",
+      "mounts": [
+        {
+          "path": "/var/lib/kafka/data",
+          "service": "kafka"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

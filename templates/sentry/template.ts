@@ -449,7 +449,7 @@ function sentry(full: boolean): TemplateSpec {
 
   const proxy = service("sentry", {
     image: "nginx:1.31-alpine",
-    template: { id: "sentry", version: 5 },
+    template: { id: "sentry", version: 6 },
     healthcheck: { path: "/_health/", port: 80, timeoutSeconds: 300 },
     public: { port: 80 },
     env: {
@@ -464,7 +464,7 @@ function sentry(full: boolean): TemplateSpec {
 
   return template({
     id: "sentry",
-    version: 5,
+    version: 6,
     requires: ["uuid", "healthcheck_port"],
     appVersion: VERSION,
     name: "Sentry",

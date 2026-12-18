@@ -162,10 +162,14 @@ const onlyFullVersions: Record<string, string> = {
   "lightdash/lightdash": "Lightdash publishes only full release tags such as 3.553.9, several a day, and latest",
   "ghcr.io/huginn/huginn-single-process": "Huginn publishes only dated release tags such as v2026.11.30, a tag per commit, master and latest",
 };
-/** Publishers whose only current build is `latest`. Each runs a stateless app, so a jump to a new release loses no data. */
+/**
+ * Publishers whose only current build is a rolling tag: `latest`, or the tag named after the image as `name:tag`.
+ * Each runs an app that keeps no data in a format a new release can't read.
+ */
 const onlyLatest: Record<string, string> = {
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
   "ghcr.io/khoj-ai/terrarium": "Khoj publishes its Terrarium code sandbox only as latest. It runs each piece of code in a fresh Pyodide sandbox and keeps nothing",
+  "yanwk/comfyui-boot:cpu": "Comfy Org publishes no image; this CPU build is tagged only cpu and dated weekly rebuilds (cpu-20261215). It copies ComfyUI onto its volume once, and a new build changes only the Python packages",
 };
 /**
  * Images that can run no health check: no shell, no client and no HTTP endpoint. A `*` in the tag stands for the track.
@@ -410,7 +414,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
     for (const image of images) {
       const imageTag = tag(image);
       const pinnedFull = imageTag !== null && fullVersion.test(imageTag) && imageName(image) in onlyFullVersions;
-      const onlyBuild = imageTag === "latest" && imageName(image) in onlyLatest;
+      const onlyBuild = (imageTag === "latest" && imageName(image) in onlyLatest) || image in onlyLatest;
       if (image.includes("@") || imageTag === null || !(imageTrack.test(imageTag) || pinnedFull || onlyBuild)) {
         found.push(`rule 5: image ${image} on ${service.key} isn't a major or minor track`);
       }

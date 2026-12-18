@@ -1,0 +1,105 @@
+{
+  "appVersion": "2",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "# Homepage reads these files on start. Edit them in the dashboard and deploy.\n# Every setting: https://gethomepage.dev/configs/settings/\ntitle: Homepage\ntheme: dark\ncolor: slate\nheaderStyle: boxed\nstatusStyle: dot\n",
+          "name": "settings.yaml"
+        },
+        {
+          "content": "# Your apps, in groups. Each one is a tile with its link, and siteMonitor\n# shows a dot for whether it answers. Every option: https://gethomepage.dev/configs/services/\n# Give a tile your app's own numbers with a widget: https://gethomepage.dev/widgets/\n- Apps:\n    - Ployz:\n        href: https://ployz.dev\n        description: Deploy apps to your own servers\n        icon: mdi-rocket-launch\n        siteMonitor: https://ployz.dev\n    - GitHub:\n        href: https://github.com\n        description: Code and releases\n        icon: github.png\n        siteMonitor: https://github.com\n\n- Status:\n    - Cloudflare:\n        href: https://www.cloudflarestatus.com\n        description: Cloudflare's status page\n        icon: cloudflare.png\n        siteMonitor: https://www.cloudflarestatus.com\n",
+          "name": "services.yaml"
+        },
+        {
+          "content": "# The bar across the top of the page.\n# Every widget: https://gethomepage.dev/widgets/info/\n- greeting:\n    text_size: xl\n    text: Welcome home\n\n- datetime:\n    text_size: md\n    format:\n      dateStyle: long\n      timeStyle: short\n\n- openmeteo:\n    label: London\n    latitude: 51.5072\n    longitude: -0.1276\n    units: metric\n    cache: 5\n\n- search:\n    provider: duckduckgo\n    target: _blank\n",
+          "name": "widgets.yaml"
+        },
+        {
+          "content": "# Links at the bottom of the page, in groups.\n# Every option: https://gethomepage.dev/configs/bookmarks/\n- Developer:\n    - GitHub:\n        - abbr: GH\n          href: https://github.com/\n    - Ployz docs:\n        - abbr: PZ\n          href: https://ployz.dev/docs/\n\n- News:\n    - Hacker News:\n        - abbr: HN\n          href: https://news.ycombinator.com/\n    - selfh.st:\n        - abbr: SH\n          href: https://selfh.st/\n",
+          "name": "bookmarks.yaml"
+        },
+        {
+          "content": "# Ployz gives apps no Docker socket, so Homepage reads no containers here.\n",
+          "name": "docker.yaml"
+        },
+        {
+          "content": "# Homepage reads no Kubernetes cluster here.\n",
+          "name": "kubernetes.yaml"
+        },
+        {
+          "content": "# Add a Proxmox server here: https://gethomepage.dev/configs/proxmox/\n",
+          "name": "proxmox.yaml"
+        },
+        {
+          "content": "/* Your own styles for Homepage: https://gethomepage.dev/configs/custom-css-js/ */\n",
+          "name": "custom.css"
+        },
+        {
+          "content": "// Your own script for Homepage: https://gethomepage.dev/configs/custom-css-js/\n",
+          "name": "custom.js"
+        }
+      ],
+      "key": "config",
+      "mounts": [
+        {
+          "path": "/app/config",
+          "service": "homepage"
+        }
+      ]
+    }
+  ],
+  "description": "A fast, self-hosted start page for your apps, with live status, widgets for over 100 services, bookmarks and search.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "homepage"
+      ],
+      "name": "Homepage"
+    }
+  ],
+  "icon": "homepage",
+  "id": "homepage",
+  "name": "Homepage",
+  "requires": [
+    "login"
+  ],
+  "services": [
+    {
+      "env": {
+        "HOMEPAGE_ALLOWED_HOSTS": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LOG_TARGETS": {
+          "value": "stdout"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:3000/api/healthcheck"
+        ],
+        "timeoutSeconds": 60
+      },
+      "key": "homepage",
+      "public": {
+        "login": true,
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/gethomepage/homepage:v2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "homepage",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

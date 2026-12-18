@@ -115,7 +115,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I connect an AI assistant to it?",
-      a: "Yes. changedetection.io has an MCP server at `https://<your address>/mcp/v1`. It's off until you turn it on under **Settings** → **AI / LLM / MCP**; create a named access token with read or write permission there, and give your assistant the address and the token. Assistants that can only connect by signing in (OAuth) need an app password set under **Settings** → **General** first, which adds changedetection.io's own sign-in behind the Ployz one. The same tab adds an AI provider key for change summaries.",
+      a: "Yes. changedetection.io has an MCP server at `https://<your address>/mcp/v1`. It's off until you turn it on under **Settings** → **AI / LLM / MCP**; create a named access token with read or write permission there, and give your assistant the address and the token. Assistants that can only connect by signing in (OAuth) need an app password set under **Settings** → **General** first, which adds changedetection.io's own sign-in behind the Ployz one. The **AI / LLM / MCP** tab also adds an AI provider key for change summaries.",
     },
     {
       q: "Can it watch sites on my private network?",

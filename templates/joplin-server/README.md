@@ -7,11 +7,11 @@ Joplin Server is the sync server for the Joplin note-taking apps on desktop, pho
 - **joplin-server** (`joplin/server:3.7.6`) on port `22300`, public. It keeps nothing on disk. Its health check asks Joplin's `/api/ping` with Node inside the container, sending the public host, since Joplin answers only on the address in `APP_BASE_URL`.
 - **postgres** (PostgreSQL) holding notes, attachments, accounts and settings.
 
-Joplin publishes only full release tags such as `3.7.6` for its stable server, so the template pins one and a new release comes with a template update. Multi-factor sign-in is on, with a generated `MFA_ENCRYPTION_KEY`.
+Joplin publishes only full release tags such as `3.7.6` for its stable server, so the template pins one and a new release comes with a template update.
 
 ## Install input
 
-- **Admin password**: at least 12 characters, without spaces. Joplin Server creates its admin, `admin@localhost`, with it on the first start. Later changes go under **Your profile** in Joplin Server; the variable isn't read again.
+- **Admin password**: at least 12 characters, without spaces. Joplin Server creates its admin, `admin@localhost`, with it on the first start. Later changes go under **Your profile** in Joplin Server; changing the variable doesn't change the admin's password.
 
 ## First run
 

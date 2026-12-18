@@ -41,12 +41,6 @@
         "DEFAULT_ADMIN_PASSWORD": {
           "value": "${{ inputs.ADMIN_PASSWORD }}"
         },
-        "MFA_ENABLED": {
-          "value": "1"
-        },
-        "MFA_ENCRYPTION_KEY": {
-          "value": "${{ secret(64, \"0-9a-f\") }}"
-        },
         "POSTGRES_CONNECTION_STRING": {
           "value": "${{ postgres.DATABASE_URL }}"
         }

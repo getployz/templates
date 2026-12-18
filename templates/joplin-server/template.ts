@@ -1,4 +1,4 @@
-import { group, hex, input, inputRef, postgres, service, template } from "../../src/helpers.ts";
+import { group, input, inputRef, postgres, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
 const version = 1;
@@ -24,8 +24,6 @@ const app = service("joplin-server", {
     DB_CLIENT: "pg",
     POSTGRES_CONNECTION_STRING: db.env.DATABASE_URL,
     DEFAULT_ADMIN_PASSWORD: inputRef("ADMIN_PASSWORD"),
-    MFA_ENABLED: "1",
-    MFA_ENCRYPTION_KEY: hex(32),
   },
 });
 
@@ -87,7 +85,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Joplin Server and PostgreSQL used about 240 MB of memory at idle on our test Server, so they fit beside other apps.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Joplin Server and PostgreSQL used about 280 MB of memory at idle on our test Server, so they fit beside other apps.",
   },
   firstSteps: [
     "Open your Joplin Server address, shown on the joplin-server service in the dashboard, once the deploy finishes.",
@@ -106,7 +104,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why does it say the default admin password hasn't been changed?",
-      a: "Joplin Server reminds an admin whose password is still the one it was installed with. Yours came from the install form, not a shared default, so the warning is harmless, but changing it clears it: choose your name at the top right to open **Your profile**, type a new password and choose **Update profile**. You can change the admin's email there too.",
+      a: "Joplin Server reminds an admin whose password is still the one it was installed with. Yours came from the install form, not a shared default, so the warning is harmless, but changing it clears it: choose your name at the top right to open **Your profile**, type a new password and choose **Update profile**. You can change the admin's email there too; with no mail server, open the confirmation email under **Admin** → **Emails** to finish the change.",
     },
     {
       q: "Which Joplin apps can sync with it?",
@@ -123,10 +121,6 @@ export const meta: TemplateMeta = {
     {
       q: "Does Joplin Server send email?",
       a: "Not until you add a mail server. Without one, Joplin Server keeps each email it would send under **Admin** → **Emails**, where the admin can open it and pass the link on: a password reset from **I forgot my password**, or the welcome email whose link confirms a new account. Until a new user opens that link, their home page says an activation email was sent; their sync works either way. To send them, add `MAILER_ENABLED=true`, `MAILER_HOST`, `MAILER_PORT`, `MAILER_SECURITY` (`tls`, `starttls` or `none`), `MAILER_AUTH_USER`, `MAILER_AUTH_PASSWORD`, `MAILER_NOREPLY_NAME` and `MAILER_NOREPLY_EMAIL` to the joplin-server service in the dashboard and deploy.",
-    },
-    {
-      q: "Can I turn on two-factor sign-in?",
-      a: "Yes. The template turns on Joplin Server's multi-factor authentication with a generated key. Each user chooses their name at the top right, then **Enable multi-factor authentication**, and pairs an authenticator app by scanning the QR code.",
     },
     {
       q: "Where are my notes stored?",
@@ -147,10 +141,10 @@ export const meta: TemplateMeta = {
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",
-    idleMemoryMb: 238,
+    idleMemoryMb: 284,
     services: {
-      "joplin-server": 209,
-      postgres: 29,
+      "joplin-server": 247,
+      postgres: 37,
     },
     diskMb: 14,
   },

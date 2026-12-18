@@ -8,9 +8,9 @@ Sure is an open-source personal finance app, the community fork of Maybe Finance
 - **sure-worker** (`ghcr.io/we-promise/sure`) runs Sidekiq for imports, syncs, market data and its daily schedule. Its check asks Redis whether this worker's Sidekiq is sending heartbeats. It keeps no volume.
 - **postgres** (PostgreSQL) for accounts, transactions, users and settings, including what you change under **Settings** → **Self-Hosting**.
 - **redis** (Redis) for Sidekiq's queue and Sure's cache.
-- **s3** (`rustfs/rustfs`), an S3-compatible store with a `sure` bucket for CSV imports, statements, exports and attachments. It's public because Sure sends browsers signed links straight to files; every request needs the store's keys or a signed link.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `sure` bucket for statements, PDF imports, exports, attachments and profile photos. CSV imports stay in PostgreSQL. It's public because Sure sends browsers signed links straight to files; every request needs the store's keys or a signed link.
 
-The template generates `SECRET_KEY_BASE` and the three `ACTIVE_RECORD_ENCRYPTION_*` keys, which sign sessions and encrypt bank credentials and API keys in the database. Keep them. Prices and exchange rates come from Yahoo Finance, which needs no key.
+The template generates `SECRET_KEY_BASE` and the three `ACTIVE_RECORD_ENCRYPTION_*` keys, which sign sessions and encrypt bank credentials and API keys in the database. Keep them. Prices and exchange rates come from Yahoo Finance, which needs no key: `EXCHANGE_RATE_PROVIDER` and `SECURITIES_PROVIDER` are `yahoo_finance` on both Sure services. They override the provider pickers in **Settings** → **Self-Hosting**, so to switch to another provider such as Twelve Data, delete both variables on both services, deploy, then pick it there.
 
 ## Install
 
@@ -24,7 +24,7 @@ Sure keeps its own accounts, and its mobile app and API use Sure's own tokens, s
 
 ## Email
 
-The template doesn't set up email, so invites and password resets aren't sent, and email changes apply without a confirmation mail (`REQUIRE_EMAIL_CONFIRMATION=false`). To send mail, add `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD`, `SMTP_TLS_ENABLED` and `EMAIL_SENDER` on both the sure and sure-worker services, then deploy.
+The template doesn't set up email, so invites and password resets aren't sent, and email changes apply without a confirmation mail (`REQUIRE_EMAIL_CONFIRMATION=false`). To send mail, add `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, a Sealed `SMTP_PASSWORD`, `SMTP_TLS_ENABLED` (`true` only for port 465) and `EMAIL_SENDER` on both the sure and sure-worker services, then deploy.
 
 When a mail job fails, Rails and Sidekiq log the whole job at info level, password-reset links included. So the sure service logs at `warn` (`RAILS_LOG_LEVEL`), and the worker logs only errors from Rails and from Sidekiq itself. Keep it that way.
 

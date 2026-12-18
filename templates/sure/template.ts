@@ -43,7 +43,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Sure address, shown on the sure service in the dashboard, once the deploy finishes. The first deploy sets up the database before Sure starts, which takes a minute or two.",
-    "A new Sure opens on **Welcome to Self Hosted Sure!**. Enter your email and a password (at least 8 characters, with upper and lower case letters, a number and a symbol) and choose **Create account**. This first account is the admin, so make it right after the deploy. Enter your name and household and choose **Continue**, check your currency and date format and choose **Complete**, then choose **Next** to start without AI.",
+    "A new Sure opens on **Welcome to Self Hosted Sure!**. Enter your email and a password (at least 8 characters, with upper and lower case letters, a number and a symbol such as `!` or `?`) and choose **Create account**. This first account is the admin, so make it right after the deploy. Enter your name and household and choose **Continue**, check your currency and date format and choose **Complete**, then choose **Next** to start without AI.",
     "Open **Settings** from the account menu at the bottom left, then **Self-Hosting**, and under **Invite Codes** set **Onboarding** to **Closed**, so nobody else who finds the address can sign up. Pick **Invite-only** instead when you want to add family members with invite codes.",
     "On the home page, choose **Add account** → **Cash** → **Enter account balance**, name it, enter its current balance, pick **Checking** as the account type and choose **Create Account**. On the account, choose **New** → **New transaction**, enter a description and an amount, and choose **Add transaction**. The balance and net worth now show the spending.",
     "To bring in your history, open **Settings** → **Imports**, choose **New import**, upload your bank's CSV export, match its columns, and publish the import. Sure adds each row to the account you pick.",
@@ -71,7 +71,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does Sure send email?",
-      a: "Not with this template: there's no mail server, so invites and **Forgot your password?** send nothing, and the services log only warnings and errors so a failed reset link never lands in the logs. Changing your email works without a confirmation mail. Keep your password in a password manager, or ask your admin to reset it. To send mail, set `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (as a Sealed variable), `SMTP_TLS_ENABLED` and `EMAIL_SENDER` on both the sure and sure-worker services, then deploy.",
+      a: "Not with this template: there's no mail server, so invites and **Forgot your password?** send nothing, and the services log only warnings and errors so a failed reset link never lands in the logs. Changing your email works without a confirmation mail. Keep your password in a password manager, or ask your admin to reset it. To send mail, set `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (as a Sealed variable), `SMTP_TLS_ENABLED` (`true` only for port 465) and `EMAIL_SENDER` on both the sure and sure-worker services, then deploy.",
     },
     {
       q: "Can I use Sure's AI assistant?",
@@ -79,7 +79,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where does Sure keep my data?",
-      a: "Accounts, transactions, budgets, users and settings, including what you change under **Settings** → **Self-Hosting**, are in the postgres service. CSV imports, statements, exports and attachments are in the `sure` bucket of the s3 service. Redis holds the job queue and cache. The template generates `SECRET_KEY_BASE` and three `ACTIVE_RECORD_ENCRYPTION_*` keys, which sign sessions and encrypt bank credentials and API keys in the database; keep them, or saved credentials stop working.",
+      a: "Accounts, transactions, budgets, users, CSV imports and settings, including what you change under **Settings** → **Self-Hosting**, are in the postgres service. Statements, PDF imports, exports, attachments and profile photos are in the `sure` bucket of the s3 service. Redis holds the job queue and cache. The template generates `SECRET_KEY_BASE` and three `ACTIVE_RECORD_ENCRYPTION_*` keys, which sign sessions and encrypt bank credentials and API keys in the database; keep them, or saved credentials stop working.",
     },
     {
       q: "Can I use my own domain?",

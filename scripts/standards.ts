@@ -64,6 +64,7 @@ const onlyFullVersions: Record<string, string> = {
   "databasus/databasus": "Databasus publishes only full release tags (v3.81.0), a tag per commit and latest",
   "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
+  "bellamy/wallos": "Wallos publishes only full release tags (6.2.0), underscore release tags (v6_2_0), branch builds, main and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "libretranslate/libretranslate": "LibreTranslate publishes only full release tags (v1.11.0), each also as -cuda, plus latest",
   "lizheming/waline": "Waline publishes only full release tags (1.44.1), each also -alpine, plus alpine and latest",

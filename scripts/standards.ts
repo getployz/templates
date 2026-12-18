@@ -35,6 +35,7 @@ const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\
 const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
+  "lakhansamani/authorizer": "Authorizer publishes only full release tags such as 2.5.3, release candidates and latest",
   "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",
   "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",
   "apache/kafka": "Apache publishes no major or minor tags",

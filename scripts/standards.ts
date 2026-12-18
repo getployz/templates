@@ -408,6 +408,9 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
   if (meta.verified === undefined) {
     found.push("rule 1: meta.verified is missing; deploy the template and set the day you checked it");
   }
+  if (meta.measured !== undefined && meta.verified !== undefined && meta.measured.at < meta.verified) {
+    found.push(`rule 1: meta.measured.at ${meta.measured.at} is older than meta.verified ${meta.verified}; measure the verified build again`);
+  }
 
   for (const [member, key, name] of installedNames(spec)) {
     if (`${name}-`.startsWith(`${spec.id}-${spec.id}-`)) {

@@ -68,6 +68,14 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-10",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 124,
+    services: {
+      "uptime-kuma": 124,
+    },
+    diskMb: 1,
+  },
   pairsWith: [
     "grafana",
     "n8n",

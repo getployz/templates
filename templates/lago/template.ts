@@ -189,7 +189,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Under **Settings** → **Integrations**, connect Stripe, Adyen, GoCardless or another provider with its API key, and link each customer to it. Lago then asks the provider to collect each invoice and marks it paid when the provider's webhook arrives at your api address. Lago encrypts the provider keys with the `LAGO_ENCRYPTION_*` keys the template generates, so keep those.",
     },
   ],
-  pairsWith: ["invoiceninja", "metabase", "n8n", "twenty"],
+  pairsWith: ["metabase", "n8n", "twenty"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
   measured: {

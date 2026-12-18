@@ -16,11 +16,11 @@ Anyone with the address, and there's no Ployz login in front of it. draw.io stor
 
 ## Image version
 
-draw.io publishes its image only under full version numbers, plus `latest` and `dev`, so the template names one. To update, change the tag on the drawio service to a newer version and deploy; nothing on the server is lost. draw.io's makers describe the image as a version for evaluating draw.io and sell a supported production version.
+draw.io publishes its image only under full version numbers, plus `latest` and `dev`, so the template names one. To update, change the tag on the drawio service to a newer version and deploy; nothing on the server is lost. Versions after 32.8.8 run on draw.io's new server instead of Tomcat, with the same port and `DRAWIO_SERVER_URL`. draw.io's makers describe the image as a version for evaluating draw.io and sell a supported production version.
 
 ## Cloud storage
 
-Google Drive, OneDrive and GitHub need an OAuth app of your own, given to the drawio service as variables (`DRAWIO_GOOGLE_CLIENT_ID`, `DRAWIO_MSGRAPH_CLIENT_ID`, `DRAWIO_GITHUB_ID` and their secrets). The [Docker README](https://github.com/jgraph/docker-drawio#environment-variables) lists them with their redirect addresses.
+Google Drive and OneDrive need an OAuth app of your own, given to the drawio service as variables (`DRAWIO_GOOGLE_CLIENT_ID`, `DRAWIO_MSGRAPH_CLIENT_ID` and their secrets). The image's [README](https://github.com/jgraph/docker-drawio/blob/e41fbdd9a655939116df14bbbd1cf7c515837457/README.md) lists them with their redirect addresses.
 
 ## Links
 

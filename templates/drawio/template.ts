@@ -81,12 +81,12 @@ export const meta: TemplateMeta = {
       a: "Yes. **File** > **Export as** offers PNG, JPEG, WebP, SVG, PDF, HTML, XML and JSON, rendered in your browser. PDF export goes through your browser's print dialog. PNG and SVG exports can include a copy of the diagram, so draw.io opens them again for editing.",
     },
     {
-      q: "Can I save to Google Drive, OneDrive or GitHub?",
-      a: "Not out of the box. draw.io connects to those only with an OAuth app of your own, which you register with Google, Microsoft or GitHub and give to the drawio service as variables, such as `DRAWIO_GOOGLE_CLIENT_ID` and `DRAWIO_GOOGLE_CLIENT_SECRET`, or `DRAWIO_GITHUB_ID` and `DRAWIO_GITHUB_SECRET`. draw.io's Docker README lists each one and its redirect address. Without them, **File** > **Save** offers **Device** and **Browser**.",
+      q: "Can I save to Google Drive or OneDrive?",
+      a: "Not out of the box. draw.io connects to them only with an OAuth app of your own, which you register with Google or Microsoft and give to the drawio service as variables: `DRAWIO_GOOGLE_CLIENT_ID` and `DRAWIO_GOOGLE_CLIENT_SECRET`, or `DRAWIO_MSGRAPH_CLIENT_ID` and `DRAWIO_MSGRAPH_CLIENT_SECRET`. The image's [README](https://github.com/jgraph/docker-drawio/blob/e41fbdd9a655939116df14bbbd1cf7c515837457/README.md) lists each one and its redirect address. Without them, **File** > **Save** offers **Device** and **Browser**.",
     },
     {
       q: "How do I update draw.io?",
-      a: "Change the image tag on the drawio service in the dashboard to the newer draw.io version and deploy. draw.io publishes its image only under full version numbers such as `32.8.8`, so the template names one. draw.io keeps nothing on the server, so an update loses nothing.",
+      a: "Change the image tag on the drawio service in the dashboard to the newer draw.io version and deploy. draw.io publishes its image only under full version numbers such as `32.8.8`, so the template names one. Versions after 32.8.8 move from Tomcat to draw.io's new server, which keeps the same port and `DRAWIO_SERVER_URL`; read the image's README before you switch. draw.io keeps nothing on the server, so an update loses nothing.",
     },
     {
       q: "Can I use my own domain?",

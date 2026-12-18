@@ -90,7 +90,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can use my Whisper ASR Webservice?",
-      a: "Only someone with the API key: every route but `/health` and the docs page answers 401 without it. There's no Ployz login in front of it, because the apps that call it can't sign in through a browser; the key works from anywhere, including apps in other projects. If you've lost the key, set a new value for `API_KEY` on the service in the dashboard and deploy, then update your apps.",
+      a: "Only someone with the API key: every API route answers 401 without it. Only `/health` and the docs page are open. There's no Ployz login in front of it, because the apps that call it can't sign in through a browser; the key works from anywhere, including apps in other projects. If you've lost the key, set a new value for `API_KEY` on the service in the dashboard and deploy, then update your apps.",
     },
     {
       q: "How do my apps use it?",
@@ -98,7 +98,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which model should I pick?",
-      a: "`base` is the default and transcribes faster than real time on 2 vCPUs. `small` and `medium` are more accurate and need about 1 and 2 GB of memory, and run slower than real time on small Servers. `turbo` is close to the largest model's accuracy at a fraction of its cost, and suits 4 vCPUs or more. For English-only audio, the `.en` models are more accurate than the multilingual ones of the same size. To switch, change `ASR_MODEL` on the service and deploy; it also takes any CTranslate2 model from Hugging Face, such as `distil-large-v3.5`.",
+      a: "`base` is the default and transcribes faster than real time on 2 vCPUs. `small` and `medium` are more accurate and need about 1 and 2 GB of memory, and run slower than real time on small Servers. `turbo` is close to the largest model's accuracy at a fraction of its cost. Give `medium` and `turbo` a Server with 4 vCPUs and 4 GB of memory. For English-only audio, the `.en` models are more accurate than the multilingual ones of the same size. To switch, change `ASR_MODEL` on the service and deploy; it also takes any CTranslate2 model from Hugging Face, such as `distil-large-v3.5`.",
     },
     {
       q: "How fast is it on a CPU?",
@@ -106,7 +106,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does it keep my audio?",
-      a: "No. Each upload is decoded in memory and dropped once the text goes back, and the service has no volume. The logs show each file's name and length, never its text. The model is downloaded from Hugging Face at each start and kept only until the next deploy.",
+      a: "No. Each upload is held only while it's transcribed and dropped once the text goes back, and the service has no volume. The logs show each file's name and length, never its text. The model is downloaded from Hugging Face at each start and kept only until the next deploy.",
     },
     {
       q: "Can it tell speakers apart?",
@@ -116,4 +116,12 @@ export const meta: TemplateMeta = {
   license: "MIT",
   pairsWith: ["open-webui", "n8n", "librechat"],
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 247,
+    services: {
+      "whisper-asr-webservice": 247,
+    },
+    diskMb: 0,
+  },
 };

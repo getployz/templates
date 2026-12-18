@@ -11,7 +11,7 @@ Whisper ASR Webservice puts OpenAI's open Whisper speech-recognition models behi
 The install asks for:
 
 - **Whisper model**: `base` by default. `tiny`, `small`, `medium` and `turbo` trade speed for accuracy, and the `.en` models are English only. It becomes `ASR_MODEL` on the service.
-- **API key**: at least 16 characters. Every route but `/health` and the docs page answers 401 without it. Ployz seals it, so save it somewhere; to change it, set a new `API_KEY` on the service and deploy.
+- **API key**: at least 16 characters. Every API route answers 401 without it; only `/health` and the docs page are open. Ployz seals it, so save it somewhere; to change it, set a new `API_KEY` on the service and deploy.
 
 There's no Ployz login in front of it, because the apps that call it can't sign in through a browser.
 

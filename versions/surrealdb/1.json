@@ -1,0 +1,89 @@
+{
+  "appVersion": "4.1",
+  "category": "database",
+  "description": "A multi-model database for documents, graphs, vectors and full-text search in one place, with its API on an https address.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "surrealdb"
+      ],
+      "name": "SurrealDB"
+    }
+  ],
+  "icon": "surrealdb",
+  "id": "surrealdb",
+  "inputs": [
+    {
+      "hint": "At least 16 characters, with no spaces at the start or end. You, SurrealDB Studio and your apps sign in as root with it, and the database's address is public, so save it in your password manager.",
+      "key": "PASSWORD",
+      "kind": "secret",
+      "label": "Root password",
+      "maxLength": 128,
+      "minLength": 16,
+      "required": true
+    }
+  ],
+  "kind": "database",
+  "name": "SurrealDB",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "SURREAL_LOG": {
+          "value": "info"
+        },
+        "SURREAL_PASS": {
+          "exported": true,
+          "value": "${{ inputs.PASSWORD }}"
+        },
+        "SURREAL_PATH": {
+          "value": "surrealkv:/home/nonroot/data"
+        },
+        "SURREAL_URL": {
+          "exported": true,
+          "value": "ws://${{ PLOYZ_PRIVATE_DOMAIN }}:8000/rpc"
+        },
+        "SURREAL_USER": {
+          "exported": true,
+          "value": "root"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8000,
+        "timeoutSeconds": 120
+      },
+      "key": "surrealdb",
+      "public": {
+        "port": 8000
+      },
+      "source": {
+        "image": "surrealdb/surrealdb:v4.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "start"
+      ],
+      "template": {
+        "id": "surrealdb",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "surrealdb-data",
+      "mounts": [
+        {
+          "path": "/home/nonroot",
+          "service": "surrealdb"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

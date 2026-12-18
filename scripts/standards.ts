@@ -215,6 +215,7 @@ const databases: Record<string, string> = {
   opensearch: "a search and analytics store apps index into; OpenSearch Dashboards is incidental",
   neo4j: "a graph store apps connect to over Bolt; Neo4j Browser is incidental",
   couchdb: "a document store apps and PouchDB connect to over HTTP; Fauxton is incidental",
+  surrealdb: "a multi-model store apps connect to over WebSocket or HTTP with a user and password",
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
@@ -250,7 +251,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   elasticsearch: (key) => [elasticsearch(key)],
   nats: (key) => [nats(key)],
   weaviate: (key) => [weaviate(key)],
-  surrealdb: (key) => [surrealdb(key)],
+  surrealdb: (key) => [surrealdb(key), surrealdb(key, { version: "v2" })],
   temporal: (key) => {
     const built = temporal(key, { db: postgres() });
     return [built, { ...built, service: built.setup }];

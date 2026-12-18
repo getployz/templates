@@ -137,7 +137,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Skyvern: an open-source AI browser automation agent",
   summary: "Run Skyvern on your own server: an AI agent that fills forms, logs in and downloads files in a real browser from a plain-language prompt, with a UI and API.",
   about:
-    "Skyvern automates websites with an AI agent instead of brittle scripts. You give it a URL and a goal in plain language, such as \"find the cheapest flight\" or \"download last month's invoice\", and it opens the page in a real Chromium, looks at a screenshot, decides what to click and type, and keeps going until the goal is met. Because it reads the page like a person does, the same task keeps working when a site's layout changes. For repeat jobs you chain steps into workflows with loops, file downloads, data extraction to JSON and logins from its credential vault, then run them on a schedule or through the API.\n\nThis template runs the same services as Skyvern's Docker Compose file: the Skyvern API with its browser, the web UI and PostgreSQL. The UI sits behind your Ployz login, because Skyvern's open-source edition has no accounts of its own, and you watch every run live in it. Skyvern needs a language model that can read images; you add yours, such as an OpenAI-compatible, OpenRouter or Ollama model, in its settings.",
+    "Skyvern automates websites with an AI agent instead of brittle scripts. You give it a URL and a goal in plain language, such as \"find the cheapest flight\" or \"download last month's invoice\", and it opens the page in a real Chromium, looks at a screenshot, decides what to click and type, and keeps going until the goal is met. Because it reads the page like a person does, the same task keeps working when a site's layout changes. For repeat jobs you chain steps into workflows with loops, file downloads, data extraction to JSON and logins from its credential vault, then run them on a schedule or through the API.\n\nThis template runs the same services as Skyvern's Docker Compose file: the Skyvern API with its browser, the web UI and PostgreSQL. The UI sits behind your Ployz login, because Skyvern's open-source edition has no accounts of its own, and you watch every run live in it. Skyvern needs a language model that can read images: you give its OpenAI-compatible address, model name and API key in the install form, and every prompt, task and AI step in a workflow uses it.",
   replaces: [
     {
       name: "Skyvern Cloud Pro",
@@ -156,9 +156,9 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Once the deploy finishes, open the address shown on the skyvern-ui service in the dashboard and choose **Continue with Ployz**.",
-    "Skyvern opens on its home page. A grey banner saying **Unable to verify Skyvern API key** is a check meant for a Skyvern on your own laptop, and you can ignore it.",
-    "Go to **Settings**, scroll to **Custom LLMs** and add a model that reads images: pick **OpenRouter**, **OpenAI compatible** or **Ollama** as the provider, enter the model ID and API key, and click **Add Custom LLM**. Then choose it as the **Smart LLM** and **Fast LLM** under **Default Models** and click **Save**.",
-    "Back on **Home**, type a task such as \"Go to news.ycombinator.com and tell me the title of the top story\" and run it. Skyvern opens the page in its browser, which you watch live, and shows the answer and a recording when it's done.",
+    "Skyvern opens on its home page. The banner at the top saying **Unable to verify Skyvern API key** is a check meant for a Skyvern on your own laptop, and you can ignore it.",
+    "On **Home**, type a task such as \"Go to news.ycombinator.com and tell me the title of the top story\" and run it. Skyvern opens the page in its browser with the model you chose at install, you watch it live, and it shows the answer and a recording when it's done.",
+    "For a repeat job, open **Agents** → **New Agent** and chain blocks that open a page, log in, extract data or download files, then run it from its page or on a schedule under **Schedules**.",
   ],
   faqs: [
     {
@@ -167,7 +167,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which language models work with Skyvern?",
-      a: "Any model that takes images, because Skyvern decides each step from a screenshot of the page. Add it under **Settings** → **Custom LLMs** as an **OpenRouter**, **OpenAI compatible** (OpenAI itself, LiteLLM, vLLM) or **Ollama** model; the settings are saved in PostgreSQL and survive a redeploy. Bigger models finish more tasks: Skyvern's own docs use GPT-5-class and Claude Opus-class models. Small local models are slow on a server without a GPU and often lose their way on multi-step tasks.",
+      a: "Any model that takes images and has an OpenAI-compatible API, because Skyvern decides each step from a screenshot of the page: OpenAI, OpenRouter, Gemini's OpenAI endpoint, LiteLLM, vLLM or Ollama. You set its address, name and key in the install form. To switch later, change OPENAI_COMPATIBLE_API_BASE, OPENAI_COMPATIBLE_MODEL_NAME and OPENAI_COMPATIBLE_API_KEY on the skyvern service's **Variables** tab and deploy. Home prompts, tasks and AI blocks all need the model; a workflow made only of **Go to URL** and **Code** blocks runs without it. Bigger models finish more tasks: Skyvern's own docs use GPT-5-class and Claude Opus-class models. Small local models are slow on a server without a GPU and often lose their way on multi-step tasks.",
     },
     {
       q: "Who can use the Skyvern UI?",
@@ -175,19 +175,19 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I call Skyvern from code or an AI agent?",
-      a: "Yes, through its REST API on the address shown on the skyvern service, such as `POST /v1/run/tasks` with `{\"prompt\": \"…\", \"url\": \"…\"}`. Requests carry an `x-api-key` header. **Settings** → **API Key** in the UI shows a key you can copy that works for an hour, which is enough to try the API, the Python and TypeScript SDKs or Skyvern's MCP server. Skyvern's open-source edition doesn't show its long-lived organization key in the UI: Skyvern creates it on the first start and keeps it on the skyvern-data volume, for its own UI to use.",
+      a: "Yes, through its REST API on the address shown on the skyvern service, such as `POST /v1/run/tasks` with `{\"prompt\": \"…\", \"url\": \"…\"}`. Requests carry an `x-api-key` header. **Settings** → **API Key** in the UI shows a browser session token you can copy that works for an hour, which is enough to try the API, the Python and TypeScript SDKs or Skyvern's MCP server. Skyvern's open-source edition doesn't show its long-lived organization key in the UI: Skyvern creates it on the first start and keeps it on the skyvern-data volume, for its own UI to use.",
     },
     {
       q: "How do I let Skyvern log in to websites?",
-      a: "Save the login under **Credentials** in the Skyvern UI, with a TOTP secret if the site asks for a one-time code, and pick it in a workflow's login block. Skyvern keeps the password encrypted in PostgreSQL with a key the template generates, and passes it to the browser without showing it to the language model. Bitwarden, 1Password and Azure Key Vault also work, from **Settings**.",
+      a: "Save the login under **Credentials** in the Skyvern UI, with a TOTP secret if the site asks for a one-time code, and pick it in a workflow's login block. Skyvern keeps it encrypted in its own vault on the skyvern-data volume and types it into the page for the agent, so the password isn't sent to the language model. Bitwarden, 1Password and Azure Key Vault also work, from **Settings**.",
     },
     {
       q: "Can I watch what the agent is doing?",
-      a: "Yes. While a task runs, its page in the UI streams the browser live, and you can take over the mouse and keyboard if it gets stuck. Afterwards each run keeps a recording, a screenshot of every step and the model's reasoning for each action.",
+      a: "Yes. While a task runs, its page in the UI streams the browser live, and **Take control** lets you click and type in it yourself if it gets stuck. Afterwards each run keeps a recording, a screenshot of every step and the model's reasoning for each action.",
     },
     {
       q: "Where is my data stored?",
-      a: "Agents, workflows, runs, saved credentials and model settings are in PostgreSQL, on the postgres service's volume. Screenshots, recordings, downloaded files and browser profiles are on the 10 GB skyvern-data volume, which the skyvern and skyvern-ui services share, so both run on one server. Grow the volume any time in the dashboard under its **Settings** → **Storage limit** → **Grow**.",
+      a: "Agents, workflows, runs and settings are in PostgreSQL, on the skyvern-postgres service's volume. Screenshots, recordings, downloaded files, browser profiles and the encrypted credential vault are on the 10 GB skyvern-data volume, which the skyvern and skyvern-ui services share, so both run on one server. Grow the volume any time in the dashboard under its **Settings** → **Storage limit** → **Grow**.",
     },
     {
       q: "What does a Skyvern run need from my server?",

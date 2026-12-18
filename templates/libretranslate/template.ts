@@ -110,7 +110,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which languages can I add, and how?",
-      a: "About 50, including Arabic (`ar`), Chinese (`zh`, and `zt` for traditional), Dutch (`nl`), French (`fr`), German (`de`), Hindi (`hi`), Italian (`it`), Japanese (`ja`), Korean (`ko`), Polish (`pl`), Portuguese (`pt`, and `pb` for Brazilian), Russian (`ru`), Spanish (`es`), Turkish (`tr`) and Ukrainian (`uk`); [Argos Translate's model list](https://github.com/argosopentech/argospm-index) has them all. To add one, add its code to `LT_LOAD_ONLY` on the libretranslate service in the dashboard, such as `en,es,fr,de,it`, and deploy. LibreTranslate downloads just the new models when it starts. Removing a code doesn't delete models already downloaded.",
+      a: "About 50, including Arabic (`ar`), Chinese (`zh`, and `zt` for traditional), Dutch (`nl`), French (`fr`), German (`de`), Hindi (`hi`), Italian (`it`), Japanese (`ja`), Korean (`ko`), Polish (`pl`), Portuguese (`pt`, and `pb` for Brazilian), Russian (`ru`), Spanish (`es`), Turkish (`tr`) and Ukrainian (`uk`); [Argos Translate's model list](https://github.com/argosopentech/argospm-index) has them all. To add one, add its code to `LT_LOAD_ONLY` on the libretranslate service in the dashboard, such as `en,es,fr,de,it`, and deploy. LibreTranslate downloads just the new models when it starts. Removing a code doesn't delete models already downloaded. If a new language doesn't show up, open the service's **Logs**: a code LibreTranslate doesn't know is logged as `Unavailable language codes`, and the server starts without it.",
     },
     {
       q: "How much disk do the models need?",

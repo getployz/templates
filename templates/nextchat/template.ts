@@ -41,9 +41,9 @@ export default template({
     }),
     input.string("MODELS", {
       label: "Models",
-      hint: "The model names that API takes, separated by commas with no spaces, such as the names in your provider's model list.",
+      hint: "The model names that API takes, each followed by @OpenAI and separated by commas with no spaces, such as gpt-6.1-terra@OpenAI,gpt-6.2-sol@OpenAI. The @OpenAI suffix makes NextChat send every model to the API above, even one it knows from another provider.",
       required: true,
-      pattern: "[^,\\s]+(,[^,\\s]+)*",
+      pattern: "[^,\\s@]+@OpenAI(,[^,\\s@]+@OpenAI)*",
     }),
   ],
   services: [app],
@@ -80,7 +80,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, and has room for many other apps; NextChat uses about 50 MB of memory. Model calls are billed by your provider.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, and has room for many other apps; NextChat uses about 60 MB of memory. Model calls are billed by your provider.",
   },
   firstSteps: [
     "Open your NextChat address, shown on the service in the dashboard, and choose **Continue with Ployz**.",
@@ -103,11 +103,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use it with 9Router, LiteLLM or Ollama?",
-      a: "Yes. Set **API base URL** to the gateway's address without `/v1`, **API key** to a key it issued, and **Models** to the model names it lists. For a gateway on your servers you can use its **Private address** from its service's settings in the dashboard, with `http://` and its port, such as `http://9router.internal:20128`, which keeps the traffic off the internet.",
+      a: "Yes. Set **API base URL** to the gateway's address without `/v1`, **API key** to a key it issued (Ollama issues none, so any text such as `ollama` works), and **Models** to the model names it lists, each followed by `@OpenAI`. For a gateway in the same environment you can use its **Private address** from its service's settings in the dashboard, with `http://` and its port, such as `http://9router.internal:20128`, which keeps the traffic off the internet.",
     },
     {
       q: "How do I change the model list or the API key?",
-      a: "Open the nextchat service's Variables. `CUSTOM_MODELS` holds the model list after `-all,`, which hides NextChat's built-in list. `BASE_URL` and `OPENAI_API_KEY` hold the API address and key. Change them and deploy.",
+      a: "Open the nextchat service's Variables. `CUSTOM_MODELS` holds the model list after `-all,`, which hides NextChat's built-in list; keep `@OpenAI` after each name, or NextChat may send a model it knows to another provider, such as Azure or 302.AI. `BASE_URL` and `OPENAI_API_KEY` hold the API address and key. Change them and deploy.",
     },
     {
       q: "Does NextChat send analytics?",
@@ -127,5 +127,5 @@ export const meta: TemplateMeta = {
       nextchat: 57,
     },
   },
-  pairsWith: ["litellm", "ollama", "open-webui"],
+  pairsWith: ["litellm", "ollama"],
 };

@@ -10,7 +10,7 @@
 
 - **API base URL**: an OpenAI-compatible API without `/v1` at the end. The default is OpenAI; a 9Router, LiteLLM or Ollama address works too.
 - **API key**: the key NextChat sends to that API. It stays on the server, and people chatting never see it.
-- **Models**: the model names to offer, separated by commas with no spaces. NextChat's built-in model list is hidden, so only these show.
+- **Models**: the model names to offer, each followed by `@OpenAI` and separated by commas with no spaces, such as `gpt-6.1-terra@OpenAI,gpt-6.2-sol@OpenAI`. NextChat's built-in model list is hidden, so only these show. The `@OpenAI` suffix sends each one to your API; without it, a name NextChat knows from another provider, such as `deepseek-chat`, would go to that provider instead, and a known OpenAI name would also show up under Azure and 302.AI, where picking it sends your key to 302.AI.
 
 ## Who can open it
 
@@ -25,7 +25,7 @@ NextChat's last release, 2.16.1, is from July 2025. A fix made since then, and o
 3. Send a message. The answer streams in from your API.
 4. Open **Masks** for ready-made prompts, or create your own.
 
-To change the API, the key or the models later, edit `BASE_URL`, `OPENAI_API_KEY` or `CUSTOM_MODELS` (after `-all,`) on the nextchat service's Variables and deploy.
+To change the API, the key or the models later, edit `BASE_URL`, `OPENAI_API_KEY` or `CUSTOM_MODELS` (after `-all,`, keeping `@OpenAI` after each name) on the nextchat service's Variables and deploy.
 
 NextChat prints the API key it uses in its logs. Ployz masks Sealed values such as this key in the logs it shows.
 

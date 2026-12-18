@@ -30,11 +30,11 @@
       "required": true
     },
     {
-      "hint": "The model names that API takes, separated by commas with no spaces, such as the names in your provider's model list.",
+      "hint": "The model names that API takes, each followed by @OpenAI and separated by commas with no spaces, such as gpt-6.1-terra@OpenAI,gpt-6.2-sol@OpenAI. The @OpenAI suffix makes NextChat send every model to the API above, even one it knows from another provider.",
       "key": "MODELS",
       "kind": "string",
       "label": "Models",
-      "pattern": "[^,\\s]+(,[^,\\s]+)*",
+      "pattern": "[^,\\s@]+@OpenAI(,[^,\\s@]+@OpenAI)*",
       "required": true
     }
   ],

@@ -37,11 +37,16 @@ const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9.
 const onlyFullVersions: Record<string, string> = {
   "getlago/api": "Lago publishes only full release tags (v1.58.0) and latest, and asks for the API and front on the same release",
   "getlago/front": "Lago publishes only full release tags (v1.58.0) and latest, on the same release as its API",
+  "guacamole/guacamole": "Apache Guacamole publishes only full release tags (1.6.0), release candidates and latest",
+  "guacamole/guacd": "Apache Guacamole publishes guacd only as full release tags (1.6.0), release candidates and latest",
   "usesend/usesend": "useSend publishes only full release tags such as v1.11.1, a tag per commit and latest",
+  "getfider/fider": "Fider publishes only full release tags (v0.42.0), a tag per commit and pull request, main and stable",
   "lakhansamani/authorizer": "Authorizer publishes only full release tags such as 2.5.3, release candidates and latest",
   "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",
   "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",
   "apache/kafka": "Apache publishes no major or minor tags",
+  "apache/answer": "Apache publishes Answer only as full release tags (2.0.3), release candidates and latest",
+  "tolgee/tolgee": "Tolgee publishes only full release tags (v3.263.1), several a week, plus latest",
   "privatebin/nginx-fpm-alpine": "PrivateBin publishes only full release tags (2.1.1), rebuilt on each Alpine fix, plus per-Alpine pins, stable, nightly, edge and latest",
   "ghcr.io/remsky/kokoro-fastapi-cpu": "Kokoro-FastAPI publishes only full release tags (v0.10.0), each also per architecture, plus latest and latest-slim",
   "jgraph/drawio": "draw.io publishes only full release tags (32.8.8), plus latest and dev",
@@ -60,6 +65,7 @@ const onlyFullVersions: Record<string, string> = {
   "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
+  "libretranslate/libretranslate": "LibreTranslate publishes only full release tags (v1.11.0), each also as -cuda, plus latest",
   "lizheming/waline": "Waline publishes only full release tags (1.44.1), each also -alpine, plus alpine and latest",
   "ghcr.io/docling-project/docling-serve-cpu": "The Docling project publishes Docling Serve only as full release tags (v1.43.0), plus main, latest and a tag per digest",
   "heartexlabs/label-studio": "HumanSignal publishes Label Studio only as full release tags (1.23.2), plus a tag per commit and branch, develop and latest",
@@ -249,7 +255,7 @@ const databases: Record<string, string> = {
 const fullVersion = /^(?:(?:slim-|gows-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta(?:\.\d+)?|-self-hosted|-sql|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
-const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$|^LLM_KEY$/i;
+const notCredential = /_(?:DISABLED|ENABLED|LENGTH)$|^AUTHZED_SYSTEM_KEY$|^LLM_KEY$/i;
 const adminPasswordName = /ADMIN.*PASS/i;
 const generated = /^\s*\$\{\{\s*secret\s*\(/;
 const traceMark = new RegExp(`${generatedMark}(\\d+)${generatedMark}`, "g");

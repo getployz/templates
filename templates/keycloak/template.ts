@@ -78,6 +78,7 @@ export const meta: TemplateMeta = {
     "grafana",
     "postgres",
     "n8n",
+    "apache-answer",
   ],
 };
 

@@ -1,0 +1,188 @@
+{
+  "appVersion": "2.0.3",
+  "category": "communication",
+  "description": "A Q&A platform for teams and communities, like Stack Overflow: questions, answers, votes, tags, reputation and badges, on MySQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "apache-answer",
+        "mysql"
+      ],
+      "name": "Apache Answer"
+    }
+  ],
+  "icon": "apache-answer",
+  "id": "apache-answer",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Answer with this email. It's also the site's contact address.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "default": "admin",
+      "hint": "2 to 30 letters, digits, spaces, dots, dashes or underscores. It's shown on your posts.",
+      "key": "ADMIN_NAME",
+      "kind": "string",
+      "label": "Admin username",
+      "pattern": "[A-Za-z0-9_. -]{2,30}",
+      "required": true
+    },
+    {
+      "hint": "8 to 32 characters. You sign in with it, so save it in your password manager.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 32,
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "Apache Answer",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMIN_NAME": {
+          "value": "${{ inputs.ADMIN_NAME }}"
+        },
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "AUTO_INSTALL": {
+          "value": "true"
+        },
+        "CONTACT_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "DB_HOST": {
+          "value": "${{ mysql.MYSQLHOST }}:${{ mysql.MYSQLPORT }}"
+        },
+        "DB_NAME": {
+          "value": "${{ mysql.MYSQL_DATABASE }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ mysql.MYSQL_ROOT_PASSWORD }}"
+        },
+        "DB_TYPE": {
+          "value": "mysql"
+        },
+        "DB_USERNAME": {
+          "value": "${{ mysql.MYSQLUSER }}"
+        },
+        "EXTERNAL_CONTENT_DISPLAY": {
+          "value": "always_display"
+        },
+        "LANGUAGE": {
+          "value": "en_US"
+        },
+        "SITE_NAME": {
+          "value": "Answer"
+        },
+        "SITE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "TZ": {
+          "value": "UTC"
+        }
+      },
+      "healthcheck": {
+        "path": "/answer/api/v1/siteinfo",
+        "port": 80,
+        "timeoutSeconds": 180
+      },
+      "key": "apache-answer",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "apache/answer:2.0.3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "apache-answer",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MYSQLDATABASE": {
+          "exported": true,
+          "value": "${{ MYSQL_DATABASE }}"
+        },
+        "MYSQLHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MYSQLPASSWORD": {
+          "exported": true,
+          "value": "${{ MYSQL_ROOT_PASSWORD }}"
+        },
+        "MYSQLPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MYSQLUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MYSQL_DATABASE": {
+          "exported": true,
+          "value": "answer"
+        },
+        "MYSQL_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MYSQL_URL": {
+          "exported": true,
+          "value": "mysql://${{ MYSQLUSER }}:${{ MYSQL_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MYSQL_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"
+      },
+      "key": "mysql",
+      "source": {
+        "image": "mysql:9.7",
+        "kind": "image"
+      },
+      "startCommand": "mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
+      "template": {
+        "id": "mysql",
+        "variant": "9-7",
+        "version": 5
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "apache-answer"
+        }
+      ]
+    },
+    {
+      "key": "mysql-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mysql"
+        }
+      ]
+    }
+  ]
+}

@@ -85,7 +85,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `ghostfolio-postgres-data` volume to it, hourly when it changes: see [Back up volumes](/docs/services/backups). Also export your activities now and then under **Portfolio** → **Activities** (the menu next to **Import Activities**), which gives you a file any Ghostfolio can import.",
     },
   ],
-  pairsWith: ["firefly-iii", "actual", "postgres"],
+  pairsWith: ["sure", "firefly-iii", "actual", "postgres"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
   measured: {

@@ -1,0 +1,160 @@
+{
+  "appVersion": "1.3.15",
+  "category": "ai",
+  "description": "One MCP endpoint for all your MCP servers: add them in a dashboard, group them, and hand AI clients scoped keys, backed by PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "mcphub",
+        "postgres"
+      ],
+      "name": "MCPHub"
+    }
+  ],
+  "icon": "mcphub",
+  "id": "mcphub",
+  "inputs": [
+    {
+      "hint": "At least 12 characters. You sign in to MCPHub as admin with this password.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "MCPHub",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "CREDENTIAL_KEY_BODY": {
+          "value": "${{ secret(42, \"A-Za-z0-9+/\") }}"
+        },
+        "DB_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "INSTALL_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "JWT_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "NODE_ENV": {
+          "value": "production"
+        },
+        "TRUST_PROXY": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 3000,
+        "timeoutSeconds": 180
+      },
+      "key": "mcphub",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "samanhappy/mcphub:1.3.15",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "export MCPHUB_CREDENTIAL_ENCRYPTION_KEY=\"${CREDENTIAL_KEY_BODY}A=\"; unset CREDENTIAL_KEY_BODY; exec node dist/index.js"
+      ],
+      "template": {
+        "id": "mcphub",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "mcphub"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "mcphub-data",
+      "mounts": [
+        {
+          "path": "/app/data",
+          "service": "mcphub"
+        }
+      ],
+      "sizeGb": 2
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

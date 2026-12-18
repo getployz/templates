@@ -14,7 +14,7 @@ Open the authorizer service's address: it opens the admin dashboard. Sign in wit
 
 ## Email
 
-Authorizer sends no email until you add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_SENDER_EMAIL` (and optionally `SMTP_SENDER_NAME`) to the authorizer service's variables and deploy. Until then, forgot-password, magic links and email verification are off, and no links are written to the logs.
+Authorizer sends no email until you add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_SENDER_EMAIL` (and optionally `SMTP_SENDER_NAME`) to the authorizer service's variables and deploy. Then **Forgot Password?** sends a reset link; magic links and email verification also need `--enable-magic-link-login` or `--enable-email-verification` in the start command. Until email is set up, **Forgot Password?** sends nothing, and no reset links are written to the logs.
 
 ## Links
 

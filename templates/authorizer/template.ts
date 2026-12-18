@@ -95,18 +95,18 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Once the deploy finishes, open the address shown on the **authorizer** service in the dashboard. It opens Authorizer's admin dashboard.",
-    "Sign in with the admin secret you chose when you installed the template. The **Overview** page shows your client ID, which your apps use.",
-    "Open `https://<your Authorizer address>/app` in another tab. That's the login page your users see: choose **Sign Up**, enter an email and password, and you're signed in.",
+    "Sign in with the admin secret you chose when you installed the template; the username is always `admin`. The **Overview** page shows your **Default Client ID**, which your apps use.",
+    "Open `https://<your Authorizer address>/app` in another tab. That's the login page your users see: choose **Sign Up**, enter a name, email and password, and choose **Sign Up**. Authorizer offers to set up two-factor login; set it up or choose **Skip for now**, and you're signed in.",
     "Back in the admin dashboard, open **Users**: your new user is there, where you can give it roles, verify its email or turn on two-factor login. To connect your app, use an Authorizer SDK with your address and client ID.",
   ],
   faqs: [
     {
       q: "What is the admin login?",
-      a: "The admin dashboard has no username: it asks only for the admin secret you chose when you installed the template. It's sealed, so the dashboard can't show it again. To change it, set a new value on the authorizer service's `ADMIN_SECRET` variable and deploy.",
+      a: "The admin dashboard's username is always `admin`, and its password is the admin secret you chose when you installed the template. It's sealed, so the dashboard can't show it again. To change it, set a new value on the authorizer service's `ADMIN_SECRET` variable and deploy.",
     },
     {
       q: "How do I connect my app?",
-      a: "Use Authorizer's SDK for your framework, such as `@authorizerdev/authorizer-react` or `authorizer-js`, with `authorizerURL` set to your Authorizer address, `redirectURL` to your app, and `clientID` from the dashboard's **Overview** page. Any OAuth 2.0 or OpenID Connect library works too: point it at `https://<your Authorizer address>`, which serves `/.well-known/openid-configuration`. For a separate client per app, with its own secret and redirect URLs, open **Clients** in the dashboard.",
+      a: "Use Authorizer's SDK for your framework, such as `@authorizerdev/authorizer-react` or `authorizer-js`, with `authorizerURL` set to your Authorizer address, `redirectURL` to your app, and `clientID` from the dashboard's **Overview** page. Any OAuth 2.0 or OpenID Connect library works too: point it at `https://<your Authorizer address>`, which serves `/.well-known/openid-configuration`. For a separate client per app, with its own secret and redirect URLs, open **Identity** → **Clients** in the dashboard.",
     },
     {
       q: "Can anyone sign up?",
@@ -114,7 +114,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I send emails such as password resets and magic links?",
-      a: "Add these variables to the authorizer service and deploy: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (mark it secret) and `SMTP_SENDER_EMAIL`, and `SMTP_SENDER_NAME` if you like. The template passes each one to Authorizer only when it's set. Until then, Authorizer sends no email, so forgot-password, magic links and email verification are off, and nothing such as a reset link is written to its logs.",
+      a: "Add these variables to the authorizer service and deploy: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (mark it secret) and `SMTP_SENDER_EMAIL`, and `SMTP_SENDER_NAME` if you like. The template passes each one to Authorizer only when it's set, and **Forgot Password?** then sends a reset link. To also sign people in with magic links or make them verify their email, add `--enable-magic-link-login` or `--enable-email-verification` to the start command under the authorizer service's settings. Until email is set up, **Forgot Password?** answers as usual but sends nothing, and no reset link is written to the logs.",
     },
     {
       q: "How do I add Google, GitHub or other social sign-in?",

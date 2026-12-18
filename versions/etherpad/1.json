@@ -1,0 +1,183 @@
+{
+  "appVersion": "3",
+  "category": "productivity",
+  "description": "A real-time collaborative text editor: everyone on a pad types together, with author colours, chat, revision history and a timeslider, backed by PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "etherpad",
+        "postgres"
+      ],
+      "name": "Etherpad"
+    }
+  ],
+  "icon": "etherpad",
+  "id": "etherpad",
+  "inputs": [
+    {
+      "hint": "At least 12 characters. You sign in to Etherpad's admin page at /admin as admin with it.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Etherpad",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "ADMIN_REDIRECT": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/admin/"
+        },
+        "ADMIN_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_TYPE": {
+          "value": "postgres"
+        },
+        "DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "PRIVACY_PLUGIN_CATALOG": {
+          "value": "false"
+        },
+        "PUBLIC_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SHOW_SETTINGS_IN_ADMIN_PAGE": {
+          "value": "false"
+        },
+        "SSO_ISSUER": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "TRUST_PROXY": {
+          "value": "true"
+        },
+        "USER_REDIRECT": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}/"
+        },
+        "USER_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 9001,
+        "timeoutSeconds": 120
+      },
+      "key": "etherpad",
+      "public": {
+        "login": true,
+        "port": 9001
+      },
+      "source": {
+        "image": "etherpad/etherpad:3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "etherpad",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "etherpad"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

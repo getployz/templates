@@ -186,7 +186,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `dolibarr-mariadb-data`, `dolibarr-documents` and `dolibarr-custom` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore them together. Dolibarr can also export a database dump from **Home** → **Admin Tools** → **Backup**.",
     },
   ],
-  pairsWith: ["mariadb", "n8n", "invoiceninja"],
+  pairsWith: ["espocrm", "kimai", "paperless-ngx", "n8n", "mariadb"],
   license: "GPL-3.0-or-later",
   verified: "2026-12-18",
   measured: {

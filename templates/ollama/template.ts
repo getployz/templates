@@ -54,10 +54,7 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-10",
-  pairsWith: [
-    "open-webui",
-    "n8n",
-  ],
+  pairsWith: ["open-webui", "n8n", "blinko"],
 };
 
 import { input, inputRef, ollama, template } from "../../src/helpers.ts";

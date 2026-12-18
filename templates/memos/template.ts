@@ -152,7 +152,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `memos-postgres-data` and `memos-s3-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together, since memos in the database point at files in the bucket. **Settings** → **Export & Import** in Memos also exports your memos.",
     },
   ],
-  pairsWith: ["outline", "bookstack", "n8n"],
+  pairsWith: ["outline", "bookstack", "n8n", "blinko"],
   license: "MIT",
   verified: "2026-12-17",
 };

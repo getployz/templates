@@ -24,8 +24,8 @@ export const meta: TemplateMeta = {
     diskGb: 60,
   },
   monthlyCost: {
-    usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026; the Paperclip image alone is about 17 GB, so pick a plan with at least 60 GB of disk. Model calls are billed by your model provider or subscription.",
+    usd: 10,
+    note: "A Hetzner CX33 (4 vCPU, 8 GB memory, 80 GB disk) is €8.99 a month before VAT, as listed on 10 December 2026; the Paperclip image alone is about 17 GB, so pick a plan with at least 60 GB of disk. Model calls are billed by your model provider or subscription.",
   },
   firstSteps: [
     "Open your Paperclip address, shown on the service in the dashboard, choose **Sign in / Create account** and create your account.",

@@ -131,7 +131,7 @@ export const meta: TemplateMeta = {
     },
     diskMb: 1,
   },
-  pairsWith: ["miniflux", "freshrss", "n8n"],
+  pairsWith: ["miniflux", "freshrss", "changedetection", "n8n"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
 };

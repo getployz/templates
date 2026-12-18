@@ -75,6 +75,7 @@ export const meta: TemplateMeta = {
     "redis",
     "postgres",
     "n8n",
+    "mongo-express",
   ],
 };
 

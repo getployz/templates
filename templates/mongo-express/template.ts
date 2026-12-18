@@ -100,7 +100,7 @@ export const meta: TemplateMeta = {
       a: "No, mongo-express is for MongoDB only. For MySQL and MariaDB, use the phpMyAdmin or Adminer template; for PostgreSQL, Adminer or pgAdmin.",
     },
   ],
-  pairsWith: ["mongodb"],
+  pairsWith: ["mongodb", "phpmyadmin"],
   license: "MIT",
   verified: "2026-12-18",
 };

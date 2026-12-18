@@ -1,0 +1,10 @@
+:8080 {
+	@home {
+		method GET
+		path /
+		not header Authorization *
+		not query X-Amz-Signature=*
+	}
+	redir @home /rustfs/console/ 302
+	reverse_proxy {$RUSTFS_CONSOLE}
+}

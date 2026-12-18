@@ -37,8 +37,21 @@ export interface TemplateMeta {
   readonly licenseNote?: string;
   /** YYYY-MM-DD the template was last deployed and checked. */
   readonly verified?: string;
+  /** What the default build used on a real Server once its first run settled, from `docker stats` after about 2 minutes idle. */
+  readonly measured?: TemplateMeasured;
   /** Other template ids, shown as "Pairs well with". */
   readonly pairsWith?: readonly string[];
+}
+
+export interface TemplateMeasured {
+  /** YYYY-MM-DD of the reading, on or after `verified`. */
+  readonly at: string;
+  /** The services' idle memory added up, in MiB as `docker stats` reports it. */
+  readonly idleMemoryMb: number;
+  /** Idle memory in MiB per service key, every service of the default build. */
+  readonly services: Readonly<Record<string, number>>;
+  /** What the first run wrote to the template's volumes, in MiB on disk after ZFS compression. */
+  readonly diskMb?: number;
 }
 
 export interface TemplateReplacement {

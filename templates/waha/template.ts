@@ -1,10 +1,10 @@
-import { group, input, inputRef, postgres, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, input, inputRef, postgres, rustfs, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "waha" });
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "waha" });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "waha" });
 
 const app = service("waha", {
   image: "devlikeapro/waha:gows-2026.11.1",
@@ -87,7 +87,7 @@ export const meta: TemplateMeta = {
   title: "Self-host WAHA, the open-source WhatsApp HTTP API",
   summary: "Run WAHA on PostgreSQL and S3 storage on a server you rent: link a WhatsApp number by QR code and send and receive messages over a REST API.",
   about:
-    "WAHA (WhatsApp HTTP API) turns a WhatsApp number into a REST API. You start a session, scan its QR code with the WhatsApp app on your phone, and your programs can then send and receive text, images, files, voice notes, reactions and group messages for that number over HTTP, with webhooks for incoming events. It comes with a web dashboard to manage sessions and watch events, Swagger docs for every endpoint, and ready-made nodes for n8n.\n\nIt suits developers and small businesses building WhatsApp bots, notifications and support inboxes without a per-message gateway. Since version 2026.6, everything that used to be in the paid WAHA Plus (unlimited sessions, media, PostgreSQL and S3 storage, API keys) is in the free core image under the Apache 2.0 license.\n\nThis template runs WAHA with its GOWS engine, which speaks WhatsApp's protocol directly instead of driving a browser, so it needs little memory. It runs on an x86 (amd64) Server: WAHA builds its Arm image under separate tags. Sessions are saved in PostgreSQL and media in S3 storage (SeaweedFS), so the waha service keeps nothing on disk and a linked number survives a redeploy. The API needs the API key you choose at install, and the dashboard a username and password.",
+    "WAHA (WhatsApp HTTP API) turns a WhatsApp number into a REST API. You start a session, scan its QR code with the WhatsApp app on your phone, and your programs can then send and receive text, images, files, voice notes, reactions and group messages for that number over HTTP, with webhooks for incoming events. It comes with a web dashboard to manage sessions and watch events, Swagger docs for every endpoint, and ready-made nodes for n8n.\n\nIt suits developers and small businesses building WhatsApp bots, notifications and support inboxes without a per-message gateway. Since version 2026.6, everything that used to be in the paid WAHA Plus (unlimited sessions, media, PostgreSQL and S3 storage, API keys) is in the free core image under the Apache 2.0 license.\n\nThis template runs WAHA with its GOWS engine, which speaks WhatsApp's protocol directly instead of driving a browser, so it needs little memory. It runs on an x86 (amd64) Server: WAHA builds its Arm image under separate tags. Sessions are saved in PostgreSQL and media in S3 storage (RustFS), so the waha service keeps nothing on disk and a linked number survives a redeploy. The API needs the API key you choose at install, and the dashboard a username and password.",
   replaces: [
     {
       name: "Twilio WhatsApp",

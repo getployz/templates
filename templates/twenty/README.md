@@ -8,7 +8,7 @@ Twenty is an open-source CRM: companies, people and opportunities in fast table 
 - **worker** (`twentycrm/twenty`) runs background jobs from the Redis queue: workflows, email and calendar sync, imports, webhooks and scheduled tasks. Its health check asks Redis whether its queue worker is connected.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for records, settings and users.
 - **redis** (`redis:8`) for Twenty's cache and job queue.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `twenty` bucket for attachments and avatars.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `twenty` bucket for attachments and avatars.
 
 Neither twenty nor worker keeps a volume, so both can move between servers. The template generates `APP_SECRET` and `ENCRYPTION_KEY` at install; keep them, because Twenty encrypts stored secrets such as connected-account tokens with them.
 

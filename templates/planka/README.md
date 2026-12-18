@@ -6,7 +6,7 @@ PLANKA is a real-time kanban board for teams, a self-hosted alternative to Trell
 
 - **planka** (`ghcr.io/plankanban/planka:2.3.1`) on port `1337`, public, checked with PLANKA's own health check. It serves the app, the API and live updates, and upgrades the database each time it starts.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for projects, boards, cards, comments and users.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `planka` bucket for attachments, avatars and board backgrounds. It has no public address: PLANKA reads each file and serves it to signed-in people itself.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `planka` bucket for attachments, avatars and board backgrounds. It has no public address: PLANKA reads each file and serves it to signed-in people itself.
 
 The planka service keeps no volume, so it can move between servers. The template generates `SECRET_KEY`, which signs every sign-in token; keep it.
 

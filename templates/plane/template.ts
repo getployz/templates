@@ -98,7 +98,7 @@ export const meta: TemplateMeta = {
     },
     diskMb: 19,
   },
-  pairsWith: ["outline", "gitea", "mattermost"],
+  pairsWith: ["outline", "gitea", "mattermost", "fider"],
 };
 
 import { config, group, hex, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";

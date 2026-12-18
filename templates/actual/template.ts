@@ -111,7 +111,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the actual service's volume, with every budget on the server, hourly when it changes: see [Back up volumes](/docs/services/backups). In a budget, **Settings** → **Export data** also downloads a zip you can import into any Actual.",
     },
   ],
-  pairsWith: ["ghostfolio", "sure", "mealie", "paperless-ngx", "nextcloud"],
+  pairsWith: ["ghostfolio", "sure", "mealie", "paperless-ngx", "nextcloud", "wallos"],
   license: "MIT",
   verified: "2026-12-17",
 };

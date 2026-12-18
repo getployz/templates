@@ -96,9 +96,9 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your Calibre-Web Automated address, shown on the calibre-web-automated service in the dashboard, and sign in as `admin` with the admin password you chose at install.",
-    "Choose **Upload** in the top bar and pick one or more ebook files. Calibre-Web Automated converts them to EPUB if needed, fetches their metadata and adds them to your library within a minute; choose **Refresh library** in the top bar if a book doesn't show up.",
-    "Open a book and choose **Read in Browser**, or download it in any of its formats.",
-    "Add the people you share with under **Admin** → **Users** → **Add New User**, and point an ebook app with OPDS, such as KOReader, Moon+ Reader or Panels, at your address with `/opds` on the end.",
+    "Choose **Upload** (the book with a plus, at the right of the top bar) and pick one or more ebook files. Calibre-Web Automated converts them to EPUB if needed and adds them to your library within a minute; choose **Refresh Library** (the circling arrows) if a book doesn't show up.",
+    "Open a book and choose **Read in Browser**, or **Download EPUB** to read it elsewhere.",
+    "Add the people you share with under **Settings** (the tools icon in the top bar) → **Add New User**, and point an ebook app with OPDS, such as KOReader, Moon+ Reader or Panels, at your address with `/opds` on the end.",
   ],
   faqs: [
     {
@@ -115,7 +115,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I get my books in?",
-      a: "Choose **Upload** in the top bar and pick files; you can select many at once. They go to the ingest folder on the `calibre-web-automated-ingest` volume, and Calibre-Web Automated imports each one, converts it if needed, and removes it from the folder. It reads EPUB, MOBI, AZW3, PDF, CBZ, CBR, DOCX, FB2 and about twenty more formats. Under **Admin** → **CWA Settings** you choose the target format, which formats to keep as they are, and whether to fetch metadata on import. The originals it changed are kept in `/config/processed_books` on the `calibre-web-automated-data` volume.",
+      a: "Choose **Upload** in the top bar and pick files; you can select many at once. They go to the ingest folder on the `calibre-web-automated-ingest` volume, and Calibre-Web Automated imports each one, converts it if needed, and removes it from the folder. It reads EPUB, MOBI, AZW3, PDF, CBZ, CBR, DOCX, FB2 and about twenty more formats. Under **Settings** (the tools icon in the top bar) → **CWA Settings** you choose the target format, which formats to keep as they are, and whether to fetch metadata on import. The originals it changed are kept in `/config/processed_books` on the `calibre-web-automated-data` volume.",
     },
     {
       q: "Can I bring my existing Calibre library?",
@@ -123,7 +123,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I sync my Kobo?",
-      a: "Yes. Under **Admin** → **Edit Basic Configuration** → **Feature Configuration**, turn on **Enable Kobo sync** and save. Then open your profile, choose **Create/View** next to **Kobo Sync Token**, and put the address it shows into the `api_endpoint` line of `Kobo eReader.conf` on the Kobo. Your library, shelves and reading progress then sync when the Kobo syncs.",
+      a: "Yes. Under **Settings** (the tools icon in the top bar) → **Edit Basic Configuration** → **Feature Configuration**, turn on **Enable Kobo sync** and choose **Save**. Then open your profile from your name at the top right, choose **Create/View** next to **Kobo Sync Token**, and put the address it shows into the `api_endpoint` line of `Kobo eReader.conf` on the Kobo. Your library, shelves and reading progress then sync when the Kobo syncs.",
     },
     {
       q: "Does it work with KOReader?",
@@ -131,11 +131,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I send books to my Kindle?",
-      a: "Yes, once you set up email. Add an SMTP server under **Admin** → **Edit Email Server Settings**, put your Kindle's address in your profile, and approve the sending address in your Amazon account. Then **Send to eReader** on a book emails it, and Calibre-Web Automated can send new books on its own after import. The template sets up no email, so until then Send to eReader and password resets don't work.",
+      a: "Yes, once you set up email. Add an SMTP server under **Settings** → **Edit Email Server Settings**, put your Kindle's address in your profile, and approve the sending address in your Amazon account. Then **Send to eReader** on a book emails it, and Calibre-Web Automated can send new books on its own after import. The template sets up no email, so until then Send to eReader and password resets don't work.",
     },
     {
       q: "Who can sign in?",
-      a: "Calibre-Web Automated keeps its own users: the `admin` account and anyone the admin adds under **Admin** → **Users**, each with their own permissions, shelves and progress. Public sign-up is off. There's no Ployz login in front of it, because ebook apps, Kobos and KOReader sign in with Calibre-Web Automated users. The admin resets anyone's password under **Admin** → **Users**; with no email set up, there's no reset by email, so keep the admin password in a password manager.",
+      a: "Calibre-Web Automated keeps its own users: the `admin` account and anyone the admin adds under **Settings** → **Add New User**, each with their own permissions, shelves and progress. Public sign-up is off. There's no Ployz login in front of it, because ebook apps, Kobos and KOReader sign in with Calibre-Web Automated users. The admin changes anyone's password by choosing their name under **Users** on the **Settings** page; with no email set up, there's no reset by email, so keep the admin password in a password manager.",
     },
     {
       q: "How much disk does it use?",
@@ -157,4 +157,12 @@ export const meta: TemplateMeta = {
   pairsWith: ["audiobookshelf", "jellyfin", "navidrome"],
   license: "GPL-3.0-or-later",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 172,
+    services: {
+      "calibre-web-automated": 172,
+    },
+    diskMb: 4,
+  },
 };

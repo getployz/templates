@@ -19,11 +19,11 @@ In the Ployz dashboard, choose **Create**, pick Calibre-Web Automated from the t
 
 Open your Calibre-Web Automated address from the calibre-web-automated service in the Ployz dashboard and sign in as `admin` with the password you chose. A plain install starts with the well-known `admin` / `admin123` login and never asks you to change it; this template gives the admin your password before the app starts, so that login never works on your instance. The install value is used once, so change your password later in the app, under your profile.
 
-Calibre-Web Automated keeps its own accounts, which ebook apps, Kobo sync and KOReader sign in with, so there's no Ployz login in front of it. Public sign-up is off; the admin adds people under **Admin** → **Users**.
+Calibre-Web Automated keeps its own accounts, which ebook apps, Kobo sync and KOReader sign in with, so there's no Ployz login in front of it. Public sign-up is off; the admin adds people under **Settings** (the tools icon in the top bar) → **Add New User**.
 
 ## Email
 
-The template doesn't set up email, so Send to eReader and password resets don't work until you add an SMTP server under **Admin** → **Edit Email Server Settings**. Without one, the admin resets passwords under **Admin** → **Users**.
+The template doesn't set up email, so Send to eReader and password resets don't work until you add an SMTP server under **Settings** → **Edit Email Server Settings**. Without one, the admin changes a password by choosing the user's name under **Users** on the **Settings** page.
 
 ## Links
 

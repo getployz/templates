@@ -120,7 +120,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I set up email?",
-      a: "Weblate needs email for invitations, sign-up confirmations, password resets and notifications. Add `WEBLATE_EMAIL_HOST`, `WEBLATE_EMAIL_PORT`, `WEBLATE_EMAIL_HOST_USER` and `WEBLATE_EMAIL_HOST_PASSWORD` (as a Sealed variable) to the weblate service and deploy. Until then, **Administration** → **Performance report** shows a \"Cannot send e-mail\" error, and mail is dropped rather than written to the logs.",
+      a: "Weblate needs email for invitations, sign-up confirmations, password resets and notifications. Add `WEBLATE_EMAIL_HOST`, `WEBLATE_EMAIL_PORT`, `WEBLATE_EMAIL_HOST_USER` and `WEBLATE_EMAIL_HOST_PASSWORD` (as a Sealed variable) to the weblate service and deploy. Weblate sends from the admin email you chose; if your mail provider only allows a verified sender, set `WEBLATE_DEFAULT_FROM_EMAIL` and `WEBLATE_SERVER_EMAIL` to that address. Until then, **Administration** → **Performance report** shows a \"Cannot send e-mail\" error, and mail is dropped rather than written to the logs.",
     },
     {
       q: "How do I change the admin password?",

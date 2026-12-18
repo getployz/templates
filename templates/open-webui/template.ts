@@ -70,16 +70,16 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, hex, input, inputRef, ollama, postgres, redis, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, input, inputRef, ollama, postgres, redis, rustfs, service, template } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "openwebui" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 5 });
+const s3 = rustfs("s3", { sizeGb: 5 });
 const llm = ollama("ollama", { models: inputRef("MODELS"), sizeGb: 10 });
 
 const app = service("open-webui", {
   image: "ghcr.io/open-webui/open-webui:0.14",
-  template: { id: "open-webui", version: 6 },
+  template: { id: "open-webui", version: 7 },
   healthcheck: { path: "/health/db", port: 8080, timeoutSeconds: 300 },
   public: { port: 8080, login: { userHeader: "X-Webauth-Email" } },
   env: {
@@ -108,7 +108,7 @@ const app = service("open-webui", {
 
 export default template({
   id: "open-webui",
-  version: 6,
+  version: 7,
   requires: ["login", "healthcheck_port"],
   appVersion: "0.14",
   name: "Open WebUI",

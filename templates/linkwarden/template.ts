@@ -1,11 +1,11 @@
-import { group, meilisearch, postgres, seaweedfs, secret, service, template } from "../../src/helpers.ts";
+import { group, meilisearch, postgres, rustfs, secret, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "linkwarden" });
 const search = meilisearch("meilisearch");
-const s3 = seaweedfs("s3", { sizeGb: 20, buckets: "linkwarden" });
+const s3 = rustfs("s3", { sizeGb: 20, buckets: "linkwarden" });
 
 const app = service("linkwarden", {
   image: "ghcr.io/linkwarden/linkwarden:v2.17.0",
@@ -60,7 +60,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Linkwarden with Docker, a bookmark manager that archives every page",
   summary: "Run Linkwarden with PostgreSQL, Meilisearch and S3 storage on a server you rent: save links, and keep a screenshot, PDF and readable copy of each page.",
   about:
-    "Linkwarden keeps the links you save from disappearing. Each time you add one, it opens the page in a headless browser and keeps a full-page screenshot, a PDF, a single-file HTML copy and a clean reader view, so the page is still there when the original site changes or goes offline. Links go into collections and tags you can share with other people on your instance, with full-text search across what you saved.\n\nBrowser extensions and mobile apps save links from wherever you read. This template runs Linkwarden with PostgreSQL for links and users, Meilisearch for search, and every archive in an S3 bucket on SeaweedFS, so the app service keeps nothing on disk.",
+    "Linkwarden keeps the links you save from disappearing. Each time you add one, it opens the page in a headless browser and keeps a full-page screenshot, a PDF, a single-file HTML copy and a clean reader view, so the page is still there when the original site changes or goes offline. Links go into collections and tags you can share with other people on your instance, with full-text search across what you saved.\n\nBrowser extensions and mobile apps save links from wherever you read. This template runs Linkwarden with PostgreSQL for links and users, Meilisearch for search, and every archive in an S3 bucket on RustFS, so the app service keeps nothing on disk.",
   replaces: [
     {
       name: "Raindrop.io Pro",
@@ -102,7 +102,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my links and archives stored?",
-      a: "Links, collections, tags and users are in the PostgreSQL service, and Meilisearch keeps the search index. Every screenshot, PDF and page copy goes to the `linkwarden` bucket on the s3 service (SeaweedFS), which Linkwarden reads and serves itself, so the bucket stays private and the linkwarden service keeps nothing on disk.",
+      a: "Links, collections, tags and users are in the PostgreSQL service, and Meilisearch keeps the search index. Every screenshot, PDF and page copy goes to the `linkwarden` bucket on the s3 service (RustFS), which Linkwarden reads and serves itself, so the bucket stays private and the linkwarden service keeps nothing on disk.",
     },
     {
       q: "Why don't password reset emails arrive?",

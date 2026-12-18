@@ -142,5 +142,5 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-only",
   verified: "2026-12-17",
-  pairsWith: ["appsmith", "postgres", "n8n"],
+  pairsWith: ["postgres", "supabase", "n8n"],
 };

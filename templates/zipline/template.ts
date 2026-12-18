@@ -128,7 +128,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `zipline-s3-data` volume with your uploads and the `zipline-postgres-data` volume with users, file records and settings: see [Back up volumes](/docs/services/backups). Zipline can also export a user's files as a zip under **Settings** → **Uploaders & exports** → **New Export**.",
     },
   ],
-  pairsWith: ["cloudreve", "filebrowser", "privatebin", "shlink"],
+  pairsWith: ["privatebin", "pocket-id"],
   license: "MIT",
   verified: "2026-12-18",
   measured: {

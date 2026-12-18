@@ -158,5 +158,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 15,
   },
-  pairsWith: ["plunk", "n8n", "listmonk", "twenty"],
+  pairsWith: ["n8n", "listmonk", "twenty"],
 };

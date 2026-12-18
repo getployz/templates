@@ -82,7 +82,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the cyberchef service in the dashboard and point its DNS at your server. CyberChef doesn't need to know its address, so it works on the new domain without other changes.",
     },
   ],
-  pairsWith: ["it-tools", "vaultwarden", "excalidraw"],
+  pairsWith: ["vaultwarden", "excalidraw", "privatebin"],
   license: "Apache-2.0",
   verified: "2026-12-18",
   measured: {

@@ -134,5 +134,5 @@ export const meta: TemplateMeta = {
   ],
   verified: "2026-12-17",
   license: "AGPL-3.0-only",
-  pairsWith: ["postgres", "keycloak", "grafana"],
+  pairsWith: ["postgres", "grafana", "outline"],
 };

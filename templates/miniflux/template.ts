@@ -130,7 +130,7 @@ export const meta: TemplateMeta = {
       a: "Everything is in the PostgreSQL service. Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `miniflux-postgres-data` volume to it, hourly when it changes: see [Back up volumes](/docs/services/backups). **Feeds** → **Export** also downloads your subscriptions as OPML.",
     },
   ],
-  pairsWith: ["freshrss", "rsshub", "linkwarden", "n8n"],
+  pairsWith: ["rsshub", "linkwarden", "n8n"],
   license: "Apache-2.0",
   verified: "2026-12-17",
 };

@@ -191,5 +191,5 @@ export const meta: TemplateMeta = {
   license: "LicenseRef-Windmill-Community-Edition",
   licenseNote: "Windmill's source is AGPLv3, but the Community Edition image also holds proprietary code: it's free to use, but you may not sell it or run it as a managed service.",
   verified: "2026-12-17",
-  pairsWith: ["n8n", "airflow", "temporal"],
+  pairsWith: ["postgres", "metabase", "gitea"],
 };

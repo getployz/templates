@@ -85,7 +85,7 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-only AND Apache-2.0",
   verified: "2026-12-17",
-  pairsWith: ["nextcloud", "onlyoffice", "vaultwarden"],
+  pairsWith: ["onlyoffice", "vaultwarden"],
 };
 
 import { group, input, inputRef, mysql, redis, secret, service, template, volume } from "../../src/helpers.ts";

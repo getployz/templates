@@ -195,5 +195,5 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
-  pairsWith: ["plausible", "umami", "matomo", "rybbit"],
+  pairsWith: ["wordpress", "ghost", "n8n"],
 };

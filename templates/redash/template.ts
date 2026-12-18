@@ -154,5 +154,5 @@ export const meta: TemplateMeta = {
   ],
   license: "BSD-2-Clause",
   verified: "2026-12-17",
-  pairsWith: ["superset", "metabase", "postgres", "clickhouse"],
+  pairsWith: ["postgres", "clickhouse", "mysql"],
 };

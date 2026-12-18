@@ -80,7 +80,7 @@ export const meta: TemplateMeta = {
   ],
   license: "GPL-3.0-only",
   verified: "2026-12-17",
-  pairsWith: ["n8n", "metabase", "odoo"],
+  pairsWith: ["n8n", "metabase", "paperless-ngx"],
 };
 
 import { group, input, inputRef, mariadb, redis, service, template, volume } from "../../src/helpers.ts";

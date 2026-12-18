@@ -67,7 +67,7 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-only",
   verified: "2026-12-17",
-  pairsWith: ["baserow", "nocodb", "n8n"],
+  pairsWith: ["n8n", "metabase", "postgres"],
 };
 
 import { base64, group, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";

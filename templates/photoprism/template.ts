@@ -162,7 +162,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the PhotoPrism volumes to it: see [Back up volumes](/docs/services/backups). `photoprism-originals` holds your photos and `photoprism-mariadb-data` your albums, faces, labels and edits. PhotoPrism also writes a daily dump of its database, album files and a YAML sidecar file for each photo onto `photoprism-storage`, from which it can rebuild its index.",
     },
   ],
-  pairsWith: ["immich", "nextcloud", "jellyfin"],
+  pairsWith: ["nextcloud", "jellyfin", "filebrowser"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
 };

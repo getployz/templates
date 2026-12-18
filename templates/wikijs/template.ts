@@ -88,7 +88,7 @@ export const meta: TemplateMeta = {
   ],
   verified: "2026-12-17",
   license: "AGPL-3.0-only",
-  pairsWith: ["keycloak", "authentik", "outline"],
+  pairsWith: ["keycloak", "authentik"],
 };
 
 import { group, input, inputRef, postgres, service, template } from "../../src/helpers.ts";

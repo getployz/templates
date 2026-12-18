@@ -102,9 +102,5 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-18",
-  pairsWith: [
-    "postgres",
-    "directus",
-    "n8n",
-  ],
+  pairsWith: ["postgres", "keycloak", "n8n"],
 };

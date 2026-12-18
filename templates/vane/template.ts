@@ -115,5 +115,5 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-17",
-  pairsWith: ["searxng", "ollama", "open-webui"],
+  pairsWith: ["searxng", "ollama", "litellm"],
 };

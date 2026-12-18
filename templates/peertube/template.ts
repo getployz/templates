@@ -211,7 +211,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the postgres, `peertube-s3-data`, `peertube-data` and `peertube-config` volumes to it: see [Back up volumes](/docs/services/backups). The database holds users, channels, comments and video details, and the S3 volume the videos themselves, so restore them together.",
     },
   ],
-  pairsWith: ["jellyfin", "immich", "nextcloud"],
+  pairsWith: ["mastodon", "nextcloud", "immich"],
   license: "AGPL-3.0-only",
   verified: "2026-12-16",
 };

@@ -167,5 +167,5 @@ export const meta: TemplateMeta = {
   ],
   license: "GPL-3.0-or-later",
   verified: "2026-12-17",
-  pairsWith: ["wordpress", "ghost", "umami", "rybbit"],
+  pairsWith: ["wordpress", "ghost", "mariadb"],
 };

@@ -156,5 +156,5 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "AGPL-3.0-or-later",
-  pairsWith: ["ollama", "searxng", "open-webui"],
+  pairsWith: ["ollama", "searxng", "litellm"],
 };

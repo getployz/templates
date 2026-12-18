@@ -148,11 +148,7 @@ export const meta: TemplateMeta = {
   },
   license: "FSL-1.1-ALv2",
   licenseNote: "Sentry's Functional Source License is source-available, not OSI open source: you may not offer it as a competing service, and each release turns Apache 2.0 after two years.",
-  pairsWith: [
-    "glitchtip",
-    "grafana",
-    "uptime-kuma",
-  ],
+  pairsWith: ["grafana", "uptime-kuma", "unleash"],
 };
 
 const VERSION = "26.11.0";

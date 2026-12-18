@@ -105,7 +105,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the jupyterlab service in the dashboard and point its DNS at your server. JupyterLab doesn't need to know its address, and the Ployz login covers the new domain too.",
     },
   ],
-  pairsWith: ["marimo", "postgres", "code-server", "superset"],
+  pairsWith: ["postgres", "code-server", "superset", "clickhouse"],
   license: "BSD-3-Clause",
   verified: "2026-12-18",
   measured: {

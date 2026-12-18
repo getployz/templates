@@ -137,7 +137,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up both volumes (`wallabag-postgres-data` and `wallabag-images`) to it, hourly when they change: see [Back up volumes](/docs/services/backups). Articles, tags and annotations are in PostgreSQL; the images volume holds only downloaded images. Each list's export menu also downloads your articles.",
     },
   ],
-  pairsWith: ["karakeep", "linkwarden", "n8n"],
+  pairsWith: ["n8n", "miniflux", "freshrss"],
   license: "MIT",
   verified: "2026-12-17",
 };

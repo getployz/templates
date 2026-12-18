@@ -72,7 +72,7 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-16",
-  pairsWith: ["ghost", "n8n", "grafana", "rybbit"],
+  pairsWith: ["ghost", "wordpress", "n8n", "grafana"],
 };
 
 import { group, hex, postgres, service, template } from "../../src/helpers.ts";

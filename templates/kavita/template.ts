@@ -151,7 +151,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `kavita-data` volume to it, with your users, progress, collections and reading lists: see [Back up volumes](/docs/services/backups). Ployz doesn't back up a volume with shared writes, so `kavita-library`, which Kavita and FileBrowser share, isn't in those backups. Keep your own copy of your files elsewhere.",
     },
   ],
-  pairsWith: ["calibre-web-automated", "audiobookshelf", "jellyfin"],
+  pairsWith: ["audiobookshelf", "jellyfin", "nextcloud"],
   license: "GPL-3.0-only",
   verified: "2026-12-18",
   measured: {

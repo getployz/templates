@@ -189,7 +189,7 @@ export const meta: TemplateMeta = {
       a: "Jaeger is tracing only, with the classic trace search, timeline and comparison views and per-service request rates, errors and latency. Tempo also stores only traces, but you read them in Grafana next to metrics and logs. SigNoz keeps traces, logs and metrics together in one app with dashboards and alerts. Pick Jaeger for a light, focused tracing UI; pick SigNoz if you want logs and metrics in the same place.",
     },
   ],
-  pairsWith: ["prometheus", "loki", "signoz", "openobserve"],
+  pairsWith: ["prometheus", "loki", "grafana"],
   license: "Apache-2.0",
   verified: "2026-12-18",
   measured: {

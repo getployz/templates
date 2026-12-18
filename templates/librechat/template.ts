@@ -71,13 +71,7 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-16",
-  pairsWith: [
-    "ollama",
-    "litellm",
-    "open-webui",
-    "kokoro-fastapi",
-    "whisper-asr-webservice",
-  ],
+  pairsWith: ["ollama", "litellm", "kokoro-fastapi", "whisper-asr-webservice"],
 };
 
 import { config, group, hex, input, inputRef, meilisearch, mongodb, ollama, postgres, redis, ref, service, template, volume } from "../../src/helpers.ts";

@@ -258,7 +258,7 @@ export const meta: TemplateMeta = {
       a: "Back up the postgres service and the `appflowy-s3-data` volume. Ployz takes automatic snapshots of volumes, but they stay on the same server; keep a copy somewhere else. You can also export pages from AppFlowy itself.",
     },
   ],
-  pairsWith: ["affine", "outline", "excalidraw"],
+  pairsWith: ["ollama", "excalidraw", "nextcloud"],
   license: "LicenseRef-AppFlowy-Self-Hosted",
   licenseNote: "The server images are AppFlowy's own self-hosted build under its commercial license, free for one member with up to three guest editors; AppFlowy Web and the desktop and mobile apps are AGPL-3.0.",
   verified: "2026-12-17",

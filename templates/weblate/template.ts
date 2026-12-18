@@ -143,7 +143,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `weblate-data`, `weblate-postgres-data` and `weblate-redis-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore the data and PostgreSQL volumes together. Weblate's own **Administration** → **Backups** can also send encrypted backups to a remote repository.",
     },
   ],
-  pairsWith: ["gitea", "forgejo", "gitlab", "languagetool", "tolgee", "libretranslate"],
+  pairsWith: ["gitea", "forgejo", "gitlab", "languagetool", "libretranslate"],
   license: "GPL-3.0-or-later",
   verified: "2026-12-18",
   measured: {

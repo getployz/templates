@@ -107,7 +107,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `blinko-data` and `blinko-postgres-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together, since notes in the database point at files on the volume. **Settings** → **Export** in Blinko also exports your notes.",
     },
   ],
-  pairsWith: ["memos", "karakeep", "trilium", "ollama", "localai", "litellm"],
+  pairsWith: ["ollama", "litellm", "karakeep", "localai"],
   license: "GPL-3.0-only",
   verified: "2026-12-18",
   measured: {

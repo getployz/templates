@@ -72,7 +72,7 @@ export const meta: TemplateMeta = {
   license: "LicenseRef-PLANKA-Community-License",
   licenseNote: "PLANKA's Community edition is source-available under its Fair Use License: free to self-host for your own use, but it isn't OSI open source and you may not sell it as a hosted service.",
   verified: "2026-12-16",
-  pairsWith: ["outline", "plane", "mailpit"],
+  pairsWith: ["outline", "mailpit", "n8n"],
 };
 
 import { group, hex, input, inputRef, postgres, rustfs, service, template } from "../../src/helpers.ts";

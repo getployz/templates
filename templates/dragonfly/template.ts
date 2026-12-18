@@ -95,11 +95,5 @@ export const meta: TemplateMeta = {
   license: "LicenseRef-DSAL",
   licenseNote: "Dragonfly is source-available under the Dragonfly Source-Available License: free in production up to 100 vCPUs across all your instances, paid above that, and not to be offered to others as a standalone database or caching service.",
   verified: "2026-12-18",
-  pairsWith: [
-    "redis",
-    "valkey",
-    "postgres",
-    "nats",
-    "redis-insight",
-  ],
+  pairsWith: ["redis-insight", "postgres", "nats"],
 };

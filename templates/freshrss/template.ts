@@ -136,7 +136,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up both volumes (`freshrss-postgres-data` for feeds and articles, and `freshrss-data` for configuration) to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore them together. **Subscription management** → **Import / export** also downloads your feeds as OPML.",
     },
   ],
-  pairsWith: ["miniflux", "rsshub", "linkwarden", "n8n"],
+  pairsWith: ["rsshub", "linkwarden", "n8n"],
   license: "AGPL-3.0-only",
   verified: "2026-12-17",
 };

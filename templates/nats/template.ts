@@ -106,10 +106,5 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-18",
-  pairsWith: [
-    "rabbitmq",
-    "redis",
-    "postgres",
-    "dragonfly",
-  ],
+  pairsWith: ["redis", "postgres", "dragonfly"],
 };

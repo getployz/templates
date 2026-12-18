@@ -135,7 +135,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `joplin-server-postgres-data` volume to it, hourly when it changes: see [Back up volumes](/docs/services/backups). A synced Joplin desktop app is also a full copy, and **File** → **Export all** there saves a JEX archive of every note.",
     },
   ],
-  pairsWith: ["trilium", "memos", "vaultwarden"],
+  pairsWith: ["nextcloud", "vaultwarden"],
   license: "LicenseRef-Joplin-Server-Personal-Use",
   licenseNote: "Joplin Server is source-available under its Personal Use License: free for personal, non-commercial use, while a business needs a Joplin Server Business licence. The Joplin apps are AGPL-3.0.",
   verified: "2026-12-18",

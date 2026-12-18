@@ -104,6 +104,7 @@ export const meta: TemplateMeta = {
     "postgres",
     "gitea",
     "n8n",
+    "weblate",
   ],
 };
 

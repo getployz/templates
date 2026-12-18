@@ -28,7 +28,7 @@
       "key": "N8N_API_URL",
       "kind": "string",
       "label": "n8n address",
-      "pattern": "https?://.+",
+      "pattern": "https://.+",
       "required": false
     },
     {

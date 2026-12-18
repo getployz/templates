@@ -4,7 +4,7 @@
 
 ## What gets deployed
 
-- **n8n-mcp** (`ghcr.io/czlonkowski/n8n-mcp:2`) in HTTP mode, public on port `3000`. It keeps nothing on disk: the node and template library ships inside the image, so each deploy of a newer 2.x release brings newer nodes.
+- **n8n-mcp** (`ghcr.io/czlonkowski/n8n-mcp:2`) in HTTP mode, public on port `3000`. It has no volume: the node and template library ships inside the image, so each deploy of a newer 2.x release brings newer nodes. The workflow versions n8n-MCP saves before it changes a workflow live in the container too, so a deploy clears them; your workflows stay in n8n.
 
 Anonymous usage statistics are off (`N8N_MCP_TELEMETRY_DISABLED`).
 

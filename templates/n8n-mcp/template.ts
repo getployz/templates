@@ -39,7 +39,7 @@ export default template({
     input.string("N8N_API_URL", {
       label: "n8n address",
       hint: "Optional. The address you open n8n at, starting with https://, such as https://n8n.example.com. With an API key, your assistant can create, edit and run workflows there.",
-      pattern: "https?://.+",
+      pattern: "https://.+",
     }),
     input.secret("N8N_API_KEY", {
       label: "n8n API key",
@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
   title: "Self-host n8n-MCP: let Claude and Cursor build your n8n workflows",
   summary: "Run n8n-MCP on your own server: an MCP server that gives AI assistants docs for every n8n node, and lets them create, validate and fix workflows in your n8n.",
   about:
-    "n8n-MCP is a Model Context Protocol server for n8n. Connect it to Claude, Claude Code, Cursor, Windsurf or any other MCP client, and your assistant can look up more than 4,000 n8n nodes, core and community, with their properties, operations and real examples, search more than 2,000 workflow templates, and validate a workflow before you import it, so it stops guessing node settings.\n\nGive it your n8n's address and an API key, and it also works in your n8n: it lists, creates, edits, tests and repairs workflows, reads executions to debug a failed run, and manages folders, data tables and credentials. Without them it's a reference your assistant reads, and nothing touches your n8n.\n\nThis template runs the official `ghcr.io/czlonkowski/n8n-mcp` image in HTTP mode on an https address, locked with an access token you choose at install. It keeps nothing on disk: the node and template library ships inside the image and updates with it. Anonymous usage statistics are turned off.",
+    "n8n-MCP is a Model Context Protocol server for n8n. Connect it to Claude, Claude Code, Cursor, Windsurf or any other MCP client, and your assistant can look up more than 4,000 n8n nodes, core and community, with their properties, operations and real examples, search more than 2,000 workflow templates, and validate a workflow before you import it, so it stops guessing node settings.\n\nGive it your n8n's address and an API key, and it also works in your n8n: it lists, creates, edits, tests and repairs workflows, reads executions to debug a failed run, and manages folders, data tables and credentials. Without them it's a reference your assistant reads, and nothing touches your n8n.\n\nThis template runs the official `ghcr.io/czlonkowski/n8n-mcp` image in HTTP mode on an https address, locked with an access token you choose at install. It has no volume: the node and template library ships inside the image and updates with it. Anonymous usage statistics are turned off.",
   replaces: [
     {
       name: "n8n-MCP hosted",
@@ -107,7 +107,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can it break my workflows?",
-      a: "It can change anything the API key can, so treat it like giving your assistant the n8n editor. Before it changes a workflow's nodes or connections, n8n-MCP saves a version of it, up to 10 per workflow, and your assistant can list, compare and roll back to them with `n8n_workflow_versions`. Don't edit a workflow in n8n while your assistant works on it: n8n-MCP writes the whole workflow back, so your edit would be lost. To let it only read, add a variable `DISABLED_TOOL_OPERATIONS` or `DISABLED_TOOLS` on the n8n-mcp service with the tools to turn off; the n8n-MCP README lists a read-only set.",
+      a: "It can change anything the API key can, so treat it like giving your assistant the n8n editor. Before it changes a workflow's nodes or connections, n8n-MCP saves a version of it, up to 10 per workflow, and your assistant can list, compare and roll back to them with `n8n_workflow_versions`. These versions live inside the n8n-mcp container and are cleared on each deploy, so they only cover changes since the last one. Don't edit a workflow in n8n while your assistant works on it: n8n-MCP writes the whole workflow back, so your edit would be lost. To let it only read, add a variable `DISABLED_TOOL_OPERATIONS` or `DISABLED_TOOLS` on the n8n-mcp service with the tools to turn off; the n8n-MCP README lists a read-only set.",
     },
     {
       q: "How is it different from n8n's built-in MCP server?",
@@ -123,7 +123,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How does it stay up to date with n8n's nodes?",
-      a: "The node and template library is built into each n8n-MCP release, which tracks n8n's releases closely. The service runs the `ghcr.io/czlonkowski/n8n-mcp:2` tag, so each deploy picks up the newest 2.x release with the newest nodes. Nothing is kept on disk, so a redeploy loses nothing.",
+      a: "The node and template library is built into each n8n-MCP release, which tracks n8n's releases closely. The service runs the `ghcr.io/czlonkowski/n8n-mcp:2` tag, so each deploy picks up the newest 2.x release with the newest nodes. The service has no volume; a redeploy only clears n8n-MCP's own workflow backups, while your workflows stay in n8n.",
     },
   ],
   pairsWith: ["n8n", "litellm", "open-webui"],

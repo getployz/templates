@@ -30,6 +30,9 @@
         "FILE_BACKEND": {
           "value": "database"
         },
+        "HA_ENABLED": {
+          "value": "true"
+        },
         "TRUST_PROXY": {
           "value": "true"
         }

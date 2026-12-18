@@ -141,6 +141,17 @@ export const meta: TemplateMeta = {
       a: "All three are open-source sign-in servers for apps you build. Authorizer is one small Go service with a GraphQL API, SDKs and a simple dashboard, and works with your own sign-in screens or its login page. [Logto](/templates/logto) has the most polished sign-in screens and organizations for B2B apps. [ZITADEL](/templates/zitadel) adds SAML, deep multi-tenancy and an audit trail of every change. For signing in to self-hosted apps with passkeys, [Pocket ID](/templates/pocket-id) is simpler.",
     },
   ],
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 86,
+    services: {
+      authorizer: 28,
+      postgres: 50,
+      redis: 8,
+    },
+    diskMb: 14,
+  },
   license: "Apache-2.0",
   pairsWith: ["postgres", "redis", "logto", "zitadel"],
 };

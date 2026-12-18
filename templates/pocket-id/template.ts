@@ -110,5 +110,5 @@ export const meta: TemplateMeta = {
     diskMb: 19,
   },
   license: "BSD-2-Clause",
-  pairsWith: ["immich", "grafana", "outline", "paperless-ngx"],
+  pairsWith: ["immich", "grafana", "outline", "paperless-ngx", "apache-answer"],
 };

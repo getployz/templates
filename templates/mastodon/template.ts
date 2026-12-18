@@ -230,5 +230,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 16,
   },
-  pairsWith: ["peertube", "matrix", "discourse"],
+  pairsWith: ["peertube", "matrix", "discourse", "libretranslate"],
 };

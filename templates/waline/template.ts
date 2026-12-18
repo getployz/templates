@@ -135,7 +135,7 @@ export const meta: TemplateMeta = {
       a: "Yes. In Waline's dashboard, open **Migration**, open the menu beside **Import** and choose **Import from Disqus**, or Twikoo, Valine, Typecho, Artalk, Commento or WordPress, then pick your export file. An import replaces the comments already there, and Waline downloads a backup of them first.",
     },
   ],
-  pairsWith: ["ghost", "umami", "wordpress"],
+  pairsWith: ["remark42", "ghost", "umami"],
   license: "GPL-2.0-only",
   verified: "2026-12-18",
   measured: {

@@ -1,0 +1,110 @@
+{
+  "appVersion": "2025",
+  "category": "database",
+  "description": "Microsoft SQL Server on Linux, free as Express or Developer edition, for .NET and other apps that speak T-SQL.",
+  "icon": "mssql",
+  "id": "mssql",
+  "inputs": [
+    {
+      "hint": "8 to 128 characters: letters, digits and ! * - . _ ~, with at least one capital letter, one small letter and one digit. You and your apps sign in as sa with it.",
+      "key": "SA_PASSWORD",
+      "kind": "secret",
+      "label": "Password for the sa user",
+      "maxLength": 128,
+      "minLength": 8,
+      "pattern": "[A-Za-z0-9!*._~-]*(?:[A-Z][A-Za-z0-9!*._~-]*[a-z][A-Za-z0-9!*._~-]*[0-9]|[A-Z][A-Za-z0-9!*._~-]*[0-9][A-Za-z0-9!*._~-]*[a-z]|[a-z][A-Za-z0-9!*._~-]*[A-Z][A-Za-z0-9!*._~-]*[0-9]|[a-z][A-Za-z0-9!*._~-]*[0-9][A-Za-z0-9!*._~-]*[A-Z]|[0-9][A-Za-z0-9!*._~-]*[A-Z][A-Za-z0-9!*._~-]*[a-z]|[0-9][A-Za-z0-9!*._~-]*[a-z][A-Za-z0-9!*._~-]*[A-Z])[A-Za-z0-9!*._~-]*",
+      "required": true
+    },
+    {
+      "default": "Express",
+      "hint": "Express is free, also in production, up to 50 GB per database (10 GB on 2022). Developer has every feature but is for development and testing only. Standard and EnterpriseCore need a license you own. Deploying accepts Microsoft's license terms for the edition.",
+      "key": "EDITION",
+      "kind": "select",
+      "label": "Edition",
+      "options": [
+        "Express",
+        "Developer",
+        "Standard",
+        "EnterpriseCore"
+      ],
+      "required": true
+    }
+  ],
+  "kind": "database",
+  "name": "SQL Server",
+  "services": [
+    {
+      "env": {
+        "ACCEPT_EULA": {
+          "value": "Y"
+        },
+        "MSSQLDATABASE": {
+          "exported": true,
+          "value": "${{ MSSQL_DB }}"
+        },
+        "MSSQLHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MSSQLPASSWORD": {
+          "exported": true,
+          "value": "${{ MSSQL_SA_PASSWORD }}"
+        },
+        "MSSQLPORT": {
+          "exported": true,
+          "value": "1433"
+        },
+        "MSSQLUSER": {
+          "exported": true,
+          "value": "sa"
+        },
+        "MSSQL_CONNECTION_STRING": {
+          "exported": true,
+          "value": "Server=${{ PLOYZ_PRIVATE_DOMAIN }};Database=${{ MSSQL_DB }};User Id=sa;Password=${{ MSSQL_SA_PASSWORD }};Encrypt=True;TrustServerCertificate=True"
+        },
+        "MSSQL_DB": {
+          "exported": true,
+          "value": "ployz"
+        },
+        "MSSQL_MEMORY_LIMIT_MB": {
+          "value": "2048"
+        },
+        "MSSQL_PID": {
+          "value": "${{ inputs.EDITION }}"
+        },
+        "MSSQL_SA_PASSWORD": {
+          "exported": true,
+          "value": "${{ inputs.SA_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "command": "SQLCMDPASSWORD=\"$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -C -b -d \"$MSSQL_DB\" -Q \"SELECT 1\"",
+        "timeoutSeconds": 180
+      },
+      "key": "mssql",
+      "source": {
+        "image": "mcr.microsoft.com/mssql/server:2025-latest",
+        "kind": "image"
+      },
+      "template": {
+        "id": "mssql",
+        "variant": "2025",
+        "version": 1
+      }
+    }
+  ],
+  "variant": "2025",
+  "version": 1,
+  "volumes": [
+    {
+      "key": "mssql-data",
+      "mounts": [
+        {
+          "path": "/var/opt/mssql",
+          "service": "mssql"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

@@ -128,10 +128,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 1,
   },
-  pairsWith: [
-    "rabbitmq",
-    "nats",
-    "clickhouse",
-    "postgres",
-  ],
+  pairsWith: ["clickhouse", "postgres", "grafana"],
 };

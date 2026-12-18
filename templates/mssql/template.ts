@@ -88,7 +88,7 @@ export const meta: TemplateMeta = {
     },
     diskMb: 27,
   },
-  pairsWith: ["cloudbeaver", "postgres", "mysql"],
+  pairsWith: ["cloudbeaver", "metabase", "n8n"],
 };
 
 import { input, inputRef, mssql, template, trackVariants } from "../../src/helpers.ts";

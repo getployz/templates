@@ -68,7 +68,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the node-red volume to it, hourly when it changes: see [Back up volumes](/docs/services/backups). You can also export flows from the editor's menu with **Export**, as JSON you can import into any Node-RED.",
     },
   ],
-  pairsWith: ["n8n", "grafana", "ntfy"],
+  pairsWith: ["grafana", "ntfy", "influxdb"],
   license: "Apache-2.0",
   verified: "2026-12-17",
 };

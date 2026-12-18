@@ -95,7 +95,7 @@ export const meta: TemplateMeta = {
   ],
   verified: "2026-12-18",
   license: "MIT",
-  pairsWith: ["uptime-kuma", "gatus", "sentry", "jaeger"],
+  pairsWith: ["uptime-kuma", "gatus"],
 };
 
 import { clickhouse, config, group, input, inputRef, ref, service, template, volume } from "../../src/helpers.ts";

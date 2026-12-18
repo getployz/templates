@@ -155,5 +155,5 @@ export const meta: TemplateMeta = {
     diskMb: 14,
   },
   license: "Apache-2.0",
-  pairsWith: ["postgres", "redis", "logto", "zitadel"],
+  pairsWith: ["postgres", "redis"],
 };

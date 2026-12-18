@@ -93,7 +93,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the drawio service in the dashboard, point its DNS at your server and deploy. draw.io reads its address when it starts, so embed and image links it makes afterwards use the new domain.",
     },
   ],
-  pairsWith: ["etherpad", "excalidraw", "penpot", "nextcloud"],
+  pairsWith: ["etherpad", "nextcloud", "penpot"],
   license: "Apache-2.0",
   verified: "2026-12-18",
   measured: {

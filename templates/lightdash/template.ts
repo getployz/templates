@@ -163,5 +163,5 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-18",
-  pairsWith: ["postgres", "clickhouse", "superset", "metabase"],
+  pairsWith: ["postgres", "clickhouse", "mage-ai"],
 };

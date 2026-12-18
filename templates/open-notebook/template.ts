@@ -109,5 +109,5 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
-  pairsWith: ["ollama", "khoj", "open-webui"],
+  pairsWith: ["ollama", "litellm"],
 };

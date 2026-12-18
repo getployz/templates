@@ -100,12 +100,7 @@ export const meta: TemplateMeta = {
   ],
   verified: "2026-12-16",
   license: "MIT",
-  pairsWith: [
-    "postgres",
-    "gitea",
-    "n8n",
-    "weblate",
-  ],
+  pairsWith: ["sonarqube", "weblate", "n8n"],
 };
 
 import { group, input, inputRef, postgres, redis, service, template, volume } from "../../src/helpers.ts";

@@ -94,7 +94,7 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-17",
-  pairsWith: ["healthchecks", "uptime-kuma", "ntfy"],
+  pairsWith: ["ntfy", "healthchecks", "grafana"],
 };
 
 const gatusYml = `# Gatus reads this file when it starts. Edit it in the dashboard and deploy.

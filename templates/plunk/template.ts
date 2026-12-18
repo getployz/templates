@@ -182,5 +182,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 15,
   },
-  pairsWith: ["usesend", "listmonk", "n8n", "twenty"],
+  pairsWith: ["n8n", "twenty", "supabase"],
 };

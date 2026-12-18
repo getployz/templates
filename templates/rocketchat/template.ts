@@ -76,11 +76,7 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-16",
-  pairsWith: [
-    "n8n",
-    "mattermost",
-    "uptime-kuma",
-  ],
+  pairsWith: ["n8n", "uptime-kuma", "keycloak"],
 };
 
 import { group, mongodb, service, template } from "../../src/helpers.ts";

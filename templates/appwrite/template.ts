@@ -74,7 +74,7 @@ export const meta: TemplateMeta = {
   ],
   license: "BSD-3-Clause",
   verified: "2026-12-18",
-  pairsWith: ["supabase", "pocketbase", "n8n"],
+  pairsWith: ["n8n", "uptime-kuma", "mailpit"],
 };
 
 const file = (path: string) => readFileSync(new URL(`./files/${path}`, import.meta.url), "utf8");

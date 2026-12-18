@@ -107,7 +107,7 @@ export const meta: TemplateMeta = {
       a: "Excalidraw publishes its Docker image only as `latest`, rebuilt from its release branch, and its room server only as commit builds. The app is a static page with no data on the server, so a new release on a deploy loses nothing.",
     },
   ],
-  pairsWith: ["drawio", "affine", "mattermost", "nextcloud"],
+  pairsWith: ["nextcloud", "mattermost"],
   license: "MIT",
   verified: "2026-12-16",
 };

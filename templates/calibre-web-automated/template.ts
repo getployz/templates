@@ -154,7 +154,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `calibre-web-automated-library` and `calibre-web-automated-data` volumes to it: see [Back up volumes](/docs/services/backups). Restore them together, since your users and shelves are in one and your books in the other.",
     },
   ],
-  pairsWith: ["kavita", "audiobookshelf", "navidrome"],
+  pairsWith: ["audiobookshelf", "navidrome"],
   license: "GPL-3.0-or-later",
   verified: "2026-12-18",
   measured: {

@@ -143,5 +143,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 1,
   },
-  pairsWith: ["databasus", "directus", "seaweedfs"],
+  pairsWith: ["databasus", "directus", "nextcloud"],
 };

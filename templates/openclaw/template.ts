@@ -76,11 +76,7 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-11",
-  pairsWith: [
-    "ollama",
-    "litellm",
-    "hermes-agent",
-  ],
+  pairsWith: ["ollama", "litellm", "9router"],
 };
 
 import { config, input, inputRef, service, template, volume } from "../../src/helpers.ts";

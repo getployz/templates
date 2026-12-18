@@ -199,5 +199,5 @@ export const meta: TemplateMeta = {
   ],
   license: "GPL-3.0-only",
   verified: "2026-12-18",
-  pairsWith: ["n8n", "listmonk", "formbricks"],
+  pairsWith: ["n8n", "formbricks", "espocrm"],
 };

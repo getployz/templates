@@ -111,7 +111,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `trilium-data` volume to it, hourly when it changes: see [Back up volumes](/docs/services/backups). A synced desktop app also holds a full copy of your notes. In Trilium, **Options** → **Backup** makes a backup on demand, and right-clicking a note and choosing **Export...** saves a subtree as HTML or Markdown.",
     },
   ],
-  pairsWith: ["memos", "bookstack", "vaultwarden", "blinko"],
+  pairsWith: ["vaultwarden"],
   license: "AGPL-3.0-or-later",
   verified: "2026-12-17",
 };

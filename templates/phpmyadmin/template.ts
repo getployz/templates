@@ -105,7 +105,7 @@ export const meta: TemplateMeta = {
       a: "phpMyAdmin goes deeper on MySQL and MariaDB, with user and privilege management, server status pages, a visual designer and more import and export formats. Adminer is a single lighter page that also covers PostgreSQL.",
     },
   ],
-  pairsWith: ["mysql", "adminer", "mongo-express", "mariadb"],
+  pairsWith: ["mysql", "mariadb", "mongo-express"],
   license: "GPL-2.0-only",
   verified: "2026-12-18",
 };

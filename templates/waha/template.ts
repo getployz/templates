@@ -162,5 +162,5 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-18",
-  pairsWith: ["n8n", "chatwoot", "evolution-api"],
+  pairsWith: ["n8n", "chatwoot", "typebot"],
 };

@@ -100,7 +100,7 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-only OR LicenseRef-Element-Commercial",
   verified: "2026-12-16",
-  pairsWith: ["mattermost", "rocketchat", "uptime-kuma"],
+  pairsWith: ["keycloak", "authentik", "uptime-kuma"],
 };
 
 import { config, group, hex, input, inputRef, postgres, ref, service, template, volume } from "../../src/helpers.ts";

@@ -150,5 +150,5 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-18",
-  pairsWith: ["n8n", "node-red", "ntfy", "miniflux"],
+  pairsWith: ["ntfy", "miniflux", "rsshub"],
 };

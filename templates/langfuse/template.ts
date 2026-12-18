@@ -89,12 +89,7 @@ export const meta: TemplateMeta = {
   ],
   verified: "2026-12-17",
   license: "MIT",
-  pairsWith: [
-    "litellm",
-    "open-webui",
-    "n8n",
-    "phoenix",
-  ],
+  pairsWith: ["litellm", "open-webui", "n8n"],
 };
 
 import { clickhouse, group, hex, input, inputRef, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";

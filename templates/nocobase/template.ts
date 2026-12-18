@@ -77,7 +77,7 @@ export const meta: TemplateMeta = {
   license: "LicenseRef-NocoBase",
   licenseNote: "NocoBase is source-available under the NocoBase License: Apache 2.0 with added terms that keep NocoBase's name and links in the interface and forbid offering it as a public no-code, low-code or AI platform service, so it isn't OSI open source.",
   verified: "2026-12-17",
-  pairsWith: ["nocodb", "baserow", "postgres"],
+  pairsWith: ["postgres", "n8n", "metabase"],
 };
 
 import { group, hex, input, inputRef, postgres, service, template, volume } from "../../src/helpers.ts";

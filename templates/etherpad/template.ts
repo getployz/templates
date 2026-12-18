@@ -132,7 +132,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the etherpad service in the dashboard, turn on **Require Ployz login** on it, point its DNS at your server and deploy. Etherpad reads its address when it starts, so the admin sign-in moves to the new domain with that deploy.",
     },
   ],
-  pairsWith: ["drawio", "excalidraw", "onlyoffice", "nextcloud"],
+  pairsWith: ["drawio", "excalidraw", "nextcloud"],
   license: "Apache-2.0",
   verified: "2026-12-18",
   measured: {

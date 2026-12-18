@@ -77,7 +77,7 @@ export const meta: TemplateMeta = {
       homepage: 123,
     },
   },
-  pairsWith: ["uptime-kuma", "glance", "homarr"],
+  pairsWith: ["uptime-kuma", "jellyfin", "immich"],
 };
 
 const settingsYaml = `# Homepage reads these files on start. Edit them in the dashboard and deploy.

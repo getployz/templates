@@ -125,7 +125,7 @@ export const meta: TemplateMeta = {
       a: "Both trace LLM apps, run evals and manage prompts. Phoenix is one container on PostgreSQL, built on OpenTelemetry and OpenInference, with a strong evals library and notebook workflow; it's under the Elastic License 2.0. Langfuse runs on PostgreSQL, ClickHouse, Redis and S3, scales further, and is MIT open source. Pick Phoenix for a light, single-service setup; pick Langfuse for large trace volumes.",
     },
   ],
-  pairsWith: ["langfuse", "litellm", "open-webui", "ollama"],
+  pairsWith: ["litellm", "open-webui", "ollama"],
   license: "Elastic-2.0",
   licenseNote: "Phoenix is source-available under the Elastic License 2.0: you can use, change and self-host it for free, but not offer it to others as a hosted or managed service.",
   verified: "2026-12-18",

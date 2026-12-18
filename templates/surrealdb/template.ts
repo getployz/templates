@@ -118,10 +118,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 1,
   },
-  pairsWith: [
-    "open-notebook",
-    "postgres",
-    "neo4j",
-    "qdrant",
-  ],
+  pairsWith: ["n8n"],
 };

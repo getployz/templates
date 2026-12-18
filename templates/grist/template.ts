@@ -151,5 +151,5 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-17",
-  pairsWith: ["teable", "baserow", "n8n"],
+  pairsWith: ["n8n", "keycloak"],
 };

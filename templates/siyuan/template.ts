@@ -123,7 +123,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `siyuan-data` volume to it, hourly when it changes: see [Back up volumes](/docs/services/backups). SiYuan also keeps its own snapshots on the same volume, which you browse and roll back from the **Workspace** menu at the top left under **Data History**.",
     },
   ],
-  pairsWith: ["trilium", "memos", "vaultwarden"],
+  pairsWith: ["vaultwarden"],
   license: "AGPL-3.0-or-later",
   verified: "2026-12-18",
   measured: {

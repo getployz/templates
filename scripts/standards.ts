@@ -302,7 +302,7 @@ const shellSyntax = /\$|[&|;<>`]/;
 const viaShell = /^\s*(?:\S*\/)?(?:sh|bash|ash|dash)\s+-[a-z]*c[a-z]*\s/;
 /** Templates that run a helper's image by hand because they are that block's own standalone template, with why. */
 const ownsHelperImage: Record<string, string> = {
-  rustfs: "the standalone RustFS template serves its S3 API and console publicly with the admin keys the person picks, which rustfs() keeps private and generated",
+  rustfs: "the standalone RustFS template serves the RustFS console and uses the admin keys the person picks, while rustfs() turns the console off and generates its keys",
 };
 const helperFor = (image: string) => helperImages[imageName(image).replace(/^(?:docker\.io\/)?(?:library\/)?/, "")] ?? null;
 

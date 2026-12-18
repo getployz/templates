@@ -81,6 +81,16 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-or-later",
   verified: "2026-12-17",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 657,
+    services: {
+      plausible: 421,
+      postgres: 73,
+      clickhouse: 163,
+    },
+    diskMb: 22,
+  },
   pairsWith: ["ghost", "wordpress", "umami"],
 };
 

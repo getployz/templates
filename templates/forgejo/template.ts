@@ -92,6 +92,8 @@ export const meta: TemplateMeta = {
     "code-server",
     "postgres",
     "n8n",
+    "weblate",
+    "tolgee",
   ],
 };
 

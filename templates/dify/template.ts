@@ -85,7 +85,6 @@ export const meta: TemplateMeta = {
     "ollama",
     "qdrant",
     "litellm",
-    "docling-serve",
   ],
 };
 

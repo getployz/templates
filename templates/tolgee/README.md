@@ -13,7 +13,7 @@
 
 You choose the admin email and password when you install. Open your Tolgee address from the tolgee service in the Ployz dashboard and sign in with them; Tolgee starts you with a demo project. Tolgee keeps its own accounts, so there's no Ployz login in front of it: its SDKs, CLI and API reach it with API keys.
 
-Sign-up is closed. Invite people from a project's **Members** → **Invite user**, as a link to send yourself or, once email is set up, by email. If you change the admin password in Tolgee, it stays changed: Tolgee sets it from `TOLGEE_AUTHENTICATION_INITIAL_PASSWORD` only until it has been changed in the app.
+Sign-up is closed. Invite people from a project's **Members** → **Invite user**, as a link to send yourself or, once email is set up, by email. The official image is free for up to 10 user accounts, every enabled account counted; more need a paid license key. If you change the admin password in Tolgee, it stays changed: Tolgee sets it from `TOLGEE_AUTHENTICATION_INITIAL_PASSWORD` only until it has been changed in the app.
 
 ## Email
 
@@ -21,7 +21,7 @@ Tolgee emails invitations, password resets and notifications. The template sets 
 
 ## License
 
-Tolgee's platform is Apache 2.0. Enterprise features such as tasks, granular permissions, glossaries, branching, webhooks and SSO ship in the same image under Tolgee's own license and stay off without a paid license key.
+Tolgee's platform is Apache 2.0. Enterprise features such as tasks, granular permissions, glossaries, branching, webhooks and SSO ship in the same image under Tolgee's own license and stay off without a paid license key. The official image is free, also for commercial use, for up to 10 user accounts.
 
 ## Links
 

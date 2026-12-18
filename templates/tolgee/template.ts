@@ -84,12 +84,12 @@ export const meta: TemplateMeta = {
   title: "Self-host Tolgee, a localization platform for web and mobile apps",
   summary: "Run Tolgee with PostgreSQL, Redis and S3 storage on a server you rent: manage your app's translation keys and let people translate in context.",
   about:
-    "Tolgee keeps the strings of your web or mobile app in one place. Each key holds its text in every language, with screenshots, tags, comments and a history of changes, and translators work in a fast editor with translation memory and machine translation. Import and export JSON, PO, XLIFF, Android, iOS, Flutter and other formats, or sync them with the Tolgee CLI in your build.\n\nTolgee's SDKs for React, Angular, Vue, Svelte, Next.js, plain JavaScript, Android, iOS and Flutter add in-context translation: in your running app, hold Alt and click a text to translate it right there, with a screenshot taken for the translator. This template runs Tolgee on PostgreSQL, keeps its cache and live updates in Redis and its screenshots and images in an S3 bucket on RustFS, so the Tolgee service keeps nothing on disk.",
+    "Tolgee keeps the strings of your web or mobile app in one place. Each key holds its text in every language, with screenshots, tags, comments and a history of changes, and translators work in a fast editor with translation memory and machine translation. Import and export JSON, PO, XLIFF, Android, iOS, Flutter and other formats, or sync them with the Tolgee CLI in your build.\n\nTolgee's SDKs for React, Angular, Vue, Svelte, Next.js, plain JavaScript, Android, iOS and Flutter add in-context translation: in your running app, hold Alt and click a text to translate it right there. This template runs Tolgee on PostgreSQL, keeps its cache and live updates in Redis and its screenshots and images in an S3 bucket on RustFS, so the Tolgee service keeps nothing on disk.",
   replaces: [
     {
       name: "Tolgee Cloud Optimise",
       url: "https://tolgee.io/pricing",
-      price: "€59 a month, billed yearly",
+      price: "€139 a month, billed yearly",
     },
     {
       name: "Lokalise",
@@ -114,11 +114,11 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Tolgee free?",
-      a: "Yes. Tolgee's platform is open source under Apache 2.0, with no limit on projects, keys, languages or members on your own server, so you pay only for the server. Some features, such as tasks, granular permissions, glossaries, branching, webhooks and SSO, are enterprise features: their code ships in the same image under Tolgee's own license and they stay off until you add a paid license key.",
+      a: "Yes. Tolgee's platform is open source under Apache 2.0, and the official image is free on your own server, also for commercial use, for up to 10 user accounts, with no limit on projects, keys or languages. Every enabled account counts, translators included; more than 10 needs a paid license key. Some features, such as tasks, granular permissions, glossaries, branching, webhooks and SSO, are enterprise features: their code ships in the same image under Tolgee's own license and they stay off until you add a paid license key.",
     },
     {
       q: "How do I add translators and developers?",
-      a: "Tolgee keeps its own accounts, so there's no Ployz login in front of it, and sign-up is closed. Open a project's **Members** → **Invite user**, choose **Link**, give the invitation a name and a role, and choose **Create link**. Send the link: the person signs up with it and joins the project. Choose **Email** instead to have Tolgee email the invitation, once email is set up.",
+      a: "Tolgee keeps its own accounts, so there's no Ployz login in front of it, and sign-up is closed. Open a project's **Members** → **Invite user**, choose **Link**, give the invitation a name and a role, and choose **Create link**. Send the link: the person signs up with it and joins the project. Each account counts toward the free image's 10 user accounts. Choose **Email** instead to have Tolgee email the invitation, once email is set up.",
     },
     {
       q: "How do I set up email?",
@@ -151,7 +151,7 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   pairsWith: ["languagetool", "gitea", "forgejo"],
-  licenseNote: "Tolgee's core is Apache 2.0; the enterprise features in its `ee` directories are under Tolgee's own license, which allows only non-commercial use, and stay off without a license key.",
+  licenseNote: "Tolgee's core is Apache 2.0; its enterprise features are under Tolgee's own license and stay off without a paid key, and the official image is free, also commercially, for up to 10 user accounts.",
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

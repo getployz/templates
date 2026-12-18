@@ -146,7 +146,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up all three volumes (`karakeep-data`, `karakeep-s3-data` and `karakeep-meilisearch-data`) to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore `karakeep-data` and `karakeep-s3-data` together, since bookmarks in the database point at files in the bucket. **Settings** → **Import / export** also downloads your bookmarks.",
     },
   ],
-  pairsWith: ["ollama", "n8n", "linkwarden"],
+  pairsWith: ["ollama", "n8n", "linkwarden", "blinko"],
   license: "AGPL-3.0-only",
   verified: "2026-12-17",
 };

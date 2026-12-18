@@ -55,7 +55,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Is it safe to paste sensitive data into CyberChef?",
-      a: "Yes, on your own copy. Every operation runs as JavaScript in your browser, so what you paste never reaches the server, which only sends the page itself. The official image leaves out the Google Analytics that GCHQ's public copy loads. A few operations talk to the network only when you add them to a recipe: **HTTP request** fetches the address you give it, and **DNS over HTTPS** asks Google or Cloudflare by default.",
+      a: "Yes, on your own copy. Every operation runs as JavaScript in your browser, so what you paste never reaches the server, which only sends the page itself. The official image leaves out the Google Analytics that GCHQ's public copy loads. A few operations talk to the network only when you add them to a recipe: **HTTP request** fetches the address you give it, **DNS over HTTPS** asks Google or Cloudflare by default, and **Show on Map** loads its map from OpenStreetMap and unpkg.com, which reveals the area of the coordinates.",
     },
     {
       q: "Who can open my CyberChef?",

@@ -12,7 +12,7 @@ Open your CyberChef address from the cyberchef service in the Ployz dashboard. T
 
 ## What talks to other servers
 
-Nothing you paste, unless you ask for it. The official image doesn't include the Google Analytics that GCHQ's public copy loads. The **HTTP request** operation fetches the address you give it, and **DNS over HTTPS** asks Google or Cloudflare by default, both from your browser and only when you add them to a recipe.
+Nothing you paste, unless you ask for it. The official image doesn't include the Google Analytics that GCHQ's public copy loads. The **HTTP request** operation fetches the address you give it, **DNS over HTTPS** asks Google or Cloudflare by default, and **Show on Map** loads its map from OpenStreetMap and unpkg.com, which reveals the area of the coordinates. All three run from your browser and only when you add them to a recipe.
 
 ## Who can reach it
 

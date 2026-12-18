@@ -16,7 +16,9 @@ chown 1000:1000 /library ${folders.join(" ")}
 trap 'kill -TERM "$pid" 2>/dev/null' TERM INT
 /entrypoint.sh > >(exec grep --line-buffered -v "Email Link for") 2>&1 &
 pid=$!
+wait "$pid"; status=$?
 while kill -0 "$pid" 2>/dev/null; do wait "$pid"; status=$?; done
+wait
 exit "$status"
 `;
 
@@ -118,7 +120,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which apps work with Kavita?",
-      a: "Kavita's own web reader works in any browser, phones and tablets included, and you can add it to your home screen. Reading apps that speak OPDS connect with the OPDS address from **Settings** → **Auth Keys / OPDS**: Panels and Chunky on iPad, Paperback, Mihon (with the Kavita extension), KOReader and Moon+ Reader. Kobo e-readers sync books and progress with Kavita directly, set up under **Settings** → **Kobo Sync**.",
+      a: "Kavita's own web reader works in any browser, phones and tablets included, and you can add it to your home screen. Reading apps that speak OPDS connect with the OPDS address from **Settings** → **Auth Keys / OPDS**: Panels and Chunky on iPad, Paperback, Mihon (with the Kavita extension), KOReader and Moon+ Reader. Kobo e-readers sync books and progress with Kavita directly, set up under **Settings** → **Kobo Sync** once the admin puts your `https://` address in **Settings** → **General** → **Host Name**.",
     },
     {
       q: "Who can sign in?",
@@ -130,7 +132,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "I forgot my password. Does Kavita send a reset email?",
-      a: "Not until you set up email under **Settings** → **Email**; the template sets up none, and **Forgot password** then says email isn't enabled. Until then an admin changes any user's password under **Settings** → **Users**, so keep the admin password in a password manager. Kavita also writes every reset and invite link to its console; the template drops those lines from the service's logs in the dashboard, and only Kavita's own log file on the `kavita-data` volume keeps them.",
+      a: "Not until you set up email under **Settings** → **Email**; the template sets up none, and **Forgot password** then says email isn't enabled. Until then an admin changes any user's password under **Settings** → **Users**, so keep the admin password in a password manager. Kavita also writes every reset and invite link to its console; the template drops those lines from the service's logs in the dashboard, and only Kavita's own log file on the `kavita-data` volume keeps them, which the admin downloads with **Download Logs** under **Settings** → **Tasks**.",
     },
     {
       q: "How much disk does it use?",

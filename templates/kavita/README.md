@@ -27,7 +27,7 @@ FileBrowser's own login is off (`auth.methods.noauth: true` in its config). On i
 
 The template doesn't set up email. Kavita then shows invite links for you to copy, and **Forgot password** doesn't work: the admin changes passwords under **Settings** → **Users**. Invite links start with `http://`, because Kavita doesn't see that Ployz served it over HTTPS; Ployz sends them on to `https://`, or set **Settings** → **General** → **Host Name** to your `https://` address.
 
-Kavita writes every invite and password-reset link to its console, whether or not email is set up. The template drops those lines from what Kavita prints, so they never reach the service's logs in the dashboard; Kavita's own log file on the `kavita-data` volume still has them.
+Kavita writes every invite and password-reset link to its console, whether or not email is set up. The template drops those lines from what Kavita prints, so they never reach the service's logs in the dashboard; Kavita's own log file on the `kavita-data` volume still has them, and the admin downloads it with **Download Logs** under **Settings** → **Tasks**.
 
 ## Links
 

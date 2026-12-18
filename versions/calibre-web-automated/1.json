@@ -1,0 +1,115 @@
+{
+  "appVersion": "4.0",
+  "category": "media",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "import os\nimport shutil\nimport sqlite3\n\nfrom werkzeug.security import check_password_hash, generate_password_hash\n\ndb = \"/config/app.db\"\nif not os.path.exists(db):\n    shutil.copyfile(\"/app/calibre-web-automated/empty_library/app.db\", db)\ncon = sqlite3.connect(db)\nrow = con.execute(\"SELECT password FROM user WHERE name = 'admin'\").fetchone()\nif row and check_password_hash(row[0], \"admin123\"):\n    con.execute(\"UPDATE user SET password = ? WHERE name = 'admin'\", (generate_password_hash(os.environ[\"ADMIN_PASSWORD\"]),))\n    con.commit()\n    print(\"Replaced the default admin password with the one chosen at install.\")\ncon.close()\n",
+          "name": "set-admin.py"
+        }
+      ],
+      "key": "setup",
+      "mounts": [
+        {
+          "path": "/etc/cwa-ployz",
+          "service": "calibre-web-automated"
+        }
+      ]
+    }
+  ],
+  "description": "Your own ebook library in the browser: drop books in and they're converted, tagged and shelved, then read anywhere or synced to a Kobo.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "calibre-web-automated"
+      ],
+      "name": "Calibre-Web Automated"
+    }
+  ],
+  "icon": "calibre-web-automated",
+  "id": "calibre-web-automated",
+  "inputs": [
+    {
+      "hint": "8 to 64 characters. You sign in as admin with it; change it later in Calibre-Web Automated.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 64,
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "Calibre-Web Automated",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "SESSION_COOKIE_SECURE": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8083,
+        "timeoutSeconds": 300
+      },
+      "key": "calibre-web-automated",
+      "preDeployCommand": [
+        "/lsiopy/bin/python3",
+        "/etc/cwa-ployz/set-admin.py"
+      ],
+      "preDeployTimeout": 120,
+      "public": {
+        "port": 8083
+      },
+      "source": {
+        "image": "crocodilestick/calibre-web-automated:v4.0.8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "calibre-web-automated",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/config",
+          "service": "calibre-web-automated"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "library",
+      "mounts": [
+        {
+          "path": "/calibre-library",
+          "service": "calibre-web-automated"
+        }
+      ],
+      "sizeGb": 20
+    },
+    {
+      "key": "ingest",
+      "mounts": [
+        {
+          "path": "/cwa-book-ingest",
+          "service": "calibre-web-automated"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

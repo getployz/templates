@@ -15,7 +15,7 @@
   "id": "surrealdb",
   "inputs": [
     {
-      "hint": "At least 16 characters, with no spaces at the start or end. You, SurrealDB Studio and your apps sign in as root with it, and the database's address is public, so save it in your password manager.",
+      "hint": "At least 16 characters. You, SurrealDB Studio and your apps sign in as root with it, and the database's address is public, so save it in your password manager.",
       "key": "PASSWORD",
       "kind": "secret",
       "label": "Root password",

@@ -1,0 +1,83 @@
+{
+  "appVersion": "2.16",
+  "category": "ai",
+  "description": "A fast, lightweight ChatGPT-style chat for any OpenAI-compatible API, behind your Ployz login and using your own API key.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "nextchat"
+      ],
+      "name": "NextChat"
+    }
+  ],
+  "icon": "nextchat",
+  "id": "nextchat",
+  "inputs": [
+    {
+      "default": "https://api.openai.com",
+      "hint": "The address of an OpenAI-compatible API, without /v1 at the end, such as https://api.openai.com or the address of your 9Router or LiteLLM.",
+      "key": "API_BASE_URL",
+      "kind": "string",
+      "label": "API base URL",
+      "required": true
+    },
+    {
+      "hint": "The key NextChat sends to that API. Everyone who signs in chats on it.",
+      "key": "API_KEY",
+      "kind": "secret",
+      "label": "API key",
+      "required": true
+    },
+    {
+      "hint": "The model names that API takes, separated by commas with no spaces, such as the names in your provider's model list.",
+      "key": "MODELS",
+      "kind": "string",
+      "label": "Models",
+      "pattern": "[^,\\s]+(,[^,\\s]+)*",
+      "required": true
+    }
+  ],
+  "name": "NextChat",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "BASE_URL": {
+          "value": "${{ inputs.API_BASE_URL }}"
+        },
+        "CUSTOM_MODELS": {
+          "value": "-all,${{ inputs.MODELS }}"
+        },
+        "GA_ID": {
+          "value": "off"
+        },
+        "OPENAI_API_KEY": {
+          "value": "${{ inputs.API_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "nextchat",
+      "public": {
+        "login": true,
+        "port": 3000
+      },
+      "source": {
+        "image": "yidadaa/chatgpt-next-web:v2.16.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "nextchat",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

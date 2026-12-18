@@ -7,7 +7,7 @@ Paperless-AI adds an AI assistant to Paperless-ngx. A language model of your cho
 - **paperless-ai** (`clusterzx/paperless-ai`) on port `3000`, public over https. Its health check is Paperless-AI's `/health`.
 - **paperless-ai-data**, a 10 GB volume at `/app/data`. It holds settings, accounts, the SQLite databases, downloaded OCR and embedding models, backups and the built-in archive's files.
 
-The template generates `JWT_SECRET`, so sign-ins survive a redeploy, and sets `TRUST_PROXY=1` for Ployz's proxy, so Paperless-AI's login rate limit sees each visitor's address and its cookies are secure. Every other setting, Paperless-ngx and the AI provider included, is made in the setup wizard and saved on the volume. Settings you later set as variables on the service lock that setting in the UI.
+The template generates `JWT_SECRET`, which signs sign-ins and encrypts stored mail passwords and tokens, so don't change it after setup. It sets `TRUST_PROXY=1` for Ployz's proxy, so Paperless-AI's login rate limit sees each visitor's address. Every other setting, Paperless-ngx and the AI provider included, is made in the setup wizard and saved on the volume. Settings you later set as variables on the service lock that setting in the UI.
 
 ## First run
 

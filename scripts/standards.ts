@@ -205,6 +205,7 @@ const databases: Record<string, string> = {
   chroma: "a vector store apps connect to with a token",
   opensearch: "a search and analytics store apps index into; OpenSearch Dashboards is incidental",
   neo4j: "a graph store apps connect to over Bolt; Neo4j Browser is incidental",
+  couchdb: "a document store apps and PouchDB connect to over HTTP; Fauxton is incidental",
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };

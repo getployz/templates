@@ -16,7 +16,7 @@ export default template({
   inputs: [
     input.secret("PASSWORD", {
       label: "Root password",
-      hint: "At least 16 characters, with no spaces at the start or end. You, SurrealDB Studio and your apps sign in as root with it, and the database's address is public, so save it in your password manager.",
+      hint: "At least 16 characters. You, SurrealDB Studio and your apps sign in as root with it, and the database's address is public, so save it in your password manager.",
       minLength: 16,
       maxLength: 128,
     }),
@@ -95,7 +95,7 @@ export const meta: TemplateMeta = {
       a: "Run `ALTER USER root PASSWORD '<new password>';` in Studio, signed in as root. SurrealDB creates the root user from the install password only on its first start, so changing `SURREAL_PASS` in the dashboard changes nothing in SurrealDB on its own. After you change it in SurrealDB, set the same value in `SURREAL_PASS` and deploy, so apps that read `${{ surrealdb.SURREAL_PASS }}` keep connecting.",
     },
     {
-      q: "Do my data survive a restart?",
+      q: "Does my data survive a restart?",
       a: "Yes. SurrealDB writes to SurrealKV, its on-disk engine, on the `surrealdb-data` volume (10 GB), and syncs every commit before answering. A redeploy restarts it on the same data.",
     },
     {
@@ -104,7 +104,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which version does it run?",
-      a: "SurrealDB 4.1, the newest release line, and its patch releases on every deploy. SurrealDB 4 needs Studio rather than the older Surrealist, and SDKs from late 2026 on, such as the JavaScript SDK 2.1 or newer. Data written by a newer SurrealDB can't be read by an older one.",
+      a: "SurrealDB 4.1, the newest release line, and its patch releases on every deploy. SurrealDB 4 needs Studio rather than the older Surrealist, and an SDK that supports it, such as the JavaScript SDK 2.2 or newer. Data written by a newer SurrealDB can't be read by an older one.",
     },
   ],
   license: "BUSL-1.1",

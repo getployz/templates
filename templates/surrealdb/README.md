@@ -29,7 +29,7 @@ The older Surrealist app doesn't connect to SurrealDB 4; use Studio.
 
 In the app that uses it, add variables under the names your app reads, for example `SURREAL_URL` with `${{ surrealdb.SURREAL_URL }}` (`ws://<private address>:8000/rpc`), `SURREAL_USER` with `${{ surrealdb.SURREAL_USER }}` and `SURREAL_PASSWORD` with `${{ surrealdb.SURREAL_PASS }}`, plus a namespace and database. For anything beyond a trial, give each app its own user with `DEFINE USER … ON DATABASE` instead of root.
 
-From outside your servers, connect to `wss://<your address>/rpc` or `https://<your address>`. SDKs need to support SurrealDB 4, such as the JavaScript SDK 2.1 or newer.
+From outside your servers, connect to `wss://<your address>/rpc` or `https://<your address>`. SDKs need to support SurrealDB 4, such as the JavaScript SDK 2.2 or newer.
 
 ## Links
 

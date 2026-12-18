@@ -1,0 +1,257 @@
+{
+  "appVersion": "24",
+  "category": "business",
+  "description": "Open-source ERP and CRM for small businesses: customers, quotes, orders, invoices, stock and more, on MariaDB.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "dolibarr",
+        "cron",
+        "mariadb"
+      ],
+      "name": "Dolibarr"
+    }
+  ],
+  "icon": "dolibarr",
+  "id": "dolibarr",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "The login you sign in to Dolibarr with. Letters, digits, dots, dashes and underscores.",
+      "key": "ADMIN_LOGIN",
+      "kind": "string",
+      "label": "Admin login",
+      "maxLength": 50,
+      "pattern": "[A-Za-z0-9._-]+",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters, with no spaces, *, ? or [. Only used to create the admin account; change it later in Dolibarr.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "maxLength": 128,
+      "minLength": 8,
+      "pattern": "[^\\s*?\\[]+",
+      "required": true
+    }
+  ],
+  "name": "Dolibarr",
+  "requires": [
+    "long_healthcheck"
+  ],
+  "services": [
+    {
+      "env": {
+        "DOLI_ADMIN_LOGIN": {
+          "value": "${{ inputs.ADMIN_LOGIN }}"
+        },
+        "DOLI_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "DOLI_CRON_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "DOLI_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "DOLI_DB_HOST_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "DOLI_DB_NAME": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "DOLI_DB_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "DOLI_DB_TYPE": {
+          "value": "mysqli"
+        },
+        "DOLI_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "DOLI_ENABLE_MODULES": {
+          "value": "Cron"
+        },
+        "DOLI_INSTANCE_UNIQUE_ID": {
+          "exported": true,
+          "value": "${{ secret(32, \"0-9a-f\") }}"
+        },
+        "DOLI_URL_ROOT": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -s -o /dev/null -w '%{http_code}' -b /tmp/healthcheck-cookie -c /tmp/healthcheck-cookie http://127.0.0.1/index.php | grep -qx 200",
+        "timeoutSeconds": 600
+      },
+      "key": "dolibarr",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "dolibarr/dolibarr:24",
+        "kind": "image"
+      },
+      "template": {
+        "id": "dolibarr",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DOLI_CRON": {
+          "value": "1"
+        },
+        "DOLI_CRON_KEY": {
+          "value": "${{ dolibarr.DOLI_CRON_KEY }}"
+        },
+        "DOLI_CRON_USER": {
+          "value": "firstadmin"
+        },
+        "DOLI_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "DOLI_DB_HOST_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "DOLI_DB_NAME": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "DOLI_DB_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "DOLI_DB_TYPE": {
+          "value": "mysqli"
+        },
+        "DOLI_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "DOLI_INSTANCE_UNIQUE_ID": {
+          "value": "${{ dolibarr.DOLI_INSTANCE_UNIQUE_ID }}"
+        },
+        "DOLI_URL_ROOT": {
+          "value": "https://${{ dolibarr.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-x",
+          "cron"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "cron",
+      "source": {
+        "image": "dolibarr/dolibarr:24",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "dolibarr"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:12.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0"
+      ],
+      "template": {
+        "id": "mariadb",
+        "variant": "12-3",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "documents",
+      "mounts": [
+        {
+          "path": "/var/www/documents",
+          "service": "dolibarr"
+        },
+        {
+          "path": "/var/www/documents",
+          "service": "cron"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 10
+    },
+    {
+      "key": "custom",
+      "mounts": [
+        {
+          "path": "/var/www/html/custom",
+          "service": "dolibarr"
+        },
+        {
+          "path": "/var/www/html/custom",
+          "service": "cron"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 1
+    },
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    }
+  ]
+}

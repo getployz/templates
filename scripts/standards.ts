@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mssql, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mssql, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, rustfs, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { lineTag, tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -35,9 +35,11 @@ const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\
 const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
+  "lakhansamani/authorizer": "Authorizer publishes only full release tags such as 2.5.3, release candidates and latest",
   "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",
   "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",
   "apache/kafka": "Apache publishes no major or minor tags",
+  "jgraph/drawio": "draw.io publishes only full release tags (32.8.8), plus latest and dev",
   "kafbat/kafka-ui": "Kafbat publishes only full release tags (v1.5.1), a tag per commit, main and latest",
   "appwrite/new": "Appwrite publishes its Console only as full builds such as 1.2.401-self-hosted, and pins one per Appwrite release",
   "letta/letta": "Letta publishes only full release tags such as 0.34.104, several a week, and latest",
@@ -52,6 +54,8 @@ const onlyFullVersions: Record<string, string> = {
   "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
+  "ghcr.io/docling-project/docling-serve-cpu": "The Docling project publishes Docling Serve only as full release tags (v1.43.0), plus main, latest and a tag per digest",
+  "heartexlabs/label-studio": "HumanSignal publishes Label Studio only as full release tags (1.23.2), plus a tag per commit and branch, develop and latest",
   "samanhappy/mcphub": "MCPHub publishes only full release tags such as 1.3.15, each also as -full, plus latest and edge",
   "nfrastack/freescout": "Nfrastack publishes only full release tags such as 2.2.29, each also per PHP and Alpine version, and latest",
   "baserow/baserow": "Baserow publishes only full release tags, latest and develop-latest",
@@ -252,6 +256,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   kafka: (key) => [kafka(key)],
   rabbitmq: (key) => [rabbitmq(key)],
   seaweedfs: (key) => [seaweedfs(key)],
+  rustfs: (key) => [rustfs(key)],
   meilisearch: (key) => [meilisearch(key)],
   qdrant: (key) => [qdrant(key)],
   typesense: (key) => [typesense(key)],
@@ -284,6 +289,7 @@ const helperImages: Record<string, string> = {
   "apache/kafka": "kafka",
   rabbitmq: "rabbitmq",
   "chrislusf/seaweedfs": "seaweedfs",
+  "rustfs/rustfs": "rustfs",
   "getmeili/meilisearch": "meilisearch",
   "qdrant/qdrant": "qdrant",
   "typesense/typesense": "typesense",
@@ -306,6 +312,10 @@ function portOnly(command: string): boolean {
 }
 const shellSyntax = /\$|[&|;<>`]/;
 const viaShell = /^\s*(?:\S*\/)?(?:sh|bash|ash|dash)\s+-[a-z]*c[a-z]*\s/;
+/** Templates that run a helper's image by hand because they are that block's own standalone template, with why. */
+const ownsHelperImage: Record<string, string> = {
+  rustfs: "the standalone RustFS template serves the RustFS console and uses the admin keys the person picks, while rustfs() turns the console off and generates its keys",
+};
 const helperFor = (image: string) => helperImages[imageName(image).replace(/^(?:docker\.io\/)?(?:library\/)?/, "")] ?? null;
 
 function imageName(image: string): string {
@@ -462,7 +472,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
         found.push(`${untracked} (service ${service.key})`);
       }
       const helper = helperFor(image);
-      if (helper !== null && helperBuild(service, helper) === null) {
+      if (helper !== null && !(spec.id === helper && spec.id in ownsHelperImage) && helperBuild(service, helper) === null) {
         found.push(`rule 11: service ${service.key} runs ${image} by hand; use ${helper}() from src/helpers.ts`);
       }
       for (const missing of helper === null ? [] : droppedHelperFiles(spec, service, helper)) {

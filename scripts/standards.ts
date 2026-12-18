@@ -179,6 +179,7 @@ const onlyFullVersions: Record<string, string> = {
  */
 const onlyLatest: Record<string, string> = {
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
+  "diygod/rsshub:chromium-bundled": "RSSHub publishes only rolling latest and chromium-bundled builds from master, plus a frozen date and commit tag for each; it fixes broken routes almost daily. It keeps no data, only a Redis cache",
   "ghcr.io/khoj-ai/terrarium": "Khoj publishes its Terrarium code sandbox only as latest. It runs each piece of code in a fresh Pyodide sandbox and keeps nothing",
   "yanwk/comfyui-boot:cpu": "Comfy Org publishes no image; this CPU build is tagged only cpu and dated weekly rebuilds (cpu-20261215). It copies ComfyUI onto its volume once, so a new build changes only the image's Python and packages, never the data on the volume",
 };

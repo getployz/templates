@@ -187,6 +187,7 @@ const onlyFullVersions: Record<string, string> = {
  * Each runs an app that keeps no data in a format a new release can't read.
  */
 const onlyLatest: Record<string, string> = {
+  "quay.io/jupyter/scipy-notebook:python-3.14": "Jupyter Docker Stacks publish no JupyterLab major or minor tags, only full ones (lab-4.7.0), dated and per-commit builds, latest and one rolling tag per Python line, rebuilt weekly with the newest JupyterLab. Notebooks are .ipynb files every JupyterLab reads, and the Python line keeps pip packages on the volume working",
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
   "diygod/rsshub:chromium-bundled": "RSSHub publishes only rolling latest and chromium-bundled builds from master, plus a frozen date and commit tag for each; it fixes broken routes almost daily. It keeps no data, only a Redis cache",
   "ghcr.io/khoj-ai/terrarium": "Khoj publishes its Terrarium code sandbox only as latest. It runs each piece of code in a fresh Pyodide sandbox and keeps nothing",

@@ -45,7 +45,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where do I get a token?",
-      a: "Apps in the same project use the admin token the template made, by reference: `${{ influxdb.INFLUXDB_TOKEN }}`. It's sealed, so the dashboard never shows it. For anything outside the project, open Explorer, go to **Security** → **Manage Tokens**, choose **Create New** → **Admin Token**, give it a name, choose **Create Admin Token** and copy the token it shows; Explorer shows it only once. InfluxDB 3 Core has only admin tokens, which can read and write every database, so give each device or app its own and delete one from the same page to revoke it.",
+      a: "Apps in the same project use the admin token the template made, by reference: `${{ influxdb.INFLUXDB_TOKEN }}`. It's sealed, so the dashboard never shows it. For anything outside the project, open Explorer, go to **Security** → **Manage Tokens**, choose **Create New** → **Admin Token**, give it a name, choose **Create Admin Token** and copy the token it shows; Explorer shows it only once. InfluxDB 3 Core has only admin tokens, which can read and write every database, so give each device or app its own and delete one from the same page to revoke it. Don't delete or regenerate the `_admin` token: Explorer and apps in the project use it, and a redeploy doesn't bring it back.",
     },
     {
       q: "How do I send data from Telegraf or Home Assistant?",

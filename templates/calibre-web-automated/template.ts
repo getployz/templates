@@ -5,7 +5,7 @@ const version = 1;
 
 /**
  * Calibre-Web starts with the public login admin / admin123 and never asks to change it. Before the app starts, this
- * puts the starter settings database in place the way the image's own init does, and gives the admin the password
+ * puts the starter settings database the image ships in place, and gives the admin the password
  * chosen at install while it still has the default one, so a password changed later in the app stays.
  */
 const setAdmin = `import os

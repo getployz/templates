@@ -2,7 +2,7 @@
   "appVersion": "1.11",
   "category": "communication",
   "configs": [],
-  "description": "Open-source email sending platform on your own Amazon SES: a REST API, SMTP-free SDKs, campaigns and delivery tracking, on PostgreSQL and Redis.",
+  "description": "Open-source email sending platform on your own Amazon SES: a REST API and SDKs, campaigns and delivery tracking, on PostgreSQL and Redis.",
   "groups": [
     {
       "children": [],

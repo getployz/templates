@@ -5,7 +5,7 @@
 ## What it deploys
 
 - **sillytavern** (`ghcr.io/sillytavern/sillytavern`) on port `8000`, public, behind the Ployz login, checked at `/version`.
-- **sillytavern-data**, a 5 GB volume at `/home/node/app/data` for characters, chats, personas, lorebooks, settings, saved API keys and the extensions you install.
+- **sillytavern-data**, a 5 GB volume at `/home/node/app/data` for characters, chats, personas, lorebooks, settings, saved API keys and the extensions you install for yourself. Extensions installed for all users live outside the volume and are gone after a redeploy.
 
 ## Who can open it
 
@@ -24,7 +24,7 @@ Deploy the [LocalAI](../localai/README.md) template, install a model from its **
 
 ## Settings
 
-SillyTavern's `config.yaml` is rebuilt from its defaults on every start, so the template sets its options as `SILLYTAVERN_*` variables, the upper-cased config key with dots as underscores (`SILLYTAVERN_EXTENSIONS_AUTOUPDATE=false`). Add more on the service and deploy. Everything you change in the app itself is saved on the volume.
+SillyTavern's `config.yaml` isn't on the volume, so every deploy rebuilds it from its defaults, so the template sets its options as `SILLYTAVERN_*` variables, the upper-cased config key with dots as underscores (`SILLYTAVERN_EXTENSIONS_AUTOUPDATE=false`). Add more on the service and deploy. Everything you change in the app itself is saved on the volume.
 
 ## Links
 

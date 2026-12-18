@@ -20,8 +20,8 @@ Password reset and invite emails need SMTP. Without it, LocalAI answers that res
 ## First run
 
 1. Open the address on the **localai** service and **Create the admin account**.
-2. Go to **Models**, search for a small chat model such as `qwen3-0.6b`, and choose **Install**.
-3. Start a **New chat**, pick the model, and send a message.
+2. Go to **Models**, search for `gemma-3-1b-it`, a small chat model that answers quickly on CPU, and choose **Install**.
+3. Start a **New chat**, pick the model, and send a message. On a small server, switch **Tools** off under the message box first: with tools on, LocalAI's chat sends about 11,000 tokens of instructions and asks for a larger context window, which takes minutes on CPU and more memory than a 4 GB server has.
 4. To use LocalAI from an app, create a key under **API keys** and point the app at `https://<your LocalAI address>/v1`, or at `${{ localai.LOCALAI_API_URL }}` from a service in the same project.
 
 ## Links

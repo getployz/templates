@@ -1317,6 +1317,74 @@ export function seaweedfs(
 }
 
 /**
+ * RustFS as an S3-compatible store with generated keys, taking the same options as `seaweedfs()` and exporting the same
+ * names, and listening on 8333 as it does. `buckets`, comma-separated and possibly an input reference, are created at
+ * every start by the image's own bootstrap, and the health check passes only once they all exist. `public` serves the S3
+ * API on the service's public domain. `publicRead` lists `bucket/prefix*` patterns anyone may read without a key, as a
+ * bucket policy: on the public domain, or only on the private address for a proxy in the template. RustFS ignores object
+ * ACLs, so an app that makes single files public with `public-read` needs a `publicRead` pattern instead. It accepts a
+ * signed URL only on the host it was signed for, so it has no `privateSignatures`. Browsers may call it from any origin,
+ * as SeaweedFS allows. The console is off.
+ */
+export function rustfs(
+  key = "s3",
+  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string; public?: boolean; publicRead?: string[] },
+): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  const api = "http://127.0.0.1:8333";
+  const bootstrap = [
+    "set -e",
+    "dir=/tmp/rustfs-bootstrap",
+    "rm -rf $dir && mkdir -p $dir/policies",
+    `jq -n --arg b "$S3_BUCKETS" '$b | split(",") | map(gsub("^\\\\s+|\\\\s+$"; "")) | map(select(length > 0))' > $dir/buckets.json`,
+    `echo '{"block_public_acls":false,"ignore_public_acls":true,"block_public_policy":false,"restrict_public_buckets":false}' > $dir/public-access-block.json`,
+    `for bucket in $(jq -r '.[]' $dir/buckets.json); do`,
+    `  jq -n --arg b "arn:aws:s3:::$bucket/" --arg p "$S3_PUBLIC_READ" '$p | split(" ") | map(select(startswith($b))) | select(length > 0) | {Version: "2012-10-17", Statement: [{Effect: "Allow", Principal: {AWS: ["*"]}, Action: ["s3:GetObject"], Resource: .}]}' > $dir/policies/$bucket.json`,
+    "  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json",
+    "done",
+    "export RUSTFS_BOOTSTRAP_DIR=$dir",
+    "exec /etc/rustfs/entrypoint.sh rustfs",
+  ].join("\n");
+  const ready = [
+    `curl -fsS -o /dev/null ${api}/health/ready`,
+    `for bucket in $(echo "$S3_BUCKETS" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 "aws:amz:$S3_REGION:s3" -u "$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY" ${api}/$bucket || exit 1; done`,
+  ].join(" && ");
+  return {
+    service: service(key, {
+      image: "rustfs/rustfs:1.0.7",
+      template: { id: "rustfs", version: 1 },
+      replaceEntrypoint: true,
+      startCommand: ["sh", "-c", bootstrap],
+      healthcheck: { command: ["sh", "-c", ready], timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 8333 } } : {}),
+      env: {
+        RUSTFS_ADDRESS: "0.0.0.0:8333",
+        RUSTFS_BOOTSTRAP_ENDPOINT: api,
+        RUSTFS_CONSOLE_ENABLE: "false",
+        RUSTFS_CORS_ALLOWED_ORIGINS: "*",
+        RUSTFS_OBS_LOG_DIRECTORY: "",
+        S3_BUCKETS: opts?.buckets ?? "",
+        S3_PUBLIC_READ: (opts?.publicRead ?? []).map((path) => `arn:aws:s3:::${path}`).join(" "),
+        ...exportedEnv({
+          RUSTFS_ACCESS_KEY: secret(20, "A-Z0-9"),
+          RUSTFS_SECRET_KEY: secret(40, "a-zA-Z0-9"),
+          S3_ENDPOINT: `http://${PRIVATE_HOST}:8333`,
+          S3_REGION: "us-east-1",
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, {
+      S3_ENDPOINT: "S3_ENDPOINT",
+      S3_REGION: "S3_REGION",
+      S3_ACCESS_KEY_ID: "RUSTFS_ACCESS_KEY",
+      S3_SECRET_ACCESS_KEY: "RUSTFS_SECRET_KEY",
+    }),
+  };
+}
+
+/**
  * Temporal's server on `db`'s PostgreSQL, with its `temporal` and `temporal_visibility` databases, and a `<key>-admin`
  * service (or `adminKey`) on Temporal's admin-tools image that creates and upgrades both schemas before the server starts. The server
  * registers the `default` namespace with `retentionDays` of history the first time it starts. Its gRPC frontend

@@ -9,7 +9,7 @@ Langfuse is an open-source LLM engineering platform and a self-hosted alternativ
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for users, projects, prompts, API keys and settings.
 - **clickhouse** (`clickhouse/clickhouse-server:26.8`) for traces, observations and scores.
 - **redis** (`redis:8.2`) for the ingestion queue and caches.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `langfuse` bucket for raw events, media attachments and batch exports. It's public because SDKs upload media and browsers download media and exports with short-lived signed links; every request needs the store's keys or a signed link.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `langfuse` bucket for raw events, media attachments and batch exports. It's public because SDKs upload media and browsers download media and exports with short-lived signed links; every request needs the store's keys or a signed link.
 
 `NEXTAUTH_SECRET`, `SALT`, `ENCRYPTION_KEY` and every database password are generated at install.
 

@@ -78,15 +78,15 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, hex, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "docuseal" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "docuseal", public: true });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "docuseal", public: true });
 
 const app = service("docuseal", {
   image: "docuseal/docuseal:3.4.3",
-  template: { id: "docuseal", version: 3 },
+  template: { id: "docuseal", version: 4 },
   healthcheck: { path: "/up", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -103,7 +103,7 @@ const app = service("docuseal", {
 
 export default template({
   id: "docuseal",
-  version: 3,
+  version: 4,
   requires: ["healthcheck_port"],
   appVersion: "3.4",
   name: "DocuSeal",

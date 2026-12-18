@@ -90,14 +90,14 @@ export const meta: TemplateMeta = {
   pairsWith: ["n8n", "nextcloud", "uptime-kuma"],
 };
 
-import { config, group, input, inputRef, mysql, redis, ref, seaweedfs, secret, service, template, volume } from "../../src/helpers.ts";
+import { config, group, input, inputRef, mysql, redis, ref, rustfs, secret, service, template, volume } from "../../src/helpers.ts";
 
-const version = 3;
+const version = 4;
 const bucket = "invoiceninja";
 
 const db = mysql("mysql", { database: "ninja" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: bucket, publicRead: [`${bucket}/*`] });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: bucket, publicRead: [`${bucket}/*`] });
 
 const fpmHealth = `REMOTE_ADDR=127.0.0.1 REQUEST_URI=/health REQUEST_METHOD=GET SCRIPT_FILENAME=/var/www/html/public/index.php cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q '"status":"ok"'`;
 

@@ -81,13 +81,13 @@ export const meta: TemplateMeta = {
   pairsWith: ["gitea", "mattermost", "nextcloud"],
 };
 
-import { group, hex, memcached, postgres, ref, seaweedfs, secret, service, template, type EnvInput } from "../../src/helpers.ts";
+import { group, hex, memcached, postgres, ref, rustfs, secret, service, template, type EnvInput } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const image = "openproject/openproject:18-slim";
 const db = postgres("postgres", { database: "openproject" });
 const cache = memcached("memcached");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "openproject", public: true });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "openproject", public: true });
 
 const shared: Record<string, EnvInput> = {
   OPENPROJECT_HTTPS: "true",

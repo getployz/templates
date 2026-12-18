@@ -73,15 +73,15 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, hex, postgres, redis, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, rustfs, service, template } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "glitchtip", settings: { max_locks_per_transaction: "512" } });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "glitchtip" });
+const s3 = rustfs("s3", { sizeGb: 5, buckets: "glitchtip" });
 
 const app = service("glitchtip", {
   image: "glitchtip/glitchtip:7",
-  template: { id: "glitchtip", version: 4 },
+  template: { id: "glitchtip", version: 5 },
   healthcheck: { path: "/_health/", port: 8000, timeoutSeconds: 180 },
   preDeployCommand: ["./bin/run-migrate.sh"],
   preDeployTimeout: 900,
@@ -103,7 +103,7 @@ const app = service("glitchtip", {
 
 export default template({
   id: "glitchtip",
-  version: 4,
+  version: 5,
   requires: ["healthcheck_port"],
   appVersion: "7",
   name: "GlitchTip",

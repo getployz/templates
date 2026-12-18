@@ -7,7 +7,7 @@ AFFiNE is an open-source workspace for docs, whiteboards and databases, a Notion
 - **affine** (`ghcr.io/toeverything/affine`) on port `3010`, public, with the `/info` health check. Before each deploy it runs AFFiNE's own migrations (`self-host-predeploy.js`) as its pre-deploy command.
 - **postgres** (`ghcr.io/immich-app/postgres`, PostgreSQL 18 with pgvector) for accounts, workspaces, docs and settings. AFFiNE uses pgvector to search docs with AI.
 - **redis** (`redis:8.2`) for AFFiNE's job queue and caches.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with `affine-blobs`, `affine-avatars` and `affine-copilot` buckets for images, files, avatars and AI attachments. It has a public address because AFFiNE sends browsers signed links straight to files in it.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with `affine-blobs`, `affine-avatars` and `affine-copilot` buckets for images, files, avatars and AI attachments. It has a public address because AFFiNE sends browsers signed links straight to files in it.
 
 The affine service keeps no volume, so it can move between servers.
 

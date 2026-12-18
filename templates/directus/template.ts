@@ -66,15 +66,15 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, hex, postgres, redis, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, rustfs, service, template } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "directus" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "directus" });
+const s3 = rustfs("s3", { sizeGb: 5, buckets: "directus" });
 
 const app = service("directus", {
   image: "directus/directus:12",
-  template: { id: "directus", version: 5 },
+  template: { id: "directus", version: 6 },
   healthcheck: { path: "/server/ping", port: 8055, timeoutSeconds: 180 },
   public: { port: 8055 },
   env: {
@@ -100,7 +100,7 @@ const app = service("directus", {
 
 export default template({
   id: "directus",
-  version: 5,
+  version: 6,
   requires: ["healthcheck_port"],
   appVersion: "12",
   name: "Directus",

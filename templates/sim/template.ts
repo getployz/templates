@@ -88,28 +88,28 @@ export const meta: TemplateMeta = {
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",
-    idleMemoryMb: 2041,
+    idleMemoryMb: 1997,
     services: {
-      sim: 1723,
-      realtime: 84,
-      cron: 14,
-      postgres: 75,
-      redis: 7,
-      s3: 138,
+      sim: 1717,
+      realtime: 114,
+      cron: 16,
+      postgres: 109,
+      redis: 5,
+      s3: 36,
     },
-    diskMb: 26,
+    diskMb: 24,
   },
 };
 
-import { group, hex, input, inputRef, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, input, inputRef, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const image = (name: string) => `ghcr.io/simstudioai/${name}:v0.9.83`;
 
 /** Sim stores knowledge-base vectors with pgvector, which the VectorChord build of the shared PostgreSQL block ships. */
 const db = postgres("postgres", { database: "sim", vectorchord: true });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "sim,sim-execution-files", public: true });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "sim,sim-execution-files", public: true });
 
 const app = service("sim", {
   image: image("simstudio"),
@@ -138,7 +138,6 @@ const app = service("sim", {
     AWS_REGION: s3.env.S3_REGION,
     AWS_ACCESS_KEY_ID: s3.env.S3_ACCESS_KEY_ID,
     AWS_SECRET_ACCESS_KEY: s3.env.S3_SECRET_ACCESS_KEY,
-    AWS_REQUEST_CHECKSUM_CALCULATION: "WHEN_REQUIRED",
   },
 });
 

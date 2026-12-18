@@ -1,0 +1,218 @@
+{
+  "appVersion": "3.0",
+  "category": "database",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "listen-client-urls: http://127.0.0.1:2379\nadvertise-client-urls: http://127.0.0.1:2379\nlisten-peer-urls: http://127.0.0.1:2380\nquota-backend-bytes: 4294967296\nauto-compaction-mode: revision\nauto-compaction-retention: \"1000\"\n",
+          "name": "embedEtcd.yaml"
+        }
+      ],
+      "key": "etcd",
+      "mounts": [
+        {
+          "path": "/etc/milvus-etcd",
+          "service": "milvus"
+        }
+      ]
+    }
+  ],
+  "description": "A vector database for RAG, semantic and hybrid search, standalone with its data in S3 and a root password you choose.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "milvus",
+        "s3"
+      ],
+      "name": "Milvus"
+    }
+  ],
+  "icon": "milvus",
+  "id": "milvus",
+  "inputs": [
+    {
+      "hint": "Apps sign in to Milvus as root with this. Use 12 to 72 letters, digits, dashes and underscores.",
+      "key": "ROOT_PASSWORD",
+      "kind": "secret",
+      "label": "Root password",
+      "maxLength": 72,
+      "minLength": 12,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    }
+  ],
+  "kind": "database",
+  "name": "Milvus",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "COMMON_SECURITY_AUTHORIZATIONENABLED": {
+          "value": "true"
+        },
+        "COMMON_SECURITY_DEFAULTROOTPASSWORD": {
+          "value": "${{ inputs.ROOT_PASSWORD }}"
+        },
+        "DEPLOY_MODE": {
+          "value": "STANDALONE"
+        },
+        "ETCD_CONFIG_PATH": {
+          "value": "/etc/milvus-etcd/embedEtcd.yaml"
+        },
+        "ETCD_DATA_DIR": {
+          "value": "/var/lib/milvus/etcd"
+        },
+        "ETCD_USE_EMBED": {
+          "value": "true"
+        },
+        "LOG_LEVEL": {
+          "value": "warn"
+        },
+        "MILVUS_PASSWORD": {
+          "exported": true,
+          "value": "${{ inputs.ROOT_PASSWORD }}"
+        },
+        "MILVUS_URI": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:19530"
+        },
+        "MILVUS_USER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MINIO_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "MINIO_ADDRESS": {
+          "value": "${{ s3.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MINIO_BUCKETNAME": {
+          "value": "milvus"
+        },
+        "MINIO_PORT": {
+          "value": "8333"
+        },
+        "MINIO_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "MINIO_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "MQ_TYPE": {
+          "value": "woodpecker"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 9091,
+        "timeoutSeconds": 300
+      },
+      "key": "milvus",
+      "public": {
+        "port": 19530
+      },
+      "source": {
+        "image": "milvusdb/milvus:v3.0.8",
+        "kind": "image"
+      },
+      "startCommand": [
+        "milvus",
+        "run",
+        "standalone"
+      ],
+      "template": {
+        "id": "milvus",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "milvus"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "milvus-data",
+      "mounts": [
+        {
+          "path": "/var/lib/milvus",
+          "service": "milvus"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

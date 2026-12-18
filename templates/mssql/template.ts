@@ -58,7 +58,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the sa password?",
-      a: "Run `ALTER LOGIN sa WITH PASSWORD = 'new password'` while signed in as `sa`, then, on the mssql service's **Variables**, delete `MSSQL_SA_PASSWORD` and add it again as Sealed and Exported with the new password, and deploy. Apps that reference it get the new password when they deploy. Changing only the variable doesn't change the password: SQL Server reads it only when it first creates its data.",
+      a: "Run `ALTER LOGIN sa WITH PASSWORD = 'new password'` while signed in as `sa`, then, on the mssql service's **Variables**, delete `MSSQL_SA_PASSWORD` and add it again as Sealed and Exported with the new password, and deploy. Apps that reference it get the new password when they deploy. Until that deploy, the health check still signs in with the old password, so the service shows as unhealthy. Changing only the variable doesn't change the password: SQL Server reads it only when it first creates its data.",
     },
     {
       q: "How much memory does SQL Server use?",
@@ -80,6 +80,14 @@ export const meta: TemplateMeta = {
   license: "LicenseRef-Microsoft-SQL-Server-EULA",
   licenseNote: "SQL Server is proprietary Microsoft software: Express edition is free to use in production within its size limits, Developer edition is free for development and testing only, and Standard and Enterprise need a paid license.",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 358,
+    services: {
+      mssql: 358,
+    },
+    diskMb: 27,
+  },
   pairsWith: ["cloudbeaver", "postgres", "mysql"],
 };
 

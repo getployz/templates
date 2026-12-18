@@ -126,7 +126,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "AGPL-3.0-only",
-  pairsWith: ["kimai", "planka", "outline", "mailpit"],
+  pairsWith: ["kimai", "outline", "mailpit"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

@@ -148,7 +148,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `privatebin-postgres-data` volume to it, hourly when it changes: see [Back up volumes](/docs/services/backups). A backup holds only ciphertext, and restoring it brings back pastes that haven't expired.",
     },
   ],
-  pairsWith: ["vaultwarden", "excalidraw", "it-tools"],
+  pairsWith: ["vaultwarden", "excalidraw", "it-tools", "zipline"],
   license: "Zlib",
   verified: "2026-12-18",
   measured: {

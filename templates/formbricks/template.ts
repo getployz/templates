@@ -224,5 +224,5 @@ export const meta: TemplateMeta = {
   license: "AGPL-3.0-only",
   licenseNote: "Formbricks' core is AGPL 3.0; the Enterprise Edition features in its source are under Formbricks' own commercial license and stay off without a license key.",
   verified: "2026-12-17",
-  pairsWith: ["n8n", "matomo", "metabase"],
+  pairsWith: ["n8n", "matomo", "metabase", "fider"],
 };

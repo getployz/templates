@@ -1,0 +1,146 @@
+{
+  "appVersion": "1.0",
+  "category": "storage",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": ":8080 {\n\t@home {\n\t\tmethod GET\n\t\tpath /\n\t\tnot header Authorization *\n\t\tnot query X-Amz-Signature=*\n\t}\n\tredir @home /rustfs/console/ 302\n\treverse_proxy {$RUSTFS_CONSOLE}\n}\n",
+          "name": "Caddyfile"
+        }
+      ],
+      "key": "caddyfile",
+      "mounts": [
+        {
+          "path": "/etc/rustfs-console",
+          "service": "console"
+        }
+      ]
+    }
+  ],
+  "description": "An S3-compatible object store written in Rust, a MinIO replacement, with its web console on its own address.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "rustfs",
+        "console"
+      ],
+      "name": "RustFS"
+    }
+  ],
+  "icon": "rustfs",
+  "id": "rustfs",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "Your admin username for the console and S3. 3 to 20 letters, digits, dots, hyphens or underscores.",
+      "key": "ACCESS_KEY",
+      "kind": "string",
+      "label": "Access key",
+      "pattern": "[A-Za-z0-9._-]{3,20}",
+      "required": true
+    },
+    {
+      "hint": "Your admin password for the console and S3. The console is on a public address, so pick a long one: 12 to 40 characters, letters, digits and symbols all fine. Change it later on the rustfs service's variables.",
+      "key": "SECRET_KEY",
+      "kind": "secret",
+      "label": "Secret key",
+      "maxLength": 40,
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "RustFS",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ inputs.ACCESS_KEY }}"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "true"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ inputs.SECRET_KEY }}"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:9000"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/health/ready",
+        "timeoutSeconds": 120
+      },
+      "key": "rustfs",
+      "public": {
+        "port": 9000
+      },
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_CONSOLE": {
+          "value": "${{ rustfs.PLOYZ_PRIVATE_DOMAIN }}:9001"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8080/health"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "console",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "caddy:2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "caddy",
+        "run",
+        "--config",
+        "/etc/rustfs-console/Caddyfile",
+        "--adapter",
+        "caddyfile"
+      ]
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "rustfs-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "rustfs"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

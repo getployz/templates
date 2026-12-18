@@ -92,6 +92,7 @@ export const meta: TemplateMeta = {
     "grafana",
     "gitea",
     "nextcloud",
+    "apache-answer",
   ],
 };
 

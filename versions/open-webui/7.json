@@ -252,7 +252,7 @@
           "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
         },
         "S3_BUCKETS": {
-          "value": ""
+          "value": "open-webui"
         },
         "S3_ENDPOINT": {
           "exported": true,

@@ -63,7 +63,19 @@ export const meta: TemplateMeta = {
   ],
   license: "LicenseRef-Open-WebUI-License",
   licenseNote: "Open WebUI's license is BSD-3-Clause with a branding clause, so it isn't OSI open source: past 50 users in any 30 days you must keep the Open WebUI branding unless Open WebUI agrees otherwise in writing.",
-  verified: "2026-12-11",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 797,
+    services: {
+      "open-webui": 640,
+      postgres: 55,
+      redis: 5,
+      s3: 23,
+      ollama: 74,
+    },
+    diskMb: 784,
+  },
   pairsWith: [
     "ollama",
     "n8n",
@@ -74,7 +86,7 @@ import { group, hex, input, inputRef, ollama, postgres, redis, rustfs, service, 
 
 const db = postgres("postgres", { database: "openwebui" });
 const cache = redis("redis");
-const s3 = rustfs("s3", { sizeGb: 5 });
+const s3 = rustfs("s3", { sizeGb: 5, buckets: "open-webui" });
 const llm = ollama("ollama", { models: inputRef("MODELS"), sizeGb: 10 });
 
 const app = service("open-webui", {

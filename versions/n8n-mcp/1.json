@@ -1,0 +1,94 @@
+{
+  "appVersion": "2",
+  "category": "ai",
+  "description": "An MCP server that teaches Claude, Cursor and other AI assistants every n8n node, and lets them build and fix workflows in your n8n.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "n8n-mcp"
+      ],
+      "name": "n8n-MCP"
+    }
+  ],
+  "icon": "n8n-mcp",
+  "id": "n8n-mcp",
+  "inputs": [
+    {
+      "hint": "At least 32 characters: letters, numbers, dashes (-) and underscores (_) only. Your AI assistant sends it to connect, so save it in your password manager.",
+      "key": "AUTH_TOKEN",
+      "kind": "secret",
+      "label": "Access token",
+      "minLength": 32,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    },
+    {
+      "hint": "Optional. The address you open n8n at, starting with https://, such as https://n8n.example.com. With an API key, your assistant can create, edit and run workflows there.",
+      "key": "N8N_API_URL",
+      "kind": "string",
+      "label": "n8n address",
+      "pattern": "https?://.+",
+      "required": false
+    },
+    {
+      "hint": "Optional. In n8n, open Settings → n8n API → Create an API key, and copy it.",
+      "key": "N8N_API_KEY",
+      "kind": "secret",
+      "label": "n8n API key",
+      "required": false
+    }
+  ],
+  "name": "n8n-MCP",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "AUTH_TOKEN": {
+          "value": "${{ inputs.AUTH_TOKEN }}"
+        },
+        "BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "MCP_MODE": {
+          "value": "http"
+        },
+        "N8N_API_KEY": {
+          "value": "${{ inputs.N8N_API_KEY }}"
+        },
+        "N8N_API_URL": {
+          "value": "${{ inputs.N8N_API_URL }}"
+        },
+        "N8N_MCP_TELEMETRY_DISABLED": {
+          "value": "true"
+        },
+        "NODE_ENV": {
+          "value": "production"
+        },
+        "TRUST_PROXY": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "n8n-mcp",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/czlonkowski/n8n-mcp:2",
+        "kind": "image"
+      },
+      "template": {
+        "id": "n8n-mcp",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

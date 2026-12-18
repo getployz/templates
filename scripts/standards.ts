@@ -35,6 +35,8 @@ const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\
 const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
+  "getlago/api": "Lago publishes only full release tags (v1.58.0) and latest, and asks for the API and front on the same release",
+  "getlago/front": "Lago publishes only full release tags (v1.58.0) and latest, on the same release as its API",
   "guacamole/guacamole": "Apache Guacamole publishes only full release tags (1.6.0), release candidates and latest",
   "guacamole/guacd": "Apache Guacamole publishes guacd only as full release tags (1.6.0), release candidates and latest",
   "usesend/usesend": "useSend publishes only full release tags such as v1.11.1, a tag per commit and latest",

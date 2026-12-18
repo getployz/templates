@@ -1,0 +1,724 @@
+{
+  "appVersion": "2.8.9",
+  "category": "productivity",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "map $request_uri $api_uri {\n    ~^/api(/.*$) $1;\n    default $request_uri;\n}\n\nmap \"$request_method:$http_accept\" $mcp_transport_request {\n    default 1;\n    ~*^(GET|HEAD):.*text/event-stream 1;\n    ~*^(GET|HEAD):.*text/html 0;\n}\n\nmap $uri $route_mcp_to_laravel {\n    default 0;\n    ~^/mcp$ $mcp_transport_request;\n}\n\nserver {\n    listen 80;\n    server_name _;\n    root /usr/share/nginx/html/public;\n    client_max_body_size 64m;\n    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;\n    set $ui ${UI_HOST}:3000;\n    set $api ${API_HOST}:9000;\n\n    access_log off;\n    error_log /dev/stderr error;\n\n    index index.html index.htm index.php;\n\n    location / {\n        if ($route_mcp_to_laravel) {\n            rewrite ^ /index.php last;\n        }\n\n        proxy_http_version 1.1;\n        proxy_pass http://$ui;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-Host $host;\n        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection \"Upgrade\";\n    }\n\n    location ^~ /api/_nuxt_icon/ {\n        proxy_http_version 1.1;\n        proxy_pass http://$ui;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-Host $host;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection \"Upgrade\";\n    }\n\n    location ~/(api|open|local\\/temp|forms\\/assets)/ {\n        set $original_uri $uri;\n        try_files $uri $uri/ /index.php$is_args$args;\n    }\n\n    location ~ \\.php$ {\n        fastcgi_split_path_info ^(.+\\.php)(/.+)$;\n        fastcgi_pass $api;\n        fastcgi_index index.php;\n        include fastcgi_params;\n        fastcgi_param SCRIPT_FILENAME $document_root/index.php;\n        fastcgi_param REQUEST_URI $api_uri;\n        fastcgi_param HTTP_X_FORWARDED_FOR $proxy_add_x_forwarded_for;\n        fastcgi_param HTTP_X_FORWARDED_HOST $http_x_forwarded_host;\n        fastcgi_param HTTP_X_FORWARDED_PORT $http_x_forwarded_port;\n        fastcgi_param HTTP_X_FORWARDED_PROTO $http_x_forwarded_proto;\n        fastcgi_read_timeout 600;\n    }\n\n    location ~ ^/oauth/(authorize|register|token)$ {\n        rewrite ^ /index.php last;\n    }\n\n    location ~ ^/\\.well-known/(oauth-authorization-server|oauth-protected-resource(/mcp)?)$ {\n        rewrite ^ /index.php last;\n    }\n\n    location ~ /\\. {\n        deny all;\n    }\n}\n",
+          "name": "default.conf.template"
+        }
+      ],
+      "key": "nginx",
+      "mounts": [
+        {
+          "path": "/etc/nginx/templates",
+          "service": "opnform"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "<?php\n// Asks PHP-FPM on 127.0.0.1:9000 for OpnForm's /healthcheck over FastCGI, as nginx does, and exits 0 only when\n// Laravel answers that the database and Redis are reachable. The image has no FastCGI client of its own.\n$params = [\n    'GATEWAY_INTERFACE' => 'FastCGI/1.0',\n    'REQUEST_METHOD' => 'GET',\n    'SCRIPT_FILENAME' => '/usr/share/nginx/html/public/index.php',\n    'SCRIPT_NAME' => '/index.php',\n    'REQUEST_URI' => '/healthcheck',\n    'QUERY_STRING' => '',\n    'SERVER_NAME' => 'localhost',\n    'SERVER_PORT' => '80',\n    'SERVER_PROTOCOL' => 'HTTP/1.1',\n    'REMOTE_ADDR' => '127.0.0.1',\n];\n$socket = @fsockopen('127.0.0.1', 9000, $errno, $error, 3);\nif ($socket === false) {\n    exit(1);\n}\nstream_set_timeout($socket, 4);\n$record = fn (int $type, string $content): string => pack('CCnnCx', 1, $type, 1, strlen($content), 0) . $content;\n$length = fn (int $n): string => $n < 128 ? chr($n) : pack('N', $n | 0x80000000);\n$pairs = '';\nforeach ($params as $name => $value) {\n    $pairs .= $length(strlen($name)) . $length(strlen($value)) . $name . $value;\n}\nfwrite($socket, $record(1, pack('nCx5', 1, 0)) . $record(4, $pairs) . $record(4, '') . $record(5, ''));\n$stdout = '';\nwhile (strlen($header = (string) fread($socket, 8)) === 8) {\n    $r = unpack('Cversion/Ctype/nid/nlength/Cpadding/Creserved', $header);\n    $content = $r['length'] > 0 ? (string) stream_get_contents($socket, $r['length']) : '';\n    if ($r['padding'] > 0) {\n        fread($socket, $r['padding']);\n    }\n    if ($r['type'] === 6) {\n        $stdout .= $content;\n    }\n    if ($r['type'] === 3) {\n        break;\n    }\n}\nexit(str_contains($stdout, '\"status\":\"ok\"') ? 0 : 1);\n",
+          "name": "healthcheck.php"
+        }
+      ],
+      "key": "healthcheck",
+      "mounts": [
+        {
+          "path": "/opt/ployz",
+          "service": "api"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source form builder, a Typeform and Tally alternative, with file uploads in S3, on PostgreSQL and Redis.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "opnform",
+        "api",
+        "worker",
+        "scheduler",
+        "ui",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "OpnForm"
+    }
+  ],
+  "icon": "opnform",
+  "id": "opnform",
+  "name": "OpnForm",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "API_HOST": {
+          "value": "${{ api.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "NGINX_ENTRYPOINT_LOCAL_RESOLVERS": {
+          "value": "1"
+        },
+        "UI_HOST": {
+          "value": "${{ ui.PLOYZ_PRIVATE_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/healthcheck",
+        "port": 80,
+        "timeoutSeconds": 300
+      },
+      "key": "opnform",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "nginx:1.30-alpine",
+        "kind": "image"
+      },
+      "template": {
+        "id": "opnform",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "APP_DEBUG": {
+          "value": "false"
+        },
+        "APP_ENV": {
+          "value": "production"
+        },
+        "APP_KEY": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "APP_URL": {
+          "value": "https://${{ opnform.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CACHE_DRIVER": {
+          "value": "redis"
+        },
+        "DB_CONNECTION": {
+          "value": "pgsql"
+        },
+        "DB_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "FILESYSTEM_DRIVER": {
+          "value": "s3"
+        },
+        "FRONT_API_SECRET": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "FRONT_URL": {
+          "value": "https://${{ opnform.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "JWT_SECRET": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "LOG_CHANNEL": {
+          "value": "stderr"
+        },
+        "LOG_LEVEL": {
+          "value": "warning"
+        },
+        "MAIL_MAILER": {
+          "value": "array"
+        },
+        "PHP_MAX_EXECUTION_TIME": {
+          "value": "600"
+        },
+        "PHP_MEMORY_LIMIT": {
+          "value": "1G"
+        },
+        "PHP_POST_MAX_SIZE": {
+          "value": "64M"
+        },
+        "PHP_UPLOAD_MAX_FILESIZE": {
+          "value": "64M"
+        },
+        "QUEUE_CONNECTION": {
+          "value": "redis"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "S3_BUCKET": {
+          "value": "opnform"
+        },
+        "S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "S3_USE_PATH_STYLE_ENDPOINT": {
+          "value": "true"
+        },
+        "SELF_HOSTED": {
+          "value": "true"
+        },
+        "SESSION_DRIVER": {
+          "value": "redis"
+        },
+        "TRUSTED_PROXIES": {
+          "value": "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "php",
+          "/opt/ployz/healthcheck.php"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "api",
+      "preDeployCommand": [
+        "php",
+        "artisan",
+        "migrate",
+        "--force"
+      ],
+      "preDeployTimeout": 600,
+      "source": {
+        "image": "jhumanj/opnform-api:2.8.9",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "APP_DEBUG": {
+          "value": "false"
+        },
+        "APP_ENV": {
+          "value": "production"
+        },
+        "APP_KEY": {
+          "value": "${{ api.APP_KEY }}"
+        },
+        "APP_URL": {
+          "value": "https://${{ opnform.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CACHE_DRIVER": {
+          "value": "redis"
+        },
+        "DB_CONNECTION": {
+          "value": "pgsql"
+        },
+        "DB_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "FILESYSTEM_DRIVER": {
+          "value": "s3"
+        },
+        "FRONT_API_SECRET": {
+          "value": "${{ api.FRONT_API_SECRET }}"
+        },
+        "FRONT_URL": {
+          "value": "https://${{ opnform.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "JWT_SECRET": {
+          "value": "${{ api.JWT_SECRET }}"
+        },
+        "LOG_CHANNEL": {
+          "value": "stderr"
+        },
+        "LOG_LEVEL": {
+          "value": "warning"
+        },
+        "MAIL_MAILER": {
+          "value": "array"
+        },
+        "PHP_MAX_EXECUTION_TIME": {
+          "value": "600"
+        },
+        "PHP_MEMORY_LIMIT": {
+          "value": "1G"
+        },
+        "PHP_POST_MAX_SIZE": {
+          "value": "64M"
+        },
+        "PHP_UPLOAD_MAX_FILESIZE": {
+          "value": "64M"
+        },
+        "QUEUE_CONNECTION": {
+          "value": "redis"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "S3_BUCKET": {
+          "value": "opnform"
+        },
+        "S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "S3_USE_PATH_STYLE_ENDPOINT": {
+          "value": "true"
+        },
+        "SELF_HOSTED": {
+          "value": "true"
+        },
+        "SESSION_DRIVER": {
+          "value": "redis"
+        },
+        "TRUSTED_PROXIES": {
+          "value": "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "artisan queue:work"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "jhumanj/opnform-api:2.8.9",
+        "kind": "image"
+      },
+      "startCommand": [
+        "php",
+        "artisan",
+        "queue:work",
+        "--queue=default,form-view-country"
+      ]
+    },
+    {
+      "env": {
+        "APP_DEBUG": {
+          "value": "false"
+        },
+        "APP_ENV": {
+          "value": "production"
+        },
+        "APP_KEY": {
+          "value": "${{ api.APP_KEY }}"
+        },
+        "APP_URL": {
+          "value": "https://${{ opnform.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CACHE_DRIVER": {
+          "value": "redis"
+        },
+        "DB_CONNECTION": {
+          "value": "pgsql"
+        },
+        "DB_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "DB_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "FILESYSTEM_DRIVER": {
+          "value": "s3"
+        },
+        "FRONT_API_SECRET": {
+          "value": "${{ api.FRONT_API_SECRET }}"
+        },
+        "FRONT_URL": {
+          "value": "https://${{ opnform.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "JWT_SECRET": {
+          "value": "${{ api.JWT_SECRET }}"
+        },
+        "LOG_CHANNEL": {
+          "value": "stderr"
+        },
+        "LOG_LEVEL": {
+          "value": "warning"
+        },
+        "MAIL_MAILER": {
+          "value": "array"
+        },
+        "PHP_MAX_EXECUTION_TIME": {
+          "value": "600"
+        },
+        "PHP_MEMORY_LIMIT": {
+          "value": "1G"
+        },
+        "PHP_POST_MAX_SIZE": {
+          "value": "64M"
+        },
+        "PHP_UPLOAD_MAX_FILESIZE": {
+          "value": "64M"
+        },
+        "QUEUE_CONNECTION": {
+          "value": "redis"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "S3_BUCKET": {
+          "value": "opnform"
+        },
+        "S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "S3_USE_PATH_STYLE_ENDPOINT": {
+          "value": "true"
+        },
+        "SELF_HOSTED": {
+          "value": "true"
+        },
+        "SESSION_DRIVER": {
+          "value": "redis"
+        },
+        "TRUSTED_PROXIES": {
+          "value": "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "php",
+          "artisan",
+          "app:scheduler-status",
+          "--mode=check",
+          "--max-minutes=3"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "scheduler",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "jhumanj/opnform-api:2.8.9",
+        "kind": "image"
+      },
+      "startCommand": [
+        "php",
+        "artisan",
+        "schedule:work"
+      ]
+    },
+    {
+      "env": {
+        "NUXT_API_SECRET": {
+          "value": "${{ api.FRONT_API_SECRET }}"
+        },
+        "NUXT_PRIVATE_API_BASE": {
+          "value": "http://${{ opnform.PLOYZ_PRIVATE_DOMAIN }}/api"
+        },
+        "NUXT_PUBLIC_API_BASE": {
+          "value": "https://${{ opnform.PLOYZ_PUBLIC_DOMAIN }}/api"
+        },
+        "NUXT_PUBLIC_APP_URL": {
+          "value": "https://${{ opnform.PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/feature-flags",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "ui",
+      "source": {
+        "image": "jhumanj/opnform-client:2.8.9",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "opnform"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "opnform"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "api-storage",
+      "mounts": [
+        {
+          "path": "/usr/share/nginx/html/storage",
+          "service": "api"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

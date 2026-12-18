@@ -68,6 +68,8 @@ const onlyFullVersions: Record<string, string> = {
   "postgrest/postgrest": "PostgREST publishes only full release tags (v12.2.12) and latest; ToolJet runs 12.2",
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
+  "localai/localai": "LocalAI publishes only full release tags (v5.2.0), each also per GPU build, plus master and latest",
+  "ghcr.io/sillytavern/sillytavern": "SillyTavern publishes only full release tags (1.19.1), release, staging and latest",
   "rustfs/rustfs": "RustFS publishes only full release tags (1.0.7), previews and release candidates, each also -glibc, and latest",
   "clusterzx/paperless-ai": "Paperless-AI publishes only full release tags (4.11.0), each also -cpu and -cuda, nightly and latest",
   "openobserve/openobserve": "OpenObserve publishes only full release tags (v1.2.0), each also per architecture, simd and debug, release candidates and latest",

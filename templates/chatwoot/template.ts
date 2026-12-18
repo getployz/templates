@@ -84,12 +84,12 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, hex, postgres, redis, ref, secret, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, ref, secret, rustfs, service, template } from "../../src/helpers.ts";
 import type { EnvInput } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "chatwoot" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "chatwoot", public: true });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "chatwoot", public: true });
 
 const image = "chatwoot/chatwoot:v4.20.3";
 
@@ -116,7 +116,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("chatwoot", {
   image,
-  template: { id: "chatwoot", version: 4 },
+  template: { id: "chatwoot", version: 5 },
   startCommand: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"],
   preDeployCommand: ["bundle", "exec", "rails", "db:chatwoot_prepare"],
   preDeployTimeout: 600,
@@ -147,7 +147,7 @@ const worker = service("worker", {
 
 export default template({
   id: "chatwoot",
-  version: 4,
+  version: 5,
   requires: ["healthcheck_port"],
   appVersion: "4",
   name: "Chatwoot",

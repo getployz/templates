@@ -1,0 +1,139 @@
+{
+  "appVersion": "3",
+  "category": "database",
+  "description": "InfluxDB 3 Core, the time-series database for metrics and sensor data, with the InfluxDB 3 Explorer UI behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "influxdb",
+        "explorer"
+      ],
+      "name": "InfluxDB"
+    }
+  ],
+  "icon": "influxdb",
+  "id": "influxdb",
+  "kind": "database",
+  "name": "InfluxDB",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "INFLUXDB3_DATA_DIR": {
+          "value": "/var/lib/influxdb3/data"
+        },
+        "INFLUXDB3_DISABLE_AUTHZ": {
+          "value": "health"
+        },
+        "INFLUXDB3_DISABLE_TELEMETRY_UPLOAD": {
+          "value": "true"
+        },
+        "INFLUXDB3_NODE_ID": {
+          "value": "ployz"
+        },
+        "INFLUXDB3_OBJECT_STORE": {
+          "value": "file"
+        },
+        "INFLUXDB3_PLUGIN_DIR": {
+          "value": "/var/lib/influxdb3/plugins"
+        },
+        "INFLUXDB_TOKEN": {
+          "exported": true,
+          "value": "apiv3_${{ INFLUXDB_TOKEN_SECRET }}"
+        },
+        "INFLUXDB_TOKEN_SECRET": {
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "INFLUXDB_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8181"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8181,
+        "timeoutSeconds": 120
+      },
+      "key": "influxdb",
+      "public": {
+        "port": 8181
+      },
+      "source": {
+        "image": "influxdb:3-core",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "umask 077 && printf '{\"token\":\"%s\",\"name\":\"_admin\"}' \"$INFLUXDB_TOKEN\" > /tmp/admin-token.json && exec influxdb3 serve --admin-token-file /tmp/admin-token.json"
+      ],
+      "template": {
+        "id": "influxdb",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "COOKIE_SECURE": {
+          "value": "true"
+        },
+        "DEFAULT_API_TOKEN": {
+          "value": "${{ influxdb.INFLUXDB_TOKEN }}"
+        },
+        "DEFAULT_INFLUX_SERVER": {
+          "value": "${{ influxdb.INFLUXDB_URL }}"
+        },
+        "DEFAULT_SERVER_NAME": {
+          "value": "InfluxDB"
+        },
+        "SESSION_SECRET_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "UI_MODE": {
+          "value": "admin"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "explorer",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "source": {
+        "image": "influxdata/influxdb3-ui:1.12.0",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "influxdb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/influxdb3",
+          "service": "influxdb"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "explorer-data",
+      "mounts": [
+        {
+          "path": "/db",
+          "service": "explorer"
+        }
+      ],
+      "sizeGb": 1
+    }
+  ]
+}

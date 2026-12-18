@@ -1,6 +1,6 @@
-import { config, group, input, inputRef, postgres, redis, seaweedfs, service, template, volume, type CheckedService, type EnvInput, type TemplateConfig, type TemplateConfigFile, type TemplateInput, type TemplateSpec, type TemplateVolume } from "../../src/helpers.ts";
+import { config, group, input, inputRef, postgres, redis, rustfs, service, template, volume, type CheckedService, type EnvInput, type TemplateConfig, type TemplateConfigFile, type TemplateInput, type TemplateSpec, type TemplateVolume } from "../../src/helpers.ts";
 
-const version = 4;
+const version = 5;
 const image = "nextcloud:35-apache";
 
 const repair = `#!/bin/sh
@@ -35,7 +35,7 @@ export function nextcloudStack(opts: { storage: "local" | "s3"; env?: Record<str
   const s3Storage = opts.storage === "s3";
   const db = postgres("postgres", { database: "nextcloud" });
   const cache = redis("redis");
-  const s3 = seaweedfs("s3", { buckets: "nextcloud", sizeGb: 15 });
+  const s3 = rustfs("s3", { buckets: "nextcloud", sizeGb: 15 });
 
   const objectStore: Record<string, EnvInput> = s3Storage
     ? {
@@ -120,7 +120,7 @@ export function nextcloud(opts: { storage: "local" | "s3" }): TemplateSpec {
   return template({
     id: "nextcloud",
     version,
-    requires: opts.storage === "s3" ? ["healthcheck_port"] : [],
+    requires: [],
     appVersion: "35",
     name: "Nextcloud",
     description: "Self-hosted file sync and sharing, a Google Drive and Dropbox alternative, on PostgreSQL and Redis.",

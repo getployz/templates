@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Dify: build LLM apps, agents and RAG on your server",
   summary: "Run Dify on your own server: build chatbots, agents and AI workflows on a visual canvas, with knowledge bases in Qdrant and files in S3 storage.",
-  about: "Dify is a source-available platform for building apps on large language models. You design a chatbot, an agent or a workflow on a visual canvas, connect it to models from OpenAI, Anthropic, Ollama or any other provider through plugins, give it knowledge bases of your own documents, and publish it as a web app or an API.\n\nSelf-hosting it replaces Dify Cloud's per-workspace plans and message credits: you bring your own model keys and pay only for the server. This template runs Dify's own services the way its Docker Compose file does: the API, a Celery worker and scheduler, the web console, the code sandbox, the plugin daemon and the SSRF proxy. It adds PostgreSQL, Redis, Qdrant for knowledge-base vectors and SeaweedFS for uploaded files, behind one https address.",
+  about: "Dify is a source-available platform for building apps on large language models. You design a chatbot, an agent or a workflow on a visual canvas, connect it to models from OpenAI, Anthropic, Ollama or any other provider through plugins, give it knowledge bases of your own documents, and publish it as a web app or an API.\n\nSelf-hosting it replaces Dify Cloud's per-workspace plans and message credits: you bring your own model keys and pay only for the server. This template runs Dify's own services the way its Docker Compose file does: the API, a Celery worker and scheduler, the web console, the code sandbox, the plugin daemon and the SSRF proxy. It adds PostgreSQL, Redis, Qdrant for knowledge-base vectors and RustFS for uploaded files, behind one https address.",
   replaces: [
     {
       name: "Dify Cloud Professional",
@@ -51,7 +51,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How is this different from Dify's Docker Compose file?",
-      a: "It runs the same `langgenius/dify-api`, `dify-web`, `dify-sandbox` and `dify-plugin-daemon` images in the same roles, without the file. A small Caddy service on your https address takes the place of nginx and routes the console, the API and plugin webhooks. Ployz generates the secret key, the plugin daemon and sandbox keys, and the database, Redis and Qdrant passwords, so no install shares Dify's default keys. Uploaded files and plugin packages go to SeaweedFS's S3 storage instead of a local folder, so no Dify service keeps a volume. It leaves out Weaviate, nginx and certbot, and the optional websocket service for live co-editing of workflows.",
+      a: "It runs the same `langgenius/dify-api`, `dify-web`, `dify-sandbox` and `dify-plugin-daemon` images in the same roles, without the file. A small Caddy service on your https address takes the place of nginx and routes the console, the API and plugin webhooks. Ployz generates the secret key, the plugin daemon and sandbox keys, and the database, Redis and Qdrant passwords, so no install shares Dify's default keys. Uploaded files and plugin packages go to RustFS's S3 storage instead of a local folder, so no Dify service keeps a volume. It leaves out Weaviate, nginx and certbot, and the optional websocket service for live co-editing of workflows.",
     },
     {
       q: "Why isn't the Ployz login in front of it?",
@@ -63,7 +63,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where is my data kept?",
-      a: "Apps, accounts, conversations and settings are in PostgreSQL, knowledge-base vectors in Qdrant, and uploaded files and plugin packages in SeaweedFS. Each keeps its data on its own volume, so it survives redeploys. Dify contacts its own services only to download plugins from its marketplace and to check for new versions.",
+      a: "Apps, accounts, conversations and settings are in PostgreSQL, knowledge-base vectors in Qdrant, and uploaded files and plugin packages in RustFS. Each keeps its data on its own volume, so it survives redeploys. Dify contacts its own services only to download plugins from its marketplace and to check for new versions.",
     },
     {
       q: "Does Dify send email?",
@@ -89,7 +89,7 @@ export const meta: TemplateMeta = {
 };
 
 import { readFileSync } from "node:fs";
-import { config, group, hex, postgres, qdrant, redis, ref, seaweedfs, secret, service, template } from "../../src/helpers.ts";
+import { config, group, hex, postgres, qdrant, redis, ref, rustfs, secret, service, template } from "../../src/helpers.ts";
 
 const file = (name: string) => readFileSync(new URL(`./files/${name}`, import.meta.url), "utf8");
 
@@ -99,7 +99,7 @@ const API_IMAGE = `langgenius/dify-api:${VERSION}`;
 const db = postgres("postgres", { database: "dify" });
 const cache = redis("redis");
 const vectors = qdrant("qdrant", { sizeGb: 10 });
-const s3 = seaweedfs("s3", { buckets: "dify,dify-plugins", sizeGb: 20 });
+const s3 = rustfs("s3", { buckets: "dify,dify-plugins", sizeGb: 20 });
 
 const PUBLIC_URL = ref("dify", "DIFY_URL");
 const API_URL = "http://${{ api.PLOYZ_PRIVATE_DOMAIN }}:5001";
@@ -163,7 +163,7 @@ const celeryPing = (destination: string) =>
 
 const gateway = service("dify", {
   image: "caddy:2",
-  template: { id: "dify", version: 2 },
+  template: { id: "dify", version: 3 },
   startCommand: ["caddy", "run", "--config", "/etc/dify/Caddyfile", "--adapter", "caddyfile"],
   healthcheck: { path: "/health", port: 8080, timeoutSeconds: 300 },
   public: { port: 8080 },
@@ -291,7 +291,7 @@ const ssrfProxy = service("ssrf-proxy", {
 
 export default template({
   id: "dify",
-  version: 2,
+  version: 3,
   requires: ["healthcheck_port"],
   appVersion: VERSION,
   name: "Dify",

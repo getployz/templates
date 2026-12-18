@@ -1,4 +1,4 @@
-import { group, input, inputRef, postgres, redis, ref, seaweedfs, secret, service, template, type EnvInput } from "../../src/helpers.ts";
+import { group, input, inputRef, postgres, redis, ref, rustfs, secret, service, template, type EnvInput } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
 export const meta: TemplateMeta = {
@@ -88,7 +88,19 @@ export const meta: TemplateMeta = {
   ],
   license: "FSL-1.1-ALv2",
   licenseNote: "Typebot's Functional Source License is source-available, not OSI open source: you may not offer it as a competing service, and each release turns Apache 2.0 after two years.",
-  verified: "2026-12-16",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 647,
+    services: {
+      typebot: 354,
+      viewer: 189,
+      postgres: 43,
+      redis: 18,
+      s3: 43,
+    },
+    diskMb: 15,
+  },
   pairsWith: ["n8n", "umami", "twenty"],
 };
 
@@ -97,7 +109,7 @@ const viewerImage = "baptistearno/typebot-viewer:3.19";
 
 const db = postgres("postgres", { database: "typebot" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { buckets: "typebot", public: true, publicRead: ["typebot/public/*"] });
+const s3 = rustfs("s3", { buckets: "typebot", public: true, publicRead: ["typebot/public/*"] });
 
 const shared: Record<string, EnvInput> = {
   HOSTNAME: "0.0.0.0",
@@ -119,7 +131,7 @@ const shared: Record<string, EnvInput> = {
 
 const builder = service("typebot", {
   image: builderImage,
-  template: { id: "typebot", version: 4 },
+  template: { id: "typebot", version: 5 },
   healthcheck: { path: "/api/auth/providers", port: 3000, timeoutSeconds: 180 },
   public: { port: 3000 },
   env: {
@@ -144,7 +156,7 @@ const viewer = service("viewer", {
 
 export default template({
   id: "typebot",
-  version: 4,
+  version: 5,
   requires: ["healthcheck_port"],
   appVersion: "3.19",
   name: "Typebot",

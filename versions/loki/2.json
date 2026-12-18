@@ -1,0 +1,320 @@
+{
+  "appVersion": "3.7",
+  "category": "observability",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "# Loki reads this file when it starts, with ${VAR} filled in from the loki service's variables.\n# Reference: https://grafana.com/docs/loki/latest/configure/\n\nauth_enabled: false\n\nserver:\n  http_listen_port: 3100\n  grpc_listen_port: 9095\n  log_level: warn\n\ncommon:\n  path_prefix: /loki\n  replication_factor: 1\n  instance_addr: 127.0.0.1\n  ring:\n    kvstore:\n      store: inmemory\n  storage:\n    s3:\n      endpoint: ${S3_HOST}\n      insecure: true\n      s3forcepathstyle: true\n      bucketnames: ${S3_BUCKET}\n      region: ${S3_REGION}\n      access_key_id: ${S3_ACCESS_KEY_ID}\n      secret_access_key: ${S3_SECRET_ACCESS_KEY}\n\nschema_config:\n  configs:\n    - from: 2026-01-01\n      store: tsdb\n      object_store: s3\n      schema: v13\n      index:\n        prefix: index_\n        period: 24h\n\nlimits_config:\n  retention_period: 744h\n  volume_enabled: true\n\ncompactor:\n  working_directory: /loki/compactor\n  retention_enabled: true\n  delete_request_store: s3\n\npattern_ingester:\n  enabled: true\n\nanalytics:\n  reporting_enabled: false\n",
+          "name": "loki.yaml"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/loki-ployz",
+          "service": "loki"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "apiVersion: 1\n\ndatasources:\n  - name: Loki\n    uid: loki\n    type: loki\n    access: proxy\n    url: $LOKI_URL\n    isDefault: true\n    editable: false\n",
+          "name": "loki.yaml"
+        }
+      ],
+      "key": "grafana-datasources",
+      "mounts": [
+        {
+          "path": "/etc/grafana/provisioning/datasources",
+          "service": "grafana"
+        }
+      ]
+    }
+  ],
+  "description": "Grafana Loki for your logs, stored in S3, with Grafana behind your Ployz login to search them. Apps send logs over OpenTelemetry.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "loki",
+        "grafana",
+        "postgres",
+        "s3"
+      ],
+      "name": "Loki"
+    }
+  ],
+  "icon": "loki",
+  "id": "loki",
+  "name": "Loki",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "S3_BUCKET": {
+          "value": "loki"
+        },
+        "S3_HOST": {
+          "value": "${{ s3.PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/ready",
+        "port": 3100,
+        "timeoutSeconds": 180
+      },
+      "key": "loki",
+      "source": {
+        "image": "grafana/loki:3.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "-config.file=/etc/loki-ployz/loki.yaml",
+        "-config.expand-env=true"
+      ],
+      "template": {
+        "id": "loki",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "GF_AUTH_BASIC_ENABLED": {
+          "value": "false"
+        },
+        "GF_AUTH_DISABLE_LOGIN_FORM": {
+          "value": "true"
+        },
+        "GF_AUTH_PROXY_AUTO_SIGN_UP": {
+          "value": "true"
+        },
+        "GF_AUTH_PROXY_ENABLED": {
+          "value": "true"
+        },
+        "GF_AUTH_PROXY_HEADER_NAME": {
+          "value": "X-WEBAUTH-USER"
+        },
+        "GF_AUTH_PROXY_HEADER_PROPERTY": {
+          "value": "email"
+        },
+        "GF_DATABASE_HOST": {
+          "value": "${{ postgres.PGHOST }}:${{ postgres.PGPORT }}"
+        },
+        "GF_DATABASE_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "GF_DATABASE_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "GF_DATABASE_TYPE": {
+          "value": "postgres"
+        },
+        "GF_DATABASE_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "GF_SERVER_ROOT_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "GF_USERS_AUTO_ASSIGN_ORG_ROLE": {
+          "value": "Admin"
+        },
+        "LOKI_URL": {
+          "value": "http://${{ loki.PLOYZ_PRIVATE_DOMAIN }}:3100"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "grafana",
+      "public": {
+        "login": {
+          "userHeader": "X-WEBAUTH-USER"
+        },
+        "port": 3000
+      },
+      "source": {
+        "image": "grafana/grafana:13.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "grafana"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "loki"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "loki-data",
+      "mounts": [
+        {
+          "path": "/loki",
+          "service": "loki"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

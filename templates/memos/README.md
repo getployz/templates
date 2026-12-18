@@ -6,7 +6,7 @@ Memos is a lightweight note-taking app: type a thought, a link or a snippet into
 
 - **memos** (`ghcr.io/usememos/memos:26.11`) on port `5230`, public, with Memos's `/healthz` check, which passes once the database answers. It keeps nothing on disk.
 - **postgres** (PostgreSQL) for memos, tags, users and settings.
-- **s3** (SeaweedFS), private, with a `memos` bucket for attachments. A config file the template mounts at `/etc/memos/config` makes it Memos's default storage at every start, so **Settings** → **Storage** shows it as managed by configuration. Memos serves the files itself, so the bucket needs no public address.
+- **s3** (RustFS), private, with a `memos` bucket for attachments. A config file the template mounts at `/etc/memos/config` makes it Memos's default storage at every start, so **Settings** → **Storage** shows it as managed by configuration. Memos serves the files itself, so the bucket needs no public address.
 
 ## First sign-in
 

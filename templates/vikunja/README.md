@@ -7,7 +7,7 @@ Vikunja is an open-source to-do and project app. Tasks live in projects, and eac
 - **vikunja** (`vikunja/vikunja:2`) on port `3456`, public, serving the web app and the API, with Vikunja's `/health` check, which passes once the database and Redis answer. It keeps nothing on disk.
 - **postgres** (PostgreSQL) for projects, tasks, comments and users.
 - **redis** (Redis) as Vikunja's shared cache.
-- **s3** (SeaweedFS), private, with a `vikunja` bucket for attachments, avatars and project backgrounds. Vikunja serves the files itself, so the bucket needs no public address.
+- **s3** (RustFS), private, with a `vikunja` bucket for attachments, avatars and project backgrounds. Vikunja serves the files itself, so the bucket needs no public address.
 
 ## First sign-in
 

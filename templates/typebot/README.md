@@ -8,7 +8,7 @@ Typebot is a source-available chatbot builder: design bots and conversational fo
 - **viewer** (`baptistearno/typebot-viewer`) on port `3000`, public: serves published bots and the chat API on its own address, with the `/api/healthz` health check.
 - **postgres** for bots, results, workspaces and accounts.
 - **redis** for Typebot's sign-in rate limits.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `typebot` bucket for uploaded images, videos and files. It has a public address, because bots link their images straight from it.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `typebot` bucket for uploaded images, videos and files. It has a public address, because bots link their images straight from it.
 
 Neither typebot nor viewer keeps a volume, so both can move between servers. The template generates `ENCRYPTION_SECRET` at install, which Typebot uses to encrypt saved credentials such as AI API keys and to sign sessions. Keep it.
 

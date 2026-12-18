@@ -1,12 +1,12 @@
-import { config, group, hex, input, inputRef, postgres, redis, ref, seaweedfs, secret, service, template } from "../../src/helpers.ts";
+import { config, group, hex, input, inputRef, postgres, redis, ref, rustfs, secret, service, template } from "../../src/helpers.ts";
 import type { EnvInput } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "mastodon" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "mastodon", public: true, publicRead: ["accounts", "cache", "custom_emojis", "media_attachments", "preview_card_providers", "preview_cards", "site_uploads"].map((dir) => `mastodon/${dir}/*`),
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "mastodon", public: true, publicRead: ["accounts", "cache", "custom_emojis", "media_attachments", "preview_card_providers", "preview_cards", "site_uploads"].map((dir) => `mastodon/${dir}/*`),
 });
 
 const owner = `username = ENV.fetch("OWNER_USERNAME")
@@ -216,5 +216,18 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 1048,
+    services: {
+      mastodon: 527,
+      sidekiq: 342,
+      streaming: 71,
+      postgres: 66,
+      redis: 5,
+      s3: 37,
+    },
+    diskMb: 17,
+  },
   pairsWith: ["peertube", "matrix", "discourse"],
 };

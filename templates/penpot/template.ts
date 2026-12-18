@@ -85,14 +85,14 @@ export const meta: TemplateMeta = {
   verified: "2026-12-16",
 };
 
-import { config, group, hex, postgres, ref, seaweedfs, service, template, valkey } from "../../src/helpers.ts";
+import { config, group, hex, postgres, ref, rustfs, service, template, valkey } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 const image = "2.20";
 
 const db = postgres("postgres", { database: "penpot" });
 const queue = valkey("valkey");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "penpot" });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "penpot" });
 
 const upstreams = config(
   "penpot-upstreams",

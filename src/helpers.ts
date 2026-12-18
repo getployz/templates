@@ -591,6 +591,7 @@ export function mariadb(
   return {
     service: service(key, {
       image: track.image,
+      template: { id: "mariadb", version: 1, variant: track.id },
       startCommand: ["mariadbd", "--innodb-use-native-aio=0", ...settings],
       replaceEntrypoint: false,
       healthcheck: { command: ["healthcheck.sh", "--connect", "--innodb_initialized"] },
@@ -783,7 +784,8 @@ export function kafka(key = "kafka", opts?: { sizeGb?: number; volumeKey?: strin
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "apache/kafka:4.3.2",
+      image: "apache/kafka:4.4.0",
+      template: { id: "kafka", version: 1 },
       healthcheck: {
         command: `KAFKA_HEAP_OPTS=-Xmx64m KAFKA_JVM_PERFORMANCE_OPTS="-XX:TieredStopAtLevel=1 -XX:+UseSerialGC" /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server 127.0.0.1:29092 >/dev/null`,
         timeoutSeconds: 120,
@@ -1192,26 +1194,33 @@ export function weaviate(
   };
 }
 
+type SurrealdbEnv = "SURREAL_URL" | "SURREAL_USER" | "SURREAL_PASSWORD";
+
 /**
- * SurrealDB on the 2.x line in single-node mode, with RocksDB on a volume, reachable only on the private network. Every
- * client signs in as `root` with a generated password. Services in the project read `SURREAL_URL` (the WebSocket RPC
+ * SurrealDB in single-node mode on a volume, reachable on the private network, on the 4.1 line with SurrealKV unless
+ * `version` names the 2.x line, which runs RocksDB. Every client signs in as `root` with `password`, such as a secret
+ * input reference, or a generated one; SurrealDB creates that user only on its first start. `public` also serves its
+ * HTTP and WebSocket APIs on the service's public domain. Services in the project read `SURREAL_URL` (the WebSocket RPC
  * endpoint), `SURREAL_USER` and `SURREAL_PASSWORD`. The image has no shell and runs as UID 65532, so the volume mounts on
  * the home directory that user owns, and Docker's copy-up hands the empty volume to it.
  */
 export function surrealdb(
   key = "surrealdb",
-  opts?: { sizeGb?: number; volumeKey?: string },
-): Bundle<"SURREAL_URL" | "SURREAL_USER" | "SURREAL_PASSWORD"> {
+  opts?: { version?: "v4.1" | "v2"; password?: string; public?: boolean; sizeGb?: number; volumeKey?: string },
+): Bundle<SurrealdbEnv> {
   const volKey = opts?.volumeKey ?? `${key}-data`;
+  const version = opts?.version ?? "v4.1";
   return {
     service: service(key, {
-      image: "surrealdb/surrealdb:v2",
+      image: `surrealdb/surrealdb:${version}`,
+      template: { id: "surrealdb", version: 1 },
       startCommand: ["start"],
       healthcheck: { path: "/health", port: 8000, timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 8000 } } : {}),
       env: {
-        SURREAL_PATH: "rocksdb:/home/nonroot/data",
+        SURREAL_PATH: version === "v2" ? "rocksdb:/home/nonroot/data" : "surrealkv:/home/nonroot/data",
         SURREAL_LOG: "info",
-        SURREAL_PASS: { value: secret(32), exported: true },
+        SURREAL_PASS: { value: opts?.password ?? secret(32), exported: true },
         ...exportedEnv({
           SURREAL_USER: "root",
           SURREAL_URL: `ws://${PRIVATE_HOST}:8000/rpc`,
@@ -1305,6 +1314,74 @@ export function seaweedfs(
       S3_REGION: "S3_REGION",
       S3_ACCESS_KEY_ID: "AWS_ACCESS_KEY_ID",
       S3_SECRET_ACCESS_KEY: "AWS_SECRET_ACCESS_KEY",
+    }),
+  };
+}
+
+/**
+ * RustFS as an S3-compatible store with generated keys, taking the same options as `seaweedfs()` and exporting the same
+ * names, and listening on 8333 as it does. `buckets`, comma-separated and possibly an input reference, are created at
+ * every start by the image's own bootstrap, and the health check passes only once they all exist. `public` serves the S3
+ * API on the service's public domain. `publicRead` lists `bucket/prefix*` patterns anyone may read without a key, as a
+ * bucket policy: on the public domain, or only on the private address for a proxy in the template. RustFS ignores object
+ * ACLs, so an app that makes single files public with `public-read` needs a `publicRead` pattern instead. It accepts a
+ * signed URL only on the host it was signed for, so it has no `privateSignatures`. Browsers may call it from any origin,
+ * as SeaweedFS allows. The console is off.
+ */
+export function rustfs(
+  key = "s3",
+  opts?: { sizeGb?: number; volumeKey?: string; buckets?: string; public?: boolean; publicRead?: string[] },
+): Bundle<"S3_ENDPOINT" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  const api = "http://127.0.0.1:8333";
+  const bootstrap = [
+    "set -e",
+    "dir=/tmp/rustfs-bootstrap",
+    "rm -rf $dir && mkdir -p $dir/policies",
+    `jq -n --arg b "$S3_BUCKETS" '$b | split(",") | map(gsub("^\\\\s+|\\\\s+$"; "")) | map(select(length > 0))' > $dir/buckets.json`,
+    `echo '{"block_public_acls":false,"ignore_public_acls":true,"block_public_policy":false,"restrict_public_buckets":false}' > $dir/public-access-block.json`,
+    `for bucket in $(jq -r '.[]' $dir/buckets.json); do`,
+    `  jq -n --arg b "arn:aws:s3:::$bucket/" --arg p "$S3_PUBLIC_READ" '$p | split(" ") | map(select(startswith($b))) | select(length > 0) | {Version: "2012-10-17", Statement: [{Effect: "Allow", Principal: {AWS: ["*"]}, Action: ["s3:GetObject"], Resource: .}]}' > $dir/policies/$bucket.json`,
+    "  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json",
+    "done",
+    "export RUSTFS_BOOTSTRAP_DIR=$dir",
+    "exec /etc/rustfs/entrypoint.sh rustfs",
+  ].join("\n");
+  const ready = [
+    `curl -fsS -o /dev/null ${api}/health/ready`,
+    `for bucket in $(echo "$S3_BUCKETS" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 "aws:amz:$S3_REGION:s3" -u "$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY" ${api}/$bucket || exit 1; done`,
+  ].join(" && ");
+  return {
+    service: service(key, {
+      image: "rustfs/rustfs:1.0.7",
+      template: { id: "rustfs", version: 1 },
+      replaceEntrypoint: true,
+      startCommand: ["sh", "-c", bootstrap],
+      healthcheck: { command: ["sh", "-c", ready], timeoutSeconds: 120 },
+      ...(opts?.public === true ? { public: { port: 8333 } } : {}),
+      env: {
+        RUSTFS_ADDRESS: "0.0.0.0:8333",
+        RUSTFS_BOOTSTRAP_ENDPOINT: api,
+        RUSTFS_CONSOLE_ENABLE: "false",
+        RUSTFS_CORS_ALLOWED_ORIGINS: "*",
+        RUSTFS_OBS_LOG_DIRECTORY: "",
+        S3_BUCKETS: opts?.buckets ?? "",
+        S3_PUBLIC_READ: (opts?.publicRead ?? []).map((path) => `arn:aws:s3:::${path}`).join(" "),
+        ...exportedEnv({
+          RUSTFS_ACCESS_KEY: secret(20, "A-Z0-9"),
+          RUSTFS_SECRET_KEY: secret(40, "a-zA-Z0-9"),
+          S3_ENDPOINT: `http://${PRIVATE_HOST}:8333`,
+          S3_REGION: "us-east-1",
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/data" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, {
+      S3_ENDPOINT: "S3_ENDPOINT",
+      S3_REGION: "S3_REGION",
+      S3_ACCESS_KEY_ID: "RUSTFS_ACCESS_KEY",
+      S3_SECRET_ACCESS_KEY: "RUSTFS_SECRET_KEY",
     }),
   };
 }

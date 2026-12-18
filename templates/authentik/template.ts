@@ -17,7 +17,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host authentik with Docker: open-source SSO and identity",
   summary: "Self-host authentik, the open-source identity provider, on PostgreSQL and S3 storage behind HTTPS, with your admin account created on the first deploy.",
-  about: "authentik is an open-source identity provider, a self-hosted alternative to Okta, Auth0 or Microsoft Entra ID. Your apps hand sign-in to it over OpenID Connect, OAuth 2.0 or SAML (LDAP and RADIUS need an extra outpost), and it gives them single sign-on, user accounts and groups, passkeys and two-factor login, social and enterprise logins, and a self-service page where each user sees their apps. Its proxy provider can also put a login in front of apps that have none.\n\nThis template follows authentik's own Docker Compose setup: a server and a worker on PostgreSQL, with no Redis, which authentik no longer needs. Uploaded icons and branding go to an S3 store (SeaweedFS) instead of a shared folder, so neither authentik service keeps anything on disk. Instead of leaving authentik's open initial-setup page waiting for whoever finds it first, the first deploy creates the `akadmin` account from the email and password you type at install.",
+  about: "authentik is an open-source identity provider, a self-hosted alternative to Okta, Auth0 or Microsoft Entra ID. Your apps hand sign-in to it over OpenID Connect, OAuth 2.0 or SAML (LDAP and RADIUS need an extra outpost), and it gives them single sign-on, user accounts and groups, passkeys and two-factor login, social and enterprise logins, and a self-service page where each user sees their apps. Its proxy provider can also put a login in front of apps that have none.\n\nThis template follows authentik's own Docker Compose setup: a server and a worker on PostgreSQL, with no Redis, which authentik no longer needs. Uploaded icons and branding go to an S3 store (RustFS) instead of a shared folder, so neither authentik service keeps anything on disk. Instead of leaving authentik's open initial-setup page waiting for whoever finds it first, the first deploy creates the `akadmin` account from the email and password you type at install.",
   replaces: [
     {
       name: "Okta Workforce Identity Starter",
@@ -95,11 +95,11 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, input, inputRef, postgres, ref, secret, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, input, inputRef, postgres, ref, secret, rustfs, service, template } from "../../src/helpers.ts";
 import type { EnvInput } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "authentik" });
-const s3 = seaweedfs("s3", { buckets: "authentik", public: true });
+const s3 = rustfs("s3", { buckets: "authentik", public: true });
 
 const image = "ghcr.io/goauthentik/server:2026.11";
 
@@ -125,7 +125,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("authentik", {
   image,
-  template: { id: "authentik", version: 4 },
+  template: { id: "authentik", version: 5 },
   startCommand: ["server"],
   healthcheck: {
     command: [
@@ -163,7 +163,7 @@ const worker = service("worker", {
 
 export default template({
   id: "authentik",
-  version: 4,
+  version: 5,
   requires: ["healthcheck_port"],
   appVersion: "2026.11",
   name: "authentik",

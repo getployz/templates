@@ -9,7 +9,7 @@ OpenProject is open-source project management: work packages with Gantt charts, 
 - **hocuspocus** (`openproject/hocuspocus:18`) exposed on port `1234`, the WebSocket server that keeps documents in sync while several people edit them. It accepts only tokens OpenProject signed with their shared generated secret.
 - **postgres** (PostgreSQL 18) with the `openproject` database.
 - **memcached** as OpenProject's cache.
-- **s3** (SeaweedFS) with the `openproject` bucket for attachments, on a public address because OpenProject sends browsers to signed download links.
+- **s3** (RustFS) with the `openproject` bucket for attachments, on a public address because OpenProject sends browsers to signed download links.
 
 The openproject and worker services keep nothing on disk.
 

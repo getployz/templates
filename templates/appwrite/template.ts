@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { TemplateMeta } from "../../src/meta.ts";
-import { clickhouse, config, type EnvInput, group, hex, input, inputRef, mariadb, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { clickhouse, config, type EnvInput, group, hex, input, inputRef, mariadb, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 
 export const meta: TemplateMeta = {
   tags: ["appwrite", "backend", "baas", "firebase-alternative", "auth", "database", "storage", "realtime", "messaging"],
@@ -18,7 +18,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Appwrite, the open-source backend for web and mobile apps",
   summary: "Run Appwrite on your own server: auth, databases, file storage, realtime and messaging for your apps, with files in S3 and the Appwrite Console.",
-  about: "Appwrite is an open-source backend for web, mobile and Flutter apps. One API and its SDKs give your app user sign-up and sign-in (email, phone, magic links, OAuth and teams), databases with tables, rows, permissions and queries, file storage with image previews, realtime subscriptions, and email, SMS and push messaging. You manage it all, across as many projects as you like, from the Appwrite Console.\n\nThis template follows Appwrite's official Docker Compose install. The API, realtime server, Console, background worker, scheduler and maintenance tasks each run as their own service, on MariaDB, Redis and ClickHouse for usage stats. Uploaded files go to an S3 store (SeaweedFS) instead of a local folder, so the app services have no volumes. A small Caddy gateway serves the API, realtime and Console on one address, as Appwrite's own Traefik does. Appwrite Functions and Sites aren't included: they start a container per deployment through the Docker socket, which a Ployz service can't reach.",
+  about: "Appwrite is an open-source backend for web, mobile and Flutter apps. One API and its SDKs give your app user sign-up and sign-in (email, phone, magic links, OAuth and teams), databases with tables, rows, permissions and queries, file storage with image previews, realtime subscriptions, and email, SMS and push messaging. You manage it all, across as many projects as you like, from the Appwrite Console.\n\nThis template follows Appwrite's official Docker Compose install. The API, realtime server, Console, background worker, scheduler and maintenance tasks each run as their own service, on MariaDB, Redis and ClickHouse for usage stats. Uploaded files go to an S3 store (RustFS) instead of a local folder, so the app services have no volumes. A small Caddy gateway serves the API, realtime and Console on one address, as Appwrite's own Traefik does. Appwrite Functions and Sites aren't included: they start a container per deployment through the Docker socket, which a Ployz service can't reach.",
   replaces: [
     { name: "Appwrite Cloud Pro", url: "https://appwrite.io/pricing", price: "From $25 a month per project, plus usage" },
     { name: "Firebase Blaze", url: "https://firebase.google.com/pricing", price: "Pay as you go" },
@@ -88,7 +88,7 @@ const running = (pattern: string) => ({ command: ["pgrep", "-f", pattern], timeo
 const db = mariadb("mariadb", { version: "10.11", database: "appwrite", settings: { "innodb-flush-method": "fsync" } });
 const cache = redis("redis");
 const usage = clickhouse("clickhouse", { user: "appwrite", env: { CLICKHOUSE_DB: "appwrite" } });
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "appwrite" });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "appwrite" });
 const usageDsn = `http://${usage.env.CLICKHOUSE_USER}:${usage.env.CLICKHOUSE_PASSWORD}@${usage.env.CLICKHOUSE_HOST}:8123/appwrite`;
 
 const redisEnv = {
@@ -155,7 +155,7 @@ const platform: Record<string, EnvInput> = {
 
 const gateway = service("appwrite", {
   image: "caddy:2",
-  template: { id: "appwrite", version: 1 },
+  template: { id: "appwrite", version: 3 },
   startCommand: ["caddy", "run", "--config", "/etc/appwrite/Caddyfile", "--adapter", "caddyfile"],
   healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://localhost:8080/v1/health/version"], timeoutSeconds: 300 },
   public: { port: 8080 },
@@ -251,7 +251,7 @@ const exiftool = service("exiftool", {
 
 export default template({
   id: "appwrite",
-  version: 1,
+  version: 3,
   requires: ["healthcheck_port"],
   appVersion: "2.8",
   name: "Appwrite",

@@ -1,0 +1,526 @@
+{
+  "appVersion": "6.3",
+  "category": "marketing",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "CREATE DATABASE \"spicedb\";\nCREATE DATABASE \"hub\";\n",
+          "name": "databases.sql"
+        }
+      ],
+      "key": "postgres-init",
+      "mounts": [
+        {
+          "path": "/docker-entrypoint-initdb.d",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "/* eslint-env es2022 */\n\nconst crypto = require(\"crypto\");\n\nconst TENANT_MEMBERS = [\"FeedbackRecords.tenantId\"];\nconst REQUIRED_SCOPE = \"xm:cube:query\";\n\nfunction assertRequiredEnvironmentVariable(name) {\n  const value = process.env[name];\n\n  if (typeof value !== \"string\" || value.trim().length === 0) {\n    throw new Error(`${name} is required to run Cube`);\n  }\n}\n\nassertRequiredEnvironmentVariable(\"CUBEJS_API_SECRET\");\n\nfunction getStringClaim(securityContext, claim) {\n  const value = securityContext?.[claim];\n  if (typeof value !== \"string\") {\n    return null;\n  }\n\n  const trimmedValue = value.trim();\n  return trimmedValue.length > 0 ? trimmedValue : null;\n}\n\nfunction getRequiredStringClaim(securityContext, claim) {\n  const value = getStringClaim(securityContext, claim);\n\n  if (!value) {\n    throw new Error(`Cube query rejected: missing ${claim} security context`);\n  }\n\n  return value;\n}\n\nfunction collectFilterMembers(filters) {\n  if (!Array.isArray(filters)) {\n    return [];\n  }\n\n  return filters.flatMap((filter) => [\n    ...(typeof filter?.member === \"string\" ? [filter.member] : []),\n    ...(typeof filter?.dimension === \"string\" ? [filter.dimension] : []),\n    ...collectFilterMembers(filter?.and),\n    ...collectFilterMembers(filter?.or),\n  ]);\n}\n\nfunction collectOrderMembers(order) {\n  if (!order) {\n    return [];\n  }\n\n  if (Array.isArray(order)) {\n    return order\n      .map((orderEntry) => (Array.isArray(orderEntry) ? orderEntry[0] : null))\n      .filter((member) => typeof member === \"string\");\n  }\n\n  if (typeof order === \"object\") {\n    return Object.keys(order);\n  }\n\n  return [];\n}\n\nfunction collectTimeDimensionMembers(timeDimensions) {\n  if (!Array.isArray(timeDimensions)) {\n    return [];\n  }\n\n  return timeDimensions\n    .map((timeDimension) => timeDimension?.dimension)\n    .filter((dimension) => typeof dimension === \"string\");\n}\n\nfunction collectQueryMembers(query) {\n  const cubeQuery = query ?? {};\n  const members = [\n    ...(Array.isArray(cubeQuery.measures) ? cubeQuery.measures : []),\n    ...(Array.isArray(cubeQuery.dimensions) ? cubeQuery.dimensions : []),\n    ...(Array.isArray(cubeQuery.segments) ? cubeQuery.segments : []),\n    ...collectTimeDimensionMembers(cubeQuery.timeDimensions),\n    ...collectFilterMembers(cubeQuery.filters),\n    ...collectOrderMembers(cubeQuery.order),\n  ].filter((member) => typeof member === \"string\");\n\n  return Array.from(new Set(members)).sort((a, b) => a.localeCompare(b));\n}\n\nfunction hasClaim(securityContext, claim) {\n  return securityContext?.[claim] !== undefined && securityContext?.[claim] !== null;\n}\n\n// Who the query runs for: a user (session or OAuth) or an API key, which has no user behind it. The token\n// carries exactly one of the two claims, so the audit line can never attribute a key's query to a person;\n// a token naming both, or neither, is refused rather than guessed at.\nfunction getActor(securityContext) {\n  const hasUser = hasClaim(securityContext, \"userId\");\n  const hasApiKey = hasClaim(securityContext, \"apiKeyId\");\n\n  if (hasUser && hasApiKey) {\n    throw new Error(\"Cube query rejected: userId and apiKeyId security context are mutually exclusive\");\n  }\n  if (hasApiKey) {\n    return { type: \"apiKey\", id: getRequiredStringClaim(securityContext, \"apiKeyId\") };\n  }\n  if (hasUser) {\n    return { type: \"user\", id: getRequiredStringClaim(securityContext, \"userId\") };\n  }\n\n  throw new Error(\"Cube query rejected: missing userId or apiKeyId security context\");\n}\n\nfunction assertValidSecurityContext(securityContext) {\n  const tenantId = getRequiredStringClaim(securityContext, \"tenantId\");\n  const feedbackDirectoryId = getRequiredStringClaim(securityContext, \"feedbackDirectoryId\");\n  const workspaceId = getRequiredStringClaim(securityContext, \"workspaceId\");\n  const scope = getRequiredStringClaim(securityContext, \"scope\");\n\n  if (scope !== REQUIRED_SCOPE) {\n    throw new Error(\"Cube query rejected: invalid Cube query scope\");\n  }\n  if (tenantId !== feedbackDirectoryId) {\n    throw new Error(\"Cube query rejected: tenantId/feedbackDirectoryId mismatch\");\n  }\n\n  return {\n    tenantId,\n    feedbackDirectoryId,\n    workspaceId,\n    organizationId: getRequiredStringClaim(securityContext, \"organizationId\"),\n    actor: getActor(securityContext),\n    requestId: getRequiredStringClaim(securityContext, \"jti\"),\n    source: getRequiredStringClaim(securityContext, \"source\"),\n  };\n}\n\nfunction assertNoCallerTenantMember(query) {\n  for (const member of collectQueryMembers(query)) {\n    if (TENANT_MEMBERS.includes(member)) {\n      throw new Error(\"Cube query rejected: tenant filters are enforced by Cube\");\n    }\n  }\n}\n\nfunction logCubeQueryAuditEvent(context, query, { error, status = \"success\" } = {}) {\n  const errorName = error instanceof Error ? error.name : undefined;\n  const errorMessage = error instanceof Error ? error.message : error ? String(error) : undefined;\n\n  console.log(\n    JSON.stringify({\n      type: \"audit\",\n      event: \"cube.query\",\n      status,\n      timestamp: new Date().toISOString(),\n      tenantId: context.tenantId,\n      feedbackDirectoryId: context.feedbackDirectoryId,\n      workspaceId: context.workspaceId,\n      organizationId: context.organizationId,\n      actor: context.actor,\n      requestId: context.requestId,\n      source: context.source,\n      members: collectQueryMembers(query),\n      ...(errorName ? { errorName } : {}),\n      ...(errorMessage ? { errorMessage } : {}),\n    })\n  );\n}\n\nfunction logCubeQuerySecurityContextFailure(query, error) {\n  console.log(\n    JSON.stringify({\n      type: \"audit\",\n      event: \"cube.query\",\n      status: \"failure\",\n      timestamp: new Date().toISOString(),\n      members: collectQueryMembers(query),\n      errorName: error instanceof Error ? error.name : undefined,\n      errorMessage: error instanceof Error ? error.message : String(error),\n    })\n  );\n}\n\n// String dimensions whose `equals` / `notEquals` filters should be case- and\n// whitespace-insensitive. Each maps to a hidden companion dimension defined in\n// schema/FeedbackRecords.js as LOWER(TRIM(<column>)). The visible dimension is left\n// untouched (so grouping/display keep the original-cased value); only exact-match\n// filters are rewritten onto the normalized companion. Keep this map in sync with\n// the *Normalized dimensions in schema/FeedbackRecords.js.\nconst CASE_INSENSITIVE_EQUALS_DIMENSIONS = {\n  \"FeedbackRecords.sourceType\": \"FeedbackRecords.sourceTypeNormalized\",\n  \"FeedbackRecords.sourceName\": \"FeedbackRecords.sourceNameNormalized\",\n  \"FeedbackRecords.fieldType\": \"FeedbackRecords.fieldTypeNormalized\",\n  \"FeedbackRecords.fieldLabel\": \"FeedbackRecords.fieldLabelNormalized\",\n  \"FeedbackRecords.fieldGroupLabel\": \"FeedbackRecords.fieldGroupLabelNormalized\",\n  \"FeedbackRecords.language\": \"FeedbackRecords.languageNormalized\",\n  \"FeedbackRecords.valueText\": \"FeedbackRecords.valueTextNormalized\",\n  \"FeedbackRecords.metadataSource\": \"FeedbackRecords.metadataSourceNormalized\",\n  \"FeedbackRecords.metadataBrowser\": \"FeedbackRecords.metadataBrowserNormalized\",\n  \"FeedbackRecords.metadataOs\": \"FeedbackRecords.metadataOsNormalized\",\n  \"FeedbackRecords.metadataDevice\": \"FeedbackRecords.metadataDeviceNormalized\",\n  \"FeedbackRecords.metadataCountry\": \"FeedbackRecords.metadataCountryNormalized\",\n  \"FeedbackRecords.metadataAction\": \"FeedbackRecords.metadataActionNormalized\",\n};\n\nconst CASE_INSENSITIVE_OPERATORS = new Set([\"equals\", \"notEquals\"]);\n\nfunction normalizeFilterValue(value) {\n  return typeof value === \"string\" ? value.trim().toLowerCase() : value;\n}\n\n// Rewrites a single filter node: exact-match filters on a normalizable string\n// dimension are redirected to the *Normalized companion with lowercased/trimmed\n// values; nested and/or groups recurse; everything else is returned unchanged.\nfunction normalizeCaseInsensitiveFilter(filter) {\n  if (!filter || typeof filter !== \"object\") {\n    return filter;\n  }\n\n  if (Array.isArray(filter.and)) {\n    return { ...filter, and: filter.and.map(normalizeCaseInsensitiveFilter) };\n  }\n\n  if (Array.isArray(filter.or)) {\n    return { ...filter, or: filter.or.map(normalizeCaseInsensitiveFilter) };\n  }\n\n  const normalizedMember = CASE_INSENSITIVE_EQUALS_DIMENSIONS[filter.member];\n  if (\n    typeof filter.member === \"string\" &&\n    normalizedMember &&\n    typeof filter.operator === \"string\" &&\n    CASE_INSENSITIVE_OPERATORS.has(filter.operator)\n  ) {\n    return {\n      ...filter,\n      member: normalizedMember,\n      ...(Array.isArray(filter.values) ? { values: filter.values.map(normalizeFilterValue) } : {}),\n    };\n  }\n\n  return filter;\n}\n\nfunction normalizeCaseInsensitiveFilters(filters) {\n  if (!Array.isArray(filters)) {\n    return filters;\n  }\n\n  return filters.map(normalizeCaseInsensitiveFilter);\n}\n\n// ── Embedded data ────────────────────────────────────────────────────────────────────────────────\n// Each Feedback Dataset compiles its own FeedbackRecords model: the app passes the dataset's most\n// frequent embedded-data keys in the signed token (`edKeys`), `contextToAppId` gives every distinct\n// (dataset, key set) its own compiled model, and schema/FeedbackRecords.js turns each key into one\n// `FeedbackRecords.ed_<slug>_<hash>` dimension through `getEmbeddedDimensionSpecs`. Cube never looks\n// keys up itself, and one dataset's key names never reach another dataset's `/meta`.\n\n/**\n * Most keys one token compiles: the app sends a dataset's 100 most frequent keys plus at most one bucket\n * of 10 rarer keys a saved query names (apps/web `MAX_TOKEN_EMBEDDED_KEYS`).\n */\nconst MAX_EMBEDDED_KEYS = 110;\n/**\n * Most UTF-8 bytes the keys of one token may take as JSON writes them (apps/web\n * `MAX_TOKEN_EMBEDDED_KEYS_BYTES`). The app stays within it; this guard keeps a token that does not from\n * compiling a model bigger than the app ever asks for.\n */\nconst MAX_EMBEDDED_KEYS_BYTES = 8192;\n/** Longest key compiled. A longer one is dropped rather than truncated, so names stay exact. */\nconst MAX_EMBEDDED_KEY_LENGTH = 128;\nconst EMBEDDED_MEMBER_PREFIX = \"ed_\";\n/**\n * Hidden twin of an embedded dimension that only `equals` filters are moved onto. Its FILTER_PARAMS\n * containment predicate (`@>`) is what a GIN index on `metadata->'embedded_data'` can serve; it lives on\n * a twin because FILTER_PARAMS hands the predicate the filter's values whatever its operator, and a\n * `notEquals` or `contains` must never be narrowed by a containment.\n */\nconst EMBEDDED_EQUALS_MEMBER_PREFIX = \"edc_\";\n/**\n * Numeric twin of an embedded dimension: the key's value as a number, NULL where it is not one. A dashboard\n * filter comparing a key with a number (`gt`, `gte`, `lt`, `lte`) names it (apps/web\n * `EMBEDDED_NUMBER_MEMBER_PREFIX`), so \"> 10\" compares numbers rather than text.\n */\nconst EMBEDDED_NUMBER_MEMBER_PREFIX = \"edn_\";\n/**\n * Normalized twin of an embedded dimension: LOWER(BTRIM(value, <the characters JS trim() removes>)). Only a Dashboard Viewer access condition\n * names it (ADR-0061: matching ignores case and surrounding spaces), and it has no containment\n * prefilter, since an exact `@>` would drop records whose stored value differs in case or spacing.\n */\nconst EMBEDDED_NORMALIZED_MEMBER_PREFIX = \"edv_\";\n/**\n * The text a Postgres numeric reads: an optional sign, digits with an optional point (or a point and\n * digits), an optional exponent of at most three digits, blanks around. Written without `?`, which Cube\n * rewrites in generated SQL.\n */\nconst NUMERIC_TEXT_PATTERN =\n  \"^\\\\s*[-+]{0,1}([0-9]+[.]{0,1}[0-9]*|[.][0-9]+)([eE][-+]{0,1}[0-9]{1,3}){0,1}\\\\s*$\";\n\n/**\n * SQL reading `textSql` as a number, NULL when it is not one, so a value like \"n/a\" never fails the query\n * with a cast error.\n */\nfunction toSafeNumericSql(textSql) {\n  return `CASE WHEN ${textSql} ~ '${NUMERIC_TEXT_PATTERN}' THEN (${textSql})::numeric END`;\n}\nconst LONE_SURROGATE = /[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|(?<![\\uD800-\\uDBFF])[\\uDC00-\\uDFFF]/;\n// C0 and C1 control characters (NUL included): never a key anyone means, and a title or log line breaker.\n// eslint-disable-next-line no-control-regex -- matching control characters is the point\nconst CONTROL_CHARACTER = /[\\u0000-\\u001F\\u007F-\\u009F]/;\n\n/**\n * The keys a token names, in the one order every caller sees: strings only, no blank key (a blank\n * dimension title breaks the whole model, and failed compiles are not cached), none longer than\n * `MAX_EMBEDDED_KEY_LENGTH`, no control character, none Postgres text cannot hold, no duplicates, at most\n * `MAX_EMBEDDED_KEYS` keys and `MAX_EMBEDDED_KEYS_BYTES` bytes.\n */\nfunction getEmbeddedKeys(securityContext) {\n  const claim = securityContext?.edKeys;\n  if (!Array.isArray(claim)) {\n    return [];\n  }\n\n  const keys = new Set();\n  let bytes = 0;\n  for (const key of claim) {\n    if (keys.size >= MAX_EMBEDDED_KEYS) break;\n    if (typeof key !== \"string\" || key.trim().length === 0 || key.length > MAX_EMBEDDED_KEY_LENGTH) continue;\n    if (CONTROL_CHARACTER.test(key) || LONE_SURROGATE.test(key) || keys.has(key)) continue;\n    const keyBytes = Buffer.byteLength(JSON.stringify(key), \"utf8\");\n    if (bytes + keyBytes > MAX_EMBEDDED_KEYS_BYTES) continue;\n    bytes += keyBytes;\n    keys.add(key);\n  }\n\n  return Array.from(keys).sort();\n}\n\nconst sha256Hex = (value) => crypto.createHash(\"sha256\").update(value, \"utf8\").digest(\"hex\");\n\n/**\n * `ed_<ascii slug, at most 24 characters>_<first 8 hex of sha256(key)>`. The slug keeps the name\n * readable; the hash keeps it unique and stable, so `Plan`, `plan` and `plan ` are three members and\n * a key keeps its member name in every dataset and over time. apps/web mirrors this function\n * (`getEmbeddedMemberName`) and a test keeps the two equal.\n */\nfunction getEmbeddedMemberSuffix(key) {\n  const slug = key\n    .normalize(\"NFKD\")\n    .replace(/[̀-ͯ]/g, \"\")\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \"_\")\n    .replace(/^_+|_+$/g, \"\")\n    .slice(0, 24)\n    .replace(/_+$/, \"\");\n  const hash = sha256Hex(key).slice(0, 8);\n  return slug ? `${slug}_${hash}` : hash;\n}\n\n/**\n * A Postgres string literal for `value` that holds nothing but letters, digits, spaces, `_` and `-`:\n * every other character is a `\\uXXXX` / `\\UXXXXXXXX` escape. A key is respondent-controlled text, and\n * besides quotes Cube itself rewrites `$<n>$` and `?` sequences in generated SQL, so none of those may\n * reach it verbatim.\n */\nfunction toSafeSqlStringLiteral(value) {\n  let literal = \"\";\n  for (const character of value) {\n    if (/^[A-Za-z0-9 _-]$/.test(character)) {\n      literal += character;\n      continue;\n    }\n    const codePoint = character.codePointAt(0);\n    literal +=\n      codePoint > 0xffff\n        ? `\\\\U${codePoint.toString(16).padStart(8, \"0\")}`\n        : `\\\\u${codePoint.toString(16).padStart(4, \"0\")}`;\n  }\n  return `E'${literal}'`;\n}\n\n/**\n * What schema/FeedbackRecords.js compiles for the token's keys: one dimension per key, its hidden `equals`\n * twin, its hidden numeric twin (`toSafeNumericSql` over the value, in the dimension's SQL) and the SQL its\n * containment predicate needs. Two keys whose names would collide (an 8-hex collision among 100 keys)\n * keep the first, because a duplicate member fails the whole model.\n */\nfunction getEmbeddedDimensionSpecs(compileContext) {\n  const names = new Set();\n  const specs = [];\n  for (const key of getEmbeddedKeys(compileContext?.securityContext)) {\n    const suffix = getEmbeddedMemberSuffix(key);\n    if (names.has(suffix)) continue;\n    names.add(suffix);\n    const keyLiteral = toSafeSqlStringLiteral(key);\n    const valueSql = `metadata->'embedded_data'->>${keyLiteral}`;\n    specs.push({\n      key,\n      name: `${EMBEDDED_MEMBER_PREFIX}${suffix}`,\n      equalsName: `${EMBEDDED_EQUALS_MEMBER_PREFIX}${suffix}`,\n      numberName: `${EMBEDDED_NUMBER_MEMBER_PREFIX}${suffix}`,\n      normalizedName: `${EMBEDDED_NORMALIZED_MEMBER_PREFIX}${suffix}`,\n      valueSql,\n      keyLiteral,\n    });\n  }\n  return specs;\n}\n\n/**\n * The containment predicate for one `equals` filter on an embedded key, as a superset of\n * `metadata->'embedded_data'->>key IN (values)`: a value stored as a JSON number or boolean reads as the\n * same text, so a numeric- or boolean-looking value is also tried in that type. Exact-case, like the\n * dimension itself.\n */\nfunction getEmbeddedContainmentSql(keyLiteral, values) {\n  const object = (value) => `metadata->'embedded_data' @> jsonb_build_object(${keyLiteral}, ${value})`;\n  const alternatives = values.map((value) =>\n    [\n      object(`${value}::text`),\n      object(\n        `CASE WHEN ${value}::text ~ '^\\\\s*[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]{1,3})?\\\\s*$' THEN (${value}::text)::numeric END`\n      ),\n      object(`CASE WHEN ${value}::text IN ('true', 'false') THEN (${value}::text)::boolean END`),\n    ].join(\" OR \")\n  );\n  return alternatives.length > 0 ? `(${alternatives.join(\" OR \")})` : \"1 = 1\";\n}\n\nconst EMBEDDED_MEMBER_PATTERN = /^FeedbackRecords\\.ed_[a-z0-9_]+$/;\n\n/**\n * `equals` on an embedded dimension moves to its hidden twin; everything else is left as written. Cube\n * accepts a filter's member as `member` or as the older `dimension`, so both are moved.\n */\nfunction moveEmbeddedEqualsFilter(filter) {\n  if (!filter || typeof filter !== \"object\") {\n    return filter;\n  }\n  if (Array.isArray(filter.and)) {\n    return { ...filter, and: filter.and.map(moveEmbeddedEqualsFilter) };\n  }\n  if (Array.isArray(filter.or)) {\n    return { ...filter, or: filter.or.map(moveEmbeddedEqualsFilter) };\n  }\n  const memberKey = typeof filter.member === \"string\" ? \"member\" : \"dimension\";\n  const member = filter[memberKey];\n  if (filter.operator === \"equals\" && typeof member === \"string\" && EMBEDDED_MEMBER_PATTERN.test(member)) {\n    return {\n      ...filter,\n      [memberKey]: member.replace(\n        `FeedbackRecords.${EMBEDDED_MEMBER_PREFIX}`,\n        `FeedbackRecords.${EMBEDDED_EQUALS_MEMBER_PREFIX}`\n      ),\n    };\n  }\n  return filter;\n}\n\n/**\n * One compiled model per dataset and key set. A dataset without keys compiles the plain model, which is\n * the same for every dataset, so they all share it.\n */\nfunction contextToAppId({ securityContext } = {}) {\n  const keys = getEmbeddedKeys(securityContext);\n  const tenantId = getStringClaim(securityContext, \"tenantId\");\n  if (keys.length === 0 || !tenantId) {\n    return \"FB_BASE\";\n  }\n  return `FB_ED_${sha256Hex(JSON.stringify([tenantId, keys])).slice(0, 32)}`;\n}\n\n// ── Answer filters ──────────────────────────────────────────────────────────────────────────────\n// A chart filters by how the same submission answered another question with ONE public condition on\n// the virtual member `FeedbackRecords.answer`, values \"<questionId>:<valueKey>\". queryRewrite gives each\n// rule its own `AnswerFilterN` join (schema/FeedbackRecords.js, on tenant + submission) and expands it\n// onto the typed plain column the question's kind stores its answer in; COALESCE'd columns were 3-25x\n// slower. The kind comes from the token (`answerKinds`, from the app's field catalog). A submission that\n// did not answer the question has no joined row, so it matches no rule — \"is not\" included.\n\nconst ANSWER_MEMBER = \"FeedbackRecords.answer\";\nconst ANSWER_FILTER_ALIAS_COUNT = 25;\nconst ANSWER_FILTER_CUBE = /^AnswerFilter\\d+$/;\nconst NUMERIC_VALUE = /^[-+]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][-+]?\\d+)?$/;\n\nfunction getAnswerKind(securityContext, questionId) {\n  const kinds = securityContext?.answerKinds;\n  const kind =\n    kinds && typeof kinds === \"object\" && Object.hasOwn(kinds, questionId) ? kinds[questionId] : undefined;\n  if (![\"choice\", \"multi\", \"number\"].includes(kind)) {\n    throw new Error(\"Cube query rejected: an answer rule names a question with no known kind\");\n  }\n  return kind;\n}\n\nfunction parseAnswerRule(filter) {\n  if (filter.operator !== \"equals\" && filter.operator !== \"notEquals\") {\n    throw new Error(\"Cube query rejected: an answer rule takes equals or notEquals\");\n  }\n  if (!Array.isArray(filter.values) || filter.values.length === 0) {\n    throw new Error(\"Cube query rejected: an answer rule needs at least one value\");\n  }\n\n  const questions = new Set();\n  const valueKeys = filter.values.map((value) => {\n    const separator = typeof value === \"string\" ? value.indexOf(\":\") : -1;\n    if (separator <= 0 || separator === value.length - 1) {\n      throw new Error(\"Cube query rejected: an answer rule value is <questionId>:<valueKey>\");\n    }\n    questions.add(value.slice(0, separator));\n    return value.slice(separator + 1);\n  });\n  if (questions.size !== 1) {\n    throw new Error(\"Cube query rejected: an answer rule names exactly one question\");\n  }\n\n  return { questionId: Array.from(questions)[0], operator: filter.operator, valueKeys };\n}\n\nfunction expandAnswerRule(rule, kind, alias) {\n  const condition = (member, operator, values) => ({ member: `${alias}.${member}`, operator, values });\n\n  switch (kind) {\n    case \"multi\":\n      // One record per selected option: field_id `<question>__<option>`, field_group_id the question.\n      // \"Does not contain\" is not offered: a join cannot express it.\n      if (rule.operator !== \"equals\") {\n        throw new Error(\"Cube query rejected: a multi-select answer rule takes equals only\");\n      }\n      return {\n        and: [\n          condition(\"fieldGroupId\", \"equals\", [rule.questionId]),\n          condition(\n            \"fieldId\",\n            \"equals\",\n            rule.valueKeys.map((valueKey) => `${rule.questionId}__${valueKey}`)\n          ),\n        ],\n      };\n    case \"number\":\n      if (!rule.valueKeys.every((valueKey) => NUMERIC_VALUE.test(valueKey))) {\n        throw new Error(\"Cube query rejected: a number answer rule takes numbers\");\n      }\n      return {\n        and: [\n          condition(\"fieldId\", \"equals\", [rule.questionId]),\n          condition(\"valueNumber\", rule.operator, rule.valueKeys),\n        ],\n      };\n    default:\n      return {\n        and: [\n          condition(\"fieldId\", \"equals\", [rule.questionId]),\n          condition(\"valueId\", rule.operator, rule.valueKeys),\n        ],\n      };\n  }\n}\n\n/** Expands every answer rule in `filters`, numbering the aliases in the order the rules appear. */\nfunction expandAnswerRules(filters, securityContext) {\n  if (!Array.isArray(filters)) {\n    return filters;\n  }\n\n  let aliasCount = 0;\n  const expand = (filter) => {\n    if (!filter || typeof filter !== \"object\") {\n      return filter;\n    }\n    if (Array.isArray(filter.and)) {\n      return { ...filter, and: filter.and.map(expand) };\n    }\n    if (Array.isArray(filter.or)) {\n      return { ...filter, or: filter.or.map(expand) };\n    }\n    if (filter.member !== ANSWER_MEMBER && filter.dimension !== ANSWER_MEMBER) {\n      return filter;\n    }\n\n    aliasCount += 1;\n    if (aliasCount > ANSWER_FILTER_ALIAS_COUNT) {\n      throw new Error(`Cube query rejected: at most ${ANSWER_FILTER_ALIAS_COUNT} answer rules`);\n    }\n    const rule = parseAnswerRule(filter);\n    return expandAnswerRule(\n      rule,\n      getAnswerKind(securityContext, rule.questionId),\n      `AnswerFilter${aliasCount}`\n    );\n  };\n\n  return filters.map(expand);\n}\n\n/**\n * Members only the rewrite may write: the answer-filter joins, the embedded `equals` and normalized\n * twins, and the answer member anywhere but a filter (it has no column to select or sort by).\n */\nfunction assertNoReservedMember(query) {\n  const cubeQuery = query ?? {};\n  for (const member of collectQueryMembers(cubeQuery)) {\n    const [cubeName, memberName = \"\"] = member.split(\".\");\n    if (\n      ANSWER_FILTER_CUBE.test(cubeName) ||\n      memberName.startsWith(EMBEDDED_EQUALS_MEMBER_PREFIX) ||\n      memberName.startsWith(EMBEDDED_NORMALIZED_MEMBER_PREFIX)\n    ) {\n      throw new Error(\"Cube query rejected: reserved member\");\n    }\n  }\n  const selected = [\n    ...(Array.isArray(cubeQuery.measures) ? cubeQuery.measures : []),\n    ...(Array.isArray(cubeQuery.dimensions) ? cubeQuery.dimensions : []),\n    ...(Array.isArray(cubeQuery.segments) ? cubeQuery.segments : []),\n    ...collectTimeDimensionMembers(cubeQuery.timeDimensions),\n    ...collectOrderMembers(cubeQuery.order),\n  ];\n  if (selected.includes(ANSWER_MEMBER)) {\n    throw new Error(\"Cube query rejected: FeedbackRecords.answer is a filter only\");\n  }\n}\n\n/**\n * Compiled-model cache limits for one Cube process. Every dataset with embedded keys is its own model,\n * measured at about 2-5 MB each once compiled (more keys, more members), so the defaults (250 models, no\n * member budget) can outgrow the Helm chart's 1 GiB limit. 60 models at 500 members each keep the cache\n * within about 300 MB; a dataset whose model was evicted compiles again on its next query. The operator's\n * CUBEJS_COMPILER_CACHE_SIZE / CUBEJS_MAX_COMPILED_MEMBERS win when set.\n */\nconst DEFAULT_COMPILER_CACHE_SIZE = 60;\nconst DEFAULT_MAX_COMPILED_MEMBERS = DEFAULT_COMPILER_CACHE_SIZE * 500;\n\nfunction getCompilerCacheOptions() {\n  return {\n    ...(process.env.CUBEJS_COMPILER_CACHE_SIZE ? {} : { compilerCacheSize: DEFAULT_COMPILER_CACHE_SIZE }),\n    ...(process.env.CUBEJS_MAX_COMPILED_MEMBERS ? {} : { maxCompiledMembers: DEFAULT_MAX_COMPILED_MEMBERS }),\n  };\n}\n\n// ── Dashboard Viewer access ─────────────────────────────────────────────────────────────────────\n// ADR-0061: when a Dashboard Viewer reads a dataset with conditions, the app signs a `viewerAccess` claim\n// ({ join: \"all\" | \"any\", conditions: [{ member, values }] }) into the token. queryRewrite appends it to\n// every query as one filter group, after the caller's filters, so no query of that token reads past it.\n// The bounds and the member list mirror apps/web/modules/ee/dashboard-access/lib/viewer-access-claim.ts.\nconst VIEWER_ACCESS_MAX_CONDITIONS = 10;\nconst VIEWER_ACCESS_MAX_VALUES = 50;\nconst VIEWER_ACCESS_MAX_VALUE_LENGTH = 255;\nconst VIEWER_ACCESS_MEMBERS = new Set([\n  \"FeedbackRecords.sourceName\",\n  \"FeedbackRecords.sourceType\",\n  \"FeedbackRecords.metadataCountry\",\n  \"FeedbackRecords.metadataSource\",\n  \"FeedbackRecords.metadataDevice\",\n  \"FeedbackRecords.metadataBrowser\",\n  \"FeedbackRecords.metadataOs\",\n  \"FeedbackRecords.metadataAction\",\n  \"FeedbackRecords.language\",\n]);\n// A filter no record passes: no tenant is ever named this. A condition the viewer holds no value for\n// becomes this, so an empty attribute fails closed instead of dropping the condition.\nconst VIEWER_ACCESS_NO_MATCH = {\n  member: \"FeedbackRecords.tenantId\",\n  operator: \"equals\",\n  values: [\"__viewer_access_no_match__\"],\n};\n\n/**\n * The claim's filter group, or `null` when the token carries none. Throws on a claim outside its bounds:\n * a token that names one was minted wrong, and running it without the claim would widen what it reads.\n */\nfunction getViewerAccessFilter(securityContext) {\n  const claim = securityContext?.viewerAccess;\n  if (claim === undefined || claim === null) {\n    return null;\n  }\n  if (typeof claim !== \"object\" || (claim.join !== \"all\" && claim.join !== \"any\")) {\n    throw new Error(\"Cube query rejected: invalid viewerAccess claim\");\n  }\n  const { conditions } = claim;\n  if (\n    !Array.isArray(conditions) ||\n    conditions.length === 0 ||\n    conditions.length > VIEWER_ACCESS_MAX_CONDITIONS\n  ) {\n    throw new Error(\"Cube query rejected: invalid viewerAccess claim\");\n  }\n  const filters = conditions.map((condition) => {\n    const member = condition?.member;\n    const values = condition?.values;\n    if (\n      typeof member !== \"string\" ||\n      !(VIEWER_ACCESS_MEMBERS.has(member) || EMBEDDED_MEMBER_PATTERN.test(member)) ||\n      !Array.isArray(values) ||\n      values.length > VIEWER_ACCESS_MAX_VALUES ||\n      values.some((value) => typeof value !== \"string\" || value.length > VIEWER_ACCESS_MAX_VALUE_LENGTH)\n    ) {\n      throw new Error(\"Cube query rejected: invalid viewerAccess claim\");\n    }\n    // Surrounding spaces never count; a blank value matches nothing, like no value at all.\n    const kept = values.map((value) => value.trim()).filter((value) => value.length > 0);\n    if (kept.length === 0) {\n      return VIEWER_ACCESS_NO_MATCH;\n    }\n    // An embedded key has no normalized companion in CASE_INSENSITIVE_EQUALS_DIMENSIONS: it matches on\n    // its LOWER(TRIM()) twin, which no containment prefilter narrows.\n    if (EMBEDDED_MEMBER_PATTERN.test(member)) {\n      return {\n        member: member.replace(\n          `FeedbackRecords.${EMBEDDED_MEMBER_PREFIX}`,\n          `FeedbackRecords.${EMBEDDED_NORMALIZED_MEMBER_PREFIX}`\n        ),\n        operator: \"equals\",\n        values: kept.map((value) => value.toLowerCase()),\n      };\n    }\n    return { member, operator: \"equals\", values: kept };\n  });\n  return claim.join === \"all\" ? { and: filters } : { or: filters };\n}\n\nfunction queryRewrite(query, rewriteContext) {\n  const cubeQuery = query ?? {};\n  let context;\n\n  try {\n    context = assertValidSecurityContext(rewriteContext?.securityContext);\n  } catch (error) {\n    logCubeQuerySecurityContextFailure(cubeQuery, error);\n    throw error;\n  }\n\n  let expandedFilters;\n  let viewerAccessFilter;\n  try {\n    assertNoCallerTenantMember(cubeQuery);\n    viewerAccessFilter = getViewerAccessFilter(rewriteContext.securityContext);\n    assertNoReservedMember(cubeQuery);\n    expandedFilters = expandAnswerRules(cubeQuery.filters, rewriteContext.securityContext);\n  } catch (error) {\n    logCubeQueryAuditEvent(context, cubeQuery, { error, status: \"failure\" });\n    throw error;\n  }\n\n  const queriedCubePrefixes = new Set(collectQueryMembers(cubeQuery).map((member) => member.split(\".\")[0]));\n  // The viewer access group goes through the same normalization and embedded-equals move as the caller's\n  // filters, so it matches ignoring case and surrounding spaces wherever the field allows.\n  const normalizedFilters = normalizeCaseInsensitiveFilters([\n    ...(Array.isArray(expandedFilters) ? expandedFilters : []),\n    ...(viewerAccessFilter ? [viewerAccessFilter] : []),\n  ]);\n  const embeddedFilters = Array.isArray(normalizedFilters)\n    ? normalizedFilters.map(moveEmbeddedEqualsFilter)\n    : normalizedFilters;\n  const rewrittenQuery = {\n    ...cubeQuery,\n    filters: [\n      ...(Array.isArray(embeddedFilters) ? embeddedFilters : []),\n      ...TENANT_MEMBERS.filter((member) => queriedCubePrefixes.has(member.split(\".\")[0])).map((member) => ({\n        member,\n        operator: \"equals\",\n        values: [context.tenantId],\n      })),\n    ],\n  };\n\n  logCubeQueryAuditEvent(context, rewrittenQuery);\n  return rewrittenQuery;\n}\n\nmodule.exports = {\n  queryRewrite,\n  contextToAppId,\n  ...getCompilerCacheOptions(),\n};\n\n// Cube validates its options strictly, so what schema/FeedbackRecords.js needs from this file rides along\n// as non-enumerable properties Cube does not see.\nfor (const [name, value] of Object.entries({\n  getEmbeddedDimensionSpecs,\n  getEmbeddedContainmentSql,\n  getEmbeddedMemberSuffix,\n  getEmbeddedKeys,\n  getViewerAccessFilter,\n  toSafeSqlStringLiteral,\n  toSafeNumericSql,\n  ANSWER_FILTER_ALIAS_COUNT,\n  MAX_EMBEDDED_KEYS,\n  MAX_EMBEDDED_KEYS_BYTES,\n  MAX_EMBEDDED_KEY_LENGTH,\n})) {\n  Object.defineProperty(module.exports, name, { value, enumerable: false });\n}\n",
+          "name": "cube.js"
+        },
+        {
+          "content": "// This schema maps to the `feedback_records` table owned by the Formbricks Hub Postgres.\n// If the Hub changes column names or types, this schema must be updated to match.\n//\n// Compiled once per Feedback Dataset and embedded-data key set (cube.js `contextToAppId`): the dataset's\n// keys arrive in the signed token and each becomes one `ed_<slug>_<hash>` dimension, with hidden `edc_`\n// (equals) and `edn_` (number) twins. A dataset without keys compiles exactly the plain model. The helpers\n// live in cube.js, as non-enumerable exports.\nconst {\n  ANSWER_FILTER_ALIAS_COUNT,\n  getEmbeddedContainmentSql,\n  getEmbeddedDimensionSpecs,\n  toSafeNumericSql,\n} = require(\"/cube/conf/cube.js\");\n\n// Every code point JavaScript's `String.prototype.trim()` removes. A Dashboard Viewer's attribute value is\n// trimmed with it (apps/web `normalizeMemberAttributeValue`, and the claim's values in cube.js), so the\n// normalized twin below strips the same set, not only the ASCII spaces SQL `TRIM` removes: a value stored\n// with a non-breaking space (U+00A0) around it then still matches.\nconst JS_TRIM_WHITESPACE_CODE_POINTS = [\n  0x0009, 0x000a, 0x000b, 0x000c, 0x000d, 0x0020, 0x00a0, 0x1680, 0x2000, 0x2001, 0x2002, 0x2003, 0x2004,\n  0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200a, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000, 0xfeff,\n];\n// Built with chr() so the SQL holds no raw control characters, backslashes or `?`.\nconst JS_TRIM_WHITESPACE_SQL = JS_TRIM_WHITESPACE_CODE_POINTS.map((codePoint) => `chr(${codePoint})`).join(\n  \" || \"\n);\nconst trimLikeJavaScript = (sql) => `BTRIM(${sql}, ${JS_TRIM_WHITESPACE_SQL})`;\n\nasyncModule(async () => {\n  const embeddedSpecs = getEmbeddedDimensionSpecs(COMPILE_CONTEXT);\n\n  const embeddedDimensions = {};\n  for (const spec of embeddedSpecs) {\n    embeddedDimensions[spec.name] = {\n      sql: (CUBE) => `${CUBE}.${spec.valueSql}`,\n      type: `string`,\n      title: spec.key,\n      description: `Embedded data: ${spec.key}`,\n      meta: { embeddedDataKey: spec.key },\n    };\n    // `equals` filters are moved onto this twin by queryRewrite; its containment predicate is in `sql`.\n    embeddedDimensions[spec.equalsName] = {\n      sql: (CUBE) => `${CUBE}.${spec.valueSql}`,\n      type: `string`,\n      shown: false,\n    };\n    // The key's value lowercased and trimmed: what a Dashboard Viewer access condition matches on (ADR-0061).\n    embeddedDimensions[spec.normalizedName] = {\n      sql: (CUBE) => `LOWER(${trimLikeJavaScript(`${CUBE}.${spec.valueSql}`)})`,\n      type: `string`,\n      shown: false,\n    };\n    // The key's value as a number, NULL where it is not one: what a dashboard's \"> 10\" on the key compares.\n    embeddedDimensions[spec.numberName] = {\n      sql: (CUBE) => toSafeNumericSql(`${CUBE}.${spec.valueSql}`),\n      type: `number`,\n      shown: false,\n    };\n  }\n\n  cube(`FeedbackRecords`, {\n    // Each `equals` filter on an embedded key also narrows the scan with a containment predicate a GIN\n    // index on `metadata->'embedded_data'` can serve. A filter FILTER_PARAMS cannot place (one nested\n    // under `or`) renders `1 = 1`, never a wrong narrowing: the filter itself still applies.\n    sql: (FILTER_PARAMS) => {\n      const predicates = embeddedSpecs.map((spec) =>\n        FILTER_PARAMS.FeedbackRecords[spec.equalsName].filter((...values) =>\n          getEmbeddedContainmentSql(spec.keyLiteral, values)\n        )\n      );\n      return predicates.length > 0\n        ? `SELECT * FROM feedback_records WHERE ${predicates.join(\" AND \")}`\n        : `SELECT * FROM feedback_records`;\n    },\n\n    // One AnswerFilterN join per answer rule, written out because Cube reads a join's target\n    // from the template. The tenant is part of the key, so a submission id never reaches another tenant.\n    // ANSWER_FILTER_ALIAS_COUNT in cube.js is how many there are; a test keeps the two equal.\n    joins: {\n      AnswerFilter1: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter1}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter1}.submission_id`,\n      },\n      AnswerFilter2: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter2}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter2}.submission_id`,\n      },\n      AnswerFilter3: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter3}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter3}.submission_id`,\n      },\n      AnswerFilter4: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter4}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter4}.submission_id`,\n      },\n      AnswerFilter5: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter5}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter5}.submission_id`,\n      },\n      AnswerFilter6: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter6}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter6}.submission_id`,\n      },\n      AnswerFilter7: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter7}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter7}.submission_id`,\n      },\n      AnswerFilter8: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter8}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter8}.submission_id`,\n      },\n      AnswerFilter9: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter9}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter9}.submission_id`,\n      },\n      AnswerFilter10: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter10}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter10}.submission_id`,\n      },\n      AnswerFilter11: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter11}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter11}.submission_id`,\n      },\n      AnswerFilter12: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter12}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter12}.submission_id`,\n      },\n      AnswerFilter13: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter13}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter13}.submission_id`,\n      },\n      AnswerFilter14: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter14}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter14}.submission_id`,\n      },\n      AnswerFilter15: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter15}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter15}.submission_id`,\n      },\n      AnswerFilter16: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter16}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter16}.submission_id`,\n      },\n      AnswerFilter17: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter17}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter17}.submission_id`,\n      },\n      AnswerFilter18: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter18}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter18}.submission_id`,\n      },\n      AnswerFilter19: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter19}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter19}.submission_id`,\n      },\n      AnswerFilter20: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter20}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter20}.submission_id`,\n      },\n      AnswerFilter21: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter21}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter21}.submission_id`,\n      },\n      AnswerFilter22: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter22}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter22}.submission_id`,\n      },\n      AnswerFilter23: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter23}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter23}.submission_id`,\n      },\n      AnswerFilter24: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter24}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter24}.submission_id`,\n      },\n      AnswerFilter25: {\n        relationship: `one_to_many`,\n        sql: `${CUBE}.tenant_id = ${AnswerFilter25}.tenant_id AND ${CUBE}.submission_id = ${AnswerFilter25}.submission_id`,\n      },\n    },\n\n    measures: {\n      count: {\n        type: `count`,\n        description: `Total number of feedback records`,\n      },\n\n      uniqueRespondents: {\n        type: `countDistinct`,\n        sql: `${CUBE}.user_id`,\n        description: `Unique identified people who gave feedback, deduplicated by person — one respondent answering 3 questions counts once. Anonymous feedback (no identified respondent) isn't counted here, even though it counts as a Feedback Record.`,\n      },\n\n      uniqueResponses: {\n        type: `countDistinct`,\n        sql: `${CUBE}.submission_id`,\n        description: `Unique survey submissions, deduplicated by submission — one respondent submitting twice counts twice`,\n      },\n\n      // The three NPS buckets must partition every non-null value_number, so that\n      // promoterCount + passiveCount + detractorCount always equals the number of answered NPS\n      // records. value_number is an unbounded numeric, so the buckets are half-open ranges rather\n      // than the BETWEEN ranges the 0-10 scale suggests: a 6.5 used to fall in no bucket at all\n      // while still counting in npsScore's denominator, silently dragging the score toward 0.\n      promoterCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.field_type = 'nps' AND ${CUBE}.value_number >= 9` }],\n        description: `Number of NPS promoters (score >= 9; NPS scale is 0-10)`,\n      },\n\n      detractorCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.field_type = 'nps' AND ${CUBE}.value_number < 7` }],\n        description: `Number of NPS detractors (score < 7; NPS scale is 0-10)`,\n      },\n\n      passiveCount: {\n        type: `count`,\n        filters: [\n          { sql: `${CUBE}.field_type = 'nps' AND ${CUBE}.value_number >= 7 AND ${CUBE}.value_number < 9` },\n        ],\n        description: `Number of NPS passives (score >= 7 and < 9; NPS scale is 0-10)`,\n      },\n\n      npsCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.field_type = 'nps' AND ${CUBE}.value_number IS NOT NULL` }],\n        description: `Answered NPS responses (field_type = 'nps' with a numeric value). The denominator of npsScore.`,\n      },\n\n      npsScore: {\n        type: `number`,\n        sql: `\n          CASE\n            WHEN COUNT(CASE WHEN ${CUBE}.field_type = 'nps' AND ${CUBE}.value_number IS NOT NULL THEN 1 END) = 0 THEN NULL\n            ELSE ROUND(\n              (\n                (COUNT(CASE WHEN ${CUBE}.field_type = 'nps' AND ${CUBE}.value_number >= 9 THEN 1 END)::numeric -\n                 COUNT(CASE WHEN ${CUBE}.field_type = 'nps' AND ${CUBE}.value_number < 7 THEN 1 END)::numeric)\n                / COUNT(CASE WHEN ${CUBE}.field_type = 'nps' AND ${CUBE}.value_number IS NOT NULL THEN 1 END)::numeric\n              ) * 100,\n              2\n            )\n          END\n        `,\n        description: `Net Promoter Score: ((Promoters - Detractors) / Answered NPS responses) * 100. NULL when there are no answered NPS responses.`,\n      },\n\n      npsAverage: {\n        type: `avg`,\n        sql: `${CUBE}.value_number`,\n        filters: [{ sql: `${CUBE}.field_type = 'nps'` }],\n        description: `Average NPS rating (0-10)`,\n      },\n\n      csatCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.field_type = 'csat' AND ${CUBE}.value_number IS NOT NULL` }],\n        description: `Number of answered CSAT responses (dismissed responses excluded).`,\n      },\n\n      // Same partition rule as the NPS buckets above: satisfied + neutral + dissatisfied always\n      // equals the number of answered CSAT records, for any non-null value_number.\n      csatSatisfiedCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.field_type = 'csat' AND ${CUBE}.value_number >= 4` }],\n        description: `Number of satisfied CSAT responses (score >= 4; CSAT scale is 1-5)`,\n      },\n\n      csatDissatisfiedCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.field_type = 'csat' AND ${CUBE}.value_number < 3` }],\n        description: `Number of dissatisfied CSAT responses (score < 3; CSAT scale is 1-5)`,\n      },\n\n      csatNeutralCount: {\n        type: `count`,\n        filters: [\n          { sql: `${CUBE}.field_type = 'csat' AND ${CUBE}.value_number >= 3 AND ${CUBE}.value_number < 4` },\n        ],\n        description: `Number of neutral CSAT responses (score >= 3 and < 4; CSAT scale is 1-5)`,\n      },\n\n      csatScore: {\n        type: `number`,\n        sql: `\n          CASE\n            WHEN COUNT(CASE WHEN ${CUBE}.field_type = 'csat' AND ${CUBE}.value_number IS NOT NULL THEN 1 END) = 0 THEN NULL\n            ELSE ROUND(\n              (\n                COUNT(CASE WHEN ${CUBE}.field_type = 'csat' AND ${CUBE}.value_number >= 4 THEN 1 END)::numeric\n                / COUNT(CASE WHEN ${CUBE}.field_type = 'csat' AND ${CUBE}.value_number IS NOT NULL THEN 1 END)::numeric\n              ) * 100,\n              2\n            )\n          END\n        `,\n        description: `CSAT Score: % of answered CSAT responses scoring >= 4 (CSAT scale is 1-5). NULL when there are no answered CSAT responses.`,\n      },\n\n      csatAverage: {\n        type: `avg`,\n        sql: `${CUBE}.value_number`,\n        filters: [{ sql: `${CUBE}.field_type = 'csat'` }],\n        description: `Average CSAT rating (1-5)`,\n      },\n\n      cesCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.field_type = 'ces' AND ${CUBE}.value_number IS NOT NULL` }],\n        description: `Number of answered CES responses (dismissed responses excluded).`,\n      },\n\n      cesAverage: {\n        type: `avg`,\n        sql: `${CUBE}.value_number`,\n        filters: [{ sql: `${CUBE}.field_type = 'ces'` }],\n        description: `Average CES rating (scale is 1-5 or 1-7 depending on the question)`,\n      },\n\n      ratingCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.field_type = 'rating' AND ${CUBE}.value_number IS NOT NULL` }],\n        description: `Number of answered rating responses (dismissed responses excluded).`,\n      },\n\n      ratingAverage: {\n        type: `avg`,\n        sql: `${CUBE}.value_number`,\n        filters: [{ sql: `${CUBE}.field_type = 'rating'` }],\n        description: `Average rating value (scale depends on the question, e.g. 1-5 or 1-10)`,\n      },\n\n      sentimentAverage: {\n        type: `avg`,\n        sql: `${CUBE}.sentiment_score`,\n        description: `Average sentiment score (-1 to 1, negative to positive). Only enriched records count; \"mixed\" records score near 0 and are included.`,\n      },\n\n      // Emotion counts: a record carries 0..6 emotions (multi-label), so these\n      // counts are not mutually exclusive and can sum to more than the record count.\n      joyCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.emotions @> ARRAY['joy']::text[]` }],\n        description: `Number of feedback records tagged with the \"joy\" emotion`,\n      },\n\n      angerCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.emotions @> ARRAY['anger']::text[]` }],\n        description: `Number of feedback records tagged with the \"anger\" emotion`,\n      },\n\n      sadnessCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.emotions @> ARRAY['sadness']::text[]` }],\n        description: `Number of feedback records tagged with the \"sadness\" emotion`,\n      },\n\n      fearCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.emotions @> ARRAY['fear']::text[]` }],\n        description: `Number of feedback records tagged with the \"fear\" emotion`,\n      },\n\n      surpriseCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.emotions @> ARRAY['surprise']::text[]` }],\n        description: `Number of feedback records tagged with the \"surprise\" emotion`,\n      },\n\n      disgustCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.emotions @> ARRAY['disgust']::text[]` }],\n        description: `Number of feedback records tagged with the \"disgust\" emotion`,\n      },\n\n      // Sentiment label counts: sentiment is a single-value column (not multi-label), so unlike the\n      // emotion counts these ARE mutually exclusive — they partition the enriched records and sum to\n      // the enriched record count. NULL (not-yet-enriched) records fall into none of them.\n      veryNegativeCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.sentiment = 'very_negative'` }],\n        description: `Number of feedback records with \"very_negative\" sentiment`,\n      },\n\n      negativeCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.sentiment = 'negative'` }],\n        description: `Number of feedback records with \"negative\" sentiment`,\n      },\n\n      neutralCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.sentiment = 'neutral'` }],\n        description: `Number of feedback records with \"neutral\" sentiment`,\n      },\n\n      positiveCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.sentiment = 'positive'` }],\n        description: `Number of feedback records with \"positive\" sentiment`,\n      },\n\n      veryPositiveCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.sentiment = 'very_positive'` }],\n        description: `Number of feedback records with \"very_positive\" sentiment`,\n      },\n\n      mixedCount: {\n        type: `count`,\n        filters: [{ sql: `${CUBE}.sentiment = 'mixed'` }],\n        description: `Number of feedback records with \"mixed\" sentiment`,\n      },\n    },\n\n    dimensions: {\n      id: {\n        sql: `id`,\n        type: `string`,\n        primaryKey: true,\n      },\n\n      sourceType: {\n        sql: `source_type`,\n        type: `string`,\n        description: `Source type of the feedback (e.g., nps_campaign, survey)`,\n      },\n\n      sourceName: {\n        sql: `source_name`,\n        type: `string`,\n        description: `Human-readable name of the source`,\n      },\n\n      sourceId: {\n        sql: `source_id`,\n        type: `string`,\n        description: `Stable id of the source (e.g. the survey id). Group/filter to disambiguate sources with the same name.`,\n      },\n\n      fieldType: {\n        sql: `field_type`,\n        type: `string`,\n        description: `Type of feedback field (e.g., nps, text, rating)`,\n      },\n\n      fieldLabel: {\n        sql: `field_label`,\n        type: `string`,\n        description: `Human-readable label of the question/field (e.g., \"How satisfied are you with support?\")`,\n      },\n\n      fieldId: {\n        sql: `field_id`,\n        type: `string`,\n        description: `Stable identifier of the question/field (the source survey element id). Unlike fieldLabel it does not change across languages or when the label is edited, so group/filter by this to keep identical or translated labels as one question.`,\n      },\n\n      fieldGroupLabel: {\n        sql: `field_group_label`,\n        type: `string`,\n        description: `Label of the parent composite question for matrix/ranking rows`,\n      },\n\n      language: {\n        sql: `language`,\n        type: `string`,\n        description: `Response language code (e.g., \"en\", \"de\"). NULL when language is \"default\".`,\n      },\n\n      // ── Response context (ENG-1554 metadata) ──────────────────────────────────\n      // Projections of the allowlisted keys `HUB_METADATA_FIELDS`\n      // (apps/web/lib/feedback-source/response-metadata.ts) writes onto every record of a\n      // submission. `metadata` is a free-form jsonb column that the public API, CSV import and MCP\n      // can also fill, so the two non-text dimensions read their value through a CASE that yields\n      // NULL for anything unparseable: a bare cast fails the whole query on a single malformed row.\n      // Records ingested before those keys existed carry no metadata and read as NULL here.\n      metadataSource: {\n        sql: `${CUBE}.metadata->>'source'`,\n        type: `string`,\n        description: `Channel the response came in through (e.g. link, app, email). Distinct from sourceType, which names the system the record came from (formbricks_survey, csv).`,\n      },\n\n      metadataUrl: {\n        sql: `${CUBE}.metadata->>'url'`,\n        type: `string`,\n        description: `Page the survey was answered on, reduced to origin + path — the query string and any personal-link token are stripped at ingestion. High cardinality: one bucket per path.`,\n      },\n\n      metadataBrowser: {\n        sql: `${CUBE}.metadata->>'browser'`,\n        type: `string`,\n        description: `Browser reported by the respondent's user agent (e.g. Chrome, Safari)`,\n      },\n\n      metadataOs: {\n        sql: `${CUBE}.metadata->>'os'`,\n        type: `string`,\n        description: `Operating system reported by the respondent's user agent (e.g. macOS, Android)`,\n      },\n\n      metadataDevice: {\n        sql: `${CUBE}.metadata->>'device'`,\n        type: `string`,\n        description: `Device class reported by the respondent's user agent (e.g. desktop, mobile)`,\n      },\n\n      metadataCountry: {\n        sql: `${CUBE}.metadata->>'country'`,\n        type: `string`,\n        description: `Country the response was collected from, as resolved at collection time`,\n      },\n\n      metadataAction: {\n        sql: `${CUBE}.metadata->>'action'`,\n        type: `string`,\n        description: `Name of the action that triggered the survey. App surveys only; NULL for link surveys.`,\n      },\n\n      metadataFinished: {\n        // LOWER on the extracted text rather than a jsonb_typeof check: a boolean stored as jsonb\n        // renders as 'true'/'false' here anyway, and this also accepts the string form a CSV or API\n        // writer can put in the same key. Anything else is NULL rather than a failed cast.\n        sql: `\n          CASE\n            WHEN LOWER(${CUBE}.metadata->>'finished') IN ('true', 'false')\n              THEN LOWER(${CUBE}.metadata->>'finished')::boolean\n          END\n        `,\n        type: `boolean`,\n        description: `Whether the respondent completed the survey. Live ingestion runs on responseFinished only, so this is true for everything except records from a historical import run over all responses.`,\n      },\n\n      metadataDurationSeconds: {\n        // The regex accepts both a jsonb number (rendered '42' / '42.5' by ->>) and the string form;\n        // everything else, including exponent notation, reads as no value instead of failing the cast.\n        // The digit counts are the cast guard, not cosmetic: an unbounded run of digits still matches\n        // \"a number\" but overflows double precision (400 nines) or underflows it (400 zeros after the\n        // point), and either raises 22003 for the whole query rather than nulling that one row. 15\n        // integer digits sit far inside the type's range and a duration in seconds never approaches\n        // them — ingestion clamps its own at a week.\n        //\n        // \\A and \\Z, not ^ and $, and that is load-bearing. Cube splices a dimension's SQL into its\n        // filter templates with String.prototype.replace, where this string is the REPLACEMENT\n        // argument — so a trailing `$'` is not a literal, it is the \"everything after the match\"\n        // token. Ending the pattern in `)?$'` made `set` / `notSet` on this dimension expand into\n        // the middle of the string literal and come back as HTTP 400. The Postgres string anchors\n        // carry no meaning to `replace` and match identically here.\n        sql: `\n          CASE\n            WHEN ${CUBE}.metadata->>'duration_seconds' ~ '\\\\A-?[0-9]{1,15}(\\\\.[0-9]{1,6})?\\\\Z'\n              THEN (${CUBE}.metadata->>'duration_seconds')::double precision\n          END\n        `,\n        type: `number`,\n        description: `Seconds the respondent took to complete the survey. A response-level value repeated on every record of the submission, so an average across records is weighted by question count.`,\n      },\n\n      metadataEndingId: {\n        sql: `${CUBE}.metadata->>'ending_id'`,\n        type: `string`,\n        description: `Id of the ending the respondent reached — the branch they came out of. Stored as the id, not the ending's text.`,\n      },\n\n      metadataSurveyType: {\n        sql: `${CUBE}.metadata->>'survey_type'`,\n        type: `string`,\n        description: `Type of the survey the response came from (link, app, website). Distinct from sourceType, which names the ingesting system.`,\n      },\n\n      // ── Hub enrichment fields ─────────────────────────────────────────────────\n      // Server-generated by the Hub enrichment workers (migrations 014/015); NULL\n      // until a record is enriched. Values are machine-generated lowercase tokens.\n      sentiment: {\n        sql: `sentiment`,\n        type: `string`,\n        description: `Sentiment label from Hub enrichment: very_negative, negative, neutral, positive, very_positive, or mixed. NULL until enriched.`,\n      },\n\n      sentimentScore: {\n        sql: `sentiment_score`,\n        type: `number`,\n        description: `Signed sentiment polarity score (-1 to 1), set together with the sentiment label. NULL until enriched.`,\n      },\n\n      emotions: {\n        sql: `ARRAY_TO_STRING(${CUBE}.emotions, ', ')`,\n        type: `string`,\n        description: `Detected emotions as a comma-separated multi-label set from: joy, anger, sadness, fear, surprise, disgust. NULL when not enriched or no emotion was detected. Filter a single emotion with \"contains\".`,\n      },\n\n      collectedAt: {\n        sql: `collected_at`,\n        type: `time`,\n        description: `Timestamp when the feedback was collected`,\n      },\n\n      createdAt: {\n        sql: `created_at`,\n        type: `time`,\n        description: `Timestamp when the feedback record was created in Hub`,\n      },\n\n      updatedAt: {\n        sql: `updated_at`,\n        type: `time`,\n        description: `Timestamp when the feedback record was last updated in Hub`,\n      },\n\n      valueNumber: {\n        sql: `value_number`,\n        type: `number`,\n        description: `Numeric answer value (NPS 0-10, CSAT 1-5, CES 1-5 or 1-7, rating, generic number). Pair with a fieldType filter to keep scales consistent.`,\n      },\n\n      // Each arm is the verbatim filter of the matching *Count bucket measure above, so a band and\n      // its bucket count can never disagree (schema-definition.test.ts compares them textually).\n      valueBand: {\n        sql: `CASE\n          WHEN ${CUBE}.field_type = 'nps' AND ${CUBE}.value_number >= 9 THEN 'promoter'\n          WHEN ${CUBE}.field_type = 'nps' AND ${CUBE}.value_number >= 7 AND ${CUBE}.value_number < 9 THEN 'passive'\n          WHEN ${CUBE}.field_type = 'nps' AND ${CUBE}.value_number < 7 THEN 'detractor'\n          WHEN ${CUBE}.field_type = 'csat' AND ${CUBE}.value_number >= 4 THEN 'satisfied'\n          WHEN ${CUBE}.field_type = 'csat' AND ${CUBE}.value_number >= 3 AND ${CUBE}.value_number < 4 THEN 'neutral'\n          WHEN ${CUBE}.field_type = 'csat' AND ${CUBE}.value_number < 3 THEN 'dissatisfied'\n          ELSE NULL\n        END`,\n        type: `string`,\n        description: `Named band of a numeric answer, derived from field_type and value_number: nps → promoter (9–10), passive (7–8), detractor (0–6); csat → satisfied (4–5), neutral (3), dissatisfied (1–2). NULL for every other field type and for unanswered records.`,\n      },\n\n      valueText: {\n        sql: `value_text`,\n        type: `string`,\n        description: `Text answer value (open text, or the label of a multiple-choice/categorical answer). Buckets by the exact text, so a translated label, an edited label or a free-text 'other' answer each becomes its own bucket — for choice questions prefer valueId. Pair with a fieldType filter to keep types consistent.`,\n      },\n\n      valueId: {\n        sql: `value_id`,\n        type: `string`,\n        description: `Recommended for single-select and multi-select answers: the stable option id keeps one option in one bucket across languages, after a label edit, and for free-text 'other' answers. Charts show the option's label, not the id.`,\n      },\n\n      valueBoolean: {\n        sql: `value_boolean`,\n        type: `boolean`,\n        description: `Boolean answer value (yes/no questions). Pair with a fieldType filter.`,\n      },\n\n      valueDate: {\n        sql: `value_date`,\n        type: `time`,\n        description: `Date answer value (e.g., \"preferred meeting date\"). Pair with a fieldType filter.`,\n      },\n\n      responseId: {\n        sql: `submission_id`,\n        type: `string`,\n        description: `Unique identifier linking related feedback records (submission_id in Hub)`,\n      },\n\n      userId: {\n        sql: `user_id`,\n        type: `string`,\n        description: `Identifier of the user who provided feedback`,\n      },\n\n      // Every embedded-data key a record carries, one row per key (a set-returning function). Only the\n      // app's key discovery reads it, grouped and counted, to rank a dataset's keys by frequency.\n      embeddedDataKey: {\n        sql: `jsonb_object_keys(CASE WHEN jsonb_typeof(${CUBE}.metadata->'embedded_data') = 'object' THEN ${CUBE}.metadata->'embedded_data' END)`,\n        type: `string`,\n        public: true,\n      },\n\n      tenantId: {\n        sql: `tenant_id`,\n        type: `string`,\n        description: `Tenant ID linking to FeedbackDirectory`,\n      },\n\n      // ── Normalized (LOWER+TRIM) companions ────────────────────────────────────\n      // Hidden helper dimensions for case- and whitespace-insensitive EXACT matching.\n      // The Cube queryRewrite (docker/cube/cube.js) transparently swaps a user's\n      // `equals`/`notEquals` filter on the visible dimension to its *Normalized\n      // companion (and lowercases/trims the value), so exact-match filtering is not\n      // defeated by casing/whitespace drift in human-entered source/field text. The\n      // visible dimensions above are left untouched for grouping and display.\n      // Keep this set in sync with CASE_INSENSITIVE_EQUALS_DIMENSIONS in cube.js.\n      sourceTypeNormalized: {\n        sql: `LOWER(TRIM(source_type))`,\n        type: `string`,\n        shown: false,\n      },\n\n      sourceNameNormalized: {\n        sql: `LOWER(TRIM(source_name))`,\n        type: `string`,\n        shown: false,\n      },\n\n      fieldTypeNormalized: {\n        // field_type is a Postgres enum (field_type_enum); TRIM/LOWER only accept text, so cast\n        // first (btrim(field_type_enum) does not exist). The other companions are text columns.\n        sql: `LOWER(TRIM(field_type::text))`,\n        type: `string`,\n        shown: false,\n      },\n\n      fieldLabelNormalized: {\n        sql: `LOWER(TRIM(field_label))`,\n        type: `string`,\n        shown: false,\n      },\n\n      fieldGroupLabelNormalized: {\n        sql: `LOWER(TRIM(field_group_label))`,\n        type: `string`,\n        shown: false,\n      },\n\n      languageNormalized: {\n        sql: `LOWER(TRIM(language))`,\n        type: `string`,\n        shown: false,\n      },\n\n      valueTextNormalized: {\n        sql: `LOWER(TRIM(value_text))`,\n        type: `string`,\n        shown: false,\n      },\n\n      // Response-context companions. Only the values a person, a user agent or an importing client\n      // supplies get one; metadataEndingId and metadataSurveyType are values this product generates,\n      // so they cannot drift in casing. metadataUrl is excluded for a different reason: scheme and\n      // host are case-insensitive but the path is not, so folding case there would make /Foo and /foo\n      // the same bucket for an exact filter when they are two different pages.\n      metadataSourceNormalized: {\n        sql: `LOWER(TRIM(${CUBE}.metadata->>'source'))`,\n        type: `string`,\n        shown: false,\n      },\n\n      metadataBrowserNormalized: {\n        sql: `LOWER(TRIM(${CUBE}.metadata->>'browser'))`,\n        type: `string`,\n        shown: false,\n      },\n\n      metadataOsNormalized: {\n        sql: `LOWER(TRIM(${CUBE}.metadata->>'os'))`,\n        type: `string`,\n        shown: false,\n      },\n\n      metadataDeviceNormalized: {\n        sql: `LOWER(TRIM(${CUBE}.metadata->>'device'))`,\n        type: `string`,\n        shown: false,\n      },\n\n      metadataCountryNormalized: {\n        sql: `LOWER(TRIM(${CUBE}.metadata->>'country'))`,\n        type: `string`,\n        shown: false,\n      },\n\n      metadataActionNormalized: {\n        sql: `LOWER(TRIM(${CUBE}.metadata->>'action'))`,\n        type: `string`,\n        shown: false,\n      },\n\n      ...embeddedDimensions,\n    },\n  });\n});\n\n// The rows an answer rule tests: the same Feedback Records, joined on the submission. Only queryRewrite\n// writes these members (cube.js); a caller naming one is refused.\nfor (let index = 1; index <= ANSWER_FILTER_ALIAS_COUNT; index += 1) {\n  cube(`AnswerFilter${index}`, {\n    sql: `SELECT id, tenant_id, submission_id, field_id, field_group_id, value_id, value_number FROM feedback_records`,\n\n    dimensions: {\n      id: { sql: `id`, type: `string`, primaryKey: true, shown: false },\n      fieldId: { sql: `field_id`, type: `string`, shown: false },\n      fieldGroupId: { sql: `field_group_id`, type: `string`, shown: false },\n      valueId: { sql: `value_id`, type: `string`, shown: false },\n      valueNumber: { sql: `value_number`, type: `number`, shown: false },\n    },\n  });\n}\n",
+          "name": "model/FeedbackRecords.js"
+        }
+      ],
+      "key": "cube-config",
+      "mounts": [
+        {
+          "path": "/cube/conf",
+          "service": "cube"
+        }
+      ]
+    }
+  ],
+  "description": "Open-source survey and experience management, a Typeform and Qualtrics alternative, on PostgreSQL with uploads in S3.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "formbricks",
+        "postgres",
+        "redis",
+        "s3",
+        "spicedb",
+        "hub",
+        "hub-worker",
+        "cube"
+      ],
+      "name": "Formbricks"
+    }
+  ],
+  "icon": "formbricks",
+  "id": "formbricks",
+  "name": "Formbricks",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "AUTHZED_CONSISTENCY": {
+          "value": "fully_consistent"
+        },
+        "AUTHZED_ENABLED": {
+          "value": "true"
+        },
+        "AUTHZED_ENDPOINT": {
+          "value": "${{ spicedb.PLOYZ_PRIVATE_DOMAIN }}:50051"
+        },
+        "AUTHZED_INSECURE": {
+          "value": "true"
+        },
+        "AUTHZED_SYSTEM_KEY": {
+          "value": "formbricks"
+        },
+        "AUTHZED_TOKEN": {
+          "value": "${{ spicedb.SPICEDB_GRPC_PRESHARED_KEY }}"
+        },
+        "BETTER_AUTH_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "BETTER_AUTH_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CRON_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "CUBEJS_API_SECRET": {
+          "value": "${{ cube.CUBEJS_API_SECRET }}"
+        },
+        "CUBEJS_API_URL": {
+          "value": "http://${{ cube.PLOYZ_PRIVATE_DOMAIN }}:4000"
+        },
+        "CUBEJS_JWT_AUDIENCE": {
+          "value": "formbricks-cube"
+        },
+        "CUBEJS_JWT_ISSUER": {
+          "value": "formbricks-web"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "EMAIL_VERIFICATION_DISABLED": {
+          "value": "1"
+        },
+        "ENCRYPTION_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "HUB_API_KEY": {
+          "value": "${{ hub.API_KEY }}"
+        },
+        "HUB_API_URL": {
+          "value": "http://${{ hub.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "PASSWORD_RESET_DISABLED": {
+          "value": "1"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "S3_BUCKET_NAME": {
+          "value": "formbricks"
+        },
+        "S3_ENDPOINT_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_FORCE_PATH_STYLE": {
+          "value": "1"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SKIP_STARTUP_MIGRATION": {
+          "value": "true"
+        },
+        "WEBAPP_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health/ready",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "formbricks",
+      "preDeployCommand": [
+        "sh",
+        "-c",
+        "node packages/database/dist/scripts/apply-migrations.js && formbricks-authzed upgrade prepare"
+      ],
+      "preDeployTimeout": 600,
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/formbricks/formbricks:6.3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "formbricks",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "formbricks"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "formbricks"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "SPICEDB_DATASTORE_CONN_URI": {
+          "value": "postgresql://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/spicedb?sslmode=disable"
+        },
+        "SPICEDB_DATASTORE_ENGINE": {
+          "value": "postgres"
+        },
+        "SPICEDB_GRPC_PRESHARED_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "SPICEDB_LOG_FORMAT": {
+          "value": "json"
+        },
+        "SPICEDB_TELEMETRY_ENDPOINT": {
+          "value": ""
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "grpc_health_probe",
+          "-addr=localhost:50051"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "spicedb",
+      "preDeployCommand": [
+        "spicedb",
+        "datastore",
+        "migrate",
+        "head"
+      ],
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "authzed/spicedb:v1.57.1",
+        "kind": "image"
+      },
+      "startCommand": [
+        "serve"
+      ]
+    },
+    {
+      "env": {
+        "API_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "DATABASE_URL": {
+          "value": "postgresql://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/hub?sslmode=disable"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "hub",
+      "preDeployCommand": [
+        "sh",
+        "-c",
+        "goose -dir /app/migrations postgres \"$DATABASE_URL\" up && river migrate-up --database-url \"$DATABASE_URL\""
+      ],
+      "source": {
+        "image": "ghcr.io/formbricks/hub:0.15",
+        "kind": "image"
+      }
+    },
+    {
+      "after": [
+        "hub"
+      ],
+      "env": {
+        "DATABASE_URL": {
+          "value": "postgresql://${{ postgres.PGUSER }}:${{ postgres.POSTGRES_PASSWORD }}@${{ postgres.PGHOST }}:${{ postgres.PGPORT }}/hub?sslmode=disable"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "/app/hub-worker"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "hub-worker",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ghcr.io/formbricks/hub:0.15",
+        "kind": "image"
+      },
+      "startCommand": [
+        "/app/hub-worker"
+      ]
+    },
+    {
+      "after": [
+        "hub"
+      ],
+      "env": {
+        "CUBEJS_API_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "CUBEJS_CACHE_AND_QUEUE_DRIVER": {
+          "value": "memory"
+        },
+        "CUBEJS_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "CUBEJS_DB_NAME": {
+          "value": "hub"
+        },
+        "CUBEJS_DB_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "CUBEJS_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "CUBEJS_DB_QUERY_TIMEOUT": {
+          "value": "60s"
+        },
+        "CUBEJS_DB_TYPE": {
+          "value": "postgres"
+        },
+        "CUBEJS_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "CUBEJS_DEFAULT_API_SCOPES": {
+          "value": "meta,data"
+        },
+        "CUBEJS_EXTERNAL_DEFAULT": {
+          "value": "false"
+        },
+        "CUBEJS_JWT_AUDIENCE": {
+          "value": "formbricks-cube"
+        },
+        "CUBEJS_JWT_ISSUER": {
+          "value": "formbricks-web"
+        }
+      },
+      "healthcheck": {
+        "path": "/readyz",
+        "port": 4000,
+        "timeoutSeconds": 120
+      },
+      "key": "cube",
+      "source": {
+        "image": "ghcr.io/formbricks/cube:1.8.35-2",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

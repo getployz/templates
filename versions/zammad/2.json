@@ -1,0 +1,463 @@
+{
+  "appVersion": "7",
+  "category": "support",
+  "description": "An open-source helpdesk and ticketing system for email, chat, phone and social channels, on PostgreSQL, Redis and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "zammad",
+        "railsserver",
+        "websocket",
+        "scheduler",
+        "postgres",
+        "redis",
+        "memcached",
+        "s3"
+      ],
+      "name": "Zammad"
+    }
+  ],
+  "icon": "zammad",
+  "id": "zammad",
+  "name": "Zammad",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "NGINX_SERVER_SCHEME": {
+          "value": "https"
+        },
+        "ZAMMAD_RAILSSERVER_HOST": {
+          "value": "${{ railsserver.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "ZAMMAD_WEBSOCKET_HOST": {
+          "value": "${{ websocket.PLOYZ_PRIVATE_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "timeoutSeconds": 300
+      },
+      "key": "zammad",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "ghcr.io/zammad/zammad:7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "zammad-nginx"
+      ],
+      "template": {
+        "id": "zammad",
+        "variant": "standard",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "ELASTICSEARCH_ENABLED": {
+          "value": "false"
+        },
+        "MEMCACHE_SERVERS": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "POSTGRESQL_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRESQL_DB_CREATE": {
+          "value": "false"
+        },
+        "POSTGRESQL_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRESQL_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRESQL_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRESQL_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RAILS_TRUSTED_PROXIES": {
+          "value": "127.0.0.1,::1,10.210.0.0/16,fdcd::/16"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_URL": {
+          "value": "http://${{ s3.RUSTFS_ACCESS_KEY }}:${{ s3.RUSTFS_SECRET_KEY }}@${{ s3.PLOYZ_PRIVATE_DOMAIN }}:8333/zammad?region=${{ s3.S3_REGION }}&force_path_style=true"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "railsserver",
+      "preDeployCommand": [
+        "bash",
+        "-c",
+        "set -e\n/opt/zammad/bin/docker-entrypoint zammad-init\nbundle exec rails r \"Setting.set('storage_provider', 'S3') if Setting.get('storage_provider') == 'DB'\"\n"
+      ],
+      "preDeployTimeout": 1800,
+      "source": {
+        "image": "ghcr.io/zammad/zammad:7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "zammad-railsserver"
+      ]
+    },
+    {
+      "after": [
+        "railsserver"
+      ],
+      "env": {
+        "ELASTICSEARCH_ENABLED": {
+          "value": "false"
+        },
+        "MEMCACHE_SERVERS": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "POSTGRESQL_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRESQL_DB_CREATE": {
+          "value": "false"
+        },
+        "POSTGRESQL_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRESQL_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRESQL_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRESQL_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RAILS_TRUSTED_PROXIES": {
+          "value": "127.0.0.1,::1,10.210.0.0/16,fdcd::/16"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_URL": {
+          "value": "http://${{ s3.RUSTFS_ACCESS_KEY }}:${{ s3.RUSTFS_SECRET_KEY }}@${{ s3.PLOYZ_PRIVATE_DOMAIN }}:8333/zammad?region=${{ s3.S3_REGION }}&force_path_style=true"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -s -o /dev/null -w '%{http_code}' --max-time 2 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: cGxveXotaGVhbHRoY2hlY2s=' http://127.0.0.1:6042/ | grep -q 101",
+        "timeoutSeconds": 300
+      },
+      "key": "websocket",
+      "source": {
+        "image": "ghcr.io/zammad/zammad:7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "zammad-websocket"
+      ]
+    },
+    {
+      "after": [
+        "railsserver"
+      ],
+      "env": {
+        "ELASTICSEARCH_ENABLED": {
+          "value": "false"
+        },
+        "MEMCACHE_SERVERS": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "POSTGRESQL_DB": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRESQL_DB_CREATE": {
+          "value": "false"
+        },
+        "POSTGRESQL_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRESQL_PASS": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRESQL_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRESQL_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RAILS_TRUSTED_PROXIES": {
+          "value": "127.0.0.1,::1,10.210.0.0/16,fdcd::/16"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_URL": {
+          "value": "http://${{ s3.RUSTFS_ACCESS_KEY }}:${{ s3.RUSTFS_SECRET_KEY }}@${{ s3.PLOYZ_PRIVATE_DOMAIN }}:8333/zammad?region=${{ s3.S3_REGION }}&force_path_style=true"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "grep",
+          "-q",
+          "background-worker",
+          "/proc/1/cmdline"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "scheduler",
+      "source": {
+        "image": "ghcr.io/zammad/zammad:7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "zammad-scheduler"
+      ]
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "zammad"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "startCommand": [
+        "postgres",
+        "-p",
+        "5432",
+        "-c",
+        "listen_addresses=*",
+        "-c",
+        "max_connections=200"
+      ],
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "MEMCACHED_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MEMCACHED_PORT": {
+          "exported": true,
+          "value": "11211"
+        }
+      },
+      "healthcheck": {
+        "command": "echo version | nc -w 1 127.0.0.1 11211 | grep -q VERSION"
+      },
+      "key": "memcached",
+      "source": {
+        "image": "memcached:1.6-alpine",
+        "kind": "image"
+      },
+      "startCommand": "memcached -I 1M"
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "zammad"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "variant": "standard",
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

@@ -1,10 +1,10 @@
-import { group, input, inputRef, meilisearch, ref, seaweedfs, secret, service, template, volume } from "../../src/helpers.ts";
+import { group, input, inputRef, meilisearch, ref, rustfs, secret, service, template, volume } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const search = meilisearch("meilisearch");
-const s3 = seaweedfs("s3", { sizeGb: 20, buckets: "karakeep" });
+const s3 = rustfs("s3", { sizeGb: 20, buckets: "karakeep" });
 
 const chrome = service("chrome", {
   image: "ghcr.io/karakeep-app/karakeep-chrome:158.0.8127.88-r2",
@@ -81,7 +81,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Karakeep with Docker, a bookmark app that tags what you save with AI",
   summary: "Run Karakeep on a server you rent: save links, notes and images, keep a readable copy of each page, and let AI tag them, with full-text search.",
   about:
-    "Karakeep (formerly Hoarder) is a place to throw everything you want to keep or read later: links, quick notes, images and PDFs. For each link it opens the page in a headless Chrome, keeps the readable text, the preview image and a screenshot, and makes all of it searchable. With an OpenAI API key, or a local model through Ollama, it tags and summarizes what you save on its own; without one, you tag by hand. Lists, highlights, RSS feeds, rules and a reader view round it out, and browser extensions and iOS and Android apps save from wherever you are.\n\nThis template runs Karakeep with its own headless Chrome for crawling, Meilisearch for search, and every saved file in an S3 bucket on SeaweedFS. Karakeep keeps its database, a single SQLite file, on a small volume.",
+    "Karakeep (formerly Hoarder) is a place to throw everything you want to keep or read later: links, quick notes, images and PDFs. For each link it opens the page in a headless Chrome, keeps the readable text, the preview image and a screenshot, and makes all of it searchable. With an OpenAI API key, or a local model through Ollama, it tags and summarizes what you save on its own; without one, you tag by hand. Lists, highlights, RSS feeds, rules and a reader view round it out, and browser extensions and iOS and Android apps save from wherever you are.\n\nThis template runs Karakeep with its own headless Chrome for crawling, Meilisearch for search, and every saved file in an S3 bucket on RustFS. Karakeep keeps its database, a single SQLite file, on a small volume.",
   replaces: [
     {
       name: "Raindrop.io Pro",
@@ -127,7 +127,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where is my data stored?",
-      a: "Users, bookmarks, tags and lists are in Karakeep's SQLite database on the `karakeep-data` volume. Screenshots, images, PDFs and uploads go to the `karakeep` bucket on the s3 service (SeaweedFS), which Karakeep reads and serves itself, so the bucket needs no public address. Meilisearch keeps the search index, which Karakeep can rebuild from the database under **Admin settings** → **Background jobs**.",
+      a: "Users, bookmarks, tags and lists are in Karakeep's SQLite database on the `karakeep-data` volume. Screenshots, images, PDFs and uploads go to the `karakeep` bucket on the s3 service (RustFS), which Karakeep reads and serves itself, so the bucket needs no public address. Meilisearch keeps the search index, which Karakeep can rebuild from the database under **Admin settings** → **Background jobs**.",
     },
     {
       q: "Why doesn't Forgot your password work?",

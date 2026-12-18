@@ -6,7 +6,7 @@ Grafana Loki stores your apps' logs, indexed by a few labels and compressed in o
 
 - **loki** (`grafana/loki:3.7`), single-binary Loki on port `3100`, private only, with the `/ready` health check. It keeps logs for 31 days.
 - **loki-grafana** (`grafana/grafana:13.0`) on port `3000`, with the `/api/health` health check and the Ployz login on its public address.
-- **loki-s3**, a SeaweedFS S3 store for Loki's chunks and index.
+- **loki-s3**, a RustFS S3 store for Loki's chunks and index.
 - **loki-postgres**, PostgreSQL for Grafana's users, dashboards and alerts.
 - **loki-data** (Loki's write-ahead log and compactor scratch), **loki-s3-data** and **loki-postgres-data** volumes.
 - **loki-settings** (`loki.yaml`) and **loki-grafana-datasources** configs.

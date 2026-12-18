@@ -1,6 +1,6 @@
 # Rybbit
 
-Rybbit is open-source, cookie-free web and product analytics: traffic, sessions, user profiles, goals, funnels, journeys, retention, web vitals, errors and session replay on one dashboard. This template runs it with PostgreSQL, ClickHouse and Redis, as Rybbit's own Docker Compose file does.
+Rybbit is open-source, cookie-free web and product analytics: traffic, sessions, user profiles, goals, funnels, journeys, retention, errors and session replay on one dashboard. This template runs it with PostgreSQL, ClickHouse and Redis, as Rybbit's own Docker Compose file does.
 
 ## What gets deployed
 
@@ -23,7 +23,7 @@ Rybbit is open-source, cookie-free web and product analytics: traffic, sessions,
 ## Settings on the backend service
 
 - `DISABLE_SIGNUP`: `false` at install, so you can make the first account. Set it to `true` afterwards.
-- `MAPBOX_TOKEN`: a Mapbox token for the **Globe** page.
+- `MAPBOX_TOKEN`: add this variable with a Mapbox token for the **Globe** page.
 - `DISABLE_TELEMETRY`: `true`, so Rybbit sends no daily usage count to its developers.
 - `CLUSTER_WORKERS`: how many API processes run (`2`). Raise it for heavy traffic on a bigger Server.
 

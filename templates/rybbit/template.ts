@@ -95,7 +95,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Rybbit, open-source web and product analytics",
   summary: "Run Rybbit with PostgreSQL, ClickHouse and Redis on a server you rent: cookie-free analytics with sessions, funnels, goals, journeys and session replay.",
   about:
-    "Rybbit is open-source web and product analytics, a fuller alternative to Google Analytics. One script tag counts pageviews, sources, countries, devices and custom events without cookies, and the dashboard goes past the traffic overview: sessions and user profiles, goals, funnels, journeys, retention, web vitals, JavaScript errors and session replay, plus a SQL query page and dashboards of your own. It filters bot traffic out by default and updates live.\n\nThis template runs Rybbit the way its own Docker Compose file does: the backend on PostgreSQL for accounts and sites, ClickHouse for events and Redis for live session state, with the web client beside it. A small Caddy service puts both on one https address, which is where you sign in and where your sites load the script and send events. You create your account on the first visit.",
+    "Rybbit is open-source web and product analytics, a fuller alternative to Google Analytics. One script tag counts pageviews, sources, countries, devices and custom events without cookies, and the dashboard goes past the traffic overview: sessions and user profiles, goals, funnels, journeys, retention, JavaScript errors and session replay, plus a SQL query page and dashboards of your own. It filters bot traffic out by default and updates live.\n\nThis template runs Rybbit the way its own Docker Compose file does: the backend on PostgreSQL for accounts and sites, ClickHouse for events and Redis for live session state, with the web client beside it. A small Caddy service puts both on one https address, which is where you sign in and where your sites load the script and send events. You create your account on the first visit.",
   replaces: [
     {
       name: "Rybbit Cloud Standard",
@@ -132,7 +132,7 @@ export const meta: TemplateMeta = {
   faqs: [
     {
       q: "Is self-hosted Rybbit free?",
-      a: "Yes. Rybbit is open source under the AGPLv3, with no limit on sites, pageviews or team members, so you pay only for the server. Rybbit's paid cloud adds hosting, support, single sign-on and a few cloud-only extras such as email reports.",
+      a: "Yes. Rybbit is open source under the AGPLv3, with no limit on sites, pageviews or team members, so you pay only for the server. Rybbit's paid cloud adds hosting and support, Google and GitHub sign-in, email reports, and a few cloud-only pages such as Web Vitals and Search Console.",
     },
     {
       q: "Who can sign up to my Rybbit?",
@@ -144,7 +144,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does Rybbit send email?",
-      a: "No. Self-hosted Rybbit has no mail setup: invitations, weekly reports and password-reset emails only go out on Rybbit's own cloud. Nothing is logged in their place. Keep your password in a password manager, and add a second owner under **Settings** → **Organization** so someone can get back in.",
+      a: "No. Self-hosted Rybbit has no mail setup: invitations, weekly reports and password-reset emails only go out on Rybbit's own cloud. Nothing is logged in their place. Self-hosted Rybbit has no way to reset a forgotten password, so keep yours in a password manager. A second owner under **Settings** → **Organization** keeps your sites reachable if one of you is locked out.",
     },
     {
       q: "Why don't my own visits show up?",
@@ -152,7 +152,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I get the globe and maps?",
-      a: "The **Globe** page draws on Mapbox. Create a free token at mapbox.com, set it as `MAPBOX_TOKEN` on the backend service and deploy. Countries, regions and cities work without it, from the GeoIP database built into Rybbit.",
+      a: "The **Globe** page draws on Mapbox. Create a free token at mapbox.com, add it as a `MAPBOX_TOKEN` variable on the backend service and deploy. Countries, regions and cities work without it, from the GeoIP database built into Rybbit.",
     },
     {
       q: "Where does Rybbit keep my data?",

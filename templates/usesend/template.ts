@@ -39,7 +39,7 @@ export default template({
   requires: ["healthcheck_port"],
   appVersion: "1.11",
   name: "useSend",
-  description: "Open-source email sending platform on your own Amazon SES: a REST API, SMTP-free SDKs, campaigns and delivery tracking, on PostgreSQL and Redis.",
+  description: "Open-source email sending platform on your own Amazon SES: a REST API and SDKs, campaigns and delivery tracking, on PostgreSQL and Redis.",
   category: "communication",
   icon: "usesend",
   inputs: [
@@ -96,7 +96,7 @@ export const meta: TemplateMeta = {
   title: "Self-host useSend, the open-source Resend alternative on Amazon SES",
   summary: "Run useSend on your own server with PostgreSQL and Redis: an email API, campaigns and delivery tracking that send through your own Amazon SES account.",
   about:
-    "useSend (formerly Unsend) is an open-source email sending platform for developers, an alternative to Resend, SendGrid and Postmark that sends through your own Amazon SES account. Your apps send transactional email through its REST API or its SDKs for TypeScript, Python, Go and PHP. It verifies your sending domains with DKIM and SPF records, follows every email through sent, delivered, bounced, complained, opened and clicked, and keeps suppression lists. It also has contact books, a visual editor for templates and marketing campaigns, webhooks, and teams with API keys per domain.\n\nSelf-hosting suits you if you send a lot: Amazon SES charges $0.10 per 1,000 emails, a fraction of a hosted email API, and useSend adds the dashboard, analytics and API that SES lacks. This template runs the official useSend image on PostgreSQL, with Redis for its sending queues and an S3 store for images in your campaigns. You sign in with GitHub and give useSend an AWS access key when you install.",
+    "useSend (formerly Unsend) is an open-source email sending platform for developers, an alternative to Resend, SendGrid and Postmark that sends through your own Amazon SES account. Your apps send transactional email through its REST API or its SDKs for TypeScript, Python and Go. It verifies your sending domains with DKIM and SPF records, follows every email through sent, delivered, bounced, complained, opened and clicked, and keeps suppression lists. It also has contact books, a visual editor for templates and marketing campaigns, webhooks, and teams with API keys per domain.\n\nSelf-hosting suits you if you send a lot: Amazon SES charges $0.10 per 1,000 emails, a fraction of a hosted email API, and useSend adds the dashboard, analytics and API that SES lacks. This template runs the official useSend image on PostgreSQL, with Redis for its sending queues and an S3 store for images in your campaigns. You sign in with GitHub and give useSend an AWS access key when you install.",
   replaces: [
     { name: "Resend Pro", url: "https://resend.com/pricing", price: "$20 a month for 50,000 emails" },
     { name: "SendGrid Essentials", url: "https://www.twilio.com/en-us/products/email-api/pricing", price: "from $19.95 a month for 50,000 emails" },
@@ -122,7 +122,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What do I need before I install?",
-      a: "Two things. A **GitHub OAuth app**, because useSend signs people in with GitHub: create one under GitHub **Settings** → **Developer settings** → **OAuth Apps**, with any homepage, and paste its Client ID and a client secret. You set its callback URL once you know your useSend address. And an **AWS access key** for an IAM user with the AmazonSESFullAccess and AmazonSNSFullAccess policies, so useSend can send through SES and set up the SNS topic that reports deliveries.",
+      a: "Two things. A **GitHub OAuth app**, because useSend signs people in with GitHub: create one under GitHub **Settings** → **Developer settings** → **OAuth Apps**, with any placeholder for the homepage and the callback URL, which GitHub requires, and paste its Client ID and a client secret. You fix the callback URL once you know your useSend address. And an **AWS access key** for an IAM user with the AmazonSESFullAccess and AmazonSNSFullAccess policies, so useSend can send through SES and set up the SNS topic that reports deliveries.",
     },
     {
       q: "Who can sign in?",

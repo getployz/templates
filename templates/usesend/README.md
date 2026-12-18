@@ -15,7 +15,7 @@ The template generates `NEXTAUTH_SECRET`, which signs sign-in sessions.
 
 useSend signs people in with GitHub and sends through Amazon SES, so the install asks for both:
 
-- **GitHub OAuth app Client ID** and **client secret**: create an OAuth app in GitHub under **Settings** → **Developer settings** → **OAuth Apps**. Any homepage works for now. Once you know your useSend address, set the app's **Authorization callback URL** to `https://<your useSend address>/api/auth/callback/github`.
+- **GitHub OAuth app Client ID** and **client secret**: create an OAuth app in GitHub under **Settings** → **Developer settings** → **OAuth Apps**. GitHub asks for a homepage and an **Authorization callback URL** up front; any placeholder such as `https://example.com` works for both. Once you know your useSend address, set the app's **Authorization callback URL** to `https://<your useSend address>/api/auth/callback/github`.
 - **AWS access key ID** and **secret access key** for an IAM user with the `AmazonSESFullAccess` and `AmazonSNSFullAccess` policies. useSend sends through SES and creates the SNS topic and configuration sets that report deliveries.
 - **Default AWS region**: the SES region useSend suggests, `us-east-1` unless you pick another.
 

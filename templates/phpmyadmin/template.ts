@@ -54,7 +54,7 @@ export const meta: TemplateMeta = {
     "phpMyAdmin is the web admin tool most people learn MySQL with. It lists every database and table in a tree, lets you browse, search, edit and insert rows, change table structure and indexes, run SQL with syntax highlighting, manage users and privileges, and import or export a database as SQL, CSV and other formats.\n\nThis template runs phpMyAdmin from its official Docker image behind your Ployz login. Instead of a form asking for a user and password, phpMyAdmin opens straight into the databases you've handed it by reference: add a `DATABASE_URL_<NAME>` variable such as `${{ mysql.MYSQL_URL }}`, and that database appears in phpMyAdmin's server list, signed in with its own user. phpMyAdmin can't reach any other server, and your databases never need a public port.",
   replaces: [
     { name: "TablePlus", url: "https://tableplus.com/pricing", price: "$99 per device, one-time" },
-    { name: "Navicat for MySQL", url: "https://www.navicat.com/en/store/navicat-for-mysql", price: "$249 per user, one-time" },
+    { name: "Navicat for MySQL", url: "https://www.navicat.com/en/store/navicat-for-mysql-plan", price: "$419 per user, one-time" },
   ],
   minServer: { memoryGb: 1, diskGb: 5 },
   monthlyCost: {

@@ -7,7 +7,7 @@ Documenso is an open-source app for signing documents online, an alternative to 
 - **documenso** (`documenso/documenso`) on port `3000`, public, with Documenso's `/api/health` health check, which fails when the database is down and also reports whether the signing certificate loads. It serves the app, the signing pages and the API, runs the background jobs, and migrates the database each time it starts.
 - **postgres** for accounts, documents, fields, audit logs and settings.
 - **redis** for Documenso's background job queue (BullMQ): emails, sealing signed documents and webhooks.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `documenso` bucket for uploaded and signed PDFs and the signing certificate. It has a public address, because Documenso's API hands out signed links to files in it.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `documenso` bucket for uploaded and signed PDFs and the signing certificate. It has a public address, because Documenso's API hands out signed links to files in it.
 - **signing**, a small script mounted on documenso that loads the signing certificate before Documenso starts.
 
 The documenso service keeps no volume, so it can move between servers. The template generates `NEXTAUTH_SECRET`, `NEXT_PRIVATE_ENCRYPTION_KEY`, `NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY` and `NEXT_PRIVATE_SIGNING_PASSPHRASE` at install. Keep them: Documenso encrypts saved secrets with the keys, and the passphrase unlocks the signing certificate.

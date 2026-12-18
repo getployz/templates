@@ -1,4 +1,4 @@
-import { config, group, hex, input, inputRef, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { config, group, hex, input, inputRef, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
 export const meta: TemplateMeta = {
@@ -76,13 +76,24 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "AGPL-3.0-only",
-  verified: "2026-12-17",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 558,
+    services: {
+      documenso: 418,
+      postgres: 80,
+      redis: 6,
+      s3: 54,
+    },
+    diskMb: 17,
+  },
   pairsWith: ["n8n", "twenty", "calcom"],
 };
 
 const db = postgres("postgres", { database: "documenso" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "documenso", public: true });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "documenso", public: true });
 const certScript = "/etc/documenso-signing/signing-cert.mjs";
 
 const signing = config(
@@ -146,7 +157,7 @@ writeFileSync(env.NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH, p12, { mode: 0o600 });
 
 const app = service("documenso", {
   image: "documenso/documenso:v2.23.1",
-  template: { id: "documenso", version: 1 },
+  template: { id: "documenso", version: 2 },
   startCommand: ["sh", "-c", `node ${certScript} && exec sh start.sh`],
   healthcheck: { path: "/api/health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
@@ -181,7 +192,7 @@ const app = service("documenso", {
 
 export default template({
   id: "documenso",
-  version: 1,
+  version: 2,
   requires: ["healthcheck_port"],
   appVersion: "2.23",
   name: "Documenso",

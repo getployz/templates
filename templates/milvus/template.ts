@@ -16,7 +16,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host Milvus: a vector database for RAG and semantic search",
   summary: "Run Milvus standalone, the open-source vector database, on a server you rent. Vectors for RAG and semantic search behind a password, with segments kept in S3.",
-  about: "Milvus is a vector database built for similarity search at scale. You store vectors with scalar fields in collections, index them with HNSW, IVF or DiskANN, and search them by similarity, by keyword with BM25 full-text search, or both at once with hybrid search, with filters on the fields. It backs retrieval-augmented generation (RAG), semantic search, recommendations and image search, and has clients for Python, Node.js, Go and Java plus a REST API.\n\nHosting it yourself suits you when a managed vector database bills by the compute unit or the vector, and your app already runs on a server. This template runs Milvus standalone with user authentication on and a `root` password you choose at install. Collection data, indexes and the write-ahead log go to SeaweedFS, an S3-compatible store in the same project, and Milvus's metadata lives in its embedded etcd on a volume. Apps in the same project connect over the private network with gRPC or REST, and its https address serves the REST API to anyone holding the password.",
+  about: "Milvus is a vector database built for similarity search at scale. You store vectors with scalar fields in collections, index them with HNSW, IVF or DiskANN, and search them by similarity, by keyword with BM25 full-text search, or both at once with hybrid search, with filters on the fields. It backs retrieval-augmented generation (RAG), semantic search, recommendations and image search, and has clients for Python, Node.js, Go and Java plus a REST API.\n\nHosting it yourself suits you when a managed vector database bills by the compute unit or the vector, and your app already runs on a server. This template runs Milvus standalone with user authentication on and a `root` password you choose at install. Collection data, indexes and the write-ahead log go to RustFS, an S3-compatible store in the same project, and Milvus's metadata lives in its embedded etcd on a volume. Apps in the same project connect over the private network with gRPC or REST, and its https address serves the REST API to anyone holding the password.",
   replaces: [
     {
       name: "Zilliz Cloud Dedicated Standard",
@@ -66,7 +66,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where is my data kept?",
-      a: "Collection data, indexes and the write-ahead log are in the `milvus` bucket of the s3 service, SeaweedFS, on the s3-data volume. Milvus's metadata, which collections exist and where their files are, is in its embedded etcd on the milvus-data volume. Both stay across restarts and redeploys; keep the two together, since neither is useful without the other.",
+      a: "Collection data, indexes and the write-ahead log are in the `milvus` bucket of the s3 service, RustFS, on the s3-data volume. Milvus's metadata, which collections exist and where their files are, is in its embedded etcd on the milvus-data volume. Both stay across restarts and redeploys; keep the two together, since neither is useful without the other.",
     },
     {
       q: "Does it work with LangChain, LlamaIndex, Dify or n8n?",
@@ -75,6 +75,15 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 655,
+    services: {
+      milvus: 581,
+      s3: 74,
+    },
+    diskMb: 24,
+  },
   pairsWith: [
     "ollama",
     "dify",
@@ -82,13 +91,13 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { config, group, input, inputRef, seaweedfs, service, template, volume } from "../../src/helpers.ts";
+import { config, group, input, inputRef, rustfs, service, template, volume } from "../../src/helpers.ts";
 
-const s3 = seaweedfs("s3", { buckets: "milvus" });
+const s3 = rustfs("s3", { buckets: "milvus" });
 
 const milvus = service("milvus", {
   image: "milvusdb/milvus:v3.0.8",
-  template: { id: "milvus", version: 1 },
+  template: { id: "milvus", version: 2 },
   startCommand: ["milvus", "run", "standalone"],
   healthcheck: { path: "/healthz", port: 9091, timeoutSeconds: 300 },
   public: { port: 19530 },
@@ -115,7 +124,7 @@ const milvus = service("milvus", {
 
 export default template({
   id: "milvus",
-  version: 1,
+  version: 2,
   requires: ["healthcheck_port"],
   appVersion: "3.0",
   name: "Milvus",

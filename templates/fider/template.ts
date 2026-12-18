@@ -125,7 +125,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can Fider notify Slack or Discord?",
-      a: "Yes. Under **Site Settings** → **Webhooks**, send new posts, comments and status changes to Slack, Discord, n8n or any URL. Your API key, for reading and writing posts from your own tools, is under **My Settings**.",
+      a: "Yes. Under **Site Settings** → **Webhooks**, send new posts, comments and status changes to Slack, Discord, n8n or any URL. Administrators and collaborators find their API key, for reading and writing posts from your own tools, under **My Settings**.",
     },
     {
       q: "Where is my data stored?",

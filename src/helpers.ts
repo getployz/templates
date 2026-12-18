@@ -1141,6 +1141,38 @@ export function weaviate(
 }
 
 /**
+ * SurrealDB on the 2.x line in single-node mode, with RocksDB on a volume, reachable only on the private network. Every
+ * client signs in as `root` with a generated password. Services in the project read `SURREAL_URL` (the WebSocket RPC
+ * endpoint), `SURREAL_USER` and `SURREAL_PASSWORD`. The image has no shell and runs as UID 65532, so the volume mounts on
+ * the home directory that user owns, and Docker's copy-up hands the empty volume to it.
+ */
+export function surrealdb(
+  key = "surrealdb",
+  opts?: { sizeGb?: number; volumeKey?: string },
+): Bundle<"SURREAL_URL" | "SURREAL_USER" | "SURREAL_PASSWORD"> {
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: "surrealdb/surrealdb:v2",
+      startCommand: ["start"],
+      healthcheck: { path: "/health", port: 8000, timeoutSeconds: 120 },
+      env: {
+        SURREAL_PATH: "rocksdb:/home/nonroot/data",
+        SURREAL_LOG: "info",
+        SURREAL_PASS: { value: secret(32), exported: true },
+        ...exportedEnv({
+          SURREAL_USER: "root",
+          SURREAL_URL: `ws://${PRIVATE_HOST}:8000/rpc`,
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/home/nonroot" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, { SURREAL_URL: "SURREAL_URL", SURREAL_USER: "SURREAL_USER", SURREAL_PASSWORD: "SURREAL_PASS" }),
+  };
+}
+
+/**
  * Ollama serving local models on the private network, with no auth. `models` is a space-separated list, such as an
  * input reference, that Ollama downloads after it starts; an empty or dropped value downloads nothing.
  */

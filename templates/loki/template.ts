@@ -112,7 +112,7 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Open the Grafana address, shown on the loki-grafana service in the dashboard, once the deploy finishes.",
     "Choose **Continue with Ployz** and sign in. Grafana opens already signed in as you, with Loki added as its data source.",
-    "Send your app's logs: on your app's service in the same environment, add the variable `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` with the value `http://${{ loki.PLOYZ_PRIVATE_DOMAIN }}:3100/otlp/v1/logs`, and `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL` with `http/protobuf`, then **Deploy**. Your app needs an OpenTelemetry SDK or agent to send them; use your Loki service's name in place of `loki`.",
+    "Send your app's logs: on your app's service in the same environment, add the variables `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` with the value `http://${{ loki.PLOYZ_PRIVATE_DOMAIN }}:3100/otlp/v1/logs`, `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL` with `http/protobuf`, and `OTEL_SERVICE_NAME` with your app's name, then **Deploy**. Your app needs an OpenTelemetry SDK or agent to send them; use your Loki service's name in place of `loki`.",
     "In Grafana, open **Drilldown** → **Logs**. Each service that sends logs gets a panel; open one to read its lines, or use **Explore** with a LogQL query such as `{service_name=\"my-app\"} |= \"error\"`.",
   ],
   faqs: [
@@ -126,7 +126,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do my apps send logs?",
-      a: "Over OpenTelemetry. Loki takes OTLP logs over HTTP at `http://<loki private address>:3100/otlp/v1/logs`, so any app with an OpenTelemetry SDK, an OpenTelemetry Collector or Grafana Alloy can send them: set `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` to that address and `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL` to `http/protobuf`. Promtail, Fluent Bit and Vector can push to Loki's own API at `http://<loki private address>:3100/loki/api/v1/push`. The `service.name` resource attribute becomes the `service_name` label you search by.",
+      a: "Over OpenTelemetry. Loki takes OTLP logs over HTTP at `http://<loki private address>:3100/otlp/v1/logs`, so any app with an OpenTelemetry SDK, an OpenTelemetry Collector or Grafana Alloy can send them: set `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` to that address, `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL` to `http/protobuf` and `OTEL_SERVICE_NAME` to the app's name. Grafana Alloy, Fluent Bit and Vector can also push to Loki's own API at `http://<loki private address>:3100/loki/api/v1/push`. The `service.name` resource attribute becomes the `service_name` label you search by.",
     },
     {
       q: "Does Loki collect my containers' logs on its own?",
@@ -150,13 +150,25 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I add Prometheus or other data sources to this Grafana?",
-      a: "Yes. Add the Prometheus template to the same environment, then in Grafana open **Connections** → **Data sources** → **Add data source** → **Prometheus** and enter `http://<prometheus private address>:9090`. Metrics and logs then sit side by side in the same dashboards.",
+      a: "Yes. With a Prometheus running in the same environment, open **Connections** → **Data sources** → **Add data source** → **Prometheus** and enter `http://<prometheus private address>:9090`. Metrics and logs then sit side by side in the same dashboards.",
     },
     {
       q: "Loki or Elasticsearch?",
       a: "Loki indexes only labels and keeps lines compressed in S3, so it needs far less memory and disk than Elasticsearch, but a search that isn't narrowed by labels reads more data. Pick Elasticsearch or OpenSearch for full-text relevance search across everything; pick Loki for cheap, long retention you search by service and grep.",
     },
   ],
-  pairsWith: ["grafana", "openobserve", "signoz"],
+  pairsWith: ["openobserve", "signoz", "uptime-kuma"],
   license: "AGPL-3.0-only",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 574,
+    services: {
+      loki: 162,
+      grafana: 237,
+      postgres: 54,
+      s3: 121,
+    },
+    diskMb: 18,
+  },
 };

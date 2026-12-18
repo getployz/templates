@@ -26,9 +26,10 @@ Loki has no UI and no authentication, so it has no public address. Any service o
 Loki has no agent that reads your containers' output: that would need the Docker socket, which Ployz doesn't give a service. Apps send their own logs over OpenTelemetry (OTLP over HTTP) instead. On your app's service, set:
 
 - `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` to `http://${{ loki.PLOYZ_PRIVATE_DOMAIN }}:3100/otlp/v1/logs`, using your Loki service's name in place of `loki`;
-- `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL` to `http/protobuf`.
+- `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL` to `http/protobuf`;
+- `OTEL_SERVICE_NAME` to your app's name, which becomes the `service_name` label you search by.
 
-The app needs an OpenTelemetry SDK or agent. Promtail, Fluent Bit and Vector can push to `http://<loki private address>:3100/loki/api/v1/push` instead. Then open **Drilldown** → **Logs** in Grafana.
+The app needs an OpenTelemetry SDK or agent. Grafana Alloy, Fluent Bit and Vector can also push to `http://<loki private address>:3100/loki/api/v1/push` instead. Then open **Drilldown** → **Logs** in Grafana.
 
 ## Upstream
 

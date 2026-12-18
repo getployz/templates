@@ -31,7 +31,7 @@ The template doesn't set up email, and the image has no mail program, so Dolibar
 
 ## Updates
 
-The template follows Dolibarr 24, so each deploy picks up its latest 24.0.x release. Dolibarr's image upgrades the database only when no `install.lock` is in the documents volume, and it writes one after the first start, so a move to a newer line needs that upgrade run.
+The template follows Dolibarr 24, so each deploy picks up its latest 24.0.x release. Dolibarr's image upgrades the database only while the documents volume has no `install.lock`, so the dolibarr service removes that file on each start: the image then compares versions, saves `backup-before-upgrade.sql` and runs Dolibarr's upgrade when the database is older, and locks again before the web server starts. The installer pages stay locked throughout, by an `install.lock` in the container itself.
 
 ## License
 

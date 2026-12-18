@@ -91,10 +91,16 @@
       "public": {
         "port": 80
       },
+      "replaceEntrypoint": true,
       "source": {
         "image": "dolibarr/dolibarr:24",
         "kind": "image"
       },
+      "startCommand": [
+        "sh",
+        "-c",
+        "touch /var/www/html/install.lock && rm -f /var/www/documents/install.lock && exec docker-run.sh apache2-foreground"
+      ],
       "template": {
         "id": "dolibarr",
         "version": 1

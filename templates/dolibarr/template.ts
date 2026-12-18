@@ -20,9 +20,18 @@ const database = {
  */
 const signInPage = "curl -s -o /dev/null -w '%{http_code}' -b /tmp/healthcheck-cookie -c /tmp/healthcheck-cookie http://127.0.0.1/index.php | grep -qx 200";
 
+/**
+ * The image upgrades the database only while the documents volume has no install.lock, and Dolibarr sends every page to
+ * its locked installer once the files are a patch ahead of the database. So each start drops that lock, letting the
+ * image upgrade and lock again, and first locks the installer pages in the container itself.
+ */
+const start = "touch /var/www/html/install.lock && rm -f /var/www/documents/install.lock && exec docker-run.sh apache2-foreground";
+
 const app = service("dolibarr", {
   image: "dolibarr/dolibarr:24",
   template: { id: "dolibarr", version },
+  startCommand: ["sh", "-c", start],
+  replaceEntrypoint: true,
   healthcheck: { command: signInPage, timeoutSeconds: 600 },
   public: { port: 80 },
   env: {
@@ -170,7 +179,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I update Dolibarr?",
-      a: "The template follows Dolibarr 24, so each deploy picks up its latest 24.0.x release, which keeps the same database layout. Don't change the image to a newer line such as `dolibarr/dolibarr:25` yourself: Dolibarr's image runs the database upgrade only before its first install is locked, so the new version would start on the old database layout.",
+      a: "The template follows Dolibarr 24, so each deploy picks up its latest 24.0.x release. On start, Dolibarr's image compares its version with the database's, saves a dump of the database to the documents volume, and runs Dolibarr's upgrade when the database is older. Move to a newer line such as Dolibarr 25 when this template does.",
     },
     {
       q: "How do I back up Dolibarr?",

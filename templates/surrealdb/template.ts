@@ -64,7 +64,7 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026.",
   },
   firstSteps: [
-    "SurrealDB shows Online on the surrealdb service in the dashboard once it answers its health check. Its address on the service is for database clients, not a web page: a browser that opens it is sent on to SurrealDB Studio.",
+    "SurrealDB shows Online on the surrealdb service in the dashboard once it answers its health check. Its address on the service is for database clients, not a web page: a browser that opens it is sent on to SurrealDB's website.",
     "Open [SurrealDB Studio](https://surrealdb.com/studio), as the desktop app (no account needed) or at studio.surrealdb.com (with a free SurrealDB account), and create a connection: protocol **WSS**, your address from the dashboard, **Root** sign-in, username `root` and the password you chose at install.",
     "In the **Query** view, on the `main` namespace and `main` database, run `CREATE person:ada SET name = 'Ada', langs = ['en', 'fr'];` then `SELECT * FROM person;`. The record comes back, and it's on the database's volume, so it survives a redeploy.",
     "Connect your app. Apps in the same project add the variables `SURREAL_URL` with `${{ surrealdb.SURREAL_URL }}`, `SURREAL_USER` with `${{ surrealdb.SURREAL_USER }}` and `SURREAL_PASSWORD` with `${{ surrealdb.SURREAL_PASS }}`, then deploy. Better, define a user for each app with `DEFINE USER` and give it that one instead.",
@@ -110,6 +110,14 @@ export const meta: TemplateMeta = {
   license: "BUSL-1.1",
   licenseNote: "SurrealDB is source-available under the Business Source License 1.1: free to use, except to offer it to third parties as a database service in which they create and manage their own schemas or tables. It becomes Apache-2.0 on 1 January 2030.",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 80,
+    services: {
+      surrealdb: 80,
+    },
+    diskMb: 1,
+  },
   pairsWith: [
     "open-notebook",
     "postgres",

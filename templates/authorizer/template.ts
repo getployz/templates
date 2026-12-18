@@ -7,8 +7,8 @@ const db = postgres("postgres", { database: "authorizer" });
 const cache = redis("redis");
 
 /**
- * Authorizer 2 takes its settings only as flags, so a shell turns the variables into flags. SMTP flags are added only
- * when their variable is set, so email can be turned on from the dashboard.
+ * Authorizer 2 takes its settings only as flags, so a shell turns the variables into flags. ALLOWED_ORIGINS and the SMTP
+ * flags are added only when their variable is set, so apps and email can be added from the dashboard.
  */
 const start = [
   "exec ./authorizer",
@@ -16,6 +16,7 @@ const start = [
   '--database-url="$DATABASE_URL"',
   '--redis-url="$REDIS_URL"',
   '--url="$AUTHORIZER_URL"',
+  '--allowed-origins="$AUTHORIZER_URL${ALLOWED_ORIGINS:+,$ALLOWED_ORIGINS}"',
   '--admin-secret="$ADMIN_SECRET"',
   '--client-id="$CLIENT_ID"',
   '--client-secret="$CLIENT_SECRET"',
@@ -97,7 +98,8 @@ export const meta: TemplateMeta = {
     "Once the deploy finishes, open the address shown on the **authorizer** service in the dashboard. It opens Authorizer's admin dashboard.",
     "Sign in with the admin secret you chose when you installed the template; the username is always `admin`. The **Overview** page shows your **Default Client ID**, which your apps use.",
     "Open `https://<your Authorizer address>/app` in another tab. That's the login page your users see: choose **Sign Up**, enter a name, email and password, and choose **Sign Up**. Authorizer offers to set up two-factor login; set it up or choose **Skip for now**, and you're signed in.",
-    "Back in the admin dashboard, open **Users**: your new user is there, where you can give it roles, verify its email or turn on two-factor login. To connect your app, use an Authorizer SDK with your address and client ID.",
+    "Back in the admin dashboard, open **Users**: your new user is there, where you can give it roles, verify its email or turn on two-factor login.",
+    "To connect your app, add `ALLOWED_ORIGINS` = `https://<your app's address>` to the authorizer service's variables and deploy, so Authorizer accepts sign-ins from it and redirects back to it. Then use an Authorizer SDK in your app with your Authorizer address and the client ID.",
   ],
   faqs: [
     {
@@ -106,11 +108,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I connect my app?",
-      a: "Use Authorizer's SDK for your framework, such as `@authorizerdev/authorizer-react` or `authorizer-js`, with `authorizerURL` set to your Authorizer address, `redirectURL` to your app, and `clientID` from the dashboard's **Overview** page. Any OAuth 2.0 or OpenID Connect library works too: point it at `https://<your Authorizer address>`, which serves `/.well-known/openid-configuration`. For a separate client per app, with its own secret and redirect URLs, open **Identity** → **Clients** in the dashboard.",
+      a: "First tell Authorizer about your app: add `ALLOWED_ORIGINS` to the authorizer service's variables with your app's address, such as `https://app.example.com` (several go comma-separated, with no spaces), and deploy. Until then Authorizer refuses sign-ins from other sites and redirects only to itself. Then use Authorizer's SDK for your framework, such as `@authorizerdev/authorizer-react` or `authorizer-js`, with `authorizerURL` set to your Authorizer address, `redirectURL` to your app, and `clientID` from the dashboard's **Overview** page. Any OAuth 2.0 or OpenID Connect library works too: point it at `https://<your Authorizer address>`, which serves `/.well-known/openid-configuration`, with that client ID. To give an app its own client ID and secret, open **Identity** → **Clients** in the dashboard.",
     },
     {
       q: "Can anyone sign up?",
-      a: "Yes, by default: the login page at `/app` and the API both let anyone create an account with an email and password. To make sign-up invite-only, add `--enable-signup=false` to the start command under the authorizer service's settings and deploy; then add people from the dashboard under **Users**.",
+      a: "Yes, by default: the login page at `/app` and the API both let anyone create an account with an email and password. To make sign-up invite-only, add `--enable-signup=false` to the start command under the authorizer service's settings and deploy; then invite people from the dashboard under **Users** → **Invite Members**, which needs email set up first (see below).",
     },
     {
       q: "How do I send emails such as password resets and magic links?",

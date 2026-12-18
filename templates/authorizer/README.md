@@ -10,7 +10,11 @@
 
 ## First run
 
-Open the authorizer service's address: it opens the admin dashboard. Sign in with your admin secret. Your users sign up and in at `/app`.
+Open the authorizer service's address: it opens the admin dashboard. Sign in as `admin` with your admin secret. Your users sign up and in at `/app`.
+
+## Connecting apps
+
+Authorizer accepts sign-ins from, and redirects back to, only its own address until you list your apps: add `ALLOWED_ORIGINS` (comma-separated origins such as `https://app.example.com`) to the authorizer service's variables and deploy. The template passes it to `--allowed-origins` after the service's own address.
 
 ## Email
 

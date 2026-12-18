@@ -1,7 +1,7 @@
-import { config, group, postgres, ref, seaweedfs, service, template, volume, type EnvInput } from "../../src/helpers.ts";
+import { config, group, postgres, ref, rustfs, service, template, volume, type EnvInput } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const image = "dagster/dagster-k8s:1.13.34";
 const home = "/opt/dagster/home";
@@ -121,10 +121,10 @@ exec dagster code-server start -h 0.0.0.0 -p 4000 -f ${project}/definitions.py -
  * Dagster OSS as upstream's Docker deployment splits it: the webserver (UI and GraphQL API), the daemon (schedules,
  * sensors and the run queue), and one gRPC code location that loads your project and runs each run in a subprocess
  * (the default run launcher), all on PostgreSQL. The project folder is a volume edited through FileBrowser behind the
- * Ployz login; step logs and the starter's asset values go to S3 on SeaweedFS.
+ * Ployz login; step logs and the starter's asset values go to S3 on RustFS.
  */
 const db = postgres("postgres", { database: "dagster" });
-const s3 = seaweedfs("s3", { buckets: "dagster" });
+const s3 = rustfs("s3", { buckets: "dagster" });
 
 const shared: Record<string, EnvInput> = {
   DAGSTER_HOME: home,

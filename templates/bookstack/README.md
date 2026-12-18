@@ -6,7 +6,7 @@ BookStack is an open-source wiki for documentation, organised like a library: sh
 
 - **bookstack** (`solidnerd/bookstack:26.12`) on port `8080`, public, with BookStack's `/status` check. Before each deploy it upgrades the database and, on the first one, sets up your admin account. Sessions and cache live in MySQL, so the service keeps no volume.
 - **mysql** (MySQL) for pages, books, users and revisions.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `bookstack` bucket for images, drawings and attachments. It has a public address because BookStack links images in pages straight to it. Only `uploads/images` is readable without a key; attachments stay private and BookStack checks permissions before serving them.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `bookstack` bucket for images, drawings and attachments. It has a public address because BookStack links images in pages straight to it. Only `uploads/images` is readable without a key; attachments stay private and BookStack checks permissions before serving them.
 
 BookStack has no official image. This template runs `solidnerd/bookstack`, a community image the BookStack docs list, on its `26.12` line, which picks up patch releases. The template generates `APP_KEY`, which encrypts sessions and saved secrets; keep it.
 

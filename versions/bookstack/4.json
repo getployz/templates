@@ -1,0 +1,262 @@
+{
+  "appVersion": "26.12",
+  "category": "productivity",
+  "configs": [],
+  "description": "A simple wiki for team documentation, organised into shelves, books, chapters and pages, on MySQL and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "bookstack",
+        "mysql",
+        "s3"
+      ],
+      "name": "BookStack"
+    }
+  ],
+  "icon": "bookstack",
+  "id": "bookstack",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to BookStack with this email. Put your own.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "Only used to set up the admin account; change it later in BookStack.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "BookStack",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "APP_KEY": {
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "APP_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "CACHE_DRIVER": {
+          "value": "database"
+        },
+        "DB_DATABASE": {
+          "value": "${{ mysql.MYSQL_DATABASE }}"
+        },
+        "DB_HOST": {
+          "value": "${{ mysql.MYSQLHOST }}"
+        },
+        "DB_PASSWORD": {
+          "value": "${{ mysql.MYSQL_ROOT_PASSWORD }}"
+        },
+        "DB_PORT": {
+          "value": "${{ mysql.MYSQLPORT }}"
+        },
+        "DB_USERNAME": {
+          "value": "${{ mysql.MYSQLUSER }}"
+        },
+        "MAIL_HOST": {
+          "value": "localhost"
+        },
+        "SESSION_DRIVER": {
+          "value": "database"
+        },
+        "STORAGE_S3_BUCKET": {
+          "value": "bookstack"
+        },
+        "STORAGE_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "STORAGE_S3_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "STORAGE_S3_SECRET": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "STORAGE_TYPE": {
+          "value": "s3"
+        },
+        "STORAGE_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/bookstack"
+        }
+      },
+      "healthcheck": {
+        "path": "/status",
+        "port": 8080,
+        "timeoutSeconds": 180
+      },
+      "key": "bookstack",
+      "preDeployCommand": "set -e\nphp artisan migrate --force\nphp artisan bookstack:create-admin --initial --email=\"$ADMIN_EMAIL\" --name Admin --password=\"$ADMIN_PASSWORD\" || [ $? -eq 2 ]",
+      "preDeployTimeout": 300,
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "solidnerd/bookstack:26.12",
+        "kind": "image"
+      },
+      "template": {
+        "id": "bookstack",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "MYSQLDATABASE": {
+          "exported": true,
+          "value": "${{ MYSQL_DATABASE }}"
+        },
+        "MYSQLHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MYSQLPASSWORD": {
+          "exported": true,
+          "value": "${{ MYSQL_ROOT_PASSWORD }}"
+        },
+        "MYSQLPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MYSQLUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MYSQL_DATABASE": {
+          "exported": true,
+          "value": "bookstack"
+        },
+        "MYSQL_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MYSQL_URL": {
+          "exported": true,
+          "value": "mysql://${{ MYSQLUSER }}:${{ MYSQL_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MYSQL_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"
+      },
+      "key": "mysql",
+      "source": {
+        "image": "mysql:9.7",
+        "kind": "image"
+      },
+      "startCommand": "mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0",
+      "template": {
+        "id": "mysql",
+        "variant": "9-7",
+        "version": 5
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "bookstack"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": "arn:aws:s3:::bookstack/uploads/images/*"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 4,
+  "volumes": [
+    {
+      "key": "mysql-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mysql"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

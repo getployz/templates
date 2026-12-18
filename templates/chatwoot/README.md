@@ -8,7 +8,7 @@ Chatwoot is an open-source customer support platform: a live-chat widget for you
 - **chatwoot-worker** (`chatwoot/chatwoot`) runs Sidekiq for background work such as sending replies to channels, email and webhooks. Its check is Sidekiq's own health server on port `7433`. It logs only errors (see [Email](#email)). It keeps no volume.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for conversations, contacts and settings. It includes the pgvector extension Chatwoot needs.
 - **redis** (`redis:8`) for Sidekiq's queue and live updates in the dashboard.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `chatwoot` bucket for attachments and avatars. It's public because Chatwoot sends browsers and channels signed links straight to files; every request needs the store's keys or a signed link.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `chatwoot` bucket for attachments and avatars. It's public because Chatwoot sends browsers and channels signed links straight to files; every request needs the store's keys or a signed link.
 
 ## Install
 

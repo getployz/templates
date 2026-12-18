@@ -12,7 +12,7 @@
 - **appwrite-scheduler**, **appwrite-maintenance** and **appwrite-interval**: scheduled messages, cleanups and retention.
 - **appwrite-mails** (`appwrite/appwrite:2.8-worker-mails`): sends emails from the mail queue. Its image is a single binary with no shell or port, so it has no health check.
 - **appwrite-geo** (`appwrite/geo`) and **appwrite-exiftool** (`ghcr.io/appwrite/exiftool`): IP locations for sessions and logs, and metadata stripping for uploaded files.
-- **appwrite-mariadb** (`mariadb:10.11`, the line Appwrite ships and tests), **appwrite-redis** (cache, queues and realtime pub/sub), **appwrite-clickhouse** (usage stats) and **appwrite-s3** (SeaweedFS, where uploaded files go), each on the private network with its own volume.
+- **appwrite-mariadb** (`mariadb:10.11`, the line Appwrite ships and tests), **appwrite-redis** (cache, queues and realtime pub/sub), **appwrite-clickhouse** (usage stats) and **appwrite-s3** (RustFS, where uploaded files go), each on the private network with its own volume.
 
 The Appwrite services keep no volumes, so they can move between servers.
 

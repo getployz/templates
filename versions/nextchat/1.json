@@ -1,0 +1,81 @@
+{
+  "appVersion": "2.16",
+  "category": "ai",
+  "description": "A fast, lightweight ChatGPT-style chat for any OpenAI-compatible API, behind your Ployz login and using your own API key.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "nextchat"
+      ],
+      "name": "NextChat"
+    }
+  ],
+  "icon": "nextchat",
+  "id": "nextchat",
+  "inputs": [
+    {
+      "default": "https://api.openai.com",
+      "hint": "The address of an OpenAI-compatible API, without /v1 at the end, such as https://api.openai.com or the address of your 9Router or LiteLLM.",
+      "key": "API_BASE_URL",
+      "kind": "string",
+      "label": "API base URL",
+      "required": true
+    },
+    {
+      "hint": "The key NextChat sends to that API. Everyone who signs in chats on it.",
+      "key": "API_KEY",
+      "kind": "secret",
+      "label": "API key",
+      "required": true
+    },
+    {
+      "default": "gpt-6.1-terra@OpenAI",
+      "hint": "The model names that API takes, each followed by @OpenAI and separated by commas with no spaces, such as gpt-6.1-terra@OpenAI,gpt-6.2-sol@OpenAI. The @OpenAI suffix makes NextChat send every model to the API above, even one it knows from another provider.",
+      "key": "MODELS",
+      "kind": "string",
+      "label": "Models",
+      "pattern": "[^,\\s@]+@OpenAI(,[^,\\s@]+@OpenAI)*",
+      "required": true
+    }
+  ],
+  "name": "NextChat",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "BASE_URL": {
+          "value": "${{ inputs.API_BASE_URL }}"
+        },
+        "CUSTOM_MODELS": {
+          "value": "-all,${{ inputs.MODELS }}"
+        },
+        "OPENAI_API_KEY": {
+          "value": "${{ inputs.API_KEY }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "nextchat",
+      "public": {
+        "login": true,
+        "port": 3000
+      },
+      "source": {
+        "image": "yidadaa/chatgpt-next-web:v2.16.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "nextchat",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

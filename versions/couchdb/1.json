@@ -1,0 +1,108 @@
+{
+  "appVersion": "3",
+  "category": "database",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "[couchdb]\nsingle_node = true\n\n[cluster]\nn = 1\n",
+          "name": "ployz.ini"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/etc/couchdb-ployz",
+          "service": "couchdb"
+        }
+      ]
+    }
+  ],
+  "description": "Apache CouchDB, the JSON document database that syncs, with its Fauxton admin UI and HTTP API on one https address.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "couchdb"
+      ],
+      "name": "CouchDB"
+    }
+  ],
+  "icon": "couchdb",
+  "id": "couchdb",
+  "inputs": [
+    {
+      "hint": "At least 12 characters: letters, digits and ! * - . _ ~. You sign in to Fauxton as admin with it, and your apps use it through COUCHDB_URL.",
+      "key": "PASSWORD",
+      "kind": "secret",
+      "label": "Password for the admin user",
+      "maxLength": 128,
+      "minLength": 12,
+      "pattern": "[A-Za-z0-9!*._~-]+",
+      "required": true
+    }
+  ],
+  "kind": "database",
+  "name": "CouchDB",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "COUCHDB_INI_FILES": {
+          "value": "/opt/couchdb/etc/default.ini /opt/couchdb/etc/default.d /etc/couchdb-ployz /opt/couchdb/etc/local.ini /opt/couchdb/etc/local.d /opt/couchdb/data/settings.ini"
+        },
+        "COUCHDB_PASSWORD": {
+          "exported": true,
+          "value": "${{ inputs.PASSWORD }}"
+        },
+        "COUCHDB_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "COUCHDB_URL": {
+          "exported": true,
+          "value": "http://${{ COUCHDB_USER }}:${{ COUCHDB_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5984"
+        },
+        "COUCHDB_USER": {
+          "exported": true,
+          "value": "admin"
+        }
+      },
+      "healthcheck": {
+        "path": "/_up",
+        "port": 5984,
+        "timeoutSeconds": 120
+      },
+      "key": "couchdb",
+      "public": {
+        "port": 5984
+      },
+      "source": {
+        "image": "couchdb:3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "touch /opt/couchdb/data/settings.ini && exec /docker-entrypoint.sh /opt/couchdb/bin/couchdb"
+      ],
+      "template": {
+        "id": "couchdb",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "couchdb-data",
+      "mounts": [
+        {
+          "path": "/opt/couchdb/data",
+          "service": "couchdb"
+        }
+      ]
+    }
+  ]
+}

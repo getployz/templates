@@ -22,7 +22,7 @@ export const meta: TemplateMeta = {
     diskGb: 20,
   },
   monthlyCost: {
-    usd: 5,
+    usd: 7,
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. CouchDB idles at a few hundred MB, so it shares that server with other apps.",
   },
   firstSteps: [
@@ -50,7 +50,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the admin password?",
-      a: "In Fauxton, open **Your Account** → **Change Password**, enter the new password twice and choose **Change**. CouchDB keeps it on the volume, and from then on it wins over the password chosen at install. Then tell your apps: on the couchdb service's **Variables**, delete `COUCHDB_PASSWORD`, add it again as Sealed and Exported with the new password, and deploy. Apps that reference `${{ couchdb.COUCHDB_PASSWORD }}` or `COUCHDB_URL` get it when they deploy.",
+      a: "In Fauxton, open **Your Account** → **Change Password**, enter the new password twice and choose **Change**. CouchDB keeps it on the volume, and from then on it wins over the password chosen at install. Then tell your apps: on the couchdb service's **Variables**, delete `COUCHDB_PASSWORD`, add it again as Sealed and Exported with the new password, and deploy. Apps that reference `${{ couchdb.COUCHDB_PASSWORD }}` or `COUCHDB_URL` get it when they deploy. Changing only the variable doesn't change the password: CouchDB keeps the admin password in `settings.ini` on the volume from its first start.",
     },
     {
       q: "Do settings I change in Fauxton survive a redeploy?",

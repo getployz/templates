@@ -35,6 +35,7 @@ const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\
 const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
+  "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",
   "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",
   "apache/kafka": "Apache publishes no major or minor tags",
   "kafbat/kafka-ui": "Kafbat publishes only full release tags (v1.5.1), a tag per commit, main and latest",
@@ -44,6 +45,7 @@ const onlyFullVersions: Record<string, string> = {
   "apache/airflow": "Apache Airflow publishes only full release tags, each also per Python version and slim, and latest",
   "b3log/siyuan": "SiYuan publishes only full release tags (v3.9.0), alphas, betas, release candidates and latest",
   "codercom/code-server": "Coder publishes no major or minor tags",
+  "ghcr.io/stackblitz-labs/bolt.diy": "bolt.diy publishes only full release tags (v1.0.3), stable, main, latest and a tag per commit",
   "ghcr.io/presenton/presenton": "Presenton publishes only beta release tags (v0.9.13-beta), each also per architecture, plus dev and latest",
   "databasus/databasus": "Databasus publishes only full release tags (v3.81.0), a tag per commit and latest",
   "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",
@@ -189,6 +191,7 @@ const onlyFullVersions: Record<string, string> = {
  * Each runs an app that keeps no data in a format a new release can't read.
  */
 const onlyLatest: Record<string, string> = {
+  "quay.io/jupyter/scipy-notebook:python-3.14": "Jupyter Docker Stacks publish no JupyterLab major or minor tags, only full ones (lab-4.7.0), dated and per-commit builds, latest and a python-X.Y tag for its default Python, rebuilt weekly with the newest JupyterLab until the default moves on (bump the template then). Notebooks are .ipynb files every JupyterLab reads",
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
   "diygod/rsshub:chromium-bundled": "RSSHub publishes only rolling latest and chromium-bundled builds from master, plus a frozen date and commit tag for each; it fixes broken routes almost daily. It keeps no data, only a Redis cache",
   "ghcr.io/khoj-ai/terrarium": "Khoj publishes its Terrarium code sandbox only as latest. It runs each piece of code in a fresh Pyodide sandbox and keeps nothing",
@@ -224,7 +227,7 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-|gows-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta(?:\.\d+)?|-self-hosted|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-|gows-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta(?:\.\d+)?|-self-hosted|-sql|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$|^LLM_KEY$/i;

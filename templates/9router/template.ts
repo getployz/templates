@@ -120,5 +120,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 2,
   },
-  pairsWith: ["litellm", "ollama", "openclaw"],
+  pairsWith: ["nextchat", "litellm", "ollama", "openclaw"],
 };

@@ -43,6 +43,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",
   "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",
   "apache/kafka": "Apache publishes no major or minor tags",
+  "tolgee/tolgee": "Tolgee publishes only full release tags (v3.263.1), several a week, plus latest",
   "privatebin/nginx-fpm-alpine": "PrivateBin publishes only full release tags (2.1.1), rebuilt on each Alpine fix, plus per-Alpine pins, stable, nightly, edge and latest",
   "ghcr.io/remsky/kokoro-fastapi-cpu": "Kokoro-FastAPI publishes only full release tags (v0.10.0), each also per architecture, plus latest and latest-slim",
   "jgraph/drawio": "draw.io publishes only full release tags (32.8.8), plus latest and dev",

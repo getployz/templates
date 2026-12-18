@@ -214,7 +214,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `opnform-postgres-data`, `opnform-s3-data` and `opnform-api-storage` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore them together. The template generates `APP_KEY`, which encrypts saved secrets such as integration tokens; keep it.",
     },
   ],
-  pairsWith: ["n8n", "formbricks", "typebot"],
+  pairsWith: ["n8n", "activepieces", "uptime-kuma"],
   license: "AGPL-3.0-only",
   licenseNote: "OpnForm's core is AGPL 3.0; the Enterprise features in its source are under OpnForm's own commercial license and stay off without a license key.",
   verified: "2026-12-18",

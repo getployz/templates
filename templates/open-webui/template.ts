@@ -79,6 +79,7 @@ export const meta: TemplateMeta = {
   pairsWith: [
     "ollama",
     "n8n",
+    "docling-serve",
   ],
 };
 

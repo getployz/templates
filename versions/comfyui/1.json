@@ -1,0 +1,81 @@
+{
+  "appVersion": "0.49",
+  "category": "ai",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "try:\n    import aiohttp.web_runner as runner\nexcept ImportError:\n    pass\nelse:\n    _init = runner.TCPSite.__init__\n\n    def _deep_backlog(self, *args, backlog=4096, **kwargs):\n        _init(self, *args, backlog=backlog, **kwargs)\n\n    runner.TCPSite.__init__ = _deep_backlog\n",
+          "name": "sitecustomize.py"
+        }
+      ],
+      "key": "listen",
+      "mounts": [
+        {
+          "path": "/etc/comfyui-ployz",
+          "service": "comfyui"
+        }
+      ]
+    }
+  ],
+  "description": "The node-based editor for Stable Diffusion and other image models, running on your server's CPU behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "comfyui"
+      ],
+      "name": "ComfyUI"
+    }
+  ],
+  "icon": "comfyui",
+  "id": "comfyui",
+  "name": "ComfyUI",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "CLI_ARGS": {
+          "value": "--cpu --mmap-torch-files --enable-cors-header https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PYTHONPATH": {
+          "value": "/etc/comfyui-ployz"
+        }
+      },
+      "healthcheck": {
+        "path": "/system_stats",
+        "port": 8188,
+        "timeoutSeconds": 300
+      },
+      "key": "comfyui",
+      "public": {
+        "login": true,
+        "port": 8188
+      },
+      "source": {
+        "image": "yanwk/comfyui-boot:cpu",
+        "kind": "image"
+      },
+      "template": {
+        "id": "comfyui",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "comfyui-data",
+      "mounts": [
+        {
+          "path": "/root",
+          "service": "comfyui"
+        }
+      ],
+      "sizeGb": 20
+    }
+  ]
+}

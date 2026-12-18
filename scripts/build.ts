@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import type { TemplateVariants } from "../src/helpers.ts";
 import type { TemplateIndex, TemplateIndexEntry, TemplateSpec, TemplateVariant } from "../src/ployz.ts";
-import type { TemplateMeta } from "../src/meta.ts";
+import type { TemplateMeasured, TemplateMeta } from "../src/meta.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const templatesDir = join(root, "templates");
@@ -30,16 +30,46 @@ function sortKeys(value: unknown): unknown {
   return value;
 }
 
-function checkMeta(dirName: string, meta: TemplateMeta): void {
+function checkDate(where: string, value: string): void {
+  const date = new Date(`${value}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw new Error(`${where} must be a YYYY-MM-DD date; got "${value}"`);
+  }
+}
+
+function checkMeasured(where: string, measured: TemplateMeasured, spec: TemplateSpec): void {
+  checkDate(`${where}.at`, measured.at);
+  const sizes: [string, number | undefined][] = [
+    ["idleMemoryMb", measured.idleMemoryMb],
+    ["diskMb", measured.diskMb],
+    ...Object.entries(measured.services).map(([key, mb]): [string, number] => [`services.${key}`, mb]),
+  ];
+  for (const [name, mb] of sizes) {
+    if (mb !== undefined && !(Number.isInteger(mb) && mb >= 0)) {
+      throw new Error(`${where}.${name} must be a whole number of MB; got ${mb}`);
+    }
+  }
+  const keys = spec.services.map((service) => service.key).sort();
+  const measuredKeys = Object.keys(measured.services).sort();
+  if (keys.join() !== measuredKeys.join()) {
+    throw new Error(`${where}.services must list exactly the default build's services (${keys.join(", ")}); got ${measuredKeys.join(", ")}`);
+  }
+  const total = Object.values(measured.services).reduce((sum, mb) => sum + mb, 0);
+  if (measured.idleMemoryMb !== total) {
+    throw new Error(`${where}.idleMemoryMb is ${measured.idleMemoryMb}, but its services add up to ${total}`);
+  }
+}
+
+function checkMeta(dirName: string, meta: TemplateMeta, spec: TemplateSpec): void {
   const where = `templates/${dirName}/template.ts: meta`;
   if (meta.summary !== undefined && meta.summary.length > 160) {
     throw new Error(`${where}.summary is ${meta.summary.length} characters; the limit is 160`);
   }
   if (meta.verified !== undefined) {
-    const date = new Date(`${meta.verified}T00:00:00Z`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.verified) || date.toISOString().slice(0, 10) !== meta.verified) {
-      throw new Error(`${where}.verified must be a YYYY-MM-DD date; got "${meta.verified}"`);
-    }
+    checkDate(`${where}.verified`, meta.verified);
+  }
+  if (meta.measured !== undefined) {
+    checkMeasured(`${where}.measured`, meta.measured, spec);
   }
   const licenseId = "(?:LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9.+-]+)";
   if (meta.license === undefined || !new RegExp(`^${licenseId}(?: (?:AND|OR|WITH) ${licenseId})*$`).test(meta.license)) {
@@ -146,7 +176,9 @@ if (dirs.length === 0) {
 }
 
 const entries: CatalogEntry[] = [];
-const indexEntries: TemplateIndexEntry[] = [];
+/** What a picker shows next to an entry, read from meta; Ployz ignores fields it doesn't know. */
+type IndexEntry = TemplateIndexEntry & Pick<TemplateMeta, "verified" | "measured">;
+const indexEntries: IndexEntry[] = [];
 const seenIds = new Set<string>();
 
 function specText(spec: TemplateSpec): string {
@@ -276,7 +308,7 @@ for (const dirName of dirs) {
   }]));
 
   const normalizedSpec = sortKeys(spec) as TemplateSpec;
-  checkMeta(dirName, mod.meta ?? {});
+  checkMeta(dirName, mod.meta ?? {}, specs.find(({ variant }) => variant === null || variant.default)!.spec);
   const meta = await publishScreenshots(dirName, folder, mod.meta ?? {});
   indexEntries.push({
     id: spec.id,
@@ -289,6 +321,8 @@ for (const dirName of dirs) {
     ...(spec.appVersion ? { appVersion: spec.appVersion } : {}),
     icon: `icons/${spec.id}.svg`,
     ...(variants.length > 0 ? { variants } : {}),
+    ...(meta.verified ? { verified: meta.verified } : {}),
+    ...(meta.measured ? { measured: meta.measured } : {}),
   });
   entries.push({
     id: spec.id,

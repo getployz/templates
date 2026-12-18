@@ -60,6 +60,7 @@ export const meta: TemplateMeta = {
   pairsWith: [
     "postgres",
     "mysql",
+    "lago",
     "nocodb",
   ],
 };

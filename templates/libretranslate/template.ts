@@ -138,7 +138,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "AGPL-3.0-only",
-  pairsWith: ["mastodon", "discourse", "n8n", "languagetool"],
+  pairsWith: ["mastodon", "discourse", "weblate"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

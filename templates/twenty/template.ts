@@ -75,6 +75,7 @@ export const meta: TemplateMeta = {
   pairsWith: [
     "n8n",
     "metabase",
+    "lago",
     "postgres",
   ],
 };

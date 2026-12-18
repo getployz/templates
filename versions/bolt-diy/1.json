@@ -1,0 +1,110 @@
+{
+  "appVersion": "1.0",
+  "category": "ai",
+  "description": "Build full-stack web apps by chatting with an AI that writes, runs and previews the code in your browser, with any model provider, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "bolt-diy"
+      ],
+      "name": "bolt.diy"
+    }
+  ],
+  "icon": "bolt-diy",
+  "id": "bolt-diy",
+  "inputs": [
+    {
+      "hint": "Optional. Lets everyone who signs in use Claude models on this key. Leave any key empty to have each person enter their own in bolt.diy instead.",
+      "key": "ANTHROPIC_API_KEY",
+      "kind": "secret",
+      "label": "Anthropic API key",
+      "required": false
+    },
+    {
+      "hint": "Optional. Lets everyone who signs in use OpenAI models on this key.",
+      "key": "OPENAI_API_KEY",
+      "kind": "secret",
+      "label": "OpenAI API key",
+      "required": false
+    },
+    {
+      "hint": "Optional. Lets everyone who signs in use the models OpenRouter offers on this key.",
+      "key": "OPEN_ROUTER_API_KEY",
+      "kind": "secret",
+      "label": "OpenRouter API key",
+      "required": false
+    },
+    {
+      "hint": "Optional. The address of any OpenAI-compatible API, ending in /v1, such as your 9Router, LiteLLM or LocalAI. It needs the key below as well.",
+      "key": "OPENAI_LIKE_API_BASE_URL",
+      "kind": "string",
+      "label": "OpenAI-compatible API URL",
+      "pattern": "https?://\\S+",
+      "required": false
+    },
+    {
+      "hint": "Optional. The key for the API above. bolt.diy lists that API's models under OpenAILike.",
+      "key": "OPENAI_LIKE_API_KEY",
+      "kind": "secret",
+      "label": "OpenAI-compatible API key",
+      "required": false
+    }
+  ],
+  "name": "bolt.diy",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ANTHROPIC_API_KEY": {
+          "value": "${{ inputs.ANTHROPIC_API_KEY }}"
+        },
+        "CLOUDFLARE_INCLUDE_PROCESS_ENV": {
+          "value": "true"
+        },
+        "OPENAI_API_KEY": {
+          "value": "${{ inputs.OPENAI_API_KEY }}"
+        },
+        "OPENAI_LIKE_API_BASE_URL": {
+          "value": "${{ inputs.OPENAI_LIKE_API_BASE_URL }}"
+        },
+        "OPENAI_LIKE_API_KEY": {
+          "value": "${{ inputs.OPENAI_LIKE_API_KEY }}"
+        },
+        "OPEN_ROUTER_API_KEY": {
+          "value": "${{ inputs.OPEN_ROUTER_API_KEY }}"
+        },
+        "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS": {
+          "value": "${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 5173,
+        "timeoutSeconds": 120
+      },
+      "key": "bolt-diy",
+      "public": {
+        "login": true,
+        "port": 5173
+      },
+      "source": {
+        "image": "ghcr.io/stackblitz-labs/bolt.diy:v1.0.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "sed -i 's/^\\(\\s*\\)\\.\\.\\.normalized,$/\\1...normalized, provider: normalized.provider, modelId: normalized.modelId, supportedUrls: normalized.supportedUrls,/' /app/build/server/assets/server-build-*.js && node -e 'require(\"fs\").writeFileSync(\"/tmp/root-cas.pem\", require(\"tls\").rootCertificates.join(\"\\n\"))' && NODE_EXTRA_CA_CERTS=/tmp/root-cas.pem exec pnpm run dockerstart"
+      ],
+      "template": {
+        "id": "bolt-diy",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

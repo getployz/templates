@@ -1,0 +1,65 @@
+{
+  "appVersion": "4",
+  "category": "analytics",
+  "description": "Jupyter notebooks in your browser, with Python's data science stack installed and your work kept on a volume.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "jupyterlab"
+      ],
+      "name": "JupyterLab"
+    }
+  ],
+  "icon": "jupyterlab",
+  "id": "jupyterlab",
+  "name": "JupyterLab",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "PIP_USER": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "path": "/api",
+        "port": 8888,
+        "timeoutSeconds": 180
+      },
+      "key": "jupyterlab",
+      "public": {
+        "login": true,
+        "port": 8888
+      },
+      "source": {
+        "image": "quay.io/jupyter/scipy-notebook:python-3.14",
+        "kind": "image"
+      },
+      "startCommand": [
+        "start-notebook.py",
+        "--IdentityProvider.token="
+      ],
+      "template": {
+        "id": "jupyterlab",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "jupyterlab-data",
+      "mounts": [
+        {
+          "path": "/home/jovyan",
+          "service": "jupyterlab"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

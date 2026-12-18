@@ -100,5 +100,6 @@ export const meta: TemplateMeta = {
     "valkey",
     "postgres",
     "nats",
+    "redis-insight",
   ],
 };

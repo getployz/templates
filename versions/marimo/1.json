@@ -1,0 +1,72 @@
+{
+  "appVersion": "0.26",
+  "category": "analytics",
+  "description": "Reactive Python notebooks stored as plain .py files, with SQL cells and the data stack installed, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "marimo"
+      ],
+      "name": "marimo"
+    }
+  ],
+  "icon": "marimo",
+  "id": "marimo",
+  "name": "marimo",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "MARIMO_UV_TARGET": {
+          "value": "/home/appuser/.local/lib/marimo-packages"
+        },
+        "PIP_TARGET": {
+          "value": "/home/appuser/.local/lib/marimo-packages"
+        },
+        "PUBLIC_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "marimo",
+      "public": {
+        "login": true,
+        "port": 8080
+      },
+      "source": {
+        "image": "ghcr.io/marimo-team/marimo:0.26.1-sql",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "mkdir -p /home/appuser/notebooks \"$PIP_TARGET\" && for d in /opt/venv/lib/python3*/site-packages; do echo \"$PIP_TARGET\" > \"$d/ployz-packages.pth\"; done && exec marimo edit --headless --no-token --host 0.0.0.0 -p 8080 --allow-origins \"$PUBLIC_URL\" /home/appuser/notebooks"
+      ],
+      "template": {
+        "id": "marimo",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "marimo-data",
+      "mounts": [
+        {
+          "path": "/home/appuser",
+          "service": "marimo"
+        }
+      ],
+      "sizeGb": 5
+    }
+  ]
+}

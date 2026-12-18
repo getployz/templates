@@ -44,6 +44,9 @@
         "APP_TIMEZONE": {
           "value": "${{ inputs.TZ }}"
         },
+        "APP_TRUSTED_HEADERS": {
+          "value": "HEADER_X_FORWARDED_FOR,HEADER_X_FORWARDED_PROTO"
+        },
         "APP_TRUSTED_PROXIES": {
           "value": "10.210.0.0/16,fdcd::/16"
         },
@@ -85,9 +88,6 @@
         },
         "MAIL_REPLYTO_NAME": {
           "value": "Snipe-IT"
-        },
-        "MAIL_TLS_VERIFY_PEER": {
-          "value": "true"
         },
         "SECURE_COOKIES": {
           "value": "true"

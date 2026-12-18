@@ -9,8 +9,8 @@ const db = mariadb("mariadb", { database: "snipeit" });
  * The image migrates the database on every start, then runs Apache and Laravel's scheduler. Uploads, the API's OAuth
  * keys that the setup wizard makes, and Snipe-IT's own backups live on the volume; sessions are in the database, so a
  * redeploy keeps people signed in. The image's built-in .env fills every unset mail setting with a `${MAIL_ENV_…}`
- * placeholder that Snipe-IT reads as text, so the template sets them: a sender of `${MAIL_ENV_FROM_ADDR}` refuses every
- * email, and an unset `MAIL_TLS_VERIFY_PEER` turns off certificate checks.
+ * placeholder that Snipe-IT reads as text for the sender and reply-to, so the template sets those: a sender of
+ * `${MAIL_ENV_FROM_ADDR}` refuses every email. Snipe-IT trusts no forwarded header unless `APP_TRUSTED_HEADERS` names it.
  */
 const app = service("snipe-it", {
   image: "snipe/snipe-it:v8-latest",
@@ -24,6 +24,7 @@ const app = service("snipe-it", {
     APP_URL: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     APP_TIMEZONE: inputRef("TZ"),
     APP_TRUSTED_PROXIES: "10.210.0.0/16,fdcd::/16",
+    APP_TRUSTED_HEADERS: "HEADER_X_FORWARDED_FOR,HEADER_X_FORWARDED_PROTO",
     SECURE_COOKIES: "true",
     SESSION_DRIVER: "database",
     DB_CONNECTION: "mariadb",
@@ -37,7 +38,6 @@ const app = service("snipe-it", {
     MAIL_FROM_NAME: "Snipe-IT",
     MAIL_REPLYTO_ADDR: "${{ MAIL_FROM_ADDR }}",
     MAIL_REPLYTO_NAME: "Snipe-IT",
-    MAIL_TLS_VERIFY_PEER: "true",
     LOG_CHANNEL: "stderr",
   },
 });

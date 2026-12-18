@@ -1,0 +1,187 @@
+{
+  "appVersion": "1",
+  "category": "ai",
+  "description": "A private NotebookLM alternative: chat with your PDFs, web pages and notes, with Ollama models on your server, behind your Ployz login.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "open-notebook",
+        "surrealdb",
+        "ollama"
+      ],
+      "name": "Open Notebook"
+    }
+  ],
+  "icon": "open-notebook",
+  "id": "open-notebook",
+  "inputs": [
+    {
+      "default": "qwen2.5:1.5b nomic-embed-text",
+      "hint": "Space-separated Ollama model names: a chat model and an embedding model, such as qwen2.5:1.5b nomic-embed-text. Ollama downloads them when it starts.",
+      "key": "MODELS",
+      "kind": "string",
+      "label": "Models to download",
+      "required": false
+    }
+  ],
+  "name": "Open Notebook",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "API_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LOGURU_LEVEL": {
+          "value": "INFO"
+        },
+        "OLLAMA_API_BASE": {
+          "value": "${{ ollama.OLLAMA_BASE_URL }}"
+        },
+        "OPEN_NOTEBOOK_ENCRYPTION_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "OPEN_NOTEBOOK_WORKER_MAX_TASKS": {
+          "value": "1"
+        },
+        "SURREAL_DATABASE": {
+          "value": "open_notebook"
+        },
+        "SURREAL_NAMESPACE": {
+          "value": "open_notebook"
+        },
+        "SURREAL_PASSWORD": {
+          "value": "${{ surrealdb.SURREAL_PASS }}"
+        },
+        "SURREAL_URL": {
+          "value": "${{ surrealdb.SURREAL_URL }}"
+        },
+        "SURREAL_USER": {
+          "value": "${{ surrealdb.SURREAL_USER }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/config",
+        "port": 8502,
+        "timeoutSeconds": 300
+      },
+      "key": "open-notebook",
+      "public": {
+        "login": true,
+        "port": 8502
+      },
+      "source": {
+        "image": "lfnovo/open_notebook:v1-latest",
+        "kind": "image"
+      },
+      "template": {
+        "id": "open-notebook",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "SURREAL_LOG": {
+          "value": "info"
+        },
+        "SURREAL_PASS": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z0-9\") }}"
+        },
+        "SURREAL_PATH": {
+          "value": "rocksdb:/home/nonroot/data"
+        },
+        "SURREAL_URL": {
+          "exported": true,
+          "value": "ws://${{ PLOYZ_PRIVATE_DOMAIN }}:8000/rpc"
+        },
+        "SURREAL_USER": {
+          "exported": true,
+          "value": "root"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8000,
+        "timeoutSeconds": 120
+      },
+      "key": "surrealdb",
+      "source": {
+        "image": "surrealdb/surrealdb:v2",
+        "kind": "image"
+      },
+      "startCommand": [
+        "start"
+      ]
+    },
+    {
+      "env": {
+        "OLLAMA_BASE_URL": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:11434"
+        },
+        "OLLAMA_HOST": {
+          "value": "0.0.0.0:11434"
+        },
+        "PULL_MODELS": {
+          "value": "${{ inputs.MODELS }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/version",
+        "port": 11434,
+        "timeoutSeconds": 60
+      },
+      "key": "ollama",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ollama/ollama:0.40.21",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "(until ollama list >/dev/null 2>&1; do sleep 1; done; for model in $PULL_MODELS; do ollama pull \"$model\"; done) & exec ollama serve"
+      ],
+      "template": {
+        "id": "ollama",
+        "version": 2
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "open-notebook-data",
+      "mounts": [
+        {
+          "path": "/app/data",
+          "service": "open-notebook"
+        }
+      ]
+    },
+    {
+      "key": "surrealdb-data",
+      "mounts": [
+        {
+          "path": "/home/nonroot",
+          "service": "surrealdb"
+        }
+      ]
+    },
+    {
+      "key": "ollama-data",
+      "mounts": [
+        {
+          "path": "/root/.ollama",
+          "service": "ollama"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

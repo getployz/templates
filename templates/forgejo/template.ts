@@ -74,7 +74,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does Forgejo Actions work?",
-      a: "Forgejo Actions is on and you can add workflows in `.forgejo/workflows`, but jobs only run once you connect a runner. The runner (Forgejo Runner) isn't part of this template; register one from **Site administration** → **Actions** → **Runners**.",
+      a: "Yes, once a runner is connected. Forgejo Actions is on, and workflows go in `.forgejo/workflows`. Deploy the [Gitea Runner](/templates/gitea-runner) template, which Forgejo accepts, with your Forgejo address and the token from **Site administration** → **Actions** → **Runners** → **Show registration token**. It registers on its first start and runs jobs with `runs-on: alpine`. Ployz gives containers no Docker socket, so jobs run as shell steps inside the runner's own Alpine container: `actions/checkout` and other JavaScript actions work, and you install tools with `apk add`, but job `container:` images, `services:` and Docker-based actions don't.",
     },
     {
       q: "How do I send email?",
@@ -88,6 +88,7 @@ export const meta: TemplateMeta = {
   verified: "2026-12-10",
   license: "GPL-3.0-or-later",
   pairsWith: [
+    "gitea-runner",
     "code-server",
     "postgres",
     "n8n",

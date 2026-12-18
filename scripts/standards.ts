@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -54,6 +54,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "daveearley/hi.events-all-in-one": "Hi.Events publishes only full release tags, alphas, betas, release candidates, main and latest",
+  "devlikeapro/waha": "WAHA publishes only full release tags per engine and architecture (gows-2026.11.1, gows-arm-2026.11.1), the bare engine names, dev builds and latest",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "twinproduction/gatus": "Gatus publishes only full release tags, stable, experimental and latest",
@@ -65,6 +66,7 @@ const onlyFullVersions: Record<string, string> = {
   "postgrest/postgrest": "PostgREST publishes only full release tags (v12.2.12) and latest; ToolJet runs 12.2",
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
+  "clusterzx/paperless-ai": "Paperless-AI publishes only full release tags (4.11.0), each also -cpu and -cuda, nightly and latest",
   "openobserve/openobserve": "OpenObserve publishes only full release tags (v1.2.0), each also per architecture, simd and debug, release candidates and latest",
   "signoz/signoz-community": "SigNoz publishes only full release tags (v0.156.0), each also per architecture, and latest",
   "signoz/signoz-otel-collector": "SigNoz publishes only full collector release tags (v0.144.20), release candidates and latest",
@@ -75,6 +77,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/convex/convex-dashboard": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
   "lobehub/lobehub": "LobeHub publishes only full release tags, canary and nightly builds, a tag per pull request and latest",
   "ghcr.io/khoj-ai/khoj": "Khoj publishes only full release tags, its 2.0 releases as 2.0.0-beta.N, and latest, which still points at 1.42.10 from July 2025",
+  "ghcr.io/zulip/zulip-server": "Zulip publishes only full release tags such as 13.5-0 (Zulip release and image revision), latest and main",
   "chatwoot/chatwoot": "Chatwoot publishes only full release tags, -ce builds, develop and latest",
   "nousresearch/hermes-agent": "Nous Research publishes only full release tags, canary and main builds, stable and latest",
   "ghcr.io/openclaw/openclaw": "OpenClaw publishes only date-versioned release tags (2026.12.7), betas, main and latest",
@@ -196,7 +199,7 @@ const databases: Record<string, string> = {
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };
-const fullVersion = /^(?:(?:slim-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta\.\d+|-self-hosted|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
+const fullVersion = /^(?:(?:slim-|gows-)?v?\d+(?:\.\d+){2,3}(?:-ce(?:\.\d+)?|-\d+-ce-non-root|-local|-community|-dev|-lts|-beta\.\d+|-self-hosted|-r?\d+)?|(?:\d{4}\.\d{2}\.\d{2}-)?sha-[0-9a-f]+|\d{4}\.\d{1,2}\.\d{1,2}-[0-9a-f]+|[0-9a-f]{40}|release\.\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.\d+)$/;
 const credentialName = /PASSWORD|PASSWD|SECRET|TOKEN|(?:^|_)(?:PASS|KEY)(?:_|$)/i;
 /** On/off switches and identifiers whose names look like a credential's. */
 const notCredential = /_(?:DISABLED|ENABLED)$|^AUTHZED_SYSTEM_KEY$/i;
@@ -227,6 +230,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   elasticsearch: (key) => [elasticsearch(key)],
   nats: (key) => [nats(key)],
   weaviate: (key) => [weaviate(key)],
+  surrealdb: (key) => [surrealdb(key)],
   temporal: (key) => {
     const built = temporal(key, { db: postgres() });
     return [built, { ...built, service: built.setup }];
@@ -257,6 +261,7 @@ const helperImages: Record<string, string> = {
   elasticsearch: "elasticsearch",
   nats: "nats",
   "semitechnologies/weaviate": "weaviate",
+  "surrealdb/surrealdb": "surrealdb",
   "temporalio/server": "temporal",
   "temporalio/admin-tools": "temporal",
 };

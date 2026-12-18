@@ -7,7 +7,7 @@ Linkwarden is a bookmark manager that keeps a copy of every page you save. For e
 - **linkwarden** (`ghcr.io/linkwarden/linkwarden:v2.17.0`) on port `3000`, public, with the web app and the archiving worker in one service. It migrates its database on every start, signs sessions with a generated `NEXTAUTH_SECRET`, and keeps nothing on disk. Its health check is Linkwarden's `/api/v1/logins`.
 - **postgres** (PostgreSQL) for links, collections, tags and users.
 - **meilisearch** (Meilisearch) for full-text search, with a generated master key.
-- **s3** (SeaweedFS), private, with a `linkwarden` bucket for every screenshot, PDF and page copy. Linkwarden serves the files itself, so the bucket needs no public address.
+- **s3** (RustFS), private, with a `linkwarden` bucket for every screenshot, PDF and page copy. Linkwarden serves the files itself, so the bucket needs no public address.
 
 Linkwarden publishes only full release tags, so the template pins one and a new template version moves it forward.
 

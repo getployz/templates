@@ -6,7 +6,7 @@
 
 - **mattermost** (`mattermost/mattermost-team-edition:11.7`) on port `8065`, public, with Mattermost's own `/api/v4/system/ping` health check. It keeps no volume: messages and settings live in PostgreSQL and files in S3, so it can move between your servers.
 - **mattermost-postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) holds users, teams, channels, messages and Mattermost's configuration.
-- **mattermost-s3** (`chrislusf/seaweedfs`) is a private S3-compatible store for file uploads, images, profile pictures and installed plugins, in the `mattermost` bucket.
+- **mattermost-s3** (`rustfs/rustfs`) is a private S3-compatible store for file uploads, images, profile pictures and installed plugins, in the `mattermost` bucket.
 
 Mattermost's address is your service's https address, and the live connection the web and mobile apps keep open (a WebSocket) goes through it too, so new messages show up without a refresh.
 

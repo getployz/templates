@@ -5,7 +5,7 @@ OpenObserve is an open-source observability platform for logs, metrics and trace
 ## What gets deployed
 
 - **openobserve** (`openobserve/openobserve`) on port `5080`, public, with the `/healthz` check. It serves the UI, the search API and every ingestion API (OTLP over HTTP, Elasticsearch bulk, JSON, Prometheus remote write). Incoming data waits on a 5 GB volume for up to ten minutes before it's written to S3, and the volume also caches recent files.
-- **s3** (`chrislusf/seaweedfs`), a private S3-compatible store with an `openobserve` bucket for the Parquet files, on a 20 GB volume.
+- **s3** (`rustfs/rustfs`), a private S3-compatible store with an `openobserve` bucket for the Parquet files, on a 20 GB volume.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for users, organizations, streams, dashboards, alerts and settings.
 
 The S3 keys and the PostgreSQL password are generated at install.

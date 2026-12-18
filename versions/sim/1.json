@@ -1,0 +1,374 @@
+{
+  "appVersion": "0.9",
+  "category": "ai",
+  "configs": [],
+  "description": "Build AI agent workflows on a canvas, with knowledge bases on PostgreSQL and pgvector, schedules, webhooks and APIs.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "sim",
+        "realtime",
+        "cron",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Sim"
+    }
+  ],
+  "icon": "sim",
+  "id": "sim",
+  "inputs": [
+    {
+      "hint": "Optional. The address of an Ollama server for local models, such as http://ollama:11434 for the Ollama template in the same environment.",
+      "key": "OLLAMA_URL",
+      "kind": "string",
+      "label": "Ollama address",
+      "required": false
+    }
+  ],
+  "name": "Sim",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "API_ENCRYPTION_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "AWS_ACCESS_KEY_ID": {
+          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+        },
+        "AWS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "AWS_REQUEST_CHECKSUM_CALCULATION": {
+          "value": "WHEN_REQUIRED"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+        },
+        "BETTER_AUTH_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "CRON_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "ENCRYPTION_KEY": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "INTERNAL_API_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "NEXT_PUBLIC_APP_URL": {
+          "exported": true,
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "NEXT_PUBLIC_CHAT_DISABLED": {
+          "value": "true"
+        },
+        "NEXT_PUBLIC_SOCKET_URL": {
+          "value": "https://${{ realtime.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "NEXT_TELEMETRY_DISABLED": {
+          "value": "1"
+        },
+        "OLLAMA_URL": {
+          "value": "${{ inputs.OLLAMA_URL }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "S3_BUCKET_NAME": {
+          "value": "sim"
+        },
+        "S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_EXECUTION_FILES_BUCKET_NAME": {
+          "value": "sim-execution-files"
+        },
+        "S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "SOCKET_SERVER_URL": {
+          "value": "http://${{ realtime.PLOYZ_PRIVATE_DOMAIN }}:3002"
+        },
+        "STORAGE_PROVIDER": {
+          "value": "s3"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "sim",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/simstudioai/simstudio:v0.9.83",
+        "kind": "image"
+      },
+      "template": {
+        "id": "sim",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "BETTER_AUTH_SECRET": {
+          "value": "${{ sim.BETTER_AUTH_SECRET }}"
+        },
+        "BETTER_AUTH_URL": {
+          "value": "${{ sim.NEXT_PUBLIC_APP_URL }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "ENCRYPTION_KEY": {
+          "value": "${{ sim.ENCRYPTION_KEY }}"
+        },
+        "INTERNAL_API_SECRET": {
+          "value": "${{ sim.INTERNAL_API_SECRET }}"
+        },
+        "NEXT_PUBLIC_APP_URL": {
+          "value": "${{ sim.NEXT_PUBLIC_APP_URL }}"
+        },
+        "REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 3002,
+        "timeoutSeconds": 300
+      },
+      "key": "realtime",
+      "preDeployCommand": [
+        "sh",
+        "-c",
+        "cd /app/packages/db && exec bun run ./scripts/migrate.ts"
+      ],
+      "preDeployTimeout": 1800,
+      "public": {
+        "port": 3002
+      },
+      "source": {
+        "image": "ghcr.io/simstudioai/realtime:v0.9.83",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "CRON_SECRET": {
+          "value": "${{ sim.CRON_SECRET }}"
+        },
+        "SIM_URL": {
+          "value": "http://${{ sim.PLOYZ_PRIVATE_DOMAIN }}:3000"
+        },
+        "TZ": {
+          "value": "UTC"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "/usr/local/bin/supercronic"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "cron",
+      "source": {
+        "image": "ghcr.io/simstudioai/cron:v0.9.83",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "sim"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "AWS_ACCESS_KEY_ID": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "AWS_SECRET_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKET": {
+          "value": "sim,sim-execution-files"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_EXTERNAL_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "path": "/healthz",
+        "port": 8333,
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "source": {
+        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "kind": "image"
+      },
+      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "template": {
+        "id": "seaweedfs",
+        "version": 3
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

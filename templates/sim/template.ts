@@ -60,7 +60,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can Sim use Ollama on my own servers?",
-      a: "Yes. Add the Ollama template to the same environment and enter `http://ollama:11434` as the Ollama address when you install Sim, or later as the `OLLAMA_URL` variable on the **sim** service. Its pulled models show up in the Agent block's model list. To embed knowledge bases with Ollama too, add `KB_EMBEDDING_MODEL` with `ollama/nomic-embed-text` and `EMBEDDING_OUTPUT_DIMS` with `768` on the **sim** service before you create a knowledge base.",
+      a: "Yes. Add the Ollama template to the same environment and enter `http://ollama:11434` as the Ollama address when you install Sim, or later as the `OLLAMA_URL` variable on the **sim** service. Its pulled models show up in the Agent block's model list. To embed knowledge bases with Ollama too, add `nomic-embed-text` to the ollama service's `PULL_MODELS` variable, then add `KB_EMBEDDING_MODEL` with `ollama/nomic-embed-text` and `EMBEDDING_OUTPUT_DIMS` with `768` on the **sim** service, and deploy before you create a knowledge base.",
     },
     {
       q: "What does a knowledge base need?",

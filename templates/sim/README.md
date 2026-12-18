@@ -32,7 +32,7 @@ Sim sends no email in this template: there's no email confirmation, and with no 
 
 ## Models on your own servers
 
-Add the Ollama template to the same environment and enter `http://ollama:11434` as the Ollama address at install, or set `OLLAMA_URL` on the **sim** service later. Ollama's models then show up in the Agent block's model list. To embed knowledge bases with Ollama instead of OpenAI, add `KB_EMBEDDING_MODEL` with `ollama/nomic-embed-text` and `EMBEDDING_OUTPUT_DIMS` with `768` on the **sim** service, pull `nomic-embed-text` in Ollama, and deploy before you create a knowledge base. A knowledge base keeps the embedding model it was created with.
+Add the Ollama template to the same environment and enter `http://ollama:11434` as the Ollama address at install, or set `OLLAMA_URL` on the **sim** service later. Ollama's models then show up in the Agent block's model list. To embed knowledge bases with Ollama instead of OpenAI, add `KB_EMBEDDING_MODEL` with `ollama/nomic-embed-text` and `EMBEDDING_OUTPUT_DIMS` with `768` on the **sim** service, add `nomic-embed-text` to the ollama service's `PULL_MODELS` variable, and deploy before you create a knowledge base. A knowledge base keeps the embedding model it was created with.
 
 ## Chat and Copilot
 

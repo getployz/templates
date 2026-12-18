@@ -90,7 +90,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why is Kafka UI behind the Ployz login?",
-      a: "Kafka UI can read and write every topic, and the template turns its own sign-in off, so the Ployz login is what stops anyone else from opening it. People in your Ployz organization sign in with **Continue with Ployz**.",
+      a: "Kafka UI can read and write every topic, and the template turns its own sign-in off, so the Ployz login is what stops anyone else from opening it. People in your Ployz organization sign in with **Continue with Ployz**. The login is set per domain: if you add a custom domain, turn on **Require Ployz login** on it before you deploy.",
     },
     {
       q: "How does my app connect?",
@@ -102,7 +102,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Do messages survive a restart?",
-      a: "Yes. Topics, messages and consumer offsets live on the `kafka-data` volume (20 GB), and Kafka keeps each message for 7 days by default. Change a topic's retention in Kafka UI under the topic's **Settings**, or for every topic with a `KAFKA_LOG_RETENTION_HOURS` variable on the kafka service.",
+      a: "Yes. Topics, messages and consumer offsets live on the `kafka-data` volume (20 GB), and Kafka keeps each message for 7 days by default. Change a topic's retention in Kafka UI under the topic's **Settings**, or for every topic without a retention of its own with a `KAFKA_LOG_RETENTION_HOURS` variable on the kafka service.",
     },
     {
       q: "Can I change Kafka's settings?",

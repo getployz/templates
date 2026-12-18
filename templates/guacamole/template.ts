@@ -41,7 +41,6 @@ const app = service("guacamole", {
     POSTGRESQL_USERNAME: db.env.PGUSER,
     POSTGRESQL_PASSWORD: db.env.PGPASSWORD,
     POSTGRESQL_USER_PASSWORD_MIN_LENGTH: "12",
-    BAN_ENABLED: "true",
     REMOTE_IP_VALVE_ENABLED: "true",
   },
 });
@@ -109,11 +108,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I keep Guacamole secure?",
-      a: "Change the guacadmin password right after the deploy, which Guacamole forces at the first sign-in, and give each person their own account. The template bans an address for 5 minutes after 5 failed sign-ins, and new passwords need at least 12 characters. For two-factor sign-in, add the variable `TOTP_ENABLED` with the value `true` to the guacamole service and deploy: at their next sign-in, everyone scans a QR code with an authenticator app. Guacamole keeps its own accounts, so there's no Ployz login in front of it.",
+      a: "Change the guacadmin password right after the deploy, which Guacamole forces at the first sign-in, and give each person their own account. Guacamole bans an address for 5 minutes after 5 failed sign-ins, and the template makes new passwords at least 12 characters long. For two-factor sign-in, add the variable `TOTP_ENABLED` with the value `true` to the guacamole service and deploy: at their next sign-in, everyone scans a QR code with an authenticator app. Guacamole keeps its own accounts, so there's no Ployz login in front of it.",
     },
     {
       q: "Can people sign in with Google, Microsoft or our company login?",
-      a: "Yes, Guacamole supports OpenID Connect, SAML and LDAP. Add the matching variables from the [Guacamole manual](https://guacamole.apache.org/doc/gug/openid-auth.html), such as `OPENID_AUTHORIZATION_ENDPOINT`, `OPENID_CLIENT_ID`, `OPENID_ISSUER`, `OPENID_JWKS_ENDPOINT` and `OPENID_REDIRECT_URI`, to the guacamole service and deploy. Accounts and connections stay in PostgreSQL. Pair it with the Authentik, Keycloak or Pocket ID template to run the identity provider yourself.",
+      a: "Yes, Guacamole supports OpenID Connect, SAML and LDAP, set up with variables from the [Guacamole manual](https://guacamole.apache.org/doc/gug/openid-auth.html) on the guacamole service. Prepare first: once single sign-on is on, Guacamole sends every visitor straight to your identity provider, so the `guacadmin` form disappears, and people it signs in see only the connections granted to a Guacamole user with the same username. Create those users, or add `POSTGRESQL_AUTO_CREATE_ACCOUNTS` with the value `true`, give one of them administrator rights, and add `EXTENSION_PRIORITY` with the value `*, openid` to keep the password form next to the single sign-on link. Guacamole 1.6 signs in with OpenID Connect's implicit flow, which the Authentik and Keycloak templates allow.",
     },
     {
       q: "Does Guacamole record sessions?",
@@ -136,5 +135,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 14,
   },
-  pairsWith: ["authentik", "pocket-id", "vaultwarden", "code-server"],
+  pairsWith: ["authentik", "keycloak", "vaultwarden", "code-server"],
 };

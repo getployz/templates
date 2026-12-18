@@ -39,9 +39,6 @@
   "services": [
     {
       "env": {
-        "BAN_ENABLED": {
-          "value": "true"
-        },
         "GUACD_HOSTNAME": {
           "value": "${{ guacd.PLOYZ_PRIVATE_DOMAIN }}"
         },

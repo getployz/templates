@@ -8,7 +8,7 @@ Apache Guacamole is a clientless remote desktop gateway: add your machines once,
 - **guacd** (`guacamole/guacd`), private: the proxy that makes the RDP, VNC, SSH and telnet connections to your machines and streams them to the web app. Its health check asks guacd itself for an answer over the Guacamole protocol. It logs at `warning`; set its `LOG_LEVEL` variable to `info` or `debug` and deploy while you troubleshoot a connection.
 - **postgres** for users, groups, connections and connection history.
 
-The template also turns on Guacamole's brute-force protection, which bans an address for 5 minutes after 5 failed sign-ins, and asks for passwords of at least 12 characters.
+Guacamole's brute-force protection bans an address for 5 minutes after 5 failed sign-ins; the template passes it each visitor's real address, and asks for passwords of at least 12 characters.
 
 ## First sign-in
 
@@ -27,7 +27,7 @@ guacd connects from your server, so the machine must be reachable from it: a pub
 ## Good to know
 
 - Guacamole sends no email, so a forgotten password is reset by another administrator under **Settings** → **Users**.
-- OpenID Connect, SAML and LDAP sign-in are turned on by adding their variables, from the [Guacamole manual](https://guacamole.apache.org/doc/gug/), to the guacamole service.
+- OpenID Connect, SAML and LDAP sign-in are turned on by adding their variables, from the [Guacamole manual](https://guacamole.apache.org/doc/gug/), to the guacamole service. Before you do, create a Guacamole administrator with the username your identity provider sends, or set `POSTGRESQL_AUTO_CREATE_ACCOUNTS` to `true`, because single sign-on replaces the `guacadmin` form. `EXTENSION_PRIORITY` set to `*, openid` keeps the password form next to it.
 - Screen recordings of sessions aren't set up. Connection history is under **Settings** → **History**.
 
 ## Links

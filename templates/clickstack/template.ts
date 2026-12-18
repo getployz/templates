@@ -173,5 +173,5 @@ export const meta: TemplateMeta = {
     diskMb: 16,
   },
   license: "MIT",
-  pairsWith: ["signoz", "grafana", "uptime-kuma", "sentry"],
+  pairsWith: ["grafana", "uptime-kuma"],
 };

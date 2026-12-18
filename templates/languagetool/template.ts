@@ -78,7 +78,7 @@ export const meta: TemplateMeta = {
   ],
   license: "LGPL-2.1-or-later",
   verified: "2026-12-16",
-  pairsWith: ["nextcloud", "outline", "searxng"],
+  pairsWith: ["nextcloud", "outline", "searxng", "weblate", "tolgee"],
 };
 
 const app = service("languagetool", {

@@ -150,7 +150,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "Apache-2.0",
-  pairsWith: ["languagetool", "gitea", "forgejo"],
+  pairsWith: ["languagetool", "gitea", "forgejo", "weblate"],
   licenseNote: "Tolgee's core is Apache 2.0; its enterprise features are under Tolgee's own license and stay off without a paid key, and the official image is free, also commercially, for up to 10 user accounts.",
   verified: "2026-12-18",
   measured: {

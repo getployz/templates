@@ -85,7 +85,7 @@ export const meta: TemplateMeta = {
 
 import { group, input, inputRef, mariadb, redis, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const image = "frappe/erpnext:v16";
 const site = "erp";
 const bench = "/home/frappe/frappe-bench";

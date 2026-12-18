@@ -591,6 +591,7 @@ export function mariadb(
   return {
     service: service(key, {
       image: track.image,
+      template: { id: "mariadb", version: 1, variant: track.id },
       startCommand: ["mariadbd", "--innodb-use-native-aio=0", ...settings],
       replaceEntrypoint: false,
       healthcheck: { command: ["healthcheck.sh", "--connect", "--innodb_initialized"] },

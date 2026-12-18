@@ -203,6 +203,7 @@ const noHealthcheck: Record<string, string> = {
 const databases: Record<string, string> = {
   postgres: "apps connect with DATABASE_URL",
   mysql: "apps connect with DATABASE_URL",
+  mariadb: "a MySQL-compatible store apps connect with a mysql:// URL",
   mssql: "apps connect with MSSQL_CONNECTION_STRING",
   mongodb: "apps connect with MONGO_URL",
   redis: "apps connect with REDIS_URL",

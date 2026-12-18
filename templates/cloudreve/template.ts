@@ -135,7 +135,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `cloudreve-data` volume with your files and the `cloudreve-postgres-data` volume with users, folders and share links: see [Back up volumes](/docs/services/backups).",
     },
   ],
-  pairsWith: ["nextcloud", "seafile", "onlyoffice"],
+  pairsWith: ["filebrowser", "nextcloud", "seafile", "onlyoffice"],
   license: "GPL-3.0-only",
   verified: "2026-12-18",
 };

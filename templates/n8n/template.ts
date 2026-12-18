@@ -79,6 +79,7 @@ export const meta: TemplateMeta = {
   licenseNote: "n8n is fair-code under the Sustainable Use License: its source is public and free for your own internal use, but it isn't OSI open source.",
   verified: "2026-12-16",
   pairsWith: [
+    "n8n-mcp",
     "umami",
     "ghost",
     "grafana",

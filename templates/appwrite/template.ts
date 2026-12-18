@@ -155,7 +155,7 @@ const platform: Record<string, EnvInput> = {
 
 const gateway = service("appwrite", {
   image: "caddy:2",
-  template: { id: "appwrite", version: 2 },
+  template: { id: "appwrite", version: 3 },
   startCommand: ["caddy", "run", "--config", "/etc/appwrite/Caddyfile", "--adapter", "caddyfile"],
   healthcheck: { command: ["wget", "-q", "-O", "/dev/null", "http://localhost:8080/v1/health/version"], timeoutSeconds: 300 },
   public: { port: 8080 },
@@ -251,7 +251,7 @@ const exiftool = service("exiftool", {
 
 export default template({
   id: "appwrite",
-  version: 2,
+  version: 3,
   requires: ["healthcheck_port"],
   appVersion: "2.8",
   name: "Appwrite",

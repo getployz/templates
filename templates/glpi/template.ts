@@ -149,7 +149,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `glpi-mariadb-data` and `glpi-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together.",
     },
   ],
-  pairsWith: ["zammad", "freescout", "uptime-kuma"],
+  pairsWith: ["uptime-kuma", "n8n", "metabase"],
   license: "GPL-3.0-or-later",
   verified: "2026-12-18",
   measured: {

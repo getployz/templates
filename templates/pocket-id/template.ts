@@ -51,7 +51,7 @@ export const meta: TemplateMeta = {
   ],
   minServer: { memoryGb: 1, diskGb: 10 },
   monthlyCost: {
-    usd: 5,
+    usd: 7,
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Pocket ID and its database fit on much less, so it can share a server with the apps it signs people in to.",
   },
   firstSteps: [

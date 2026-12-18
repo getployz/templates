@@ -18,11 +18,11 @@ In the Ployz dashboard, choose **Create**, pick Ghostfolio from the templates, t
 
 Open your Ghostfolio address from the ghostfolio service in the Ployz dashboard and choose **Get Started**, then **Create Account**. Ghostfolio has no passwords: it shows a **security token**, which you sign in with, so save it in a password manager. The first user becomes the admin. Then switch off **User Signup** on **Admin Control**'s **Overview** tab, since until then anyone with the address can make their own (empty) account.
 
-Ghostfolio keeps its own users, and its API and mobile apps sign in with Ghostfolio's own tokens, so there's no Ployz login in front of it.
+Ghostfolio keeps its own users, and its API signs in with Ghostfolio's own tokens, so there's no Ployz login in front of it.
 
 ## Market data
 
-Prices come from Yahoo Finance and CoinGecko, which need no key. To use another provider, set its key on the ghostfolio service (`API_KEY_COINGECKO_DEMO`, `API_KEY_FINANCIAL_MODELING_PREP`, `API_KEY_EOD_HISTORICAL_DATA` and others listed in Ghostfolio's docs) and deploy.
+Prices come from Yahoo Finance and CoinGecko, which need no key. Ghostfolio gathers recent prices every hour and stores them in PostgreSQL. To raise CoinGecko's limits, set `API_KEY_COINGECKO_DEMO` on the ghostfolio service. To add another provider, set its key (such as `API_KEY_FINANCIAL_MODELING_PREP` or `API_KEY_EOD_HISTORICAL_DATA`) and list it in `DATA_SOURCES` together with the defaults, such as `["COINGECKO","FINANCIAL_MODELING_PREP","MANUAL","YAHOO"]`, then deploy.
 
 ## Links
 

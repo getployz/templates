@@ -19,7 +19,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Ghostfolio with Docker, the open-source wealth tracker",
   summary: "Run Ghostfolio on PostgreSQL and Redis on a server you rent: track stocks, ETFs, crypto and cash across all your accounts, on your own server.",
   about:
-    "Ghostfolio is an open-source wealth management app. You record what you buy and sell, from stocks, ETFs and bonds to crypto, precious metals and cash, across every broker and bank account you have, and Ghostfolio fetches market prices and shows your net worth, performance over time, allocation by asset class, region and sector, dividends, fees and how you compare with a benchmark. It also has a FIRE calculator, an X-ray of your portfolio's risks, and import and export of your activities as CSV or JSON.\n\nIt suits anyone who invests through more than one place and wants one view of it without handing a broker login to a tracking service. Ghostfolio never connects to your broker: you add activities by hand or import a file. This template runs Ghostfolio's official image on PostgreSQL, with Redis for its cache and job queue, so the app service keeps no volume. Prices come from Yahoo Finance and CoinGecko, which need no key. The first person to sign up becomes the admin.",
+    "Ghostfolio is an open-source wealth management app. You record what you buy and sell, from stocks, ETFs and bonds to crypto, precious metals and cash, across every broker and bank account you have, and Ghostfolio fetches market prices and shows your net worth, performance over time, allocation by asset class, region and sector, dividends and fees. It also has a FIRE calculator, an X-ray of your portfolio's risks, and import and export of your activities as CSV or JSON.\n\nIt suits anyone who invests through more than one place and wants one view of it without handing a broker login to a tracking service. Ghostfolio never connects to your broker: you add activities by hand or import a file. This template runs Ghostfolio's official image on PostgreSQL, with Redis for its cache and job queue, so the app service keeps no volume. Prices come from Yahoo Finance and CoinGecko, which need no key. The first person to sign up becomes the admin.",
   replaces: [
     {
       name: "Ghostfolio Premium",
@@ -38,7 +38,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Ghostfolio, PostgreSQL and Redis together use about 400 MB of memory.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Ghostfolio, PostgreSQL and Redis together use about 450 MB of memory.",
   },
   firstSteps: [
     "Open your Ghostfolio address, shown on the ghostfolio service in the dashboard, once the deploy finishes. The first start sets up the database, which takes under a minute.",
@@ -58,11 +58,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my Ghostfolio?",
-      a: "Anyone with the address sees Ghostfolio's landing page, and until you switch off **User Signup** on **Admin Control**'s **Overview** tab, anyone can make their own empty account there. They never see your portfolio, which only your token opens. Ghostfolio keeps its own users, and its API and mobile apps sign in with Ghostfolio's tokens, so there's no Ployz login in front of it.",
+      a: "Anyone with the address sees Ghostfolio's landing page, and until you switch off **User Signup** on **Admin Control**'s **Overview** tab, anyone can make their own empty account there. They never see your portfolio, which only your token opens. Ghostfolio keeps its own users, and its API signs in with Ghostfolio's own tokens, so there's no Ployz login in front of it.",
     },
     {
       q: "Where do prices come from?",
-      a: "Yahoo Finance for stocks, ETFs, funds and exchange rates, and CoinGecko for crypto, both without an API key. Ghostfolio updates them in the background every day and caches them in Redis. **Admin Control** → **Market Data** shows what it has for each symbol and lets you gather it again. For other sources, set an API key such as `API_KEY_COINGECKO_DEMO`, `API_KEY_FINANCIAL_MODELING_PREP` or `API_KEY_EOD_HISTORICAL_DATA` on the ghostfolio service and deploy; a Ghostfolio Premium subscription also gives a self-hosted Ghostfolio an API key for its professional data provider.",
+      a: "Yahoo Finance for stocks, ETFs, funds and exchange rates, and CoinGecko for crypto, both without an API key. Ghostfolio gathers recent prices in the background every hour and stores them in PostgreSQL. **Admin Control** → **Market Data** shows what it has for each symbol and lets you gather it again. To raise CoinGecko's limits, set `API_KEY_COINGECKO_DEMO` on the ghostfolio service and deploy. To add another provider, set its key, such as `API_KEY_FINANCIAL_MODELING_PREP`, and list it in `DATA_SOURCES` with the defaults, such as `[\"COINGECKO\",\"FINANCIAL_MODELING_PREP\",\"MANUAL\",\"YAHOO\"]`, then deploy. A Ghostfolio Premium subscription also gives a self-hosted Ghostfolio an API key for its professional data provider.",
     },
     {
       q: "Can I import from my broker?",
@@ -78,7 +78,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I use my own domain?",
-      a: "Yes. Add a domain to the ghostfolio service in the dashboard and point its DNS at your server. `ROOT_URL` follows the first domain on the service, so links Ghostfolio makes move with it on the next deploy.",
+      a: "Yes. Add a domain to the ghostfolio service in the dashboard and point its DNS at your server. `ROOT_URL` follows the first domain on the service, so links Ghostfolio makes move with it on the next deploy. Passkeys are tied to the address, so add the domain before you turn them on, or set them up again after.",
     },
     {
       q: "How do I back up Ghostfolio?",

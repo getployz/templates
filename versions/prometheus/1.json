@@ -5,7 +5,7 @@
     {
       "files": [
         {
-          "content": "# Prometheus reads this file when it starts. Edit it here, then deploy to apply it.\n# Reference: https://prometheus.io/docs/prometheus/latest/configuration/configuration/\n\nglobal:\n  scrape_interval: 30s\n  evaluation_interval: 30s\n\nstorage:\n  tsdb:\n    # OpenTelemetry senders batch and retry, so their samples can arrive a little out of order.\n    out_of_order_time_window: 30m\n\nscrape_configs:\n  - job_name: prometheus\n    static_configs:\n      - targets: [\"localhost:9090\"]\n\n  # Scrape a service on your Servers by its private address and metrics port,\n  # both shown on the service in the dashboard:\n  #\n  # - job_name: my-app\n  #   metrics_path: /metrics\n  #   static_configs:\n  #     - targets: [\"my-app.internal:8080\"]\n",
+          "content": "# Prometheus reads this file when it starts. Edit it here, then deploy to apply it.\n# Reference: https://prometheus.io/docs/prometheus/latest/configuration/configuration/\n\nglobal:\n  scrape_interval: 30s\n  evaluation_interval: 30s\n\nstorage:\n  tsdb:\n    # OpenTelemetry senders batch and retry, so their samples can arrive a little out of order.\n    out_of_order_time_window: 30m\n\nscrape_configs:\n  - job_name: prometheus\n    static_configs:\n      - targets: [\"localhost:9090\"]\n\n  # Scrape a service on your Servers by its private address (shown on the\n  # service in the dashboard) and the port its metrics are on:\n  #\n  # - job_name: my-app\n  #   metrics_path: /metrics\n  #   static_configs:\n  #     - targets: [\"my-app.internal:8080\"]\n",
           "name": "prometheus.yml"
         }
       ],
@@ -41,7 +41,7 @@
       "healthcheck": {
         "path": "/-/ready",
         "port": 9090,
-        "timeoutSeconds": 120
+        "timeoutSeconds": 300
       },
       "key": "prometheus",
       "public": {

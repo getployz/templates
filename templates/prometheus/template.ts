@@ -20,8 +20,8 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
-  # Scrape a service on your Servers by its private address and metrics port,
-  # both shown on the service in the dashboard:
+  # Scrape a service on your Servers by its private address (shown on the
+  # service in the dashboard) and the port its metrics are on:
   #
   # - job_name: my-app
   #   metrics_path: /metrics
@@ -40,7 +40,7 @@ const app = service("prometheus", {
     "--web.enable-remote-write-receiver",
     "--web.enable-otlp-receiver",
   ],
-  healthcheck: { path: "/-/ready", port: 9090, timeoutSeconds: 120 },
+  healthcheck: { path: "/-/ready", port: 9090, timeoutSeconds: 300 },
   public: {
     port: 9090,
     login: true,
@@ -82,7 +82,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Prometheus with Docker, behind your Ployz login",
   summary: "Run Prometheus on a server you rent: scrape your services, take OpenTelemetry and remote-write pushes, and query metrics with PromQL, behind your Ployz login.",
   about:
-    "Prometheus is the open-source monitoring system most of the cloud-native world exports metrics to. It scrapes a `/metrics` page from each of your services every few seconds, stores the numbers as time series, and lets you query, graph and alert on them with PromQL. Grafana, Kubernetes, databases, proxies and thousands of exporters speak its format.\n\nThis template runs Prometheus 3 from its official Docker image with 30 days of history on a 10 GB volume, behind your Ployz login. Its scrape config is a file you edit in the dashboard, and it also accepts metrics pushed over OpenTelemetry (OTLP over HTTP) and Prometheus remote write on its private address, so apps on your Servers can send metrics without being scraped. Point Grafana at it for dashboards.",
+    "Prometheus is the open-source monitoring system most of the cloud-native world exports metrics to. It scrapes a `/metrics` page from each of your services on a schedule, stores the numbers as time series, and lets you query, graph and alert on them with PromQL. Grafana, Kubernetes, databases, proxies and thousands of exporters speak its format.\n\nThis template runs Prometheus 3 from its official Docker image with 30 days of history on a 10 GB volume, behind your Ployz login. Its scrape config is a file you edit in the dashboard, and it also accepts metrics pushed over OpenTelemetry (OTLP over HTTP) and Prometheus remote write on its private address, so apps on your Servers can send metrics without being scraped. Point Grafana at it for dashboards.",
   replaces: [
     {
       name: "Grafana Cloud Pro",
@@ -102,7 +102,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 0,
-    note: "Prometheus with a handful of targets needs about 100 MB of memory, so it fits on a Server you already run. A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, if you want one just for monitoring.",
+    note: "Prometheus idles at about 50 MB of memory and grows with the number of series you collect, so it fits on a Server you already run. A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, if you want one just for monitoring.",
   },
   firstSteps: [
     "Open your Prometheus address, shown on the prometheus service in the dashboard, once the deploy finishes.",
@@ -146,9 +146,18 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can it monitor my Servers' CPU, memory and disk?",
-      a: "Not on its own. Server metrics come from node exporter, which needs the host's `/proc` and `/sys`, and Ployz runs services in containers without them. Ployz shows each Server's and service's CPU, memory and disk in the dashboard instead.",
+      a: "Not on its own. Server metrics come from node exporter, which reads the host's `/proc` and `/sys`, and this template doesn't run it. Ployz shows each service's and Server's CPU, memory, network and disk on its **Monitoring** tab in the dashboard instead.",
     },
   ],
   pairsWith: ["grafana", "uptime-kuma", "n8n"],
   license: "Apache-2.0",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 43,
+    services: {
+      prometheus: 43,
+    },
+    diskMb: 1,
+  },
 };

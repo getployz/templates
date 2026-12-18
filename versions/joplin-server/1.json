@@ -1,0 +1,149 @@
+{
+  "appVersion": "3.7",
+  "category": "productivity",
+  "description": "The sync server for the Joplin note-taking apps: keep notes, notebooks and attachments in sync across desktop, phone and terminal, with sharing and published notes.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "joplin-server",
+        "postgres"
+      ],
+      "name": "Joplin Server"
+    }
+  ],
+  "icon": "joplin-server",
+  "id": "joplin-server",
+  "inputs": [
+    {
+      "hint": "At least 12 characters, without spaces. You sign in as admin@localhost with it, so save it in your password manager.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "pattern": "\\S+",
+      "required": true
+    }
+  ],
+  "name": "Joplin Server",
+  "services": [
+    {
+      "env": {
+        "APP_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "APP_PORT": {
+          "value": "22300"
+        },
+        "DB_CLIENT": {
+          "value": "pg"
+        },
+        "DEFAULT_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "POSTGRES_CONNECTION_STRING": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "node",
+          "-e",
+          "require('http').get({host:'127.0.0.1',port:22300,path:'/api/ping',headers:{host:new URL(process.env.APP_BASE_URL).host}},(r)=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+        ],
+        "timeoutSeconds": 180
+      },
+      "key": "joplin-server",
+      "public": {
+        "port": 22300
+      },
+      "source": {
+        "image": "joplin/server:3.7.6",
+        "kind": "image"
+      },
+      "template": {
+        "id": "joplin-server",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "joplin"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

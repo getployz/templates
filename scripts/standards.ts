@@ -50,6 +50,7 @@ const onlyFullVersions: Record<string, string> = {
   "nfrastack/freescout": "Nfrastack publishes only full release tags such as 2.2.29, each also per PHP and Alpine version, and latest",
   "baserow/baserow": "Baserow publishes only full release tags, latest and develop-latest",
   "appsmith/appsmith-ce": "Appsmith publishes only full release tags since v2.4, plus release, nightly, latest and a tag per commit",
+  "joplin/server": "Joplin publishes only full release tags (3.7.6) for its stable server, plus betas and latest",
   "ghcr.io/linkwarden/linkwarden": "Linkwarden publishes only full release tags and latest",
   "ghcr.io/karakeep-app/karakeep": "Karakeep publishes only full release tags, release and latest",
   "ghcr.io/karakeep-app/karakeep-chrome": "Karakeep's Chrome image publishes only full Chrome versions with a build revision (-r1, -r2), release and latest",

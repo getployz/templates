@@ -59,7 +59,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 5,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 18 December 2026. Wallos uses about 30 MB of memory at rest, so it fits beside other apps on a server you already have.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 18 December 2026. Wallos uses about 25 MB of memory at rest, so it fits beside other apps on a server you already have.",
   },
   firstSteps: [
     "Open your Wallos address, shown on the wallos service in the Ployz dashboard, once the deploy finishes.",
@@ -120,4 +120,12 @@ export const meta: TemplateMeta = {
   pairsWith: ["firefly-iii", "actual", "ghostfolio", "sure"],
   license: "GPL-3.0-only",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 23,
+    services: {
+      wallos: 23,
+    },
+    diskMb: 1,
+  },
 };

@@ -49,6 +49,7 @@ const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
   "jhumanj/opnform-api": "OpnForm publishes only full release tags (2.8.9), buildcache and latest",
   "jhumanj/opnform-client": "OpnForm publishes only full release tags (2.8.9), per-architecture buildcache and latest",
+  "mageai/mageai": "Mage publishes only full release tags (0.9.81), each also per Python version, plus QA builds, feature-branch builds and latest",
   "apache/answer": "Apache publishes Answer only as full release tags (2.0.3), release candidates and latest",
   "tolgee/tolgee": "Tolgee publishes only full release tags (v3.263.1), several a week, plus latest",
   "privatebin/nginx-fpm-alpine": "PrivateBin publishes only full release tags (2.1.1), rebuilt on each Alpine fix, plus per-Alpine pins, stable, nightly, edge and latest",

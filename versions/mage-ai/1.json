@@ -1,0 +1,166 @@
+{
+  "appVersion": "0.9.81",
+  "category": "automation",
+  "description": "Build, run and schedule data pipelines in Python, SQL and R from a notebook-style editor, with PostgreSQL for runs and schedules.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "mage-ai",
+        "postgres"
+      ],
+      "name": "Mage AI"
+    }
+  ],
+  "icon": "mage-ai",
+  "id": "mage-ai",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Mage with this email.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Admin email",
+      "required": true
+    },
+    {
+      "hint": "At least 12 characters. You sign in to Mage with it, and can change it in Mage later.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "Mage AI",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DEFAULT_OWNER_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "DEFAULT_OWNER_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "JWT_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "MAGE_DATABASE_CONNECTION_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "MAGE_PUBLIC_HOST": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/status",
+        "port": 6789,
+        "timeoutSeconds": 300
+      },
+      "key": "mage-ai",
+      "public": {
+        "port": 6789
+      },
+      "source": {
+        "image": "mageai/mageai:0.9.81",
+        "kind": "image"
+      },
+      "template": {
+        "id": "mage-ai",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "mage"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "mage-ai-data",
+      "mounts": [
+        {
+          "path": "/home/src",
+          "service": "mage-ai"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

@@ -151,7 +151,6 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `filebrowser-data` volume to it, with your files, users and share links: see [Back up volumes](/docs/services/backups).",
     },
   ],
-  pairsWith: ["immich", "jellyfin"],
   license: "Apache-2.0",
   verified: "2026-12-18",
 };

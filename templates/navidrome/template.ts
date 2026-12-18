@@ -149,7 +149,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `navidrome-data` volume to it, with your users, playlists, favourites and play counts: see [Back up volumes](/docs/services/backups). Ployz doesn't back up a volume with shared writes, so `navidrome-music`, which Navidrome and FileBrowser share, isn't in those backups. Keep your own copy of your music files elsewhere.",
     },
   ],
-  pairsWith: ["jellyfin", "immich", "nextcloud"],
+  pairsWith: ["immich", "nextcloud"],
   license: "GPL-3.0-only",
   verified: "2026-12-16",
 };

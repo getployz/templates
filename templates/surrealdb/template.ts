@@ -118,5 +118,5 @@ export const meta: TemplateMeta = {
     },
     diskMb: 1,
   },
-  pairsWith: ["open-notebook", "n8n"],
+  pairsWith: ["n8n"],
 };

@@ -68,7 +68,7 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-16",
-  pairsWith: ["n8n", "postgres", "metabase"],
+  pairsWith: ["n8n", "metabase"],
 };
 
 import { base64, group, hex, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";

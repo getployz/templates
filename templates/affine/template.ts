@@ -140,7 +140,7 @@ export const meta: TemplateMeta = {
       a: "Back up the postgres service and the `s3-data` volume. Ployz takes automatic snapshots of volumes, but they stay on the same server; keep a copy somewhere else. You can also export a workspace from its settings in AFFiNE.",
     },
   ],
-  pairsWith: ["excalidraw", "nextcloud", "n8n"],
+  pairsWith: ["nextcloud", "n8n"],
   license: "MIT AND MPL-2.0",
   licenseNote: "The editor is MIT and the Community Edition server MPL 2.0; enterprise server features are under AFFiNE's own source-available EE license.",
   verified: "2026-12-16",

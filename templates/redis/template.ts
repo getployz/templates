@@ -65,12 +65,7 @@ export const meta: TemplateMeta = {
   ],
   license: "AGPL-3.0-only",
   verified: "2026-12-11",
-  pairsWith: [
-    "postgres",
-    "mysql",
-    "mongodb",
-    "redis-insight",
-  ],
+  pairsWith: ["redis-insight", "postgres", "mysql", "mongodb"],
 };
 
 import { redis, template, trackVariants } from "../../src/helpers.ts";

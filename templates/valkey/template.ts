@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
   ],
   license: "BSD-3-Clause",
   verified: "2026-12-11",
-  pairsWith: ["postgres", "mysql", "mongodb", "redis-insight"],
+  pairsWith: ["redis-insight", "postgres", "mysql", "mongodb"],
 };
 
 import { template, trackVariants, valkey } from "../../src/helpers.ts";

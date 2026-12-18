@@ -63,6 +63,9 @@
         "GLPI_DB_USER": {
           "value": "${{ mariadb.MARIADBUSER }}"
         },
+        "GLPI_SYSTEM_CRON": {
+          "value": "1"
+        },
         "GLPI_URL_BASE": {
           "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
         }
@@ -75,7 +78,7 @@
       "preDeployCommand": [
         "bash",
         "-c",
-        "set -euo pipefail\n/opt/glpi/entrypoint/init-volumes-directories.sh\n/opt/glpi/entrypoint/wait-for-db.sh pre-deploy\nfresh=false; [ -f \"$GLPI_CONFIG_DIR/config_db.php\" ] || fresh=true\n/opt/glpi/entrypoint/install.sh\nif $fresh; then\n  /var/www/glpi/bin/console user:reset_password glpi --password=\"$GLPI_ADMIN_PASSWORD\" --no-interaction\n  for user in tech normal post-only; do /var/www/glpi/bin/console user:disable \"$user\" --no-interaction; done\n  /var/www/glpi/bin/console database:enable_timezones --no-interaction\nfi\n/var/www/glpi/bin/console config:set url_base \"$GLPI_URL_BASE\" --no-interaction"
+        "set -euo pipefail\n/opt/glpi/entrypoint/init-volumes-directories.sh\n/opt/glpi/entrypoint/wait-for-db.sh pre-deploy\n/opt/glpi/entrypoint/install.sh\nif [ ! -f \"$GLPI_CONFIG_DIR/.ployz-accounts-set\" ]; then\n  /var/www/glpi/bin/console user:reset_password glpi --password=\"$GLPI_ADMIN_PASSWORD\" --no-interaction\n  for user in tech normal post-only; do /var/www/glpi/bin/console user:disable \"$user\" --no-interaction; done\n  touch \"$GLPI_CONFIG_DIR/.ployz-accounts-set\"\nfi\n/var/www/glpi/bin/console config:set url_base \"$GLPI_URL_BASE\" --no-interaction"
       ],
       "preDeployTimeout": 600,
       "public": {

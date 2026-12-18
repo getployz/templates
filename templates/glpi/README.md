@@ -4,7 +4,7 @@ GLPI is an open-source IT service management tool: a help desk where people repo
 
 ## What gets deployed
 
-- **glpi** (`glpi/glpi:12.0`) on port `80`, public. It runs Apache with GLPI and a worker that runs GLPI's automatic actions every minute, such as sending queued emails and collecting new ones. Uploaded documents, plugins, logs and GLPI's configuration, including the key that encrypts the passwords it saves, are on the `glpi-data` volume (10 GB). Its check asks GLPI's status page whether the database answers.
+- **glpi** (`glpi/glpi:12.0`) on port `80`, public. It runs Apache with GLPI and a worker that runs GLPI's automatic actions, such as sending queued emails and collecting new ones, in the background whether or not anyone has GLPI open. Uploaded documents, plugins, logs and GLPI's configuration, including the key that encrypts the passwords it saves, are on the `glpi-data` volume (10 GB). Its check asks GLPI's status page whether the database answers.
 - **mariadb** (`mariadb:12.3`) for tickets, assets, users and settings.
 
 Before each deploy, a step in the glpi service installs GLPI's database on the first deploy and updates it after a new GLPI release, so the service starts on a ready database.

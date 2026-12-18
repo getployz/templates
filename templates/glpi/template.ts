@@ -8,22 +8,22 @@ const db = mariadb("mariadb", { database: "glpi" });
 const bin = "/var/www/glpi/bin/console";
 
 /**
- * The image installs or updates GLPI's database when its container starts. This runs the same scripts before each
- * deploy instead, so the health check doesn't wait on the install. A fresh install creates four accounts with their
- * names as passwords (glpi, tech, normal, post-only), which GLPI warns about but doesn't make you change; on a fresh
- * install this sets the glpi account's password to the one chosen at install and turns the other three off. Each deploy
- * points GLPI's links, such as those in its emails, at the service's address.
+ * The image installs or updates GLPI's database each time its container starts. This runs the same scripts before each
+ * deploy, so the database is ready before the service starts and its start-up run has nothing to do. A fresh install
+ * creates four accounts with their names as passwords (glpi, tech, normal, post-only), which GLPI warns about but doesn't
+ * make you change; until that's done once, this sets the glpi account's password to the one chosen at install, turns the
+ * other three off, then leaves a mark so a later deploy keeps the password. Each deploy points GLPI's links, such as
+ * those in its emails, at the service's address.
  */
 const setup = [
   "set -euo pipefail",
   "/opt/glpi/entrypoint/init-volumes-directories.sh",
   "/opt/glpi/entrypoint/wait-for-db.sh pre-deploy",
-  'fresh=false; [ -f "$GLPI_CONFIG_DIR/config_db.php" ] || fresh=true',
   "/opt/glpi/entrypoint/install.sh",
-  "if $fresh; then",
+  'if [ ! -f "$GLPI_CONFIG_DIR/.ployz-accounts-set" ]; then',
   `  ${bin} user:reset_password glpi --password="$GLPI_ADMIN_PASSWORD" --no-interaction`,
   `  for user in tech normal post-only; do ${bin} user:disable "$user" --no-interaction; done`,
-  `  ${bin} database:enable_timezones --no-interaction`,
+  '  touch "$GLPI_CONFIG_DIR/.ployz-accounts-set"',
   "fi",
   `${bin} config:set url_base "$GLPI_URL_BASE" --no-interaction`,
 ].join("\n");
@@ -52,6 +52,7 @@ const app = service("glpi", {
     GLPI_DB_PASSWORD: db.env.MYSQLPASSWORD,
     GLPI_URL_BASE: "https://${{ PLOYZ_PUBLIC_DOMAIN }}",
     GLPI_ADMIN_PASSWORD: inputRef("ADMIN_PASSWORD"),
+    GLPI_SYSTEM_CRON: "1",
   },
 });
 
@@ -94,7 +95,7 @@ export const meta: TemplateMeta = {
   title: "Self-host GLPI with Docker, the open-source IT service desk",
   summary: "Run GLPI on MariaDB on a server you rent: tickets, an asset inventory, licenses and contracts for your IT team, without a per-agent bill.",
   about:
-    "GLPI is an open-source IT service management tool used by IT teams around the world. People report problems and ask for things through a simple form or by email, and your technicians work them as tickets with SLAs, priorities, tasks, approvals and a knowledge base. Behind the help desk sits an inventory of everything IT looks after: computers, monitors, phones, printers, network gear, software and the licenses, contracts, suppliers and budgets that go with them, with each ticket linked to the items it's about. It also covers problems, changes, projects and reports, all from the browser and in many languages.\n\nIt suits an IT team or a managed service provider that wants ServiceNow or Freshservice features without paying per agent. This template runs GLPI's official image on MariaDB, with GLPI's documents, configuration and its encryption key on a volume and its automatic actions, such as sending notifications, running every minute. You choose the admin password when you install, and GLPI's other default accounts are turned off.",
+    "GLPI is an open-source IT service management tool used by IT teams around the world. People report problems and ask for things through a simple form or by email, and your technicians work them as tickets with SLAs, priorities, tasks, approvals and a knowledge base. Behind the help desk sits an inventory of everything IT looks after: computers, monitors, phones, printers, network gear, software and the licenses, contracts, suppliers and budgets that go with them, with each ticket linked to the items it's about. It also covers problems, changes, projects and reports, all from the browser and in many languages.\n\nIt suits an IT team or a managed service provider that wants ServiceNow or Freshservice features without paying per agent. This template runs GLPI's official image on MariaDB, with GLPI's documents, configuration and its encryption key on a volume, and its automatic actions, such as sending notifications and collecting email, running in the background whether or not anyone has GLPI open. You choose the admin password when you install, and GLPI's other default accounts are turned off.",
   replaces: [
     { name: "Freshservice Starter", url: "https://www.freshworks.com/freshservice/pricing/", price: "$19 per agent a month, billed yearly" },
     { name: "Jira Service Management Standard", url: "https://www.atlassian.com/software/jira/service-management/pricing", price: "$21.50 per agent a month" },
@@ -129,7 +130,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I get tickets from email and send notifications?",
-      a: "GLPI sends no email until you set it up. Under **Setup** → **Notifications**, turn on **Enable notifications** and **Enable email notifications** and choose **Save**. Then open **Email notifications configuration**, enter the **Administrator email address**, set **Way of sending emails** to **SMTP**, fill in your mail provider's **SMTP host**, **Port**, login and password, choose **Save**, and use **Send a test email to the administrator**. To turn emails into tickets, add your support mailbox under **Setup** → **Receivers**. GLPI's automatic actions, which send queued emails and collect new ones, run every minute in the glpi service. The sign-in page offers **Forgot Password?** only once email notifications are on, and GLPI's logs name the recipient and subject of each email, never its content.",
+      a: "GLPI sends no email until you set it up. Under **Setup** → **Notifications**, turn on **Enable notifications** and **Enable email notifications** and choose **Save**. Then open **Email notifications configuration**, enter the **Administrator email address**, set **Way of sending emails** to **SMTP**, fill in your mail provider's **SMTP host**, **Port**, login and password, choose **Save**, and use **Send a test email to the administrator**. To turn emails into tickets, add your support mailbox under **Setup** → **Receivers**. GLPI's automatic actions send queued emails and collect new ones in the background in the glpi service, so mail keeps flowing while nobody has GLPI open; their schedules are under **Setup** → **Automatic actions**. The sign-in page offers **Forgot Password?** only once email notifications are on, and GLPI's logs name the recipient and subject of each email, never its content.",
     },
     {
       q: "Can I add plugins?",
@@ -137,7 +138,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I inventory computers automatically?",
-      a: "Yes. GLPI has a built-in inventory: install the GLPI Agent on each computer and point it at `https://<your GLPI address>/front/inventory.php`, after turning on **Enable inventory** under **Administration** → **Inventory**. Each computer then reports its hardware and software, and GLPI creates and updates it in **Assets**.",
+      a: "Yes. GLPI has a built-in inventory: install the GLPI Agent on each computer and point it at `https://<your GLPI address>/front/inventory.php`, after turning on **Inventory enabled** under **Administration** → **Inventory**. Each computer then reports its hardware and software, and GLPI creates and updates it in **Assets**.",
     },
     {
       q: "Where does GLPI keep my data?",

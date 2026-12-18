@@ -15,6 +15,31 @@
   ],
   "icon": "skyvern",
   "id": "skyvern",
+  "inputs": [
+    {
+      "hint": "The OpenAI-compatible API address of your model provider, starting with https:// or http://, such as https://api.openai.com/v1, https://openrouter.ai/api/v1 or https://generativelanguage.googleapis.com/v1beta/openai.",
+      "key": "LLM_API_BASE",
+      "kind": "string",
+      "label": "LLM API base URL",
+      "pattern": "https?://.+",
+      "required": true
+    },
+    {
+      "hint": "A model that reads images, written the way your provider names it, such as gpt-5.5 on OpenAI. Letters, numbers and the characters . : / _ @ - only.",
+      "key": "LLM_MODEL",
+      "kind": "string",
+      "label": "LLM model",
+      "pattern": "[A-Za-z0-9._:/@-]+",
+      "required": true
+    },
+    {
+      "hint": "Your provider's API key. Skyvern calls the model with it on every step of a run.",
+      "key": "LLM_API_KEY",
+      "kind": "secret",
+      "label": "LLM API key",
+      "required": true
+    }
+  ],
   "name": "Skyvern",
   "requires": [
     "login",
@@ -59,11 +84,17 @@
         "ENABLE_LOCAL_CREDENTIAL_VAULT": {
           "value": "true"
         },
+        "ENABLE_OPENAI_COMPATIBLE": {
+          "value": "true"
+        },
         "ENCRYPTOR_AES_SECRET_KEY": {
           "value": "${{ secret(64, \"0-9a-f\") }}"
         },
         "HAR_PATH": {
           "value": "/data/har"
+        },
+        "LLM_KEY": {
+          "value": "OPENAI_COMPATIBLE"
         },
         "LOCAL_CREDENTIAL_VAULT_PATH": {
           "value": "/data/credential_vault"
@@ -73,6 +104,18 @@
         },
         "LOG_RAW_API_REQUESTS": {
           "value": "false"
+        },
+        "OPENAI_COMPATIBLE_API_BASE": {
+          "value": "${{ inputs.LLM_API_BASE }}"
+        },
+        "OPENAI_COMPATIBLE_API_KEY": {
+          "value": "${{ inputs.LLM_API_KEY }}"
+        },
+        "OPENAI_COMPATIBLE_MODEL_NAME": {
+          "value": "${{ inputs.LLM_MODEL }}"
+        },
+        "OPENAI_COMPATIBLE_SUPPORTS_VISION": {
+          "value": "true"
         },
         "SECRET_KEY": {
           "value": "${{ secret(64, \"0-9a-f\") }}"

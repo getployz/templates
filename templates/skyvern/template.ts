@@ -1,4 +1,4 @@
-import { group, hex, postgres, service, template, volume } from "../../src/helpers.ts";
+import { group, hex, input, inputRef, postgres, service, template, volume } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
 const version = 1;
@@ -41,6 +41,12 @@ const api = service("skyvern", {
     BROWSER_TYPE: "chromium-headful",
     BROWSER_STREAMING_MODE: "cdp",
     ENABLE_CODE_BLOCK: "true",
+    ENABLE_OPENAI_COMPATIBLE: "true",
+    OPENAI_COMPATIBLE_API_BASE: inputRef("LLM_API_BASE"),
+    OPENAI_COMPATIBLE_MODEL_NAME: inputRef("LLM_MODEL"),
+    OPENAI_COMPATIBLE_API_KEY: inputRef("LLM_API_KEY"),
+    OPENAI_COMPATIBLE_SUPPORTS_VISION: "true",
+    LLM_KEY: "OPENAI_COMPATIBLE",
     SKYVERN_TELEMETRY: "false",
     LOG_RAW_API_REQUESTS: "false",
   },
@@ -79,6 +85,24 @@ export default template({
   description: "An open-source AI agent that runs browser tasks from a plain-language prompt, with a web UI, workflows and an API, on PostgreSQL.",
   category: "ai",
   icon: "skyvern",
+  inputs: [
+    input.string("LLM_API_BASE", {
+      label: "LLM API base URL",
+      hint: "The OpenAI-compatible API address of your model provider, starting with https:// or http://, such as https://api.openai.com/v1, https://openrouter.ai/api/v1 or https://generativelanguage.googleapis.com/v1beta/openai.",
+      required: true,
+      pattern: "https?://.+",
+    }),
+    input.string("LLM_MODEL", {
+      label: "LLM model",
+      hint: "A model that reads images, written the way your provider names it, such as gpt-5.5 on OpenAI. Letters, numbers and the characters . : / _ @ - only.",
+      required: true,
+      pattern: "[A-Za-z0-9._:/@-]+",
+    }),
+    input.secret("LLM_API_KEY", {
+      label: "LLM API key",
+      hint: "Your provider's API key. Skyvern calls the model with it on every step of a run.",
+    }),
+  ],
   services: [api, ui, db.service],
   volumes: [
     volume(

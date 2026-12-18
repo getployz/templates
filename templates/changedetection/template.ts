@@ -139,7 +139,7 @@ export const meta: TemplateMeta = {
     },
     diskMb: 1,
   },
-  pairsWith: ["ntfy", "n8n", "miniflux"],
+  pairsWith: ["ntfy", "rsshub", "n8n", "miniflux"],
   license: "Apache-2.0",
   verified: "2026-12-18",
 };

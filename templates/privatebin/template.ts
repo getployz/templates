@@ -72,7 +72,7 @@ export default template({
   version,
   appVersion: VERSION,
   name: "PrivateBin",
-  description: "A zero-knowledge pastebin: text, code and files are encrypted in the browser before upload, so the server never sees what you share. On PostgreSQL.",
+  description: "A zero-knowledge pastebin: text and code are encrypted in the browser before upload, so the server never sees what you share. On PostgreSQL.",
   category: "security",
   icon: "privatebin",
   services: [app, db.service],
@@ -100,13 +100,6 @@ export const meta: TemplateMeta = {
   summary: "Run PrivateBin on a server you rent: share text, code and passwords through links that expire or burn after reading, encrypted so your server can't read them.",
   about:
     "PrivateBin is a pastebin where the server knows nothing about what you paste. Your browser encrypts the text with AES-256 before it's sent, and the key travels only in the part of the link after `#`, which browsers never send to a server. Whoever has the link can read the paste; your server, its database and its backups hold only ciphertext.\n\nIt's made for handing over things you wouldn't put in a chat log: a password, an API key, a config file, a stack trace from a customer's system. Each paste can expire after five minutes or a year, burn after its first reading, or ask for an extra password. Pastes show as plain text, highlighted source code or Markdown, can carry a comment thread, and come with a QR code for moving them to a phone. This template runs the official image on PostgreSQL, so the PrivateBin service keeps nothing on disk.",
-  replaces: [
-    {
-      name: "Pastebin PRO",
-      url: "https://pastebin.com/pro",
-      price: "$2.95 a month, billed yearly",
-    },
-  ],
   minServer: {
     memoryGb: 0.5,
     diskGb: 10,
@@ -117,7 +110,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your PrivateBin address, shown on the privatebin service in the dashboard, once the deploy finishes. There's no account or setup: it opens on a new paste.",
-    "Type or paste your text, pick when it expires, and tick **Burn after reading** for a password or key you hand over once. Add a password under **Password** if the link alone isn't enough.",
+    "Type or paste your text, pick when it expires, and tick **Burn after reading** for a password or key you hand over once. If the link alone isn't enough, type a password in the **Password (recommended)** field.",
     "Choose **Create**. Copy the link it shows and send it to the reader: the key is in the part after `#`, so a link missing it can't be opened by anyone, including you.",
     "Open the link in another browser to read it. A burn-after-reading paste is deleted once it's opened, and you can delete any paste early with the delete link shown after **Create**.",
   ],
@@ -128,7 +121,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can my server or Ployz read my pastes?",
-      a: "No. Your browser encrypts each paste and its attachment with AES-256-GCM before sending it, and the key sits in the link after `#`, which browsers never send to a server. PostgreSQL holds only ciphertext and when each paste expires. Whoever has the full link can read it, so send links over a channel you trust, and add a paste password for anything sensitive.",
+      a: "No. Your browser encrypts each paste and its attachment with AES-256-GCM before sending it, and the key sits in the link after `#`, which browsers never send to a server. PostgreSQL holds only ciphertext and a little metadata, such as when each paste expires and its format. Whoever has the full link can read it, so send links over a channel you trust, and add a paste password for anything sensitive.",
     },
     {
       q: "Who can create pastes on my PrivateBin?",

@@ -18,7 +18,7 @@
       ]
     }
   ],
-  "description": "A zero-knowledge pastebin: text, code and files are encrypted in the browser before upload, so the server never sees what you share. On PostgreSQL.",
+  "description": "A zero-knowledge pastebin: text and code are encrypted in the browser before upload, so the server never sees what you share. On PostgreSQL.",
   "groups": [
     {
       "children": [],

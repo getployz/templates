@@ -1,5 +1,5 @@
 {
-  "appVersion": "4",
+  "appVersion": "4.8.4",
   "category": "storage",
   "description": "A self-hosted ShareX upload server: share screenshots and files by link, shorten URLs, and keep it all in your own S3 bucket, on PostgreSQL.",
   "groups": [
@@ -66,7 +66,7 @@
         "port": 3000
       },
       "source": {
-        "image": "ghcr.io/diced/zipline:v4",
+        "image": "ghcr.io/diced/zipline:4.8.4",
         "kind": "image"
       },
       "template": {

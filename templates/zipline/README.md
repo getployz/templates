@@ -4,7 +4,7 @@
 
 ## What gets deployed
 
-- **zipline** (`ghcr.io/diced/zipline`, the `v4` track) on port `3000`, public, with Zipline's `/api/healthcheck` check. It migrates its database on every start and keeps nothing on disk. `CORE_SECRET`, which signs Zipline's cookies, is generated at install, and `CORE_RETURN_HTTPS_URLS` is on, so the links Zipline hands out start with `https://`.
+- **zipline** (`ghcr.io/diced/zipline`, pinned to a full release such as 4.8.4, since Zipline publishes no major or minor tags) on port `3000`, public, with Zipline's `/api/healthcheck` check. It migrates its database on every start and keeps nothing on disk. `CORE_SECRET`, which signs Zipline's cookies, is generated at install, and `CORE_RETURN_HTTPS_URLS` is on, so the links Zipline hands out start with `https://`.
 - **postgres** (PostgreSQL) with the `zipline` database, for users, file records, short URLs and the settings you change in Zipline's own **Administrator** → **Settings**.
 - **s3** (RustFS), private, with a `zipline` bucket for the uploads. Zipline serves every file itself, so the bucket needs no public address.
 

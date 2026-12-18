@@ -27,7 +27,9 @@ Anyone with the address reaches 9Router's sign-in page, and the API answers only
 3. On **Endpoint & Key**, copy the **Default Key** or create one per tool.
 4. Set your tool's base URL to your 9Router address followed by `/v1`, its API key to the 9Router key, and its model to a name 9Router lists. **CLI Tools** shows the settings for each supported tool.
 
-If you change the dashboard password in 9Router's settings, the new one replaces the install password for good, and a forgotten one can only be reset from a shell on the server. To change it from Ployz instead, set a new `INITIAL_PASSWORD` on the 9router service's Variables and deploy, without changing it in 9Router.
+If you change the dashboard password in 9Router under **Settings** > **Security**, the new one replaces the install password for good, and a forgotten one can only be reset from a shell on the server. To change it from Ployz instead, set a new `INITIAL_PASSWORD` on the 9router service's Variables and deploy, without changing it in 9Router.
+
+The dashboard's pages load a Google Analytics tag that reports page views to the 9Router project; no setting turns it off, and API calls aren't part of it.
 
 The **Tunnel** and **Tailscale** buttons are for 9Router on a laptop. Your install already has a public HTTPS address, and 9Router only starts them from the machine it runs on.
 

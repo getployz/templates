@@ -91,7 +91,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I change the dashboard password?",
-      a: "Change it in 9Router under **Settings**. From then on 9Router uses the new one and ignores the password you chose at install, and a forgotten one can only be reset from a shell on the server. To keep the install password as the one that counts, leave it unchanged in 9Router and instead set a new `INITIAL_PASSWORD` on the 9router service's Variables and deploy.",
+      a: "Change it in 9Router under **Settings** > **Security**. From then on 9Router uses the new one and ignores the password you chose at install, and a forgotten one can only be reset from a shell on the server. To keep the install password as the one that counts, leave it unchanged in 9Router and instead set a new `INITIAL_PASSWORD` on the 9router service's Variables and deploy.",
     },
     {
       q: "Where are my provider keys and settings kept?",
@@ -100,6 +100,10 @@ export const meta: TemplateMeta = {
     {
       q: "Can I use models on my own servers?",
       a: "Yes. Deploy the Ollama or LiteLLM template next to it, then in 9Router choose **Add OpenAI Compatible** with that service's address as the base URL. Requests to it stay on your servers.",
+    },
+    {
+      q: "Does 9Router send analytics?",
+      a: "Its dashboard pages load a Google Analytics tag that reports page views to the 9Router project, and no setting turns it off. It runs in your browser on the dashboard only, so API calls from your tools aren't part of it. To block it, block `googletagmanager.com` and `google-analytics.com` in your browser.",
     },
     {
       q: "What do Tunnel and Tailscale on the Endpoint page do?",

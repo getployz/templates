@@ -43,6 +43,7 @@ export default template({
       label: "Models",
       hint: "The model names that API takes, each followed by @OpenAI and separated by commas with no spaces, such as gpt-6.1-terra@OpenAI,gpt-6.2-sol@OpenAI. The @OpenAI suffix makes NextChat send every model to the API above, even one it knows from another provider.",
       required: true,
+      default: "gpt-6.1-terra@OpenAI",
       pattern: "[^,\\s@]+@OpenAI(,[^,\\s@]+@OpenAI)*",
     }),
   ],

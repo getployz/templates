@@ -1,0 +1,133 @@
+{
+  "appVersion": "0.9",
+  "category": "media",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "mkdir -p /library/Manga /library/Comics /library/Books\nchown 1000:1000 /library /library/Manga /library/Comics /library/Books\ntrap 'kill -TERM \"$pid\" 2>/dev/null' TERM INT\n/entrypoint.sh > >(exec grep --line-buffered -v \"Email Link for\") 2>&1 &\npid=$!\nwhile kill -0 \"$pid\" 2>/dev/null; do wait \"$pid\"; status=$?; done\nexit \"$status\"\n",
+          "name": "start.sh"
+        }
+      ],
+      "key": "start",
+      "mounts": [
+        {
+          "path": "/etc/kavita-ployz",
+          "service": "kavita"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "http:\n  port: 80\nserver:\n  disableUpdateCheck: true\n  sources:\n    - path: /srv\n      name: Library\n      config:\n        defaultEnabled: true\nauth:\n  methods:\n    noauth: true\n    password:\n      enabled: false\n",
+          "name": "config.yaml"
+        }
+      ],
+      "key": "files-config",
+      "mounts": [
+        {
+          "path": "/etc/filebrowser",
+          "service": "files"
+        }
+      ]
+    }
+  ],
+  "description": "Your own reading server for manga, comics and ebooks, with a web reader, OPDS and Kobo sync, and a file manager to upload them.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "kavita",
+        "files"
+      ],
+      "name": "Kavita"
+    }
+  ],
+  "icon": "kavita",
+  "id": "kavita",
+  "name": "Kavita",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 5000,
+        "timeoutSeconds": 120
+      },
+      "key": "kavita",
+      "public": {
+        "port": 5000
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "jvmilazz0/kavita:0.9.2.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "bash",
+        "/etc/kavita-ployz/start.sh"
+      ],
+      "template": {
+        "id": "kavita",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "kavita"
+      ],
+      "env": {
+        "FILEBROWSER_CONFIG": {
+          "value": "/etc/filebrowser/config.yaml"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 80,
+        "timeoutSeconds": 60
+      },
+      "key": "files",
+      "public": {
+        "login": true,
+        "port": 80
+      },
+      "source": {
+        "image": "ghcr.io/gtsteffaniak/filebrowser:2-stable",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/kavita/config",
+          "service": "kavita"
+        }
+      ],
+      "sizeGb": 5
+    },
+    {
+      "key": "library",
+      "mounts": [
+        {
+          "path": "/library",
+          "service": "kavita"
+        },
+        {
+          "path": "/srv",
+          "service": "files"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 25
+    }
+  ]
+}

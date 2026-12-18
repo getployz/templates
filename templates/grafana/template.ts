@@ -67,6 +67,7 @@ export const meta: TemplateMeta = {
     "mysql",
     "n8n",
     "influxdb",
+    "clickstack",
   ],
 };
 

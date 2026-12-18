@@ -143,5 +143,5 @@ export const meta: TemplateMeta = {
     diskMb: 15,
   },
   license: "Apache-2.0",
-  pairsWith: ["metabase", "airflow", "dagster", "clickhouse"],
+  pairsWith: ["postgres", "clickhouse", "metabase", "superset"],
 };

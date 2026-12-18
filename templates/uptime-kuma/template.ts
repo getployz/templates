@@ -79,6 +79,7 @@ export const meta: TemplateMeta = {
   pairsWith: [
     "grafana",
     "n8n",
+    "clickstack",
   ],
 };
 

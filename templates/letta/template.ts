@@ -127,8 +127,8 @@ export const meta: TemplateMeta = {
     diskGb: 20,
   },
   monthlyCost: {
-    usd: 6,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €4.99 a month before VAT, as listed on 17 December 2026. Your model provider bills its API usage separately.",
+    usd: 7,
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 17 December 2026. Your model provider bills its API usage separately.",
   },
   firstSteps: [
     "Open the chat address, shown on the chat service in the dashboard, and choose **Continue with Ployz**. The chat app signs you in with your Ployz email; the first person in becomes its admin.",

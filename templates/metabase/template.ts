@@ -62,6 +62,7 @@ export const meta: TemplateMeta = {
     "mysql",
     "lago",
     "nocodb",
+    "mage-ai",
   ],
 };
 

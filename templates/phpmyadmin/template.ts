@@ -86,7 +86,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which databases does phpMyAdmin work with?",
-      a: "MySQL and MariaDB, from URLs starting with `mysql://` or `mariadb://`. For PostgreSQL, use the Adminer or pgAdmin template; for MongoDB, use mongo-express.",
+      a: "MySQL and MariaDB, from URLs starting with `mysql://` or `mariadb://`. For PostgreSQL, use the Adminer or pgAdmin template.",
     },
     {
       q: "Can phpMyAdmin connect to any server I type?",

@@ -89,8 +89,8 @@ export const meta: TemplateMeta = {
     diskGb: 40,
   },
   monthlyCost: {
-    usd: 6,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €4.99 a month before VAT, as listed on 18 December 2026. Pick more memory if your pipelines load large tables into pandas.",
+    usd: 7,
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 18 December 2026. Pick more memory if your pipelines load large tables into pandas.",
   },
   firstSteps: [
     "Open your Mage address, shown on the mage-ai service in the dashboard, once the deploy finishes. The first start sets up the database, which takes a minute or two.",

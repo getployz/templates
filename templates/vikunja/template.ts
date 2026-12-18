@@ -1,11 +1,11 @@
-import { group, postgres, redis, seaweedfs, secret, service, template } from "../../src/helpers.ts";
+import { group, postgres, redis, rustfs, secret, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "vikunja" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "vikunja" });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "vikunja" });
 
 const app = service("vikunja", {
   image: "vikunja/vikunja:2",
@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Vikunja with Docker, an open-source to-do and kanban app",
   summary: "Run Vikunja on your own server with PostgreSQL, Redis and S3 storage: to-do lists, kanban boards, Gantt charts and an API for your tasks and projects.",
   about:
-    "Vikunja is a to-do app that grows into a project tool. Tasks live in projects, and every project opens as a list, a Gantt chart, a table or a kanban board, so the same tasks work as a checklist for one person or a board for a team. Tasks take due dates, reminders, repeats, labels, priorities, assignees, comments and attachments, and a quick-add box understands phrases like `Pay rent *bills tomorrow`. Share a project with other users, teams or a public link, sync tasks to your phone's calendar over CalDAV, and import from TickTick, WeKan, Planka or a CSV file.\n\nThis template runs Vikunja's single container, which serves both the web app and its REST API, with PostgreSQL for tasks and users, Redis as its shared cache, and every attachment, avatar and project background in an S3 bucket on SeaweedFS, so the vikunja service keeps nothing on disk.",
+    "Vikunja is a to-do app that grows into a project tool. Tasks live in projects, and every project opens as a list, a Gantt chart, a table or a kanban board, so the same tasks work as a checklist for one person or a board for a team. Tasks take due dates, reminders, repeats, labels, priorities, assignees, comments and attachments, and a quick-add box understands phrases like `Pay rent *bills tomorrow`. Share a project with other users, teams or a public link, sync tasks to your phone's calendar over CalDAV, and import from TickTick, WeKan, Planka or a CSV file.\n\nThis template runs Vikunja's single container, which serves both the web app and its REST API, with PostgreSQL for tasks and users, Redis as its shared cache, and every attachment, avatar and project background in an S3 bucket on RustFS, so the vikunja service keeps nothing on disk.",
   replaces: [
     {
       name: "Todoist Pro",
@@ -117,7 +117,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my tasks and attachments stored?",
-      a: "Projects, tasks, comments and users are in the PostgreSQL service. Attachments, avatars and project backgrounds go to the `vikunja` bucket on the s3 service (SeaweedFS). Vikunja reads the files and serves them itself, so the bucket has no public address. Redis keeps Vikunja's cache, which it can rebuild. The vikunja service keeps nothing on disk, so it can move between Servers freely.",
+      a: "Projects, tasks, comments and users are in the PostgreSQL service. Attachments, avatars and project backgrounds go to the `vikunja` bucket on the s3 service (RustFS). Vikunja reads the files and serves them itself, so the bucket has no public address. Redis keeps Vikunja's cache, which it can rebuild. The vikunja service keeps nothing on disk, so it can move between Servers freely.",
     },
     {
       q: "How do I use the Vikunja API?",

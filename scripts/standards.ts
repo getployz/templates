@@ -35,6 +35,7 @@ const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\
 const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
+  "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",
   "apache/kafka": "Apache publishes no major or minor tags",
   "appwrite/new": "Appwrite publishes its Console only as full builds such as 1.2.401-self-hosted, and pins one per Appwrite release",
   "letta/letta": "Letta publishes only full release tags such as 0.34.104, several a week, and latest",
@@ -216,6 +217,7 @@ const databases: Record<string, string> = {
   neo4j: "a graph store apps connect to over Bolt; Neo4j Browser is incidental",
   couchdb: "a document store apps and PouchDB connect to over HTTP; Fauxton is incidental",
   surrealdb: "a multi-model store apps connect to over WebSocket or HTTP with a user and password",
+  influxdb: "a time-series store apps and Telegraf write to over HTTP with a token; Explorer is incidental",
   typesense: "a search store apps index into and query with an API key",
   meilisearch: "a search store apps index into and query with an API key",
 };

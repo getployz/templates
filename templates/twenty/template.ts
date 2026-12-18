@@ -79,12 +79,12 @@ export const meta: TemplateMeta = {
   ],
 };
 
-import { group, hex, postgres, redis, ref, seaweedfs, service, template, type EnvInput } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, ref, rustfs, service, template, type EnvInput } from "../../src/helpers.ts";
 
 const image = "twentycrm/twenty:v2";
 const db = postgres("postgres", { database: "twenty" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "twenty" });
+const s3 = rustfs("s3", { sizeGb: 5, buckets: "twenty" });
 
 const shared: Record<string, EnvInput> = {
   PG_DATABASE_URL: db.env.DATABASE_URL,
@@ -100,7 +100,7 @@ const shared: Record<string, EnvInput> = {
 
 const app = service("twenty", {
   image,
-  template: { id: "twenty", version: 4 },
+  template: { id: "twenty", version: 5 },
   healthcheck: { path: "/healthz", timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -139,8 +139,8 @@ const worker = service("worker", {
 
 export default template({
   id: "twenty",
-  version: 4,
-  requires: ["healthcheck_port"],
+  version: 5,
+  requires: [],
   appVersion: "2",
   name: "Twenty",
   description: "An open-source CRM with a background worker, on PostgreSQL, Redis and S3 storage.",

@@ -10,7 +10,7 @@ Zammad is an open-source helpdesk and ticketing system: email, web forms, chat, 
 - **zammad-scheduler** runs Zammad's background worker: email fetching, notifications, escalations and scheduled jobs. Zammad stops it if any of its workers dies, so its check is that the worker process is running.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for tickets, users and settings, with `max_connections` raised to 200 as Zammad advises.
 - **redis** (`redis:8`) for websocket sessions and background jobs, and **memcached** for Zammad's cache.
-- **s3** (`chrislusf/seaweedfs`), a private S3-compatible store with a `zammad` bucket for attachments. Zammad reads files from it itself, so it has no public address.
+- **s3** (`rustfs/rustfs`), a private S3-compatible store with a `zammad` bucket for attachments. Zammad reads files from it itself, so it has no public address.
 - **elasticsearch** (`elasticsearch:9.5`), only in the **With Elasticsearch** variant, for full-text search and reporting. It runs with security on and a generated password, on the private network.
 
 None of the four Zammad services keeps a volume.

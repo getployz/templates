@@ -75,12 +75,12 @@ export const meta: TemplateMeta = {
   pairsWith: ["outline", "plane"],
 };
 
-import { group, hex, input, inputRef, postgres, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, input, inputRef, postgres, rustfs, service, template } from "../../src/helpers.ts";
 
-const version = 3;
+const version = 4;
 
 const db = postgres("postgres", { database: "planka" });
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "planka" });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "planka" });
 
 const app = service("planka", {
   image: "ghcr.io/plankanban/planka:2.3.1",
@@ -107,7 +107,7 @@ const app = service("planka", {
 export default template({
   id: "planka",
   version,
-  requires: ["healthcheck_port"],
+  requires: [],
   appVersion: "2.3",
   name: "PLANKA",
   description: "Real-time kanban boards for teams, a self-hosted Trello alternative, on PostgreSQL and S3 storage.",

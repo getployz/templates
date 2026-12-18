@@ -1,0 +1,69 @@
+{
+  "appVersion": "6.2.0",
+  "category": "productivity",
+  "description": "A personal subscription tracker: list what you pay for, see what it costs each month, and get reminded before each renewal.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "wallos"
+      ],
+      "name": "Wallos"
+    }
+  ],
+  "icon": "wallos",
+  "id": "wallos",
+  "name": "Wallos",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "TZ": {
+          "value": "UTC"
+        }
+      },
+      "healthcheck": {
+        "path": "/health.php",
+        "port": 80,
+        "timeoutSeconds": 120
+      },
+      "key": "wallos",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "bellamy/wallos:6.2.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "wallos",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "db",
+      "mounts": [
+        {
+          "path": "/var/www/html/db",
+          "service": "wallos"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "logos",
+      "mounts": [
+        {
+          "path": "/var/www/html/images/uploads/logos",
+          "service": "wallos"
+        }
+      ],
+      "sizeGb": 1
+    }
+  ]
+}

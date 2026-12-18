@@ -74,6 +74,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/karakeep-app/karakeep-chrome": "Karakeep's Chrome image publishes only full Chrome versions with a build revision (-r1, -r2), release and latest",
   "milvusdb/milvus": "Milvus publishes only full release tags such as v3.0.8, plus dated branch builds and latest",
   "blinkospace/blinko": "Blinko publishes only full release tags (1.8.9), betas, release candidates, main, stable, latest and a tag per commit",
+  "bellamy/wallos": "Wallos publishes only full release tags (6.2.0), underscore release tags (v6_2_0), branch builds, main and latest",
   "umputun/remark42": "Remark42 publishes only full release tags (v1.19.0), master and latest",
   "miniflux/miniflux": "Miniflux publishes only full release tags, each also distroless, plus nightly and latest",
   "dgtlmoon/sockpuppetbrowser": "Sockpuppetbrowser, changedetection.io's Chrome service, publishes only full release tags such as 0.0.5, plus latest",

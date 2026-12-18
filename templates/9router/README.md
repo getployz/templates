@@ -8,7 +8,7 @@
 
 ## What it deploys
 
-- **9router** (`decolua/9router`) on port `20128`: the dashboard and the API (`/v1`), with the `/api/health` health check. Its SQLite database, with providers, keys, combos and usage history, and its automatic backups live on the **9router-data** volume.
+- **9router** (`decolua/9router`) on port `20128`: the dashboard and the API (`/v1`), with the `/api/health` health check. Its SQLite database, with providers, keys, combos and usage history, and the copy it takes before each database upgrade live on the **9router-data** volume.
 
 The template generates the keys that sign dashboard sessions and 9Router API keys, so they're unique to your install and never change.
 
@@ -18,11 +18,11 @@ The template generates the keys that sign dashboard sessions and 9Router API key
 
 ## Who can open it
 
-Anyone with the address reaches 9Router's sign-in page, and the API answers only requests with a valid 9Router key (**Require API key** is on). There's no Ployz login in front of it, because your coding tools call the API directly.
+Anyone with the address reaches 9Router's sign-in page, and the API answers requests from outside the server only with a valid 9Router key. There's no Ployz login in front of it, because your coding tools call the API directly.
 
 ## First run
 
-1. Open the address on the **9router** service and sign in with your dashboard password.
+1. Open the address on the **9router** service and sign in with your dashboard password. The sign-in page and **Endpoint & Key** still mention the default password `123456`, because 9Router only counts a password set in its own settings; `123456` doesn't work, and yours does.
 2. Go to **Providers** and connect one: pick a provider and add your API key, or choose **Add OpenAI Compatible** for any other endpoint, then **Add API Key** on it.
 3. On **Endpoint & Key**, copy the **Default Key** or create one per tool.
 4. Set your tool's base URL to your 9Router address followed by `/v1`, its API key to the 9Router key, and its model to a name 9Router lists. **CLI Tools** shows the settings for each supported tool.

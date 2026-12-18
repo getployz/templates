@@ -71,7 +71,7 @@ export const meta: TemplateMeta = {
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, and has room for other apps; 9Router uses about 100 MB of memory. Model calls are billed by your providers.",
   },
   firstSteps: [
-    "Open your 9Router address, shown on the service in the dashboard, and sign in with the **Dashboard password** you chose when you installed the template.",
+    "Open your 9Router address, shown on the service in the dashboard, and sign in with the **Dashboard password** you chose when you installed the template. The sign-in page still says the default password is `123456` and that no password is set, because 9Router only counts a password set in its own settings; ignore that, since `123456` won't work and yours does.",
     "Go to **Providers** and connect one: pick a provider such as OpenAI or Anthropic and add your API key, or choose **Add OpenAI Compatible** for any other endpoint and then **Add API Key** on it. Check that its models are listed under **Available Models**.",
     "Open **Endpoint & Key**. 9Router made a **Default Key** for you; copy it, or choose **Create Key** to give each tool its own.",
     "Point your tool at your 9Router address followed by `/v1` as its base URL, with that key as its API key, and pick a model by the name 9Router lists, which starts with the provider's prefix. **CLI Tools** shows the settings for Claude Code, Codex, Cursor and others.",
@@ -87,7 +87,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Why isn't the Ployz login in front of it?",
-      a: "Your coding tools call 9Router's API with 9Router keys, and a sign-in page in front of the address would block them. The dashboard keeps its own password, and every API request needs a valid key: **Require API key** is on, so a request without one gets a 401.",
+      a: "Your coding tools call 9Router's API with 9Router keys, and a sign-in page in front of the address would block them. The dashboard keeps its own password, and every API request from outside the server needs a valid 9Router key, or it gets a 401.",
     },
     {
       q: "How do I change the dashboard password?",
@@ -95,11 +95,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my provider keys and settings kept?",
-      a: "In 9Router's SQLite database on the 9router-data volume, with its automatic backups. Providers, keys, combos and usage history survive redeploys. The keys that sign sessions and API keys are generated at install and never change, so existing 9Router keys keep working.",
+      a: "In 9Router's SQLite database on the 9router-data volume, which also keeps a copy taken before each database upgrade. Providers, keys, combos and usage history survive redeploys. The keys that sign sessions and API keys are generated at install and never change, so existing 9Router keys keep working.",
     },
     {
       q: "Can I use models on my own servers?",
-      a: "Yes. Deploy the Ollama or LiteLLM template next to it, then in 9Router choose **Add OpenAI Compatible** with that service's address as the base URL. Requests to it stay on your servers.",
+      a: "Yes. Deploy the Ollama or LiteLLM template in the same environment, then in 9Router choose **Add OpenAI Compatible** with that service's private address, port and `/v1` as the base URL, such as `http://ollama.internal:11434/v1`, and add a connection with any key for Ollama or a LiteLLM virtual key. **Check** answers **Invalid** for private addresses, because 9Router won't probe them from a remote browser, so skip it and choose **Create**; requests to the models still work and stay on your servers.",
     },
     {
       q: "Does 9Router send analytics?",

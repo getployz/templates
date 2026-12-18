@@ -28,8 +28,8 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "In the app that uses it, add a variable such as `ConnectionStrings__Default` with the value `${{ mssql.MSSQL_CONNECTION_STRING }}`, then deploy the app. `MSSQLHOST`, `MSSQLPORT`, `MSSQLUSER`, `MSSQLPASSWORD` and `MSSQLDATABASE` are there too. Ployz starts the database first.",
     "To run queries from your browser, add CloudBeaver to the same environment from **Create** → **Template**, deploy it, open its address and choose **Continue with Ployz**.",
-    "In CloudBeaver choose **New Connection** → **SQL Server**. For the host, copy the **Private address** from the mssql service's **Settings** in the dashboard; the port is `1433`, the database `ployz`, the user `sa` and the password the one you chose at install. Turn on **Trust server certificate** and choose **Create**.",
-    "Open an SQL editor on the connection, run `CREATE TABLE notes (id int IDENTITY PRIMARY KEY, body nvarchar(200)); INSERT INTO notes (body) VALUES (N'Hello from Ployz'); SELECT * FROM notes;` and the row comes back.",
+    "In CloudBeaver choose **Connection** → **New Connection** → **SQL Server**. For the host, take the **Private address** on the mssql service's **Settings** in the dashboard with `.internal` on the end, such as `mssql.internal`. The port is `1433`, the database `ployz`, the user `sa` and the password the one you chose at install. Choose **Test**, then **Create**.",
+    "Choose **Open SQL Editor** in the top bar, type `CREATE TABLE notes (id int IDENTITY PRIMARY KEY, body nvarchar(200)); INSERT INTO notes (body) VALUES (N'Hello from Ployz'); SELECT * FROM notes;` and press **Alt+X** to run the whole script. The row comes back under **Result**.",
   ],
   faqs: [
     {

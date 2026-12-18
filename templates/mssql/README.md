@@ -32,4 +32,4 @@ The image is x86 (amd64) only, and SQL Server needs at least 2 GB of memory to s
 
 ## Query it from your browser
 
-Add the [CloudBeaver](../cloudbeaver/README.md) template to the same environment and create a **SQL Server** connection to the mssql service's private address (on its **Settings** in the dashboard), port 1433, user `sa`, with **Trust server certificate** on.
+Add the [CloudBeaver](../cloudbeaver/README.md) template to the same environment and create a **SQL Server** connection to the mssql service's private address (on its **Settings** in the dashboard), such as `mssql.internal`, port 1433, database `ployz` and user `sa` with your password.

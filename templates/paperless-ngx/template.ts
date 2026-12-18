@@ -98,6 +98,6 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the paperless-ngx service in the dashboard, point its DNS at your server and deploy. `PAPERLESS_URL` follows the service's first custom domain, so after the deploy Paperless-ngx answers on your domain. It accepts only that one address, so the generated address stops working; enter your domain in the mobile apps.",
     },
   ],
-  pairsWith: ["nextcloud", "immich", "vaultwarden"],
+  pairsWith: ["paperless-ai", "nextcloud", "immich", "vaultwarden"],
   verified: "2026-12-16",
 };

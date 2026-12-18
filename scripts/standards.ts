@@ -42,6 +42,7 @@ const onlyFullVersions: Record<string, string> = {
   "privatebin/nginx-fpm-alpine": "PrivateBin publishes only full release tags (2.1.1), rebuilt on each Alpine fix, plus per-Alpine pins, stable, nightly, edge and latest",
   "ghcr.io/remsky/kokoro-fastapi-cpu": "Kokoro-FastAPI publishes only full release tags (v0.10.0), each also per architecture, plus latest and latest-slim",
   "jgraph/drawio": "draw.io publishes only full release tags (32.8.8), plus latest and dev",
+  "jaegertracing/jaeger": "Jaeger publishes only full release tags (2.23.0), plus latest",
   "kafbat/kafka-ui": "Kafbat publishes only full release tags (v1.5.1), a tag per commit, main and latest",
   "appwrite/new": "Appwrite publishes its Console only as full builds such as 1.2.401-self-hosted, and pins one per Appwrite release",
   "letta/letta": "Letta publishes only full release tags such as 0.34.104, several a week, and latest",

@@ -71,17 +71,30 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "GPL-3.0-only",
-  verified: "2026-12-17",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 2205,
+    services: {
+      budibase: 15,
+      apps: 1427,
+      worker: 235,
+      couchdb: 476,
+      redis: 5,
+      s3: 47,
+    },
+    diskMb: 5,
+  },
   pairsWith: ["postgres", "n8n", "nocodb"],
 };
 
-import { group, hex, redis, ref, seaweedfs, secret, service, template, volume } from "../../src/helpers.ts";
+import { group, hex, redis, ref, rustfs, secret, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const budibaseVersion = "v4.5.0";
 
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10 });
+const s3 = rustfs("s3", { sizeGb: 10 });
 const privateUrl = (key: string, port: number) => `http://${ref(key, "PLOYZ_PRIVATE_DOMAIN")}:${port}`;
 
 const couchdb = service("couchdb", {
@@ -140,12 +153,9 @@ const worker = service("worker", {
   },
 });
 
-// The image's nginx resolves its upstreams through RESOLVER, which defaults to Docker's 127.0.0.11. Budibase signs file
-// links for the host minio-service and the proxy rewrites Host to match, but SeaweedFS checks X-Forwarded-Host first,
-// which Ployz's ingress sets, so the signed-file route drops it.
+// The image's nginx resolves its upstreams through RESOLVER, which defaults to Docker's 127.0.0.11.
 const proxyStart = [
   `export RESOLVER=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)`,
-  `sed -i 's|proxy_set_header Host minio-service;|&\\n      proxy_set_header X-Forwarded-Host "";|' /etc/nginx/templates/nginx.conf.template`,
   `exec /docker-entrypoint.sh nginx -g 'daemon off;'`,
 ].join(" && ");
 

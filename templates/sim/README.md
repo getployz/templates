@@ -9,7 +9,7 @@ Sim is a visual builder for AI agent workflows: Agent, API, Function, Condition 
 - **cron** (`ghcr.io/simstudioai/cron`), Sim's scheduler, which calls the app's job endpoints with a generated secret every minute: scheduled workflows, polling triggers and knowledge-base syncs.
 - **postgres** (the shared `postgres()` block, in its VectorChord build, which ships pgvector) with the **postgres-data** volume, holding workflows, runs, logs, accounts and knowledge-base vectors.
 - **redis** (the shared `redis()` block) for queues, rate limits and pub/sub between the app and realtime.
-- **s3** (SeaweedFS, from the shared `seaweedfs()` block) on its own https address, holding uploads and knowledge-base documents in the `sim` and `sim-execution-files` buckets. Sim hands your browser signed links to upload and download straight from it.
+- **s3** (RustFS, from the shared `rustfs()` block) on its own https address, holding uploads and knowledge-base documents in the `sim` and `sim-execution-files` buckets. Sim hands your browser signed links to upload and download straight from it.
 
 All three Sim services run the same release, which upstream requires. The template generates Sim's auth secret, encryption keys, internal API secret and scheduler secret at install.
 

@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import type { TemplateMeta } from "../../src/meta.ts";
-import { config, group, postgres, ref, seaweedfs, service, template, volume } from "../../src/helpers.ts";
+import { config, group, postgres, ref, rustfs, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const file = (name: string): string => readFileSync(new URL(`./files/${name}`, import.meta.url), "utf8");
 
 const db = postgres("postgres", { database: "grafana" });
-const s3 = seaweedfs("s3", { sizeGb: 20, buckets: "loki" });
+const s3 = rustfs("s3", { sizeGb: 20, buckets: "loki" });
 
 /**
  * Loki has no UI and no accounts, so it stays private: apps on the Servers push to it, and the Grafana beside it, signed
@@ -162,13 +162,13 @@ export const meta: TemplateMeta = {
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",
-    idleMemoryMb: 574,
+    idleMemoryMb: 355,
     services: {
-      loki: 162,
-      grafana: 237,
-      postgres: 54,
-      s3: 121,
+      loki: 71,
+      grafana: 182,
+      postgres: 60,
+      s3: 42,
     },
-    diskMb: 18,
+    diskMb: 16,
   },
 };

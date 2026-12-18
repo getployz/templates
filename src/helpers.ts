@@ -621,6 +621,58 @@ export function mariadb(
   };
 }
 
+/**
+ * Microsoft SQL Server on `version`, a line in src/tracks.ts (its default when unset), reachable only on the private
+ * network. Clients sign in as `sa` with `password`, such as a secret input reference, or a generated one: SQL Server
+ * refuses to start on a password without three of capital letters, small letters, digits and symbols, so a generated one
+ * is 96 letters and digits. `edition` is the `MSSQL_PID` it runs as, Express (free for production) when unset; deploying
+ * it accepts Microsoft's license terms for that edition. SQL Server takes 80% of the Server's memory unless capped, so
+ * `memoryMb` caps it, 2048 when unset. On a fresh volume the image creates `database` once the server is up, and the
+ * health check passes only when it exists. The image runs as `mssql`, and Docker's copy-up hands the empty volume to it.
+ */
+export function mssql(
+  key = "mssql",
+  opts?: { version?: Version<"mssql">; edition?: string; password?: string; database?: string; memoryMb?: number; sizeGb?: number; volumeKey?: string },
+): Bundle<"MSSQL_CONNECTION_STRING" | "MSSQLHOST" | "MSSQLPORT" | "MSSQLUSER" | "MSSQLPASSWORD" | "MSSQLDATABASE"> {
+  const track = line("mssql", opts?.version);
+  const volKey = opts?.volumeKey ?? `${key}-data`;
+  return {
+    service: service(key, {
+      image: track.image,
+      template: { id: "mssql", version: 1, variant: track.id },
+      healthcheck: {
+        command: `SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -C -b -d "$MSSQL_DB" -Q "SELECT 1"`,
+        timeoutSeconds: 180,
+      },
+      env: {
+        ACCEPT_EULA: "Y",
+        MSSQL_PID: opts?.edition ?? "Express",
+        MSSQL_MEMORY_LIMIT_MB: String(opts?.memoryMb ?? 2048),
+        ...exportedEnv({
+          MSSQL_SA_PASSWORD: opts?.password ?? secret(96, "a-zA-Z0-9"),
+          MSSQL_DB: opts?.database ?? "ployz",
+          MSSQLUSER: "sa",
+          MSSQLPASSWORD: "${{ MSSQL_SA_PASSWORD }}",
+          MSSQLDATABASE: "${{ MSSQL_DB }}",
+          MSSQLHOST: PRIVATE_HOST,
+          MSSQLPORT: "1433",
+          MSSQL_CONNECTION_STRING: `Server=${PRIVATE_HOST};Database=\${{ MSSQL_DB }};User Id=sa;Password=\${{ MSSQL_SA_PASSWORD }};Encrypt=True;TrustServerCertificate=True`,
+        }),
+      },
+    }),
+    volumes: [volume(volKey, [{ service: key, path: "/var/opt/mssql" }], sized(opts?.sizeGb))],
+    configs: [],
+    env: refs(key, {
+      MSSQL_CONNECTION_STRING: "MSSQL_CONNECTION_STRING",
+      MSSQLHOST: "MSSQLHOST",
+      MSSQLPORT: "MSSQLPORT",
+      MSSQLUSER: "MSSQLUSER",
+      MSSQLPASSWORD: "MSSQL_SA_PASSWORD",
+      MSSQLDATABASE: "MSSQL_DB",
+    }),
+  };
+}
+
 /** Memcached with no auth and no volume, reachable only on the private network. */
 export function memcached(key = "memcached", opts?: { itemSizeMb?: number }): Bundle<"MEMCACHED_HOST" | "MEMCACHED_PORT"> {
   return {

@@ -2,10 +2,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mssql, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
-import { tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
+import { lineTag, tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
 
 /** Checks the rules in STANDARDS.md that a machine can check. Rule numbers match STANDARDS.md. */
 
@@ -78,6 +78,7 @@ const onlyFullVersions: Record<string, string> = {
   "signoz/signoz-otel-collector": "SigNoz publishes only full collector release tags (v0.144.20), release candidates and latest",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
   "ghcr.io/activepieces/activepieces": "Activepieces publishes only full release tags, hotfixes and latest",
+  "yidadaa/chatgpt-next-web": "NextChat publishes only full release tags such as v2.16.1, and latest",
   "decolua/9router": "9Router publishes only full release tags such as 0.6.3, several a week, and latest",
   "ghcr.io/berriai/litellm": "LiteLLM publishes only full release tags, branch builds and latest",
   "ghcr.io/convex/convex-backend": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
@@ -192,6 +193,7 @@ const noHealthcheck: Record<string, string> = {
 const databases: Record<string, string> = {
   postgres: "apps connect with DATABASE_URL",
   mysql: "apps connect with DATABASE_URL",
+  mssql: "apps connect with MSSQL_CONNECTION_STRING",
   mongodb: "apps connect with MONGO_URL",
   redis: "apps connect with REDIS_URL",
   valkey: "a Redis-compatible store apps connect with REDIS_URL",
@@ -223,6 +225,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   valkey: (key) => tracks.valkey.lines.map((line) => valkey(key, { version: line.version })),
   mysql: (key) => tracks.mysql.lines.map((line) => mysql(key, { version: line.version })),
   mariadb: (key) => tracks.mariadb.lines.map((line) => mariadb(key, { version: line.version })),
+  mssql: (key) => tracks.mssql.lines.map((line) => mssql(key, { version: line.version })),
   mongodb: (key) => tracks.mongodb.lines.flatMap((line) => [false, true].map((replicaSet) => mongodb(key, { version: line.version, replicaSet }))),
   dragonfly: (key) => [dragonfly(key)],
   memcached: (key) => [memcached(key)],
@@ -254,6 +257,7 @@ const helperImages: Record<string, string> = {
   valkey: "valkey",
   mysql: "mysql",
   mariadb: "mariadb",
+  "mcr.microsoft.com/mssql/server": "mssql",
   mongo: "mongodb",
   "ghcr.io/dragonflydb/dragonfly": "dragonfly",
   memcached: "memcached",
@@ -367,7 +371,7 @@ function checkTracks(): string[] {
 /** Rule 5: an image of an engine in src/tracks.ts runs one of its lines. */
 function untrackedLine(image: string): string | null {
   const engine = engines.find(([, each]) => each.image === imageName(image));
-  if (engine === undefined || engine[1].lines.some((line) => line.version === tag(image))) {
+  if (engine === undefined || engine[1].lines.some((line) => lineTag(line, engine[1].tagSuffix) === tag(image))) {
     return null;
   }
   return `rule 5: image ${image} isn't a line of ${engine[0]} in src/tracks.ts`;
@@ -382,7 +386,7 @@ function checkTrackVariants(id: EngineId, exported: TemplateSpec | TemplateVaria
     return [`rule 5: variants must be the lines in src/tracks.ts (${want}); use trackVariants("${id}", …)`];
   }
   return exported.variants.flatMap((variant, i) => {
-    const image = `${engine.image}:${engine.lines[i]!.version}`;
+    const image = `${engine.image}:${lineTag(engine.lines[i]!, engine.tagSuffix)}`;
     const runs = variant.spec.services.some((service) => service.source.kind === "image" && service.source.image === image);
     return runs ? [] : [`rule 5: variant ${variant.id} doesn't run ${image}`];
   });

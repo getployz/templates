@@ -78,6 +78,7 @@ const onlyFullVersions: Record<string, string> = {
   "devlikeapro/waha": "WAHA publishes only full release tags per engine and architecture (gows-2026.11.1, gows-arm-2026.11.1), the bare engine names, dev builds and latest",
   "crocodilestick/calibre-web-automated": "Calibre-Web Automated publishes only full release tags (v4.0.8), dev builds, latest and a tag per branch",
   "deluan/navidrome": "Navidrome publishes only full release tags, develop and latest",
+  "jvmilazz0/kavita": "Kavita publishes only full release tags (0.9.2.0), a nightly per build, nightly and latest",
   "vaultwarden/server": "Vaultwarden publishes no major or minor tags",
   "onerahmet/openai-whisper-asr-webservice": "Whisper ASR Webservice publishes only full release tags (v2.0.1), each also as -gpu and per architecture, plus debug builds and latest",
   "twinproduction/gatus": "Gatus publishes only full release tags, stable, experimental and latest",

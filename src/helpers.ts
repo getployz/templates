@@ -783,7 +783,8 @@ export function kafka(key = "kafka", opts?: { sizeGb?: number; volumeKey?: strin
   const volKey = opts?.volumeKey ?? `${key}-data`;
   return {
     service: service(key, {
-      image: "apache/kafka:4.3.2",
+      image: "apache/kafka:4.4.0",
+      template: { id: "kafka", version: 1 },
       healthcheck: {
         command: `KAFKA_HEAP_OPTS=-Xmx64m KAFKA_JVM_PERFORMANCE_OPTS="-XX:TieredStopAtLevel=1 -XX:+UseSerialGC" /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server 127.0.0.1:29092 >/dev/null`,
         timeoutSeconds: 120,

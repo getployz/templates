@@ -1,0 +1,81 @@
+{
+  "appVersion": "2.0",
+  "category": "ai",
+  "description": "A speech-to-text API for OpenAI's Whisper models: transcribe and translate audio and video through an OpenAI-compatible API, on your server's CPU, behind an API key.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "whisper-asr-webservice"
+      ],
+      "name": "Whisper ASR Webservice"
+    }
+  ],
+  "icon": "whisper-asr-webservice",
+  "id": "whisper-asr-webservice",
+  "inputs": [
+    {
+      "default": "base",
+      "hint": "Bigger models are more accurate but slower and need more memory. The default, base, suits 2 vCPUs. The .en models are English only, and more accurate at their size.",
+      "key": "MODEL",
+      "kind": "select",
+      "label": "Whisper model",
+      "options": [
+        "tiny",
+        "tiny.en",
+        "base",
+        "base.en",
+        "small",
+        "small.en",
+        "medium",
+        "turbo"
+      ],
+      "required": true
+    },
+    {
+      "hint": "At least 16 characters. Your apps send it with each request, so save it in your password manager.",
+      "key": "API_KEY",
+      "kind": "secret",
+      "label": "API key",
+      "minLength": 16,
+      "required": true
+    }
+  ],
+  "name": "Whisper ASR Webservice",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "API_KEY": {
+          "value": "${{ inputs.API_KEY }}"
+        },
+        "ASR_ENGINE": {
+          "value": "faster_whisper"
+        },
+        "ASR_MODEL": {
+          "value": "${{ inputs.MODEL }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 9000,
+        "timeoutSeconds": 300
+      },
+      "key": "whisper-asr-webservice",
+      "public": {
+        "port": 9000
+      },
+      "source": {
+        "image": "onerahmet/openai-whisper-asr-webservice:v2.0.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "whisper-asr-webservice",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

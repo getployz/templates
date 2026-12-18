@@ -63,12 +63,12 @@ export const meta: TemplateMeta = {
   title: "Self-host HomeBox, a home inventory app",
   summary: "Run HomeBox with PostgreSQL and S3 storage on a server you rent: list what you own and where it is, keep receipts and warranties, and print QR labels.",
   about:
-    "HomeBox is an inventory for the things in your home, workshop or small office. Each item gets a location, such as a room, a shelf or a box inside a box, tags, a quantity, custom fields, and its purchase price, serial number and warranty date. Attach photos, receipts and manuals so they're there when something breaks, and search across everything from your phone.\n\nPrint QR labels for boxes and shelves, then scan one to see what's inside. HomeBox keeps a maintenance log, warns you through a notifier such as ntfy or Discord about due maintenance and warranties that expire within 30 days, exports to CSV for insurance, and lets your household share one collection through an invite link. This template runs HomeBox on PostgreSQL, with photos and documents in an S3 bucket on RustFS, so the HomeBox service keeps nothing on disk.",
+    "HomeBox is an inventory for the things in your home, workshop or small office. Each item gets a location, such as a room, a shelf or a box inside a box, tags, a quantity, custom fields, and its purchase price, serial number and warranty date. Attach photos, receipts and manuals so they're there when something breaks, and search across everything from your phone.\n\nPrint QR labels for boxes and shelves, then scan one to see what's inside. HomeBox keeps a maintenance log and notifies you about scheduled maintenance through a notifier such as ntfy or Discord, exports to CSV for insurance, and lets your household share one collection through an invite link. This template runs HomeBox on PostgreSQL, with photos and documents in an S3 bucket on RustFS, so the HomeBox service keeps nothing on disk.",
   replaces: [
     {
       name: "Sortly Advanced",
       url: "https://www.sortly.com/pricing/",
-      price: "$49 a month, billed yearly",
+      price: "$49 a month",
     },
   ],
   minServer: {
@@ -108,7 +108,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can I import my existing inventory?",
-      a: "Yes. **Collection** → **Tools** → **Import Inventory** reads a CSV with one item per row, with columns for name, location, tags, quantity, prices, serial numbers and warranty; the [import guide](https://homebox.software/en/user-guide/import-csv/) lists them. **Export Inventory** on the same page writes the same format, which also suits an insurance list, and **Start Backup** zips the whole collection with its attachments.",
+      a: "Yes. **Collection** → **Tools** → **Import Inventory** reads a CSV with one item per row, with columns for name, location, tags, quantity, prices, serial numbers and warranty; the [import guide](https://homebox.software/en/advanced/import-csv/) lists them. **Export Inventory** on the same page writes the same format, which also suits an insurance list, and **Start Backup** zips the whole collection with its attachments.",
     },
     {
       q: "Does HomeBox have an API?",

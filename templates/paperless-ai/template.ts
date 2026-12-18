@@ -60,14 +60,15 @@ export const meta: TemplateMeta = {
     diskGb: 20,
   },
   monthlyCost: {
-    usd: 5,
+    usd: 7,
     note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026, and runs Paperless-AI next to Paperless-ngx. Your AI provider bills you per document it reads, usually well under a cent with a small model.",
   },
   firstSteps: [
     "Once the deploy finishes, open the address shown on the paperless-ai service in the dashboard. Paperless-AI opens on its setup wizard.",
     "Create your administrator account with a username and a password of at least 8 characters. The wizard is open to anyone until you do, so finish this step right after the deploy.",
     "Choose **With Paperless-ngx**, enter your Paperless-ngx https address and an API token from Paperless-ngx (your profile menu → **My Profile** → **API Auth Token**), and click **Test connection**. Or choose **Built-in archive** to use Paperless-AI on its own.",
-    "Pick your AI provider and model, test it, answer the questions on how titles and tags should look, and finish the wizard. Then open **Documents**, pick a document and click **Analyse** to see the title, tags and correspondent it suggests.",
+    "Pick your AI provider and model and click **Test AI connection**, choose what the AI may fill in, answer the questions on how titles and tags should look, and click **Finish setup**.",
+    "Paperless-AI now works through your documents on its own. To see it right away, open a document under **Documents** and click **Analyse again**: the title, tags, correspondent and document type it writes show up in Paperless-ngx too, and **History** lists every change with an undo button.",
   ],
   faqs: [
     {
@@ -84,11 +85,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Which AI providers work?",
-      a: "OpenAI, Anthropic Claude, Azure OpenAI, Ollama and any OpenAI-compatible API, such as OpenRouter, LiteLLM, vLLM or LM Studio. To use the Ollama template on your servers, add it to the same project and enter `${{ ollama.OLLAMA_BASE_URL }}`'s value, the ollama service's private address on port 11434, as the Ollama URL. A model with 7 billion parameters or more tags noticeably better than a small one.",
+      a: "OpenAI, Anthropic Claude, Azure OpenAI, Ollama and any OpenAI-compatible API, such as OpenRouter, LiteLLM, vLLM or LM Studio. To use the Ollama template on your servers, add it to the same project, copy `OLLAMA_BASE_URL` from the ollama service's **Variables** tab, and paste it as the **Ollama URL** in Paperless-AI. A model with 7 billion parameters or more tags noticeably better than a small one, and a small model on a server without a GPU takes several seconds per document.",
     },
     {
       q: "Will it change my whole archive at once?",
-      a: "Only if you let it. Nothing is processed until you finish the setup wizard, which asks what the AI may change. After that it processes new documents on a schedule, every 30 minutes by default. To limit it, turn off automatic processing, or process only documents with a tag you choose, under **Settings**. Every change is listed under **History**, where you can undo it.",
+      a: "Only if you let it. Nothing is processed until you finish the setup wizard, which asks what the AI may change. After that it processes new documents on a schedule, every 30 minutes by default. To limit it, turn off **Process new documents automatically** or turn on **Only process documents with specific tags**, in the wizard's **Processing** step or later under **Settings** → **Processing & fields**. Every change is listed under **History**, where you can undo it.",
     },
     {
       q: "How do new documents get processed right away?",
@@ -96,7 +97,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can sign in?",
-      a: "Only the accounts you create in Paperless-AI. The first account, made in the setup wizard, is the administrator; add other people under **Settings** → **Users**. Paperless-AI has its own two-factor sign-in and single sign-on with OpenID Connect, so there's no Ployz login in front of it, and its API keys work for scripts and the browser extension. It doesn't send password-reset emails: an administrator sets a new password for a user who forgot theirs.",
+      a: "Only the accounts you create in Paperless-AI. The first account, made in the setup wizard, is the administrator; add other people under **Settings** → **Users & groups**. Paperless-AI has its own two-factor sign-in and single sign-on with OpenID Connect, so there's no Ployz login in front of it, and its API keys work for scripts and the browser extension. It doesn't send password-reset emails: an administrator sets a new password for a user who forgot theirs.",
     },
     {
       q: "Where is my data stored?",

@@ -13,8 +13,8 @@ The template generates `JWT_SECRET`, so sign-ins survive a redeploy, and sets `T
 
 1. Open the address on the paperless-ai service. The setup wizard is open to anyone until the first account exists, so create your administrator account right after the deploy.
 2. Choose **With Paperless-ngx** and enter your Paperless-ngx https address and an API token (**My Profile** → **API Auth Token** in Paperless-ngx), or choose **Built-in archive**.
-3. Pick your AI provider and model, and answer the questions on how titles and tags should look.
-4. Open **Documents** and analyse a document to see what Paperless-AI suggests.
+3. Pick your AI provider and model, choose what the AI may fill in, answer the questions on how titles and tags should look, and click **Finish setup**.
+4. Open a document under **Documents** and click **Analyse again**. The title, tags, correspondent and type it writes appear in Paperless-ngx, and **History** lists each change with an undo button.
 
 There's no Ployz login in front of Paperless-AI: it has its own accounts, two-factor sign-in and API keys, which the browser extension and scripts use.
 

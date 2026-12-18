@@ -67,7 +67,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Etherpad, the real-time collaborative editor",
   summary: "Run Etherpad on your own server: pads your team writes in together, live, with author colours, chat and full history, in PostgreSQL behind your Ployz login.",
   about:
-    "Etherpad is a web editor where everyone on a pad types into the same document at once and sees each other's changes letter by letter. Each author gets a colour, so you can tell who wrote what, a chat sits beside the text, and the timeslider replays the pad's whole history and lets you save named revisions. Pads export to Word, PDF, HTML and plain text, and import from Word, HTML and text. There's no sign-up: a pad is just an address, and whoever opens it can write.\n\nIt suits meeting notes, agendas, shared drafts and quick team wikis, where getting everyone writing in seconds beats setting up a document suite. This template runs Etherpad's official image with its pads in PostgreSQL and no volume on the app, behind your Ployz login, so only people in your Ployz organization reach your pads. An admin page at `/admin`, behind a password you choose at install, lists and deletes pads.",
+    "Etherpad is a web editor where everyone on a pad types into the same document at once and sees each other's changes letter by letter. Each author gets a colour, so you can tell who wrote what, a chat sits beside the text, and the timeslider replays the pad's whole history and lets you star revisions to come back to. Pads export to Word, PDF, HTML and plain text, and import from Word, HTML and text. There's no sign-up: a pad is just an address, and whoever opens it can write.\n\nIt suits meeting notes, agendas, shared drafts and quick team wikis, where getting everyone writing in seconds beats setting up a document suite. This template runs Etherpad's official image with its pads in PostgreSQL and no volume on the app, behind your Ployz login, so only people in your Ployz organization reach your pads. An admin page at `/admin`, behind a password you choose at install, lists and deletes pads.",
   replaces: [
     {
       name: "Google Workspace Business Starter",
@@ -113,7 +113,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "What is the admin password for?",
-      a: "Etherpad's admin page at `/admin`. Sign in as **admin** with the password you chose at install to list, search and delete pads, send a message to everyone on a pad, and read the server's version and status. Change the password from the etherpad service's variables in the dashboard and deploy. The template hides the admin page's settings editor and plugin catalogue: both change files inside the container, which a redeploy resets.",
+      a: "Etherpad's admin page at `/admin`. Sign in as **admin** with the password you chose at install to list, search and delete pads, send a message to everyone on every open pad, and read the server's version and status. Change the password from the etherpad service's variables in the dashboard and deploy. The template hides the admin page's settings editor and plugin catalogue: both change files inside the container, which a redeploy resets.",
     },
     {
       q: "Can I export pads to Word or PDF?",

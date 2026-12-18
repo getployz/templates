@@ -15,7 +15,7 @@
 
 Open your Etherpad address from the etherpad service in the Ployz dashboard and choose **Continue with Ployz**. Etherpad has no accounts of its own, so its home page opens straight away. Choose **Generate random pad name** and start writing, then send the pad's address to a colleague in your Ployz organization to write together.
 
-The admin page is at `/admin` on the same address: sign in as `admin` with your admin password to list, search and delete pads, or send a message to everyone on a pad.
+The admin page is at `/admin` on the same address: sign in as `admin` with your admin password to list, search and delete pads, or send a message to everyone on every open pad.
 
 ## Who can reach it
 
@@ -23,7 +23,7 @@ Only members of your Ployz organization. Etherpad's pads have no accounts: whoev
 
 ## What the template changes
 
-- `TRUST_PROXY` is on, because Ployz's proxy terminates https in front of Etherpad.
+- `TRUST_PROXY` is on, because Ployz's proxy terminates https in front of Etherpad, and `PUBLIC_URL` is the service's public address, for link previews.
 - `SSO_ISSUER` and the admin redirect use the service's public address, so the admin sign-in works on it. Etherpad's sign-in client secrets are generated at install.
 - The admin page's settings editor and plugin catalogue are off (`SHOW_SETTINGS_IN_ADMIN_PAGE`, `PRIVACY_PLUGIN_CATALOG`). Both write files inside the container, which the next deploy resets. Change settings through the etherpad service's variables instead; Etherpad's [Docker documentation](https://github.com/ether/etherpad/blob/develop/doc/docker.md) lists them.
 

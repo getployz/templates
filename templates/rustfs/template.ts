@@ -134,5 +134,14 @@ export const meta: TemplateMeta = {
   ],
   license: "Apache-2.0",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 53,
+    services: {
+      rustfs: 43,
+      console: 10,
+    },
+    diskMb: 1,
+  },
   pairsWith: ["databasus", "directus", "seaweedfs"],
 };

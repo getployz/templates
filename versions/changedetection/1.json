@@ -1,0 +1,96 @@
+{
+  "appVersion": "0.71",
+  "category": "productivity",
+  "description": "Watch web pages for changes, prices and restocks, and get alerts by email, Discord, ntfy or 90 other services, with a real Chrome for JavaScript pages.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "changedetection",
+        "browser"
+      ],
+      "name": "changedetection.io"
+    }
+  ],
+  "icon": "changedetection",
+  "id": "changedetection",
+  "name": "changedetection.io",
+  "requires": [
+    "login",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LOGGER_LEVEL": {
+          "value": "INFO"
+        },
+        "PLAYWRIGHT_DRIVER_URL": {
+          "value": "ws://${{ browser.PLOYZ_PRIVATE_DOMAIN }}:3000"
+        },
+        "USE_X_SETTINGS": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "path": "/site.webmanifest",
+        "timeoutSeconds": 120
+      },
+      "key": "changedetection",
+      "public": {
+        "login": {
+          "open": [
+            "/api/*",
+            "/rss",
+            "/rss/*",
+            "/mcp/*",
+            "/.well-known/*",
+            "/oauth/token",
+            "/oauth/register"
+          ]
+        },
+        "port": 5000
+      },
+      "source": {
+        "image": "ghcr.io/dgtlmoon/changedetection.io:0.71",
+        "kind": "image"
+      },
+      "template": {
+        "id": "changedetection",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "LOG_LEVEL": {
+          "value": "INFO"
+        }
+      },
+      "healthcheck": {
+        "path": "/stats",
+        "port": 8080,
+        "timeoutSeconds": 120
+      },
+      "key": "browser",
+      "source": {
+        "image": "dgtlmoon/sockpuppetbrowser:0.0.5",
+        "kind": "image"
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "changedetection-data",
+      "mounts": [
+        {
+          "path": "/datastore",
+          "service": "changedetection"
+        }
+      ]
+    }
+  ]
+}

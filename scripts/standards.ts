@@ -35,8 +35,6 @@ const cliCommands = /\bployz\s+(?:get|exec|service\s+port-forward|port-forward)\
 const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9._-]*)?$/i;
 /** Publishers that tag only full versions, so a full version is the narrowest pin there is. */
 const onlyFullVersions: Record<string, string> = {
-  "getlago/api": "Lago publishes only full release tags (v1.58.0) and latest, and asks for the API and front on the same release",
-  "getlago/front": "Lago publishes only full release tags (v1.58.0) and latest, on the same release as its API",
   "guacamole/guacamole": "Apache Guacamole publishes only full release tags (1.6.0), release candidates and latest",
   "guacamole/guacd": "Apache Guacamole publishes guacd only as full release tags (1.6.0), release candidates and latest",
   "usesend/usesend": "useSend publishes only full release tags such as v1.11.1, a tag per commit and latest",
@@ -45,6 +43,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/marimo-team/marimo": "marimo publishes only full release tags (0.26.1), each also as -data and -sql with more packages, plus latest and a tag per commit",
   "influxdata/influxdb3-ui": "InfluxData publishes InfluxDB 3 Explorer only as full versions such as 1.12.0, plus latest and per-commit builds",
   "apache/kafka": "Apache publishes no major or minor tags",
+  "mageai/mageai": "Mage publishes only full release tags (0.9.81), each also per Python version, plus QA builds, feature-branch builds and latest",
   "apache/answer": "Apache publishes Answer only as full release tags (2.0.3), release candidates and latest",
   "tolgee/tolgee": "Tolgee publishes only full release tags (v3.263.1), several a week, plus latest",
   "privatebin/nginx-fpm-alpine": "PrivateBin publishes only full release tags (2.1.1), rebuilt on each Alpine fix, plus per-Alpine pins, stable, nightly, edge and latest",
@@ -64,7 +63,6 @@ const onlyFullVersions: Record<string, string> = {
   "databasus/databasus": "Databasus publishes only full release tags (v3.81.0), a tag per commit and latest",
   "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",
   "evoapicloud/evolution-api": "Evolution API publishes only full release tags such as v2.3.8, release candidates, homolog and latest",
-  "bellamy/wallos": "Wallos publishes only full release tags (6.2.0), underscore release tags (v6_2_0), branch builds, main and latest",
   "nocodb/nocodb": "NocoDB publishes only full release tags and latest",
   "libretranslate/libretranslate": "LibreTranslate publishes only full release tags (v1.11.0), each also as -cuda, plus latest",
   "lizheming/waline": "Waline publishes only full release tags (1.44.1), each also -alpine, plus alpine and latest",
@@ -80,7 +78,6 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/karakeep-app/karakeep-chrome": "Karakeep's Chrome image publishes only full Chrome versions with a build revision (-r1, -r2), release and latest",
   "milvusdb/milvus": "Milvus publishes only full release tags such as v3.0.8, plus dated branch builds and latest",
   "blinkospace/blinko": "Blinko publishes only full release tags (1.8.9), betas, release candidates, main, stable, latest and a tag per commit",
-  "ghcr.io/diced/zipline": "Zipline publishes only full release tags (4.8.4) and latest; v4 and trunk are builds of unreleased branch commits",
   "umputun/remark42": "Remark42 publishes only full release tags (v1.19.0), master and latest",
   "miniflux/miniflux": "Miniflux publishes only full release tags, each also distroless, plus nightly and latest",
   "dgtlmoon/sockpuppetbrowser": "Sockpuppetbrowser, changedetection.io's Chrome service, publishes only full release tags such as 0.0.5, plus latest",

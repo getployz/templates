@@ -145,7 +145,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "Apache-2.0",
-  pairsWith: ["discourse", "outline", "mattermost"],
+  pairsWith: ["keycloak", "authentik", "pocket-id"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

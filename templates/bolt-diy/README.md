@@ -8,7 +8,7 @@
 
 ## Inputs
 
-All are optional. A key entered here is shared by everyone who signs in, who never sees it; leave them empty and each person pastes their own key in bolt.diy, where it stays in their browser.
+All are optional. A key entered here is shared by everyone who signs in; leave them empty and each person pastes their own key in bolt.diy, where it stays in their browser. People never see the Anthropic, OpenAI or OpenRouter key. The OpenAI-compatible key is different: bolt.diy lets each person change the OpenAILike address in their browser and still sends the shared key to it, so anyone signed in can read it. Only enter one you'd hand to your team.
 
 - **Anthropic API key**, **OpenAI API key** and **OpenRouter API key**: keys for those providers.
 - **OpenAI-compatible API URL** and **OpenAI-compatible API key**: any OpenAI-compatible API, such as 9Router, LiteLLM, LocalAI or Ollama, with its address ending in `/v1`. Its models show under **OpenAILike**. Both are needed.

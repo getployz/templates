@@ -113,7 +113,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can use it, and on whose API key?",
-      a: "Only members of your Ployz organization. bolt.diy has no accounts, so its address asks for your Ployz login first. A key entered at install is shared: everyone who signs in can use it, and they never see it. Anyone can also paste their own key in bolt.diy, which stays in their browser and is used instead of the shared one.",
+      a: "Only members of your Ployz organization. bolt.diy has no accounts, so its address asks for your Ployz login first. A key entered at install is shared: everyone who signs in can use it. They never see the Anthropic, OpenAI or OpenRouter key, but anyone signed in can point OpenAILike at their own address and read the OpenAI-compatible key, so only enter one you'd hand to your team. Anyone can also paste their own key in bolt.diy, which stays in their browser and is used instead of the shared one.",
     },
     {
       q: "Where are my projects and chats kept?",

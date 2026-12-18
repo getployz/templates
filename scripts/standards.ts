@@ -69,6 +69,8 @@ const onlyFullVersions: Record<string, string> = {
   "miniflux/miniflux": "Miniflux publishes only full release tags, each also distroless, plus nightly and latest",
   "dgtlmoon/sockpuppetbrowser": "Sockpuppetbrowser, changedetection.io's Chrome service, publishes only full release tags such as 0.0.5, plus latest",
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
+  "ghcr.io/rybbit-io/rybbit-backend": "Rybbit publishes only full release tags (v2.10.0), edge, latest and a tag per commit",
+  "ghcr.io/rybbit-io/rybbit-client": "Rybbit publishes only full release tags (v2.10.0), edge, latest and a tag per commit",
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "daveearley/hi.events-all-in-one": "Hi.Events publishes only full release tags, alphas, betas, release candidates, main and latest",
   "devlikeapro/waha": "WAHA publishes only full release tags per engine and architecture (gows-2026.11.1, gows-arm-2026.11.1), the bare engine names, dev builds and latest",

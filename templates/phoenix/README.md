@@ -6,7 +6,7 @@ Phoenix is source-available under the Elastic License 2.0: free to self-host and
 
 ## What gets deployed
 
-- **phoenix** (`arizephoenix/phoenix:23`) on port `6006`, with the `/healthz` health check. The same address serves the UI and takes traces over OTLP/HTTP at `/v1/traces`; OTLP over gRPC is on port `4317` of its private address.
+- **phoenix** (`arizephoenix/phoenix:23`) on port `6006`, with the `/healthz` health check. The same address serves the UI and takes traces over OTLP/HTTP at `/v1/traces`.
 - **phoenix-postgres**, PostgreSQL for traces, datasets, prompts, users and provider keys.
 - **phoenix-postgres-data** volume.
 
@@ -18,7 +18,7 @@ In the Ployz dashboard, choose **Create**, pick Arize Phoenix from the templates
 
 Open the address on the phoenix service and sign in with `admin@localhost` and `admin`. Phoenix makes this account set a new password first, then you sign in again with it, so do this as soon as the deploy finishes. Phoenix keeps its own accounts, so there's no Ployz login in front of it.
 
-Email isn't set up, so Phoenix sends no invites or password-reset emails and hides **Forgot password**. Admins add users with a password under **Settings** → **Users** and can reset theirs there. To turn on email, set `PHOENIX_SMTP_HOSTNAME`, `PHOENIX_SMTP_PORT`, `PHOENIX_SMTP_USERNAME`, `PHOENIX_SMTP_PASSWORD` and `PHOENIX_SMTP_MAIL_FROM` on the phoenix service.
+Email isn't set up, so Phoenix sends no invites or password-reset emails and hides **Forgot password**. Admins add users with a password under **Settings** → **Users** and can reset theirs there. To turn on email, set `PHOENIX_SMTP_HOSTNAME`, `PHOENIX_SMTP_PORT`, `PHOENIX_SMTP_USERNAME`, `PHOENIX_SMTP_PASSWORD` (Sealed) and `PHOENIX_SMTP_MAIL_FROM` on the phoenix service, and deploy.
 
 ## Sending traces
 

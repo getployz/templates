@@ -88,6 +88,8 @@ export const meta: TemplateMeta = {
     "postgres",
     "n8n",
     "uptime-kuma",
+    "weblate",
+    "tolgee",
   ],
 };
 

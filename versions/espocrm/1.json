@@ -1,0 +1,228 @@
+{
+  "appVersion": "10",
+  "category": "crm",
+  "description": "Open-source CRM for leads, accounts, contacts, opportunities, cases and email, on MariaDB.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "espocrm",
+        "daemon",
+        "mariadb"
+      ],
+      "name": "EspoCRM"
+    }
+  ],
+  "icon": "espocrm",
+  "id": "espocrm",
+  "inputs": [
+    {
+      "default": "admin",
+      "hint": "The username you sign in to EspoCRM with. Lowercase letters, digits, dots, dashes, underscores and @.",
+      "key": "ADMIN_USERNAME",
+      "kind": "string",
+      "label": "Admin username",
+      "maxLength": 50,
+      "pattern": "[a-z0-9._@-]+",
+      "required": true
+    },
+    {
+      "hint": "At least 8 characters. Only used to create the admin account; change it later in EspoCRM.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Admin password",
+      "minLength": 8,
+      "required": true
+    }
+  ],
+  "name": "EspoCRM",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "ESPOCRM_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "ESPOCRM_ADMIN_USERNAME": {
+          "value": "${{ inputs.ADMIN_USERNAME }}"
+        },
+        "ESPOCRM_CONFIG_SITE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "ESPOCRM_DATABASE_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "ESPOCRM_DATABASE_NAME": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "ESPOCRM_DATABASE_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "ESPOCRM_DATABASE_PLATFORM": {
+          "value": "Mysql"
+        },
+        "ESPOCRM_DATABASE_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "ESPOCRM_DATABASE_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/Settings",
+        "port": 80,
+        "timeoutSeconds": 300
+      },
+      "key": "espocrm",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "espocrm/espocrm:10",
+        "kind": "image"
+      },
+      "template": {
+        "id": "espocrm",
+        "version": 1
+      }
+    },
+    {
+      "after": [
+        "espocrm"
+      ],
+      "env": {},
+      "healthcheck": {
+        "command": [
+          "pgrep",
+          "-f",
+          "daemon.php"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "daemon",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "espocrm/espocrm:10",
+        "kind": "image"
+      },
+      "startCommand": [
+        "docker-daemon.sh"
+      ]
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "espocrm"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:12.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0"
+      ],
+      "template": {
+        "id": "mariadb",
+        "variant": "12-3",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/var/www/html/data",
+          "service": "espocrm"
+        },
+        {
+          "path": "/var/www/html/data",
+          "service": "daemon"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 10
+    },
+    {
+      "key": "custom",
+      "mounts": [
+        {
+          "path": "/var/www/html/custom",
+          "service": "espocrm"
+        },
+        {
+          "path": "/var/www/html/custom",
+          "service": "daemon"
+        }
+      ],
+      "sharedWrites": true,
+      "sizeGb": 1
+    },
+    {
+      "key": "client-custom",
+      "mounts": [
+        {
+          "path": "/var/www/html/client/custom",
+          "service": "espocrm"
+        }
+      ],
+      "sizeGb": 1
+    },
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    }
+  ]
+}

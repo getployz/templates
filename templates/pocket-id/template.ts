@@ -15,6 +15,7 @@ const app = service("pocket-id", {
     ENCRYPTION_KEY: base64(33),
     DB_CONNECTION_STRING: db.env.DATABASE_URL,
     FILE_BACKEND: "database",
+    HA_ENABLED: "true",
     TRUST_PROXY: "true",
   },
 });

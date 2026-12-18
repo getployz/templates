@@ -107,7 +107,7 @@ export const meta: TemplateMeta = {
       a: "Adminer is the lightest: one PHP page with no setup that covers PostgreSQL, MySQL and MariaDB. pgAdmin goes deeper on PostgreSQL alone, with explain plans, backups and server dashboards. CloudBeaver is a full web IDE with an SQL editor, ER diagrams and data transfer across many databases, and it needs about 1 GB of memory.",
     },
   ],
-  pairsWith: ["postgres", "mysql", "pgadmin", "cloudbeaver"],
+  pairsWith: ["postgres", "mysql", "pgadmin", "cloudbeaver", "phpmyadmin"],
   license: "Apache-2.0 OR GPL-2.0-only",
   verified: "2026-12-18",
 };

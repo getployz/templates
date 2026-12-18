@@ -37,6 +37,7 @@ const imageTrack = /^(?:v|version-)?\d+(?:\.\d+)?(?:\.x)?(?:[-_][a-z0-9][a-z0-9.
 const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
   "appwrite/new": "Appwrite publishes its Console only as full builds such as 1.2.401-self-hosted, and pins one per Appwrite release",
+  "letta/letta": "Letta publishes only full release tags such as 0.34.104, several a week, and latest",
   "appwrite/geo": "Appwrite publishes its geo service only as full release tags such as 0.3.2",
   "apache/airflow": "Apache Airflow publishes only full release tags, each also per Python version and slim, and latest",
   "codercom/code-server": "Coder publishes no major or minor tags",
@@ -68,6 +69,7 @@ const onlyFullVersions: Record<string, string> = {
   "triliumnext/trilium": "TriliumNext publishes only full release tags (v0.108.1), release candidates, main, stable and latest",
   "ollama/ollama": "Ollama publishes no major or minor tags",
   "rustfs/rustfs": "RustFS publishes only full release tags (1.0.7), previews and release candidates, each also -glibc, and latest",
+  "clusterzx/paperless-ai": "Paperless-AI publishes only full release tags (4.11.0), each also -cpu and -cuda, nightly and latest",
   "openobserve/openobserve": "OpenObserve publishes only full release tags (v1.2.0), each also per architecture, simd and debug, release candidates and latest",
   "signoz/signoz-community": "SigNoz publishes only full release tags (v0.156.0), each also per architecture, and latest",
   "signoz/signoz-otel-collector": "SigNoz publishes only full collector release tags (v0.144.20), release candidates and latest",

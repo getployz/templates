@@ -41,6 +41,7 @@ const onlyFullVersions: Record<string, string> = {
   "apache/kafka": "Apache publishes no major or minor tags",
   "ghcr.io/remsky/kokoro-fastapi-cpu": "Kokoro-FastAPI publishes only full release tags (v0.10.0), each also per architecture, plus latest and latest-slim",
   "jgraph/drawio": "draw.io publishes only full release tags (32.8.8), plus latest and dev",
+  "jaegertracing/jaeger": "Jaeger publishes only full release tags (2.23.0), plus latest",
   "kafbat/kafka-ui": "Kafbat publishes only full release tags (v1.5.1), a tag per commit, main and latest",
   "appwrite/new": "Appwrite publishes its Console only as full builds such as 1.2.401-self-hosted, and pins one per Appwrite release",
   "letta/letta": "Letta publishes only full release tags such as 0.34.104, several a week, and latest",

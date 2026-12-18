@@ -1,0 +1,305 @@
+{
+  "appVersion": "release.2026-12-17",
+  "category": "productivity",
+  "configs": [],
+  "description": "A no-code database and Airtable alternative on PostgreSQL, with grid, kanban, form and calendar views and a REST API, with attachments in S3.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "teable",
+        "postgres",
+        "redis",
+        "s3"
+      ],
+      "name": "Teable"
+    }
+  ],
+  "icon": "teable",
+  "id": "teable",
+  "name": "Teable",
+  "requires": [],
+  "services": [
+    {
+      "env": {
+        "BACKEND_CACHE_REDIS_URI": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "BACKEND_STORAGE_PRIVATE_BUCKET": {
+          "value": "teable-private"
+        },
+        "BACKEND_STORAGE_PROVIDER": {
+          "value": "s3"
+        },
+        "BACKEND_STORAGE_PUBLIC_BUCKET": {
+          "value": "teable-public"
+        },
+        "BACKEND_STORAGE_PUBLIC_URL": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}/teable-public"
+        },
+        "BACKEND_STORAGE_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "BACKEND_STORAGE_S3_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "BACKEND_STORAGE_S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "BACKEND_STORAGE_S3_INTERNAL_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "BACKEND_STORAGE_S3_INTERNAL_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "BACKEND_STORAGE_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "BACKEND_STORAGE_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "LOG_LEVEL": {
+          "value": "warn"
+        },
+        "PRISMA_DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "PUBLIC_ORIGIN": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "SECRET_KEY": {
+          "value": "${{ secret(44, \"A-Za-z0-9+/\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "timeoutSeconds": 120
+      },
+      "key": "teable",
+      "preDeployCommand": [
+        "scripts/start.sh",
+        "migrate-only"
+      ],
+      "preDeployTimeout": 900,
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "ghcr.io/teableio/teable-community:release.2026-12-17T03-36-36Z.1742",
+        "kind": "image"
+      },
+      "startCommand": "skip-migrate",
+      "template": {
+        "id": "teable",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "teable"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "teable-public,teable-private"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": "arn:aws:s3:::teable-public/*"
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

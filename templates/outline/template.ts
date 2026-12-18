@@ -79,15 +79,15 @@ export const meta: TemplateMeta = {
   pairsWith: ["plane", "keycloak", "authentik"],
 };
 
-import { group, hex, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "outline" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "attachments", public: true });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "attachments", public: true });
 
 const app = service("outline", {
   image: "outlinewiki/outline:1.13",
-  template: { id: "outline", version: 2 },
+  template: { id: "outline", version: 3 },
   healthcheck: { path: "/_health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -112,7 +112,7 @@ const app = service("outline", {
 
 export default template({
   id: "outline",
-  version: 2,
+  version: 3,
   requires: ["healthcheck_port"],
   appVersion: "1.13",
   name: "Outline",

@@ -112,7 +112,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the marimo service in the dashboard and point its DNS at your server, then redeploy. marimo accepts notebook connections only from the address in its `PUBLIC_URL` variable, which follows the service's first custom domain, so after that redeploy notebooks open on the new domain and no longer on the generated one. The Ployz login covers the new domain too.",
     },
   ],
-  pairsWith: ["postgres", "code-server", "clickhouse"],
+  pairsWith: ["jupyterlab", "postgres", "code-server", "clickhouse"],
   license: "Apache-2.0",
   verified: "2026-12-18",
   measured: {

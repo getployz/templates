@@ -116,7 +116,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "I forgot the admin password. How do I get back in?",
-      a: "The password you chose at install only creates the `admin` user on the first start; after that, MCPHub keeps passwords in its database. If another admin can sign in, they can set a new password under **Users**. Otherwise, use a key with access to **All**: send a `PUT` request to `https://<your address>/api/users/admin` with the header `Authorization: Bearer <key>` and the JSON body `{\"newPassword\": \"…\"}`. Changing a password signs that user out everywhere.",
+      a: "The password you chose at install only creates the `admin` user on the first start; after that, MCPHub keeps passwords in its database. If another admin can sign in, they can set a new password under **Users**. Otherwise, use a key with access to **All**: send a `PUT` request to `https://<your address>/api/users/admin` with the header `Authorization: Bearer <key>` and the JSON body `{\"newPassword\": \"…\"}`. The new password needs at least 8 characters with a letter, a number and a symbol. Changing a password signs that user out everywhere.",
     },
     {
       q: "What is on the volume?",

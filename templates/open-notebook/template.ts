@@ -1,9 +1,10 @@
 import type { TemplateMeta } from "../../src/meta.ts";
 import { group, hex, input, inputRef, ollama, service, surrealdb, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
-const db = surrealdb("surrealdb");
+// Open Notebook's own compose file runs SurrealDB 2.x, and its Python client hasn't been proven on 4.x.
+const db = surrealdb("surrealdb", { version: "v2" });
 const llm = ollama("ollama", { models: inputRef("MODELS"), sizeGb: 10 });
 
 const app = service("open-notebook", {

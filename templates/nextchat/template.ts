@@ -16,7 +16,6 @@ const app = service("nextchat", {
     BASE_URL: inputRef("API_BASE_URL"),
     OPENAI_API_KEY: inputRef("API_KEY"),
     CUSTOM_MODELS: "-all,${{ inputs.MODELS }}",
-    GA_ID: "off",
   },
 });
 
@@ -85,9 +84,9 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "Open your NextChat address, shown on the service in the dashboard, and choose **Continue with Ployz**.",
-    "NextChat opens on a new chat. Check the model under the message box: it lists the **Models** you entered at install, and the first one is picked.",
+    "NextChat opens on a new chat with the first of your **Models** picked. To switch, choose the robot icon above the message box, which lists the models you entered at install.",
     "Type a message and press Enter. The answer streams in from your API, and the chat is saved in the sidebar.",
-    "To reuse a prompt, open **Masks** (the mask icon above the message box), pick one such as a translator, or choose **Create** to save your own.",
+    "To start from a ready-made prompt, choose **Mask** in the sidebar and pick one, such as **Prompt Improvement**. NextChat opens a chat with that prompt and its model settings.",
   ],
   faqs: [
     {
@@ -100,11 +99,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are my chats kept?",
-      a: "In your browser. NextChat stores chats, masks and settings in the browser's local storage, so another browser or device starts empty, and clearing site data deletes them. The server keeps nothing, so redeploys never touch your chats. To move them, use **Settings** > **Export** and **Import**, or set up WebDAV sync under **Settings** > **Sync**.",
+      a: "In your browser. NextChat stores chats, masks and settings in the browser's local storage, so another browser or device starts empty, and clearing site data deletes them. The server keeps nothing, so redeploys never touch your chats. To move them, use the export and import buttons under **Local Data** in **Settings**.",
     },
     {
       q: "Can I use it with 9Router, LiteLLM or Ollama?",
-      a: "Yes. Set **API base URL** to the gateway's address without `/v1`, **API key** to a key it issued, and **Models** to the model names it lists. For a gateway on your servers you can use its private address with its port, shown on its service in the dashboard, which keeps the traffic off the internet.",
+      a: "Yes. Set **API base URL** to the gateway's address without `/v1`, **API key** to a key it issued, and **Models** to the model names it lists. For a gateway on your servers you can use its **Private address** from its service's settings in the dashboard, with `http://` and its port, such as `http://9router.internal:20128`, which keeps the traffic off the internet.",
     },
     {
       q: "How do I change the model list or the API key?",
@@ -112,7 +111,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does NextChat send analytics?",
-      a: "NextChat's image adds a Google Analytics tag that reports to the NextChat project unless it's given another ID. The template sets `GA_ID` to `off`, which matches no Analytics property, so your visits aren't reported, though browsers still download Google's tag script.",
+      a: "Yes. NextChat's released image builds a Google Analytics tag into its page, and each visit reports a page view to the NextChat project's Analytics property. No setting turns it off in that release, so if that's a problem, block `googletagmanager.com` and `google-analytics.com` in your browser. Your chats and your API key aren't part of it: the tag sees the page address and title.",
     },
     {
       q: "Is NextChat still maintained?",
@@ -121,5 +120,12 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 57,
+    services: {
+      nextchat: 57,
+    },
+  },
   pairsWith: ["litellm", "ollama", "open-webui"],
 };

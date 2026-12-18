@@ -21,7 +21,7 @@ NextChat's last release, 2.16.1, is from July 2025. A fix made since then, and o
 ## First run
 
 1. Open the address on the **nextchat** service and choose **Continue with Ployz**.
-2. NextChat opens on a new chat with the first of your models picked.
+2. NextChat opens on a new chat with the first of your models picked; the robot icon above the message box switches between them.
 3. Send a message. The answer streams in from your API.
 4. Open **Masks** for ready-made prompts, or create your own.
 
@@ -29,7 +29,7 @@ To change the API, the key or the models later, edit `BASE_URL`, `OPENAI_API_KEY
 
 NextChat prints the API key it uses in its logs. Ployz masks Sealed values such as this key in the logs it shows.
 
-NextChat's image also adds a Google Analytics tag that reports to the NextChat project; the template sets `GA_ID` to `off` so your visits aren't reported, but browsers still load Google's tag script.
+NextChat's released image builds in a Google Analytics tag that reports page views (the page address and title, not your chats) to the NextChat project. No setting turns it off in that release; block `googletagmanager.com` and `google-analytics.com` in your browser if that matters to you.
 
 ## Links
 

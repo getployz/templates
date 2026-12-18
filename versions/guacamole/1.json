@@ -1,0 +1,196 @@
+{
+  "appVersion": "1.6.0",
+  "category": "security",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "import java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.sql.Connection;\nimport java.sql.DriverManager;\nimport java.sql.ResultSet;\nimport java.sql.Statement;\nimport java.util.stream.Stream;\n\nclass Init {\n    public static void main(String[] args) throws Exception {\n        String url = \"jdbc:postgresql://\" + System.getenv(\"POSTGRESQL_HOSTNAME\") + \":\" + System.getenv(\"POSTGRESQL_PORT\") + \"/\" + System.getenv(\"POSTGRESQL_DATABASE\");\n        try (Connection db = DriverManager.getConnection(url, System.getenv(\"POSTGRESQL_USERNAME\"), System.getenv(\"POSTGRESQL_PASSWORD\"));\n             Statement sql = db.createStatement()) {\n            try (ResultSet found = sql.executeQuery(\"SELECT to_regclass('public.guacamole_user') IS NOT NULL\")) {\n                found.next();\n                if (found.getBoolean(1)) {\n                    System.out.println(\"Guacamole's tables already exist.\");\n                    return;\n                }\n            }\n            db.setAutoCommit(false);\n            try (Stream<Path> files = Files.list(Path.of(\"/opt/guacamole/extensions/guacamole-auth-jdbc/postgresql/schema\"))) {\n                for (Path file : files.filter(f -> f.toString().endsWith(\".sql\")).sorted().toList()) {\n                    sql.execute(Files.readString(file));\n                }\n            }\n            sql.executeUpdate(\"UPDATE guacamole_user SET expired = TRUE FROM guacamole_entity WHERE guacamole_user.entity_id = guacamole_entity.entity_id AND guacamole_entity.name = 'guacadmin'\");\n            db.commit();\n            System.out.println(\"Created Guacamole's tables and the guacadmin account.\");\n        }\n    }\n}\n",
+          "name": "Init.java"
+        }
+      ],
+      "key": "setup",
+      "mounts": [
+        {
+          "path": "/etc/guacamole-ployz",
+          "service": "guacamole"
+        }
+      ]
+    }
+  ],
+  "description": "Clientless remote desktop gateway: reach your machines over RDP, VNC and SSH from a browser, with users and connections in PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "guacamole",
+        "guacd",
+        "postgres"
+      ],
+      "name": "Apache Guacamole"
+    }
+  ],
+  "icon": "guacamole",
+  "id": "guacamole",
+  "name": "Apache Guacamole",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "BAN_ENABLED": {
+          "value": "true"
+        },
+        "GUACD_HOSTNAME": {
+          "value": "${{ guacd.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "GUACD_PORT": {
+          "value": "4822"
+        },
+        "POSTGRESQL_DATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "POSTGRESQL_HOSTNAME": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "POSTGRESQL_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "POSTGRESQL_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "POSTGRESQL_USERNAME": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "POSTGRESQL_USER_PASSWORD_MIN_LENGTH": {
+          "value": "12"
+        },
+        "REMOTE_IP_VALVE_ENABLED": {
+          "value": "true"
+        },
+        "WEBAPP_CONTEXT": {
+          "value": "ROOT"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/languages",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "guacamole",
+      "preDeployCommand": [
+        "java",
+        "-cp",
+        "/opt/guacamole/environment/POSTGRESQL_/lib/*",
+        "/etc/guacamole-ployz/Init.java"
+      ],
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "guacamole/guacamole:1.6.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "guacamole",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "LOG_LEVEL": {
+          "value": "warning"
+        }
+      },
+      "healthcheck": {
+        "command": "printf '6.select,1.$;' | nc -w 2 127.0.0.1 4822 | grep -q 'No such connection'",
+        "timeoutSeconds": 60
+      },
+      "key": "guacd",
+      "source": {
+        "image": "guacamole/guacd:1.6.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "guacamole"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

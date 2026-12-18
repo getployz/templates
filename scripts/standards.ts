@@ -44,6 +44,7 @@ const onlyFullVersions: Record<string, string> = {
   "apache/airflow": "Apache Airflow publishes only full release tags, each also per Python version and slim, and latest",
   "b3log/siyuan": "SiYuan publishes only full release tags (v3.9.0), alphas, betas, release candidates and latest",
   "codercom/code-server": "Coder publishes no major or minor tags",
+  "ghcr.io/stackblitz-labs/bolt.diy": "bolt.diy publishes only full release tags (v1.0.3), stable, main, latest and a tag per commit",
   "ghcr.io/presenton/presenton": "Presenton publishes only beta release tags (v0.9.13-beta), each also per architecture, plus dev and latest",
   "databasus/databasus": "Databasus publishes only full release tags (v3.81.0), a tag per commit and latest",
   "dagster/dagster-k8s": "Dagster publishes only full release tags and latest",

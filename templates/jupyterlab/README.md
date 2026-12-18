@@ -7,7 +7,7 @@ JupyterLab is the notebook editor of Project Jupyter: Python in cells, with tabl
 - **jupyterlab** (`quay.io/jupyter/scipy-notebook:python-3.14`) exposed on port `8888` behind your Ployz login on every path, with Jupyter Server's `/api` health check.
 - **jupyterlab-data** persistent volume (10 GB) mounted at `/home/jovyan`, the notebook user's home folder.
 
-Jupyter's own token is off (`--IdentityProvider.token=`). On its public address the Ployz login is the only way in, and only members of your Ployz organization pass it. Whoever gets in can run code and open a terminal, so treat it like access to the server. Other services in the same project can reach it on its private address without a login, so run only services you trust beside it.
+Jupyter's own token is off (`--IdentityProvider.token=`). On its public address the Ployz login is the only way in, and only members of your Ployz organization pass it. Whoever gets in can run code and open a terminal, so treat it like access to the server. Any service on your Servers, in any project, can reach it on its private address without a login, so run only services you trust there.
 
 `PIP_USER=1` makes `%pip install` and `pip install` put packages in the home folder, so they survive a redeploy. Packages installed with `mamba` or `conda` go into the image and don't.
 

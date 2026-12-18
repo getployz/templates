@@ -78,7 +78,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my JupyterLab?",
-      a: "Only members of your Ployz organization. Every path of its public address asks for your Ployz login, and Jupyter's own token is off. Anyone who gets in can run code and open a terminal as the notebook user, so treat access like access to the server. Other services in the same project can reach JupyterLab on its private address without a login, so run only services you trust beside it.",
+      a: "Only members of your Ployz organization. Every path of its public address asks for your Ployz login, and Jupyter's own token is off. Anyone who gets in can run code and open a terminal as the notebook user, so treat access like access to the server. Any service on your Servers, in any project, can reach JupyterLab on its private address without a login, so run only services you trust there.",
     },
     {
       q: "Which packages are installed?",
@@ -98,7 +98,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I update JupyterLab?",
-      a: "The template follows the image's `python-3.14` tag, which Jupyter rebuilds every week with the newest JupyterLab and packages on Python 3.14, so each deploy picks up the latest build. Because Python stays on 3.14, the packages you added with pip keep working.",
+      a: "The template follows the image's `python-3.14` tag, which Jupyter rebuilds every week with the newest JupyterLab and packages while Python 3.14 is its default, so each deploy picks up the latest build. When Jupyter moves to the next Python, a new version of this template moves with it. Packages you added with pip are built for one Python line, so reinstall them after that move.",
     },
     {
       q: "Can I use my own domain?",

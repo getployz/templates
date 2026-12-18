@@ -123,7 +123,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `homebox-postgres-data` and `homebox-s3-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together, since items in the database point at files in the bucket. **Collection** → **Tools** → **Start Backup** in HomeBox also makes a zip of the collection with its attachments.",
     },
   ],
-  pairsWith: ["paperless-ngx", "mealie", "firefly-iii", "snipe-it"],
+  pairsWith: ["paperless-ngx", "mealie", "firefly-iii"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
   measured: {

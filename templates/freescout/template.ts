@@ -132,7 +132,7 @@ export const meta: TemplateMeta = {
       a: "Add your own S3 bucket in **Organization** → **Backups**, and Ployz backs up the `freescout-mariadb-data` and `freescout-data` volumes to it, hourly when they change: see [Back up volumes](/docs/services/backups). Restore both together.",
     },
   ],
-  pairsWith: ["chatwoot", "n8n", "invoiceninja", "snipe-it"],
+  pairsWith: ["chatwoot", "n8n", "snipe-it", "invoiceninja"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
 };

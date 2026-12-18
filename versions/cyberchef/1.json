@@ -1,0 +1,43 @@
+{
+  "appVersion": "11",
+  "category": "security",
+  "description": "GCHQ's Cyber Swiss Army Knife: hundreds of operations to encode, decode, encrypt, hash, compress and analyse data, chained into recipes that run in your browser.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "cyberchef"
+      ],
+      "name": "CyberChef"
+    }
+  ],
+  "icon": "cyberchef",
+  "id": "cyberchef",
+  "name": "CyberChef",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/",
+        "port": 8080,
+        "timeoutSeconds": 60
+      },
+      "key": "cyberchef",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "ghcr.io/gchq/cyberchef:11",
+        "kind": "image"
+      },
+      "template": {
+        "id": "cyberchef",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1
+}

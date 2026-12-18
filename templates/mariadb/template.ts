@@ -27,7 +27,7 @@ export const meta: TemplateMeta = {
   },
   firstSteps: [
     "In the app that uses it, add a variable such as `DATABASE_URL` with the value `${{ mariadb.MARIADB_URL }}`, then deploy the app. `MARIADBHOST`, `MARIADBPORT`, `MARIADBUSER`, `MARIADBPASSWORD` and `MARIADBDATABASE` are there too. Ployz starts the database first.",
-    "To look inside it from your browser, add phpMyAdmin to the same environment from **Create** → **Template**. On the phpmyadmin service's **Variables**, choose **New Variable**, enter `DATABASE_URL_MARIADB` as the key and `${{ mariadb.MARIADB_URL }}` as the value, then **Deploy** and **Confirm** that phpMyAdmin may read the database's password.",
+    "To look inside it from your browser, add phpMyAdmin to the same environment from **Create** → **Template**. On the phpmyadmin service's **Variables**, choose **New Variable**, enter `DATABASE_URL_MARIADB` as the key and `${{ mariadb.MARIADB_URL }}` as the value, then **Deploy**.",
     "Open phpMyAdmin's address, choose **Continue with Ployz**, and pick the `ployz` database in the tree on the left.",
     "Open the **SQL** tab, run `CREATE TABLE notes (id INT AUTO_INCREMENT PRIMARY KEY, body VARCHAR(200)); INSERT INTO notes (body) VALUES ('Hello from Ployz'); SELECT * FROM notes;` with **Go**, and the row comes back.",
   ],
@@ -70,6 +70,15 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "GPL-2.0-only",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 101,
+    services: {
+      mariadb: 101,
+    },
+    diskMb: 5,
+  },
   pairsWith: ["phpmyadmin", "adminer", "cloudbeaver", "matomo"],
 };
 

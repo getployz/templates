@@ -23,12 +23,12 @@ ComfyUI has no accounts or sign-in, so the template puts the Ployz login in fron
 
 ## How the template runs ComfyUI
 
-- `CLI_ARGS` holds ComfyUI's flags: `--cpu`; `--mmap-torch-files`, so a `.ckpt` model is read from disk instead of copied into memory (without it, the Stable Diffusion 1.5 checkpoint runs an 8 GB Server out of memory); and `--enable-cors-header` with the public address, which replaces ComfyUI's check that refuses any page opened from another site, including the return from the Ployz login. The Ployz login's cookie is `SameSite=Lax`, so another site's scripts and form posts still can't queue work in your ComfyUI.
+- `CLI_ARGS` holds ComfyUI's flags: `--cpu`; `--mmap-torch-files`, so a `.ckpt` model is read from disk instead of copied into memory (without it, the Stable Diffusion 1.5 checkpoint runs an 8 GB Server out of memory); and `--enable-cors-header` with the public address, which replaces ComfyUI's check that refuses any page opened from another site, including the return from the Ployz login.
 - The **listen** config adds a `sitecustomize.py` that raises ComfyUI's connection backlog from 128 to 4096. ComfyUI's page loads about 270 files at once, and with the default backlog some connections are dropped and the page never finishes loading.
 
 ## Updating
 
-A redeploy pulls the newest image, with new Python packages, but keeps the copy of ComfyUI on the volume. Update ComfyUI and your custom nodes from **Manager → Update ComfyUI** or **Update All**, then restart from the Manager.
+A redeploy pulls the newest image, with new Python packages, but keeps the copy of ComfyUI on the volume, and packages the Manager installed for custom nodes (in `/root/.local` on the volume) take priority over the image's. Update ComfyUI and your custom nodes from **Manager → Update ComfyUI** or **Update All**, then restart from the Manager.
 
 ## Notes
 

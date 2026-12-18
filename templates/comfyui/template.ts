@@ -114,7 +114,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I update ComfyUI?",
-      a: "From the Manager: **Update ComfyUI** updates ComfyUI itself, and **Update All** also updates your custom nodes, then restart. The image only copies ComfyUI onto the volume on the very first start, so a redeploy updates Python and its packages but keeps your copy of ComfyUI and everything in it.",
+      a: "From the Manager: **Update ComfyUI** updates ComfyUI itself, and **Update All** also updates your custom nodes, then restart. The image only copies ComfyUI onto the volume on the very first start, so a redeploy updates Python and its packages but keeps your copy of ComfyUI and everything in it. Packages the Manager installed for custom nodes also stay on the volume and win over the image's newer ones.",
     },
     {
       q: "Can I call it from code?",

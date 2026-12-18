@@ -8,7 +8,7 @@ Kokoro-FastAPI is a text-to-speech server for Kokoro, a small open voice model t
 
 ## Install
 
-There's nothing to fill in. Kokoro-FastAPI has no accounts, and its web player can't send an API key, so the public address asks for your Ployz login on every path. Apps in the same project call the private address with no login.
+There's nothing to fill in. Kokoro-FastAPI has no accounts, and its web player can't send an API key, so the public address asks for your Ployz login on every path. Apps in the same project call the private address with no login. Any service on your Servers can reach that address, so run only services you trust there.
 
 ## First speech
 

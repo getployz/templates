@@ -70,7 +70,7 @@ export const meta: TemplateMeta = {
     "Once the deploy finishes, open the address shown on the kokoro-fastapi service in the dashboard with `/web` on the end, and choose **Continue with Ployz**. Kokoro-FastAPI has no sign-in of its own.",
     "The FastKoko web player opens with the voice `af_heart` (American English) picked. Type or paste some text in the big box and click **Generate Speech**. The audio plays as it streams in, and the download button in the player bar saves it.",
     "Try other voices from **Search voices**, such as `bm_george` (British English) or `ff_siwis` (French). Pick more than one and set each one's weight to blend them, and change the speed and the format (MP3, WAV or PCM) under the list.",
-    "Give Open WebUI a voice: in its **Admin Panel**, open **Settings**, then **Audio**, set the text-to-speech engine to **OpenAI**, the API base URL to `http://<private address>:8880/v1` (the private address is on the kokoro-fastapi service's **Settings**), any API key, the model `kokoro` and a voice such as `af_heart`.",
+    "Give Open WebUI a voice: in its **Admin Panel**, open **Settings**, then **Audio**, set the text-to-speech engine to **OpenAI**, the API base URL to `http://<private address>:8880/v1` when Open WebUI runs in the same project (the private address is on the kokoro-fastapi service's **Settings**), any API key, the model `kokoro` and a voice such as `af_heart`.",
   ],
   faqs: [
     {
@@ -79,7 +79,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can use my Kokoro-FastAPI?",
-      a: "Only members of your Ployz organization, through the public address: Kokoro-FastAPI has no accounts, and its web player can't send an API key, so every path asks for your Ployz login first. Apps in the same Ployz project and environment call it on its private address with no login. If you add a custom domain, turn on **Require Ployz login** on it before you deploy.",
+      a: "Only members of your Ployz organization, through the public address: Kokoro-FastAPI has no accounts, and its web player can't send an API key, so every path asks for your Ployz login first. Apps in the same Ployz project and environment call it on its private address with no login; any service on your Servers can reach that address, so run only services you trust there. If you add a custom domain, turn on **Require Ployz login** on it before you deploy.",
     },
     {
       q: "How do my apps use it?",
@@ -99,10 +99,18 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does it keep what I send?",
-      a: "No. The service has no volume: text is turned into audio in memory, and the web player's download files are deleted within an hour. The template sets the log level to WARNING, because at Kokoro-FastAPI's default DEBUG level, and at INFO, the logs show the start of every text you send. To see more while you debug, set `API_LOG_LEVEL` to `INFO` on the service and deploy.",
+      a: "Not for long. The service has no volume. Text is turned into audio in memory, but the web player also saves each result as a download file in the container, and keeps the three newest until the next generation or the next deploy. The template sets the log level to WARNING, because at Kokoro-FastAPI's default DEBUG level, and at INFO, the logs show the start of every text you send. To see more while you debug, set `API_LOG_LEVEL` to `INFO` on the service and deploy.",
     },
   ],
   license: "Apache-2.0",
   pairsWith: ["open-webui", "sillytavern", "n8n", "librechat"],
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 1046,
+    services: {
+      "kokoro-fastapi": 1046,
+    },
+    diskMb: 0,
+  },
 };

@@ -137,7 +137,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the snipe-it service in the dashboard and point its DNS at your server. `APP_URL` follows the first domain on the service, so the links in Snipe-IT's emails and QR codes move with it on the next deploy. Labels you printed before still point at the old address.",
     },
   ],
-  pairsWith: ["zammad", "freescout", "bookstack", "homebox"],
+  pairsWith: ["zammad", "freescout", "bookstack", "authentik", "homebox"],
   license: "AGPL-3.0-or-later",
   verified: "2026-12-18",
   measured: {

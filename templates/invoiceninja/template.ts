@@ -87,7 +87,7 @@ export const meta: TemplateMeta = {
   license: "Elastic-2.0",
   licenseNote: "The Elastic License 2.0 is source-available, not OSI open source: you may run it for your own business, but not sell it to others as a hosted service.",
   verified: "2026-12-16",
-  pairsWith: ["n8n", "nextcloud", "uptime-kuma"],
+  pairsWith: ["n8n", "nextcloud", "uptime-kuma", "lago"],
 };
 
 import { config, group, input, inputRef, mysql, redis, ref, rustfs, secret, service, template, volume } from "../../src/helpers.ts";

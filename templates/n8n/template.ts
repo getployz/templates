@@ -85,6 +85,7 @@ export const meta: TemplateMeta = {
     "grafana",
     "kokoro-fastapi",
     "whisper-asr-webservice",
+    "lago",
   ],
 };
 

@@ -61,6 +61,7 @@ export const meta: TemplateMeta = {
     "postgres",
     "mysql",
     "nocodb",
+    "lago",
   ],
 };
 

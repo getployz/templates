@@ -76,6 +76,7 @@ export const meta: TemplateMeta = {
     "n8n",
     "metabase",
     "postgres",
+    "lago",
   ],
 };
 

@@ -199,7 +199,7 @@ export const meta: TemplateMeta = {
       a: "Yes. Add a domain to the zammad service in the dashboard and point its DNS at your server. Then change **Settings** → **System** → **Base** → **Fully Qualified Domain Name** to it, since Zammad uses that name in the links of its emails.",
     },
   ],
-  pairsWith: ["n8n", "metabase", "chatwoot"],
+  pairsWith: ["n8n", "metabase", "chatwoot", "snipe-it"],
   license: "AGPL-3.0-only",
   verified: "2026-12-18",
 };

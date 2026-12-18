@@ -17,7 +17,7 @@ In the Ployz dashboard, choose **Create**, pick OpnForm from the templates, then
 
 ## First sign-in
 
-Open your OpnForm address from the opnform service in the Ployz dashboard. OpnForm opens on its setup form: the first person to fill it in becomes the admin, so do it right after the deploy. After that there's no sign-up; invite teammates under **Settings** → **Workspace settings** → **Members**. OpnForm keeps its own accounts, so there's no Ployz login in front of it. The free self-hosted edition has at most 2 users; more need an Enterprise license from OpnForm.
+Open your OpnForm address from the opnform service in the Ployz dashboard. OpnForm opens on its setup form: the first person to fill it in becomes the admin, so do it right after the deploy. After that there's no sign-up; teammates join through an email invitation from **Settings** → **Workspace settings** → **Members**, so set up email first. OpnForm keeps its own accounts, so there's no Ployz login in front of it. The free self-hosted edition has at most 2 users; more need an Enterprise license from OpnForm.
 
 ## Email
 

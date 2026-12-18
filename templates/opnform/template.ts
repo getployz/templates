@@ -191,7 +191,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can open my OpnForm?",
-      a: "Anyone with a form's link can fill in that form. Building forms and reading answers needs an OpnForm account: the first person to open OpnForm creates the admin account on its setup form, and after that there's no sign-up, so add teammates under **Settings** → **Workspace settings** → **Members** → **Invite User**. OpnForm keeps its own accounts, so there's no Ployz login in front of it. Open your OpnForm address soon after the deploy to fill in the setup form yourself.",
+      a: "Anyone with a form's link can fill in that form. Building forms and reading answers needs an OpnForm account: the first person to open OpnForm creates the admin account on its setup form, and after that there's no sign-up: teammates join through an email invitation from **Settings** → **Workspace settings** → **Members** → **Invite User**, so set up email first (see below). OpnForm keeps its own accounts, so there's no Ployz login in front of it. Open your OpnForm address soon after the deploy to fill in the setup form yourself.",
     },
     {
       q: "Why don't emails arrive?",
@@ -199,7 +199,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where are uploaded files kept?",
-      a: "In the template's S3 store, the s3 service, which has its own public address: people filling in a form upload their files straight to it with a short-lived signed link, and you download them the same way from **Submissions**. Forms, answers, users and settings are in PostgreSQL. The api service's small volume keeps the keys OpnForm made for MCP sign-ins. Back up the postgres and s3 volumes together.",
+      a: "In the template's S3 store, the s3 service, which has its own public address: people filling in a form upload their files straight to it with a short-lived signed link, and you download them the same way from **Submissions**. Forms, answers, users and settings are in PostgreSQL. The api service's small volume keeps the keys OpnForm made for MCP sign-ins. Back up all three volumes together.",
     },
     {
       q: "Can I use my own domain?",
@@ -207,7 +207,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Can OpnForm use AI or connect to Google Sheets?",
-      a: "Yes, with your own keys. AI form generation needs `OPEN_AI_API_KEY`, and Google sign-in and the Google Sheets integration need `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: add them on the api service as Sealed variables and deploy. See OpnForm's [environment variables](https://docs.opnform.com/configuration/environment-variables).",
+      a: "Yes, with your own keys. AI form generation needs `OPEN_AI_API_KEY`, and the Google Sheets integration needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: add them on the api and worker services as Sealed variables and deploy, since the worker runs the AI jobs and sends answers on to integrations. See OpnForm's [environment variables](https://docs.opnform.com/configuration/environment-variables).",
     },
     {
       q: "How do I back up OpnForm?",

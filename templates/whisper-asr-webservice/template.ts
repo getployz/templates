@@ -114,7 +114,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "MIT",
-  pairsWith: ["open-webui", "n8n", "librechat"],
+  pairsWith: ["kokoro-fastapi", "open-webui", "n8n", "librechat"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

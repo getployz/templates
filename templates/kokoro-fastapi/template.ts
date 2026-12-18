@@ -103,7 +103,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "Apache-2.0",
-  pairsWith: ["open-webui", "sillytavern", "n8n", "librechat"],
+  pairsWith: ["whisper-asr-webservice", "open-webui", "sillytavern", "n8n", "librechat"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

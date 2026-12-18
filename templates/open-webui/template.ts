@@ -82,6 +82,7 @@ export const meta: TemplateMeta = {
     "docling-serve",
     "kokoro-fastapi",
     "whisper-asr-webservice",
+    "phoenix",
   ],
 };
 

@@ -107,7 +107,7 @@ export const meta: TemplateMeta = {
       a: "Password reset by email needs SMTP, which the template doesn't set up, so LocalAI says reset isn't available. Another admin can reset your account under **Administration**, then **Users**. To have LocalAI send reset and invite emails, add the `LOCALAI_SMTP_HOST`, `LOCALAI_SMTP_PORT`, `LOCALAI_SMTP_USER`, `LOCALAI_SMTP_PASSWORD` and `LOCALAI_SMTP_FROM` variables to the localai service and deploy.",
     },
   ],
-  pairsWith: ["sillytavern", "open-webui", "n8n"],
+  pairsWith: ["sillytavern", "open-webui", "n8n", "blinko"],
   license: "MIT",
   verified: "2026-12-18",
   measured: {

@@ -1,0 +1,156 @@
+{
+  "appVersion": "2.1.1",
+  "category": "security",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": ";<?php http_response_code(403); /*\n; PrivateBin settings. Every option is described in cfg/conf.sample.php:\n; https://github.com/PrivateBin/PrivateBin/blob/master/cfg/conf.sample.php\n; Edit this file in the Ployz dashboard and deploy to apply a change.\n\n[main]\n; Let people attach files to a paste (encrypted in the browser like the text).\nfileupload = false\n\n; Largest paste, comment or attachment in bytes. The image's PHP accepts up to 15 MB.\nsizelimit = 10485760\n\n[expire]\ndefault = \"1week\"\n\n[traffic]\n; Seconds between two new pastes from the same visitor. 0 turns the limit off.\nlimit = 10\n\n; The address of each visitor comes from Ployz's proxy.\nheader = \"X_FORWARDED_FOR\"\n\n; Only these addresses or ranges may create pastes, comma separated, such as \"203.0.113.7,198.51.100.0/24\".\n; Anyone can still read a paste they have the link to.\n; creators = \"\"\n\n[purge]\nlimit = 300\nbatchsize = 10\n\n[model]\nclass = Database\n\n[model_options]\ndsn = \"pgsql:host=${STORAGE_HOST};port=5432;dbname=${STORAGE_CONTAINER}\"\ntbl = \"privatebin_\"\nusr = \"${STORAGE_LOGIN}\"\npwd = \"${STORAGE_PASSWORD}\"\n",
+          "name": "conf.php"
+        }
+      ],
+      "key": "settings",
+      "mounts": [
+        {
+          "path": "/srv/cfg",
+          "service": "privatebin"
+        }
+      ]
+    }
+  ],
+  "description": "A zero-knowledge pastebin: text and code are encrypted in the browser before upload, so the server never sees what you share. On PostgreSQL.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "privatebin",
+        "postgres"
+      ],
+      "name": "PrivateBin"
+    }
+  ],
+  "icon": "privatebin",
+  "id": "privatebin",
+  "name": "PrivateBin",
+  "services": [
+    {
+      "env": {
+        "STORAGE_CONTAINER": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "STORAGE_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "STORAGE_LOGIN": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "STORAGE_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "--header",
+          "X-Requested-With: JSONHttpRequest",
+          "http://127.0.0.1:8080/?pasteid=0000000000000000"
+        ],
+        "timeoutSeconds": 60
+      },
+      "key": "privatebin",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "privatebin/nginx-fpm-alpine:2.1.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "privatebin",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "privatebin"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}

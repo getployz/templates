@@ -91,7 +91,7 @@ export const meta: TemplateMeta = {
     },
     diskMb: 22,
   },
-  pairsWith: ["ghost", "wordpress", "umami"],
+  pairsWith: ["ghost", "wordpress", "umami", "rybbit"],
 };
 
 import { base64, clickhouse, group, postgres, service, template } from "../../src/helpers.ts";

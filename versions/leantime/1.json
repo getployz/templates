@@ -1,0 +1,306 @@
+{
+  "appVersion": "3.18.0",
+  "category": "productivity",
+  "description": "Open-source project management for non-project managers: tasks, kanban, timelines, goals and timesheets, on MariaDB.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "leantime",
+        "mariadb",
+        "redis",
+        "s3"
+      ],
+      "name": "Leantime"
+    }
+  ],
+  "icon": "leantime",
+  "id": "leantime",
+  "name": "Leantime",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "LEAN_APP_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LEAN_DB_DATABASE": {
+          "value": "${{ mariadb.MARIADB_DATABASE }}"
+        },
+        "LEAN_DB_HOST": {
+          "value": "${{ mariadb.MARIADBHOST }}"
+        },
+        "LEAN_DB_PASSWORD": {
+          "value": "${{ mariadb.MARIADB_ROOT_PASSWORD }}"
+        },
+        "LEAN_DB_PORT": {
+          "value": "${{ mariadb.MARIADBPORT }}"
+        },
+        "LEAN_DB_USER": {
+          "value": "${{ mariadb.MARIADBUSER }}"
+        },
+        "LEAN_LOG_CHANNELS": {
+          "value": "stderr"
+        },
+        "LEAN_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "LEAN_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "LEAN_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "LEAN_REDIS_SCHEME": {
+          "value": "tcp"
+        },
+        "LEAN_S3_BUCKET": {
+          "value": "leantime"
+        },
+        "LEAN_S3_END_POINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "LEAN_S3_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "LEAN_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "LEAN_S3_SECRET": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "LEAN_S3_USE_PATH_STYLE_ENDPOINT": {
+          "value": "true"
+        },
+        "LEAN_SESSION_PASSWORD": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "LEAN_USE_REDIS": {
+          "value": "true"
+        },
+        "LEAN_USE_S3": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 8080
+      },
+      "key": "leantime",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "leantime/leantime:3.18.0",
+        "kind": "image"
+      },
+      "template": {
+        "id": "leantime",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "MARIADBDATABASE": {
+          "exported": true,
+          "value": "${{ MARIADB_DATABASE }}"
+        },
+        "MARIADBHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MARIADBPASSWORD": {
+          "exported": true,
+          "value": "${{ MARIADB_ROOT_PASSWORD }}"
+        },
+        "MARIADBPORT": {
+          "exported": true,
+          "value": "3306"
+        },
+        "MARIADBUSER": {
+          "exported": true,
+          "value": "root"
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "value": "1"
+        },
+        "MARIADB_DATABASE": {
+          "exported": true,
+          "value": "leantime"
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "MARIADB_URL": {
+          "exported": true,
+          "value": "mysql://${{ MARIADBUSER }}:${{ MARIADB_ROOT_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:3306/${{ MARIADB_DATABASE }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ]
+      },
+      "key": "mariadb",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "mariadb:12.3",
+        "kind": "image"
+      },
+      "startCommand": [
+        "mariadbd",
+        "--innodb-use-native-aio=0"
+      ],
+      "template": {
+        "id": "mariadb",
+        "variant": "12-3",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "leantime"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "mariadb-data",
+      "mounts": [
+        {
+          "path": "/var/lib/mysql",
+          "service": "mariadb"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

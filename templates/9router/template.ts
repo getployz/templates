@@ -112,5 +112,13 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 93,
+    services: {
+      "9router": 93,
+    },
+    diskMb: 2,
+  },
   pairsWith: ["litellm", "ollama", "openclaw"],
 };

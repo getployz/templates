@@ -57,7 +57,7 @@ export const meta: TemplateMeta = {
   about:
     "mongo-express is a lightweight web admin for MongoDB. It lists your databases and collections with their sizes, lets you browse, search and page through documents, edit them as JSON, add and delete documents, collections and databases, manage indexes, and import or export a collection.\n\nThis template runs mongo-express from its official Docker image behind your Ployz login. Instead of a basic-auth password and a single connection string, mongo-express opens straight into the databases you've handed it by reference: add a `DATABASE_URL_<NAME>` variable such as `${{ mongodb.MONGO_URL }}`, and that server's databases appear in mongo-express, signed in with its own user. Your MongoDB never needs a public port.",
   replaces: [
-    { name: "Studio 3T Pro", url: "https://studio3t.com/buy/", price: "$499 a year for one user" },
+    { name: "Studio 3T Professional", url: "https://studio3t.com/buy/", price: "$499 a year for one user" },
   ],
   minServer: { memoryGb: 1, diskGb: 5 },
   monthlyCost: {

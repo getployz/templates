@@ -28,7 +28,7 @@ A database's generated password is sealed: the dashboard never shows it, so you 
 
 Names use capital letters, digits and underscores. A URL with no database, like the mongodb template's `MONGO_URL`, shows every database on that server and its server stats; a URL that names one shows only that database. With more than one variable, each database is listed as `<name>_<database>`, with `<name>` in lower case.
 
-Until there's a variable, mongo-express's address shows a page saying how to add one.
+Until there's a variable, mongo-express's address shows a page saying how to add one. mongo-express connects to every URL when it starts, so a URL it can't reach keeps it from starting: check the service's logs if a deploy doesn't come up after you add one.
 
 Every member of your organization can open every database you add, with that database's user, so add only databases everyone may open.
 

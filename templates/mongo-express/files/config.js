@@ -14,6 +14,7 @@ const connections = Object.keys(process.env)
       connectionString: process.env[key],
       connectionName: key.slice('DATABASE_URL_'.length).toLowerCase(),
       admin: !match[1],
+      connectionOptions: { maxPoolSize: 4 },
     }];
   });
 

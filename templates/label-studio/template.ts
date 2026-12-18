@@ -98,7 +98,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. Add disk for large image, audio or video datasets.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. For large image, audio or video datasets, grow the s3 volume (20 GB) and the server's disk.",
   },
   firstSteps: [
     "Once the deploy finishes, open the address shown on the label-studio service in the dashboard. The first start sets up the database, so it can take a minute or two.",
@@ -113,7 +113,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "How do I sign in the first time?",
-      a: "With the email and password you typed at install: Label Studio creates that account on its first start. Ployz seals the password, so the dashboard can't show it again. Label Studio keeps its own accounts, so there's no Ployz login in front of it. To change your password later, use **Account & Settings** in Label Studio; changing the install's password variable afterwards doesn't change it.",
+      a: "With the email and password you typed at install: Label Studio creates that account on its first start. Ployz seals the password, so the dashboard can't show it again. Label Studio keeps its own accounts, so there's no Ployz login in front of it. To change your password later, use **Account & Settings** in Label Studio; changing `LABEL_STUDIO_PASSWORD` on the service afterwards doesn't change it. Don't change `LABEL_STUDIO_USERNAME` either: Label Studio would add a second account with that email instead of renaming yours.",
     },
     {
       q: "How do I add my team?",
@@ -137,7 +137,7 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "Apache-2.0",
-  pairsWith: ["n8n", "open-webui"],
+  pairsWith: ["n8n"],
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",

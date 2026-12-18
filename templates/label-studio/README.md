@@ -10,7 +10,7 @@ Label Studio is a data labeling tool from HumanSignal: set up a labeling interfa
 
 ## Install
 
-The install asks for **your email** and **your password** (at least 12 characters). Label Studio creates that account on its first start; sign in with it. Ployz seals the password, so save it in your password manager. Changing the variable later doesn't change the account's password; use **Account & Settings** in Label Studio.
+The install asks for **your email** and **your password** (at least 12 characters). Label Studio creates that account on its first start; sign in with it. Ployz seals the password, so save it in your password manager. Changing `LABEL_STUDIO_PASSWORD` later doesn't change the account's password; use **Account & Settings** in Label Studio. Changing `LABEL_STUDIO_USERNAME` adds a second account rather than renaming yours.
 
 Sign-up is closed to anyone without the organization's invite link (`LABEL_STUDIO_DISABLE_SIGNUP_WITHOUT_LINK=true`). Label Studio keeps its own accounts, so there's no Ployz login in front of it.
 

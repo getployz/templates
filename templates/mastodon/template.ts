@@ -2,7 +2,7 @@ import { config, group, hex, input, inputRef, postgres, redis, ref, rustfs, secr
 import type { EnvInput } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 2;
+const version = 3;
 
 const db = postgres("postgres", { database: "mastodon" });
 const cache = redis("redis");
@@ -64,6 +64,7 @@ const web = service("mastodon", {
   healthcheck: { path: "/health", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
+    RAILS_LOG_LEVEL: "warn",
     SECRET_KEY_BASE: { value: hex(64), exported: true },
     ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: { value: secret(32), exported: true },
     ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: { value: secret(32), exported: true },
@@ -191,7 +192,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does Mastodon send email?",
-      a: "Not until you add an SMTP server. You signed in with a password, so you don't need email to start. For password resets, notifications and sign-up checks, add `SMTP_SERVER`, `SMTP_PORT`, `SMTP_LOGIN`, a Sealed `SMTP_PASSWORD` and `SMTP_FROM_ADDRESS` to both the mastodon and sidekiq services and deploy. The sidekiq service logs only errors, so a mail job that fails doesn't write reset links into its logs.",
+      a: "Not until you add an SMTP server. You signed in with a password, so you don't need email to start. For password resets, notifications and sign-up checks, add `SMTP_SERVER`, `SMTP_PORT`, `SMTP_LOGIN`, a Sealed `SMTP_PASSWORD` and `SMTP_FROM_ADDRESS` to both the mastodon and sidekiq services and deploy. The mastodon service logs warnings and up and the sidekiq service only errors, because Rails logs a queued mail with its reset or confirmation link at info level; keep them that way.",
     },
     {
       q: "Why does the S3 store have a public address?",
@@ -218,16 +219,16 @@ export const meta: TemplateMeta = {
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",
-    idleMemoryMb: 1048,
+    idleMemoryMb: 648,
     services: {
-      mastodon: 527,
-      sidekiq: 342,
-      streaming: 71,
-      postgres: 66,
-      redis: 5,
-      s3: 37,
+      mastodon: 294,
+      sidekiq: 243,
+      streaming: 35,
+      postgres: 46,
+      redis: 11,
+      s3: 19,
     },
-    diskMb: 17,
+    diskMb: 16,
   },
   pairsWith: ["peertube", "matrix", "discourse"],
 };

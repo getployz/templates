@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mssql, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
+import { clickhouse, dragonfly, elasticsearch, generatedMark, kafka, mariadb, meilisearch, memcached, mongodb, mssql, mysql, nats, ollama, opensearch, postgres, qdrant, rabbitmq, redis, rustfs, seaweedfs, surrealdb, temporal, traceGenerated, typesense, valkey, weaviate, type Bundle, type TemplateVariants } from "../src/helpers.ts";
 import type { TemplateMeta } from "../src/meta.ts";
 import type { TemplateFeature, TemplateService, TemplateSpec } from "../src/ployz.ts";
 import { lineTag, tracks, variantId, type Engine, type EngineId } from "../src/tracks.ts";
@@ -244,6 +244,7 @@ const helpers: Record<string, (key: string) => Bundle<string>[]> = {
   kafka: (key) => [kafka(key)],
   rabbitmq: (key) => [rabbitmq(key)],
   seaweedfs: (key) => [seaweedfs(key)],
+  rustfs: (key) => [rustfs(key)],
   meilisearch: (key) => [meilisearch(key)],
   qdrant: (key) => [qdrant(key)],
   typesense: (key) => [typesense(key)],
@@ -276,6 +277,7 @@ const helperImages: Record<string, string> = {
   "apache/kafka": "kafka",
   rabbitmq: "rabbitmq",
   "chrislusf/seaweedfs": "seaweedfs",
+  "rustfs/rustfs": "rustfs",
   "getmeili/meilisearch": "meilisearch",
   "qdrant/qdrant": "qdrant",
   "typesense/typesense": "typesense",
@@ -298,6 +300,10 @@ function portOnly(command: string): boolean {
 }
 const shellSyntax = /\$|[&|;<>`]/;
 const viaShell = /^\s*(?:\S*\/)?(?:sh|bash|ash|dash)\s+-[a-z]*c[a-z]*\s/;
+/** Templates that run a helper's image by hand because they are that block's own standalone template, with why. */
+const ownsHelperImage: Record<string, string> = {
+  rustfs: "the standalone RustFS template serves its S3 API and console publicly with the admin keys the person picks, which rustfs() keeps private and generated",
+};
 const helperFor = (image: string) => helperImages[imageName(image).replace(/^(?:docker\.io\/)?(?:library\/)?/, "")] ?? null;
 
 function imageName(image: string): string {
@@ -454,7 +460,7 @@ function check(spec: TemplateSpec, meta: TemplateMeta, readme: string): string[]
         found.push(`${untracked} (service ${service.key})`);
       }
       const helper = helperFor(image);
-      if (helper !== null && helperBuild(service, helper) === null) {
+      if (helper !== null && !(spec.id === helper && spec.id in ownsHelperImage) && helperBuild(service, helper) === null) {
         found.push(`rule 11: service ${service.key} runs ${image} by hand; use ${helper}() from src/helpers.ts`);
       }
       for (const missing of helper === null ? [] : droppedHelperFiles(spec, service, helper)) {

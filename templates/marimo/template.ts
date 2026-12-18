@@ -97,7 +97,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Do packages I install survive a redeploy?",
-      a: "Yes. When a notebook imports a package that isn't installed, marimo offers to install it, and the **Packages** panel adds more. The template points those installs, with pip or uv, at a folder in the home directory on the volume, so they're still there after a redeploy. The image's own packages always come first, so an install adds what's missing but can't replace pandas, NumPy or marimo's own libraries with other versions.",
+      a: "Yes. When a notebook imports a package that isn't installed, marimo offers to install it, and the **Packages** panel adds more. The template points those installs, with pip or uv, at a folder in the home directory on the volume, so they're still there after a redeploy. The image's own packages always come first, so an install adds what's missing but can't replace pandas, NumPy or marimo's own libraries with other versions. A package that needs a newer version of one of those may install but fail to import until a newer version of this template.",
     },
     {
       q: "Do my notebooks survive a redeploy?",

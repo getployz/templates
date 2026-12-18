@@ -1,0 +1,81 @@
+{
+  "appVersion": "0.6",
+  "category": "ai",
+  "description": "An AI gateway for coding tools: one OpenAI- and Anthropic-compatible endpoint that routes Claude Code, Codex, Cursor and others across 40+ providers with fallback.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "9router"
+      ],
+      "name": "9Router"
+    }
+  ],
+  "icon": "9router",
+  "id": "9router",
+  "inputs": [
+    {
+      "hint": "You sign in to the 9Router dashboard with this password. At least 12 characters.",
+      "key": "DASHBOARD_PASSWORD",
+      "kind": "secret",
+      "label": "Dashboard password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "9Router",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "API_KEY_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "INITIAL_PASSWORD": {
+          "value": "${{ inputs.DASHBOARD_PASSWORD }}"
+        },
+        "JWT_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "MACHINE_ID_SALT": {
+          "value": "${{ secret(32, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/health",
+        "port": 20128,
+        "timeoutSeconds": 120
+      },
+      "key": "9router",
+      "public": {
+        "port": 20128
+      },
+      "source": {
+        "image": "decolua/9router:0.6.3",
+        "kind": "image"
+      },
+      "template": {
+        "id": "9router",
+        "version": 1
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "data",
+      "mounts": [
+        {
+          "path": "/app/data",
+          "service": "9router"
+        }
+      ],
+      "sizeGb": 2
+    }
+  ]
+}

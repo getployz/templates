@@ -73,6 +73,7 @@ const onlyFullVersions: Record<string, string> = {
   "signoz/signoz-otel-collector": "SigNoz publishes only full collector release tags (v0.144.20), release candidates and latest",
   "langflowai/langflow": "Langflow publishes only full release tags, dev builds and latest",
   "ghcr.io/activepieces/activepieces": "Activepieces publishes only full release tags, hotfixes and latest",
+  "decolua/9router": "9Router publishes only full release tags such as 0.6.3, several a week, and latest",
   "ghcr.io/berriai/litellm": "LiteLLM publishes only full release tags, branch builds and latest",
   "ghcr.io/convex/convex-backend": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
   "ghcr.io/convex/convex-dashboard": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",

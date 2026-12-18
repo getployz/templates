@@ -80,6 +80,8 @@ export const meta: TemplateMeta = {
     "ollama",
     "n8n",
     "docling-serve",
+    "kokoro-fastapi",
+    "whisper-asr-webservice",
   ],
 };
 

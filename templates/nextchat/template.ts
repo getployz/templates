@@ -85,8 +85,8 @@ export const meta: TemplateMeta = {
   firstSteps: [
     "Open your NextChat address, shown on the service in the dashboard, and choose **Continue with Ployz**.",
     "NextChat opens on a new chat with the first of your **Models** picked. To switch, choose the robot icon above the message box, which lists the models you entered at install.",
-    "Type a message and press Enter. The answer streams in from your API, and the chat is saved in the sidebar.",
-    "To start from a ready-made prompt, choose **Mask** in the sidebar and pick one, such as **Prompt Improvement**. NextChat opens a chat with that prompt and its model settings.",
+    "Type a message and press Enter. The answer streams in from your API, and the chat is saved in the sidebar. On the very first load the greeting may say **Oops, there's an issue**, because NextChat greets you before it has read the server's settings; send your message anyway.",
+    "To start from a ready-made prompt, choose **New Chat** or **Mask** in the sidebar and pick a mask, such as **Prompt Improvement**, or choose **Just Start** for a plain chat. NextChat opens a chat with that prompt and its model settings.",
   ],
   faqs: [
     {

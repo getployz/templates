@@ -68,7 +68,7 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 18 December 2026. Zipline, PostgreSQL and RustFS use about 300 MB of memory at rest; the disk is what grows with your uploads.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 18 December 2026. Zipline, PostgreSQL and RustFS use about 280 MB of memory at rest; the disk is what grows with your uploads.",
   },
   firstSteps: [
     "Open your Zipline address, shown on the zipline service in the Ployz dashboard, once the deploy finishes.",
@@ -130,4 +130,14 @@ export const meta: TemplateMeta = {
   pairsWith: ["cloudreve", "filebrowser", "privatebin", "shlink"],
   license: "MIT",
   verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 278,
+    services: {
+      zipline: 193,
+      postgres: 43,
+      s3: 42,
+    },
+    diskMb: 15,
+  },
 };

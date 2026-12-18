@@ -16,6 +16,8 @@ export interface Engine {
   readonly name: string;
   /** The image every line runs, without its tag. */
   readonly image: string;
+  /** What follows the version in the image tag, for a publisher whose tracks aren't bare versions, such as "-latest". */
+  readonly tagSuffix?: string;
   /** Upstream's page that publishes each line's end of support. */
   readonly source: string;
   /** Every line offered for new installs, the default first. */
@@ -91,6 +93,16 @@ export const tracks = {
       { version: "26.3", endOfSupport: "2027-03-26" },
     ],
   },
+  mssql: {
+    name: "SQL Server",
+    image: "mcr.microsoft.com/mssql/server",
+    tagSuffix: "-latest",
+    source: "https://learn.microsoft.com/en-us/lifecycle/products/?terms=sql%20server",
+    lines: [
+      { version: "2025", endOfSupport: "2036-01-07" },
+      { version: "2022", endOfSupport: "2033-01-11" },
+    ],
+  },
 } as const satisfies Record<string, Engine>;
 
 export type EngineId = keyof typeof tracks;
@@ -103,10 +115,15 @@ export function variantId(version: string): string {
 
 /** The line `version` names, or the engine's default, with the image that runs it. */
 export function line<E extends EngineId>(engine: E, version?: Version<E>): Line & { id: string; image: string } {
-  const { image, lines } = tracks[engine] as Engine;
+  const { image, lines, tagSuffix } = tracks[engine] as Engine;
   const found = version === undefined ? lines[0] : lines.find((each) => each.version === version);
   if (found === undefined) {
     throw new Error(`${engine} has no line ${version} in src/tracks.ts`);
   }
-  return { ...found, id: variantId(found.version), image: `${image}:${found.version}` };
+  return { ...found, id: variantId(found.version), image: `${image}:${lineTag(found, tagSuffix)}` };
+}
+
+/** The image tag that runs `line`: its version, then the engine's `tagSuffix`. */
+export function lineTag(each: Line, tagSuffix?: string): string {
+  return `${each.version}${tagSuffix ?? ""}`;
 }

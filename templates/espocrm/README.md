@@ -21,7 +21,7 @@ Then **Stage template** and **Deploy**. The first start creates the database, wh
 
 ## First sign-in
 
-Open your EspoCRM address from the espocrm service in the Ployz dashboard and sign in with the admin username and password you chose. Set your time zone and currency under **Administration** → **Settings**, then create your first lead. The install values are used once, so change your password later in EspoCRM, from your name at the top right.
+Open your EspoCRM address from the espocrm service in the Ployz dashboard and sign in with the admin username and password you chose. Set your time zone and date format on the **Locale** tab of **Administration** → **Settings**, and your currency under **Administration** → **Currency**, then create your first lead. The install values are used once, so change your password later in EspoCRM, from your name at the top right.
 
 EspoCRM keeps its own accounts, so there's no Ployz login in front of it. There's no sign-up; the admin adds users under **Administration** → **Users**.
 

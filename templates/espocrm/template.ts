@@ -48,10 +48,10 @@ export default template({
   inputs: [
     input.string("ADMIN_USERNAME", {
       label: "Admin username",
-      hint: "The username you sign in to EspoCRM with. Letters, digits, dots, dashes, underscores and @.",
+      hint: "The username you sign in to EspoCRM with. Lowercase letters, digits, dots, dashes, underscores and @.",
       required: true,
       default: "admin",
-      pattern: "[A-Za-z0-9._@-]+",
+      pattern: "[a-z0-9._@-]+",
       maxLength: 50,
     }),
     input.secret("ADMIN_PASSWORD", {

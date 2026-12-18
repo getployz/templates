@@ -51,7 +51,7 @@ export const meta: TemplateMeta = {
   title: "Self-host Docling Serve: a PDF and document to Markdown API",
   summary: "Run Docling Serve on a server you rent: one API call turns a PDF, Word, PowerPoint, HTML page or image into Markdown, JSON or RAG chunks, behind an API key.",
   about:
-    "Docling is IBM Research's open source document converter, now hosted by the LF AI & Data Foundation, and Docling Serve is its HTTP API. Send it a PDF, Word, PowerPoint or Excel file, an HTML page, an image or a URL, and it reads the page layout, reading order, tables, formulas and pictures with its own models, runs OCR on scanned pages, and returns Markdown, HTML, plain text or a structured DoclingDocument JSON. It can also split a document into chunks sized for embedding. Open WebUI, Dify, RAGFlow and n8n can use it as their document parser, and there's a web UI for trying conversions by hand.\n\nThis template runs the CPU build of the official image, which ships with Docling's layout, table and OCR models, so it needs no GPU and downloads nothing at start. Every API request needs the key you choose at install. Results are kept in memory only until they're fetched, so the service has no volume.",
+    "Docling is IBM Research's open source document converter, now hosted by the LF AI & Data Foundation, and Docling Serve is its HTTP API. Send it a PDF, Word, PowerPoint or Excel file, an HTML page, an image or a URL, and it reads the page layout, reading order, tables, formulas and pictures with its own models, runs OCR on scanned pages, and returns Markdown, HTML, plain text or a structured DoclingDocument JSON. It can also split a document into chunks sized for embedding. Open WebUI, Dify, RAGFlow and n8n can use it as their document parser, and there's a web UI for trying conversions by hand.\n\nThis template runs the CPU build of the official image, which ships with Docling's layout, table and OCR models, so it needs no GPU and downloads nothing at start. Every API request needs the key you choose at install. Results are kept only until shortly after they're fetched, so the service has no volume.",
   minServer: {
     cpus: 2,
     memoryGb: 4,
@@ -74,7 +74,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Who can use my Docling Serve?",
-      a: "Only someone with the API key: every conversion request answers 401 without it. The health checks and the API reference at `/docs` need no key. Docling Serve has its own key because apps call it, so there's no Ployz login in front of it. Anyone with the key can make your server fetch any URL, including addresses on your Servers' private network, so keep it as secret as any other password.",
+      a: "Only someone with the API key: every conversion request answers 401 without it. The health checks, the API reference at `/docs`, the web UI's page itself and Prometheus metrics at `/metrics` need no key. Docling Serve has its own key because apps call it, so there's no Ployz login in front of it. Anyone with the key can make your server fetch any URL, including addresses on your Servers' private network, so keep it as secret as any other password.",
     },
     {
       q: "Where do I find the API key?",
@@ -90,11 +90,11 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Does it keep my documents?",
-      a: "No. Each upload and result lives only in the container while the task runs, and a result is removed once it's been fetched, or 5 minutes after it's ready. The service has no volume, so a redeploy loses nothing you need.",
+      a: "Not on disk. Uploads and results live only in the container's memory and temporary files: a result is removed 5 minutes after it's fetched, and one that's never fetched stays until the service restarts. The service has no volume, so a redeploy clears everything.",
     },
     {
       q: "Can it use a GPU or a vision model?",
-      a: "This template runs the CPU image. Docling's VLM pipeline, picture descriptions and other models that call out to an API are off unless you set `DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true`; every setting is a `DOCLING_SERVE_` variable listed in Docling Serve's configuration docs.",
+      a: "This template runs the CPU image. Models that call out to an API, such as a hosted vision model for the VLM pipeline or picture descriptions, are off unless you set `DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true`; every setting is a `DOCLING_SERVE_` variable listed in Docling Serve's configuration docs.",
     },
   ],
   license: "MIT",

@@ -4,11 +4,11 @@ Docling Serve is the HTTP API of [Docling](https://github.com/docling-project/do
 
 ## What gets deployed
 
-- **docling-serve** (`ghcr.io/docling-project/docling-serve-cpu:v1.43.0`) on port `5001`, public. The CPU image ships with Docling's models, so it needs no GPU and downloads nothing at start. Its health check is `/ready`, which passes once the models are loaded. Results stay in memory until they're fetched, so it has no volume.
+- **docling-serve** (`ghcr.io/docling-project/docling-serve-cpu:v1.43.0`) on port `5001`, public. The CPU image ships with Docling's models, so it needs no GPU and downloads nothing at start. Its health check is `/ready`, which passes once the models are loaded. A result is removed 5 minutes after it's fetched, so it has no volume.
 
 ## Install
 
-The install asks for an **API key** of at least 16 characters. Every conversion request needs it in the `X-Api-Key` header, and the web UI asks for it. `/health`, `/ready`, `/version`, `/v1/capabilities` and the API reference (`/docs`, `/openapi.json`) answer without it. Ployz seals the key, so save it somewhere: to change it, set a new `DOCLING_SERVE_API_KEY` on the docling-serve service and deploy.
+The install asks for an **API key** of at least 16 characters. Every conversion request needs it in the `X-Api-Key` header, and the web UI asks for it. `/health`, `/ready`, `/version`, `/v1/capabilities`, Prometheus metrics at `/metrics`, the UI page and the API reference (`/docs`, `/openapi.json`) answer without it. Ployz seals the key, so save it somewhere: to change it, set a new `DOCLING_SERVE_API_KEY` on the docling-serve service and deploy.
 
 Docling Serve has its own key because apps call it, so there's no Ployz login in front of it. Anyone with the key can make your server fetch any URL, including addresses on your Servers' private network.
 

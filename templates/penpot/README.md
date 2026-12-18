@@ -9,7 +9,7 @@ Penpot is an open-source design and prototyping tool, a Figma alternative that r
 - **exporter** (`penpotapp/exporter:2.20`), private, a headless browser that renders exports for plugins, the API and files on the older renderer.
 - **postgres** (PostgreSQL 18) for accounts, teams, projects and files.
 - **valkey** (`valkey/valkey`) for live notifications between the backend and the exporter.
-- **s3** (`chrislusf/seaweedfs`), a private S3-compatible store with a `penpot` bucket for images, fonts and thumbnails.
+- **s3** (`rustfs/rustfs`), a private S3-compatible store with a `penpot` bucket for images, fonts and thumbnails.
 
 None of the Penpot services keeps a volume, so they can move between servers. The backend generates `PENPOT_SECRET_KEY`, which signs sessions and is shared with the exporter; keep it.
 

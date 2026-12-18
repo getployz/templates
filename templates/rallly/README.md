@@ -6,7 +6,7 @@ Rallly is an open-source app for scheduling polls, an alternative to Doodle: cre
 
 - **rallly** (`lukevella/rallly`) on port `3000`, public, with Rallly's `/api/status` health check. It serves the app and its API, and migrates the database each time it starts.
 - **postgres** for accounts, polls, votes and comments.
-- **s3** (`chrislusf/seaweedfs`), a private S3-compatible store with a `rallly` bucket for profile pictures, space icons and branding images. Rallly reads and serves those files itself.
+- **s3** (`rustfs/rustfs`), a private S3-compatible store with a `rallly` bucket for profile pictures, space icons and branding images. Rallly reads and serves those files itself.
 
 The rallly service keeps no volume, so it can move between servers. The template generates `SECRET_PASSWORD`, which encrypts sign-in sessions; keep it.
 

@@ -146,11 +146,11 @@ export const meta: TemplateMeta = {
   verified: "2026-12-18",
   measured: {
     at: "2026-12-18",
-    idleMemoryMb: 86,
+    idleMemoryMb: 87,
     services: {
-      authorizer: 28,
-      postgres: 50,
-      redis: 8,
+      authorizer: 27,
+      postgres: 55,
+      redis: 5,
     },
     diskMb: 14,
   },

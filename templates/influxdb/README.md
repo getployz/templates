@@ -5,7 +5,7 @@ InfluxDB 3 Core is InfluxData's open-source time-series database. It stores time
 ## What gets deployed
 
 - **influxdb** (`influxdb:3-core`) on an https address, with a local file object store on its volume. On its first start it takes an admin token the template generated at install; every API request needs a token, and only `/health` answers without one. Telemetry upload to InfluxData is off.
-- **explorer** (`influxdata/influxdb3-ui`) in admin mode, already connected to influxdb over the private network with that admin token, behind your Ployz login.
+- **influxdb-explorer** (`influxdata/influxdb3-ui`) in admin mode, already connected to influxdb over the private network with that admin token, behind your Ployz login.
 - **influxdb-data**, a 10 GB volume mounted at `/var/lib/influxdb3` for the write-ahead log, Parquet files, catalog and plugins.
 - **influxdb-explorer-data**, a 1 GB volume for Explorer's saved queries, dashboards and settings.
 

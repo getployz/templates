@@ -24,14 +24,15 @@ export const meta: TemplateMeta = {
   },
   monthlyCost: {
     usd: 7,
-    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026.",
+    note: "A Hetzner CX23 (2 vCPU, 4 GB memory, 40 GB disk) is €5.99 a month before VAT, as listed on 8 December 2026. InfluxDB and Explorer idle at under 200 MB together; memory grows with how much recent data you query.",
   },
   firstSteps: [
-    "Your Explorer address is on the **explorer** service in the dashboard. Open it and choose **Continue with Ployz**.",
+    "Your Explorer address is on the **influxdb-explorer** service in the dashboard. Open it and choose **Continue with Ployz**.",
     "Explorer asks you to accept InfluxData's terms, and whether to share usage analytics with InfluxData. Tick the terms, choose for analytics, then **Start using InfluxDB 3 Explorer**, and skip or take the tutorial. Explorer is already connected to your InfluxDB.",
-    "Open **Write Data** → **Line Protocol**, pick **+ New Database**, name it `home`, enter `temperature,room=kitchen value=21.5` and choose **Write Data**.",
-    "Open **Query Data** → **Data Explorer**, pick the `home` database, run `SELECT * FROM temperature`, and your point comes back.",
-    "For an app in the same project, add `INFLUXDB_URL` = `${{ influxdb.INFLUXDB_URL }}` and `INFLUXDB_TOKEN` = `${{ influxdb.INFLUXDB_TOKEN }}` to its variables and deploy it. For Telegraf, Home Assistant or Grafana elsewhere, make a token under **Security** → **Manage Tokens** in Explorer and use the influxdb service's https address.",
+    "Open **Manage Databases**, choose **Create New**, name it `home` and choose **Create Database**.",
+    "Open **Write Data** → **Dev Data**, pick `home` as the database, enter `temperature,room=kitchen value=21.5` under **Line Protocol Data** and choose **Write Data**.",
+    "Open **Query Data** → **Data Explorer**, pick `home` under **Schema**, enter `SELECT * FROM temperature` and choose **Run**. Your point comes back.",
+    "For an app in the same project, add `INFLUXDB_URL` = `${{ influxdb.INFLUXDB_URL }}` and `INFLUXDB_TOKEN` = `${{ influxdb.INFLUXDB_TOKEN }}` to its variables and deploy it. For Telegraf, Home Assistant or Grafana elsewhere, make a token in Explorer under **Security** → **Manage Tokens** and use the address on the **influxdb** service.",
   ],
   faqs: [
     {
@@ -44,7 +45,7 @@ export const meta: TemplateMeta = {
     },
     {
       q: "Where do I get a token?",
-      a: "Apps in the same project use the admin token the template made, by reference: `${{ influxdb.INFLUXDB_TOKEN }}`. It's sealed, so the dashboard never shows it. For anything outside the project, open Explorer, go to **Security** → **Manage Tokens**, choose **Create Admin Token**, give it a name and copy the token it shows; Explorer shows it only once. InfluxDB 3 Core has only admin tokens, which can read and write every database, so give each device or app its own and delete one from the same page to revoke it.",
+      a: "Apps in the same project use the admin token the template made, by reference: `${{ influxdb.INFLUXDB_TOKEN }}`. It's sealed, so the dashboard never shows it. For anything outside the project, open Explorer, go to **Security** → **Manage Tokens**, choose **Create New** → **Admin Token**, give it a name, choose **Create Admin Token** and copy the token it shows; Explorer shows it only once. InfluxDB 3 Core has only admin tokens, which can read and write every database, so give each device or app its own and delete one from the same page to revoke it.",
     },
     {
       q: "How do I send data from Telegraf or Home Assistant?",
@@ -73,6 +74,16 @@ export const meta: TemplateMeta = {
   ],
   license: "MIT OR Apache-2.0",
   licenseNote: "InfluxDB 3 Core is open source under MIT or Apache 2.0; the InfluxDB 3 Explorer web UI that comes with it is free to use under InfluxData's own license, which isn't open source.",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 170,
+    services: {
+      influxdb: 70,
+      explorer: 100,
+    },
+    diskMb: 10,
+  },
   pairsWith: ["grafana", "node-red", "n8n"],
 };
 

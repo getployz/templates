@@ -6,7 +6,7 @@ Milvus is a vector database for RAG, semantic and hybrid search. This template r
 
 - **milvus** (`milvusdb/milvus:v3.0.8`) in standalone mode, with gRPC and the REST API on port `19530`, which has the public address. Its health check is `/healthz` on port `9091`, which only the private network reaches. Its metadata lives in Milvus's embedded etcd, which listens only inside the container, and its write-ahead log goes to S3 through Woodpecker.
 - **milvus-data** persistent volume (5 GB) for the embedded etcd and local caches.
-- **s3** (SeaweedFS, from the shared `seaweedfs()` block) holding collection data, indexes and the write-ahead log in the `milvus` bucket, on the **s3-data** volume.
+- **s3** (RustFS, from the shared `rustfs()` block) holding collection data, indexes and the write-ahead log in the `milvus` bucket, on the **s3-data** volume.
 
 ## Install
 

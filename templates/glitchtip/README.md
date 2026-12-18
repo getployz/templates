@@ -7,7 +7,7 @@ GlitchTip is an open-source, self-hosted alternative to Sentry. Your apps keep u
 - **glitchtip** (`glitchtip/glitchtip`) on port `8000`, public, with the `/_health/` health check. One process serves the web app and the event API and runs the background tasks, as upstream now recommends. Its pre-deploy step runs the database migrations. It keeps no volume, so it can move between servers.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for events, issues, users and settings, with `max_locks_per_transaction=512` as GlitchTip's partitioned tables need.
 - **redis** (`redis:8`) for GlitchTip's task queue and cache.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `glitchtip` bucket for sourcemaps and debug files.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `glitchtip` bucket for sourcemaps and debug files.
 
 ## Install
 

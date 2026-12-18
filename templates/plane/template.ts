@@ -79,16 +79,34 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "AGPL-3.0-only",
-  verified: "2026-12-16",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 1729,
+    services: {
+      plane: 19,
+      web: 19,
+      space: 92,
+      admin: 16,
+      live: 124,
+      api: 155,
+      worker: 1076,
+      beat: 144,
+      postgres: 48,
+      redis: 5,
+      s3: 31,
+    },
+    diskMb: 19,
+  },
   pairsWith: ["outline", "gitea", "mattermost"],
 };
 
-import { config, group, hex, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { config, group, hex, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 import type { EnvInput } from "../../src/helpers.ts";
 
 const db = postgres("postgres", { database: "plane" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "uploads" });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "uploads" });
 
 const release = "v1.5.2";
 const backend = `makeplane/plane-backend:${release}`;
@@ -149,7 +167,7 @@ const shared: Record<string, EnvInput> = {
 
 const proxy = service("plane", {
   image: `makeplane/plane-proxy:${release}`,
-  template: { id: "plane", version: 2 },
+  template: { id: "plane", version: 3 },
   healthcheck: { path: "/api/instances/", port: 80, timeoutSeconds: 300 },
   public: { port: 80 },
   env: {
@@ -225,7 +243,7 @@ const beat = service("beat", {
 
 export default template({
   id: "plane",
-  version: 2,
+  version: 3,
   requires: ["healthcheck_port"],
   appVersion: "1.5",
   name: "Plane",

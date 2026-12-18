@@ -285,7 +285,7 @@
           "value": "20000000"
         },
         "_APP_STORAGE_S3_ACCESS_KEY": {
-          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
         },
         "_APP_STORAGE_S3_BUCKET": {
           "value": "appwrite"
@@ -300,7 +300,7 @@
           "value": "${{ s3.S3_REGION }}"
         },
         "_APP_STORAGE_S3_SECRET": {
-          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
         },
         "_APP_SYSTEM_EMAIL_ADDRESS": {
           "value": "${{ inputs.SMTP_FROM }}"
@@ -459,7 +459,7 @@
           "value": "20000000"
         },
         "_APP_STORAGE_S3_ACCESS_KEY": {
-          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
         },
         "_APP_STORAGE_S3_BUCKET": {
           "value": "appwrite"
@@ -474,7 +474,7 @@
           "value": "${{ s3.S3_REGION }}"
         },
         "_APP_STORAGE_S3_SECRET": {
-          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
         },
         "_APP_USAGE_STATS": {
           "value": "enabled"
@@ -621,7 +621,7 @@
           "value": "20000000"
         },
         "_APP_STORAGE_S3_ACCESS_KEY": {
-          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
         },
         "_APP_STORAGE_S3_BUCKET": {
           "value": "appwrite"
@@ -636,7 +636,7 @@
           "value": "${{ s3.S3_REGION }}"
         },
         "_APP_STORAGE_S3_SECRET": {
-          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
         },
         "_APP_SYSTEM_EMAIL_ADDRESS": {
           "value": "${{ inputs.SMTP_FROM }}"
@@ -780,7 +780,7 @@
           "value": "20000000"
         },
         "_APP_STORAGE_S3_ACCESS_KEY": {
-          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
         },
         "_APP_STORAGE_S3_BUCKET": {
           "value": "appwrite"
@@ -795,7 +795,7 @@
           "value": "${{ s3.S3_REGION }}"
         },
         "_APP_STORAGE_S3_SECRET": {
-          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
         },
         "_APP_USAGE_STATS": {
           "value": "enabled"
@@ -930,7 +930,7 @@
           "value": "20000000"
         },
         "_APP_STORAGE_S3_ACCESS_KEY": {
-          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
         },
         "_APP_STORAGE_S3_BUCKET": {
           "value": "appwrite"
@@ -945,7 +945,7 @@
           "value": "${{ s3.S3_REGION }}"
         },
         "_APP_STORAGE_S3_SECRET": {
-          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
         },
         "_APP_USAGE_STATS": {
           "value": "enabled"
@@ -1077,7 +1077,7 @@
           "value": "20000000"
         },
         "_APP_STORAGE_S3_ACCESS_KEY": {
-          "value": "${{ s3.AWS_ACCESS_KEY_ID }}"
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
         },
         "_APP_STORAGE_S3_BUCKET": {
           "value": "appwrite"
@@ -1092,7 +1092,7 @@
           "value": "${{ s3.S3_REGION }}"
         },
         "_APP_STORAGE_S3_SECRET": {
-          "value": "${{ s3.AWS_SECRET_ACCESS_KEY }}"
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
         },
         "_APP_USAGE_STATS": {
           "value": "enabled"
@@ -1254,12 +1254,7 @@
         "mariadbd",
         "--innodb-use-native-aio=0",
         "--innodb-flush-method=fsync"
-      ],
-      "template": {
-        "id": "mariadb",
-        "variant": "10-11",
-        "version": 1
-      }
+      ]
     },
     {
       "env": {
@@ -1351,20 +1346,38 @@
     },
     {
       "env": {
-        "AWS_ACCESS_KEY_ID": {
+        "RUSTFS_ACCESS_KEY": {
           "exported": true,
           "value": "${{ secret(20, \"A-Z0-9\") }}"
         },
-        "AWS_SECRET_ACCESS_KEY": {
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
           "exported": true,
           "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
         },
-        "S3_BUCKET": {
+        "S3_BUCKETS": {
           "value": "appwrite"
         },
         "S3_ENDPOINT": {
           "exported": true,
           "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
         },
         "S3_REGION": {
           "exported": true,
@@ -1372,19 +1385,27 @@
         }
       },
       "healthcheck": {
-        "path": "/healthz",
-        "port": 8333,
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
         "timeoutSeconds": 120
       },
       "key": "s3",
+      "replaceEntrypoint": true,
       "source": {
-        "image": "chrislusf/seaweedfs:4.57_large_disk",
+        "image": "rustfs/rustfs:1.0.7",
         "kind": "image"
       },
-      "startCommand": "mini -dir=/data -filer.defaultReplicaPlacement=000 -master.telemetry=false -volume.dir.idx=/data/idx -volume.index=leveldbLarge -volume.readMode=redirect -ip.bind=0.0.0.0 -webdav=false",
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
       "template": {
-        "id": "seaweedfs",
-        "version": 3
+        "id": "rustfs",
+        "version": 1
       }
     }
   ],

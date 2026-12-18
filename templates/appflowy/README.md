@@ -11,7 +11,7 @@ AppFlowy is a Notion alternative for notes, docs, wikis, databases and kanban bo
 - **appflowy-search** (`appflowyinc/appflowy_search`), keyword search across your pages, with its index on the `appflowy-search-index` volume.
 - **appflowy-admin** (`appflowyinc/admin_frontend`), the admin console at `/console`.
 - **appflowy-web** (`appflowyinc/appflowy_web`), the web app.
-- **appflowy-postgres** (PostgreSQL with pgvector), **appflowy-redis** (job queues and caches) and **appflowy-s3** (SeaweedFS, the `appflowy` bucket for images and files).
+- **appflowy-postgres** (PostgreSQL with pgvector), **appflowy-redis** (job queues and caches) and **appflowy-s3** (RustFS, the `appflowy` bucket for images and files).
 
 AppFlowy pins its server images as a tested set, so the template runs the versions from one AppFlowy self-hosted release.
 

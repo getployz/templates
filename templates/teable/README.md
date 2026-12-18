@@ -7,7 +7,7 @@ Teable is a no-code database with a spreadsheet interface, an open-source Airtab
 - **teable** (`ghcr.io/teableio/teable-community`, a dated release build) on port `3000`, public, with Teable's own `/health` check, which also checks the database. Its pre-deploy step runs Teable's database migrations before each new version starts. It keeps nothing on disk.
 - **postgres** (`ghcr.io/railwayapp-templates/postgres-ssl:18`) for spaces, bases, tables, records and users.
 - **redis** (`redis:8.2`) for Teable's cache, job queues and real-time collaboration.
-- **s3** (SeaweedFS) for attachments and thumbnails, in the `teable-private` bucket, and public images such as avatars, in `teable-public`. It has a public address because browsers upload to it and open files from it through signed links.
+- **s3** (RustFS) for attachments and thumbnails, in the `teable-private` bucket, and public images such as avatars, in `teable-public`. It has a public address because browsers upload to it and open files from it through signed links.
 
 ## Install
 

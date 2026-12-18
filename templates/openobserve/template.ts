@@ -85,11 +85,11 @@ export const meta: TemplateMeta = {
   pairsWith: ["grafana", "uptime-kuma", "gatus"],
 };
 
-import { group, input, inputRef, postgres, seaweedfs, service, template, volume } from "../../src/helpers.ts";
+import { group, input, inputRef, postgres, rustfs, service, template, volume } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 const db = postgres("postgres", { database: "openobserve" });
-const s3 = seaweedfs("s3", { sizeGb: 20, buckets: "openobserve" });
+const s3 = rustfs("s3", { sizeGb: 20, buckets: "openobserve" });
 
 const classes = ["[a-z]", "[A-Z]", "[0-9]", "[^a-zA-Z0-9]"];
 const orders = (rest: string[]): string[][] =>

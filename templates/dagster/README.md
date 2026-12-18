@@ -10,7 +10,7 @@ Dagster orchestrates data pipelines built from assets: the tables, files and mod
 - **dagster-files** (FileBrowser Quantum): a file manager for the project folder, behind the Ployz login.
 - **dagster-project** volume: the project folder, shared by the code location and the file manager.
 - **dagster-postgres** with its volume: runs, events, schedules and the asset catalog.
-- **dagster-s3** (SeaweedFS) with its volume: the `dagster` bucket, with step logs under `compute-logs/` and the example's asset values under `assets/`.
+- **dagster-s3** (RustFS) with its volume: the `dagster` bucket, with step logs under `compute-logs/` and the example's asset values under `assets/`.
 - **dagster-settings** config: Dagster's `dagster.yaml` and `workspace.yaml`.
 
 ## Sign-in

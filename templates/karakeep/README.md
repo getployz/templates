@@ -7,7 +7,7 @@ Karakeep (formerly Hoarder) is a bookmark and read-it-later app for links, notes
 - **karakeep** (`ghcr.io/karakeep-app/karakeep`) on port `3000`, public, with the web app and the background workers in one service. It migrates its SQLite database on every start, keeps it on the `karakeep-data` volume, and signs sessions with a generated `NEXTAUTH_SECRET`. Its health check is Karakeep's `/api/health`.
 - **chrome** (`ghcr.io/karakeep-app/karakeep-chrome`), private, Karakeep's own headless Chrome build, which the workers drive to crawl and screenshot pages.
 - **meilisearch** (Meilisearch) for full-text search, with a generated master key.
-- **s3** (SeaweedFS), private, with a `karakeep` bucket for every screenshot, image, PDF and upload. Karakeep serves the files itself, so the bucket needs no public address.
+- **s3** (RustFS), private, with a `karakeep` bucket for every screenshot, image, PDF and upload. Karakeep serves the files itself, so the bucket needs no public address.
 
 Karakeep publishes only full release tags, so the template pins one and a new template version moves it forward.
 

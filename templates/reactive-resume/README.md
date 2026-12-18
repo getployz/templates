@@ -7,7 +7,7 @@ Reactive Resume is a free and open-source resume builder: write your resume in a
 - **reactive-resume** (`amruthpillai/reactive-resume:v6`) on port `3000`, public, with Reactive Resume's `/api/health` health check, which fails until the database, Redis and the S3 bucket all answer. It serves the app, the API and public resume pages, makes PDFs itself (no headless browser), and applies database migrations each time it starts.
 - **postgres** for accounts, resumes, cover letters and applications.
 - **redis** for rate limits shared across copies of the app and the AI assistant's live replies.
-- **s3** (`chrislusf/seaweedfs`), an S3-compatible store with a `reactive-resume` bucket for profile pictures and other uploads. It stays private: the app serves uploads itself.
+- **s3** (`rustfs/rustfs`), an S3-compatible store with a `reactive-resume` bucket for profile pictures and other uploads. It stays private: the app serves uploads itself.
 
 The reactive-resume service keeps no volume, so it can move between servers. The template generates `AUTH_SECRET`, which signs sessions, and `ENCRYPTION_SECRET`, which encrypts saved AI provider keys, at install. Keep them.
 

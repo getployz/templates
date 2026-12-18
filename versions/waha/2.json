@@ -1,0 +1,285 @@
+{
+  "appVersion": "2026.11",
+  "category": "communication",
+  "configs": [],
+  "description": "WAHA, the self-hosted WhatsApp HTTP API: link a number by QR code, then send and receive messages over REST and webhooks.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "waha",
+        "postgres",
+        "s3"
+      ],
+      "name": "WAHA"
+    }
+  ],
+  "icon": "waha",
+  "id": "waha",
+  "inputs": [
+    {
+      "hint": "32 to 128 letters, numbers, dashes or underscores. Your apps send it in the X-Api-Key header, and the WAHA dashboard uses it to reach the API. Save it in your password manager.",
+      "key": "API_KEY",
+      "kind": "secret",
+      "label": "API key",
+      "maxLength": 128,
+      "minLength": 32,
+      "pattern": "[A-Za-z0-9_-]+",
+      "required": true
+    },
+    {
+      "default": "admin",
+      "hint": "The name you sign in to the WAHA dashboard and the API docs with. Letters, numbers, dots, dashes or underscores.",
+      "key": "DASHBOARD_USERNAME",
+      "kind": "string",
+      "label": "Dashboard username",
+      "pattern": "[A-Za-z0-9._-]+",
+      "required": true
+    },
+    {
+      "hint": "At least 12 characters. You sign in to the WAHA dashboard and the API docs with it.",
+      "key": "DASHBOARD_PASSWORD",
+      "kind": "secret",
+      "label": "Dashboard password",
+      "minLength": 12,
+      "required": true
+    }
+  ],
+  "name": "WAHA",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "WAHA_API_KEY": {
+          "value": "${{ inputs.API_KEY }}"
+        },
+        "WAHA_BASE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "WAHA_DASHBOARD_PASSWORD": {
+          "value": "${{ inputs.DASHBOARD_PASSWORD }}"
+        },
+        "WAHA_DASHBOARD_USERNAME": {
+          "value": "${{ inputs.DASHBOARD_USERNAME }}"
+        },
+        "WAHA_HTTP_LOG_LEVEL": {
+          "value": "debug"
+        },
+        "WAHA_MEDIA_STORAGE": {
+          "value": "S3"
+        },
+        "WAHA_PRINT_QR": {
+          "value": "False"
+        },
+        "WAHA_PUBLIC_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "WAHA_S3_ACCESS_KEY_ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "WAHA_S3_BUCKET": {
+          "value": "waha"
+        },
+        "WAHA_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "WAHA_S3_FORCE_PATH_STYLE": {
+          "value": "True"
+        },
+        "WAHA_S3_PROXY_FILES": {
+          "value": "True"
+        },
+        "WAHA_S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "WAHA_S3_SECRET_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "WHATSAPP_DEFAULT_ENGINE": {
+          "value": "GOWS"
+        },
+        "WHATSAPP_SESSIONS_POSTGRESQL_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "WHATSAPP_SWAGGER_PASSWORD": {
+          "value": "${{ inputs.DASHBOARD_PASSWORD }}"
+        },
+        "WHATSAPP_SWAGGER_USERNAME": {
+          "value": "${{ inputs.DASHBOARD_USERNAME }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 3000,
+        "timeoutSeconds": 120
+      },
+      "key": "waha",
+      "public": {
+        "port": 3000
+      },
+      "source": {
+        "image": "devlikeapro/waha:gows-2026.11.1",
+        "kind": "image"
+      },
+      "template": {
+        "id": "waha",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "waha"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "waha"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

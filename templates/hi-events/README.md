@@ -7,7 +7,7 @@ Hi.Events is an open-source event ticketing and management platform: event pages
 - **hi-events** (`daveearley/hi.events-all-in-one:v2.2.0`, Hi.Events' official all-in-one image) on port `80`, public. One container runs the web app, the API, the queue worker and the scheduler, and every start runs the database migrations. Ployz checks the API and the server-rendered sign-in page with `curl`.
 - **postgres** (PostgreSQL) for accounts, events, orders, attendees and settings.
 - **redis** (Redis) for the job queue and cache.
-- **s3** (SeaweedFS), an S3 store on its own public address: event images in the `hievents-public` bucket, which anyone can read, and some exports, such as answers to checkout questions, in `hievents-private`, downloaded through short-lived signed links.
+- **s3** (RustFS), an S3 store on its own public address: event images in the `hievents-public` bucket, which anyone can read, and some exports, such as answers to checkout questions, in `hievents-private`, downloaded through short-lived signed links.
 
 The hi-events service keeps nothing on disk. The template generates `APP_KEY` and `JWT_SECRET`; keep both.
 

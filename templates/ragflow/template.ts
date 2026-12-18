@@ -1,7 +1,7 @@
 import type { TemplateMeta } from "../../src/meta.ts";
-import { config, group, hex, input, inputRef, mysql, nats, ollama, opensearch, redis, seaweedfs, secret, service, template } from "../../src/helpers.ts";
+import { config, group, hex, input, inputRef, mysql, nats, ollama, opensearch, redis, rustfs, secret, service, template } from "../../src/helpers.ts";
 
-const version = 2;
+const version = 3;
 
 /**
  * RAGFlow renders conf/service_conf.yaml from this template with the container's environment on every start. It's
@@ -70,7 +70,7 @@ const db = mysql("mysql", { version: "8.4", database: "rag_flow" });
 const cache = redis("redis");
 const queue = nats("nats");
 const search = opensearch("opensearch", { sizeGb: 20 });
-const s3 = seaweedfs("s3", { buckets: "ragflow", sizeGb: 20 });
+const s3 = rustfs("s3", { buckets: "ragflow", sizeGb: 20 });
 const llm = ollama("ollama", { models: inputRef("MODELS"), sizeGb: 15 });
 
 const app = service("ragflow", {
@@ -153,7 +153,7 @@ export const meta: TemplateMeta = {
   ],
   title: "Self-host RAGFlow: chat with your documents on your own server",
   summary: "Run RAGFlow with Ollama on a server you rent: upload PDFs, Word files and notes, and ask questions whose answers cite the passages they came from.",
-  about: "RAGFlow is an open-source RAG (retrieval-augmented generation) engine. You put documents into a dataset, RAGFlow reads them with its own layout and OCR models, splits them into chunks and indexes them, and a chat assistant answers questions from those chunks with numbered citations you can click back to the source.\n\nHosting it yourself keeps your documents and questions on your server and replaces a per-seat AI knowledge-base subscription. This template runs RAGFlow the way its Docker Compose file does, with the stores swapped for Ployz's own building blocks: MySQL for accounts and settings, OpenSearch for the search index, Redis as its cache, NATS for its parsing queue, SeaweedFS S3 storage for uploaded files, and Ollama with a small chat model and an embedding model, so it answers with no outside API. You can add OpenAI, Anthropic or any other provider next to Ollama later.",
+  about: "RAGFlow is an open-source RAG (retrieval-augmented generation) engine. You put documents into a dataset, RAGFlow reads them with its own layout and OCR models, splits them into chunks and indexes them, and a chat assistant answers questions from those chunks with numbered citations you can click back to the source.\n\nHosting it yourself keeps your documents and questions on your server and replaces a per-seat AI knowledge-base subscription. This template runs RAGFlow the way its Docker Compose file does, with the stores swapped for Ployz's own building blocks: MySQL for accounts and settings, OpenSearch for the search index, Redis as its cache, NATS for its parsing queue, RustFS S3 storage for uploaded files, and Ollama with a small chat model and an embedding model, so it answers with no outside API. You can add OpenAI, Anthropic or any other provider next to Ollama later.",
   minServer: {
     cpus: 4,
     memoryGb: 16,

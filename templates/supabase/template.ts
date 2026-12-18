@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { TemplateMeta } from "../../src/meta.ts";
-import { config, group, hex, input, inputRef, ref, seaweedfs, secret, service, template, volume } from "../../src/helpers.ts";
+import { config, group, hex, input, inputRef, ref, rustfs, secret, service, template, volume } from "../../src/helpers.ts";
 
 export const meta: TemplateMeta = {
   tags: ["supabase", "firebase-alternative", "backend", "postgres", "auth", "realtime", "storage", "edge-functions", "baas"],
@@ -12,7 +12,7 @@ export const meta: TemplateMeta = {
   secondaryKeywords: ["self host supabase", "supabase docker", "supabase docker compose", "supabase hosting", "open source firebase alternative"],
   title: "Self-host Supabase, the open-source Firebase alternative",
   summary: "Run self-hosted Supabase on your own server: Postgres, Auth, an instant REST API, Realtime, Storage and Edge Functions, with Studio behind your Ployz login.",
-  about: "Supabase is an open-source backend for web and mobile apps, often called the open-source Firebase alternative. You get a full Postgres database, user sign-up and sign-in, an instant REST API over your tables (GraphQL too, once you turn on the `pg_graphql` extension), realtime subscriptions, file storage with image resizing, and Deno edge functions, all reached from the same `supabase-js` client you'd use with Supabase Cloud.\n\nThis template follows Supabase's official self-hosting Docker Compose setup and runs each part as its own service: the `supabase/postgres` database, Kong as the API gateway, Auth (GoTrue), PostgREST, Realtime, Storage on an S3 store (SeaweedFS), imgproxy, postgres-meta, Edge Functions, the Supavisor connection pooler and the Studio dashboard. The API keys are generated for you at install. Studio sits behind the Ployz login, while the API is public and protected by those keys, as on Supabase Cloud.",
+  about: "Supabase is an open-source backend for web and mobile apps, often called the open-source Firebase alternative. You get a full Postgres database, user sign-up and sign-in, an instant REST API over your tables (GraphQL too, once you turn on the `pg_graphql` extension), realtime subscriptions, file storage with image resizing, and Deno edge functions, all reached from the same `supabase-js` client you'd use with Supabase Cloud.\n\nThis template follows Supabase's official self-hosting Docker Compose setup and runs each part as its own service: the `supabase/postgres` database, Kong as the API gateway, Auth (GoTrue), PostgREST, Realtime, Storage on an S3 store (RustFS), imgproxy, postgres-meta, Edge Functions, the Supavisor connection pooler and the Studio dashboard. The API keys are generated for you at install. Studio sits behind the Ployz login, while the API is public and protected by those keys, as on Supabase Cloud.",
   replaces: [
     { name: "Supabase Pro", url: "https://supabase.com/pricing", price: "From $25 a month per organization, plus usage" },
     { name: "Firebase Blaze", url: "https://firebase.google.com/pricing", price: "Pay as you go" },
@@ -80,7 +80,26 @@ export const meta: TemplateMeta = {
     },
   ],
   license: "Apache-2.0",
-  verified: "2026-12-10",
+  verified: "2026-12-18",
+  measured: {
+    at: "2026-12-18",
+    idleMemoryMb: 1925,
+    services: {
+      supabase: 778,
+      studio: 237,
+      db: 96,
+      auth: 17,
+      rest: 24,
+      realtime: 242,
+      storage: 92,
+      imgproxy: 23,
+      meta: 104,
+      functions: 66,
+      supavisor: 230,
+      s3: 16,
+    },
+    diskMb: 16,
+  },
   pairsWith: ["n8n", "metabase", "postgres"],
 };
 
@@ -92,7 +111,7 @@ const publicUrl = `https://${ref("supabase", "PLOYZ_PUBLIC_DOMAIN")}`;
 const dbUrl = (user: string, scheme = "postgres") => `${scheme}://${user}:${password}@${host("db")}:5432/postgres`;
 const withKeys = (command: string) => ["sh", "-c", `. /etc/supabase/jwt.sh && exec ${command}`];
 
-const s3 = seaweedfs("s3", { sizeGb: 8, buckets: "stub" });
+const s3 = rustfs("s3", { sizeGb: 8, buckets: "stub" });
 
 const db = service("db", {
   image: "supabase/postgres:17.6.1.136",
@@ -264,7 +283,7 @@ const functions = service("functions", {
 
 const api = service("supabase", {
   image: "kong/kong:3.9",
-  template: { id: "supabase", version: 4 },
+  template: { id: "supabase", version: 5 },
   replaceEntrypoint: true,
   startCommand: withKeys("sh /home/kong/supabase/kong-entrypoint.sh"),
   healthcheck: { command: ["kong", "health"], timeoutSeconds: 120 },
@@ -360,7 +379,7 @@ const functionFiles = [
 
 export default template({
   id: "supabase",
-  version: 4,
+  version: 5,
   requires: ["login", "healthcheck_port"],
   appVersion: "2026.11",
   name: "Supabase",

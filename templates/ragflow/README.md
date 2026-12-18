@@ -1,6 +1,6 @@
 # RAGFlow
 
-[RAGFlow](https://ragflow.io) is an open-source RAG engine: put documents into a dataset, and a chat assistant answers questions from them with numbered citations back to the passages it used. This template runs RAGFlow 1.1 with MySQL, OpenSearch, Redis, NATS, SeaweedFS S3 storage and Ollama, so it answers with local models and no outside API.
+[RAGFlow](https://ragflow.io) is an open-source RAG engine: put documents into a dataset, and a chat assistant answers questions from them with numbered citations back to the passages it used. This template runs RAGFlow 1.1 with MySQL, OpenSearch, Redis, NATS, RustFS S3 storage and Ollama, so it answers with local models and no outside API.
 
 ## What gets deployed
 
@@ -9,7 +9,7 @@
 - **ragflow-opensearch** (OpenSearch 3): the document engine that holds chunks and their vectors, with the security plugin on and a generated admin password only RAGFlow uses.
 - **ragflow-redis**: RAGFlow's cache and sessions, in place of the Kvrocks server upstream's Compose file runs.
 - **ragflow-nats** (NATS 2.15 with JetStream): the queue RAGFlow parses documents from.
-- **ragflow-s3** (SeaweedFS): uploaded files, in the `ragflow` bucket.
+- **ragflow-s3** (RustFS): uploaded files, in the `ragflow` bucket.
 - **ragflow-ollama**: the chat and embedding models you name in **Models to download** (`qwen2.5:1.5b` and `nomic-embed-text` by default).
 
 Only **ragflow** has a public address. Every store has its own volume and a generated password or key.

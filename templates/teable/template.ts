@@ -70,13 +70,13 @@ export const meta: TemplateMeta = {
   pairsWith: ["baserow", "nocodb", "n8n"],
 };
 
-import { base64, group, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { base64, group, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 
-const version = 1;
+const version = 2;
 
 const db = postgres("postgres", { database: "teable" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "teable-public,teable-private", public: true, publicRead: ["teable-public/*"] });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "teable-public,teable-private", public: true, publicRead: ["teable-public/*"] });
 const s3Public = `https://${ref("s3", "PLOYZ_PUBLIC_DOMAIN")}`;
 
 const app = service("teable", {
@@ -110,7 +110,7 @@ const app = service("teable", {
 export default template({
   id: "teable",
   version,
-  requires: ["healthcheck_port"],
+  requires: [],
   appVersion: "release.2026-12-17",
   name: "Teable",
   description: "A no-code database and Airtable alternative on PostgreSQL, with grid, kanban, form and calendar views and a REST API, with attachments in S3.",

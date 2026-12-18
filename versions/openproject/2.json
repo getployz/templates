@@ -1,0 +1,394 @@
+{
+  "appVersion": "18",
+  "category": "productivity",
+  "description": "Open-source project management with work packages, Gantt charts, boards and time tracking, on PostgreSQL with attachments in S3.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "openproject",
+        "worker",
+        "hocuspocus",
+        "postgres",
+        "memcached",
+        "s3"
+      ],
+      "name": "OpenProject"
+    }
+  ],
+  "icon": "openproject",
+  "id": "openproject",
+  "name": "OpenProject",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "OPENPROJECT_ADDITIONAL__HOST__NAMES": {
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "OPENPROJECT_ATTACHMENTS__STORAGE": {
+          "value": "fog"
+        },
+        "OPENPROJECT_CACHE__MEMCACHE__SERVER": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET": {
+          "exported": true,
+          "value": "${{ secret(48, \"a-zA-Z0-9\") }}"
+        },
+        "OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__URL": {
+          "value": "wss://${{ hocuspocus.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_DEFAULT__LANGUAGE": {
+          "value": "en"
+        },
+        "OPENPROJECT_DIRECT__UPLOADS": {
+          "value": "false"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_AWS__ACCESS__KEY__ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_AWS__SECRET__ACCESS__KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_PATH__STYLE": {
+          "value": "true"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_PROVIDER": {
+          "value": "AWS"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "OPENPROJECT_FOG_DIRECTORY": {
+          "value": "openproject"
+        },
+        "OPENPROJECT_HOST__NAME": {
+          "value": "${{ openproject.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_HTTPS": {
+          "value": "true"
+        },
+        "OPENPROJECT_RAILS__CACHE__STORE": {
+          "value": "memcache"
+        },
+        "SECRET_KEY_BASE": {
+          "exported": true,
+          "value": "${{ secret(128, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/health_checks/default",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "openproject",
+      "preDeployCommand": [
+        "./docker/prod/seeder"
+      ],
+      "preDeployTimeout": 1800,
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "openproject/openproject:18-slim",
+        "kind": "image"
+      },
+      "startCommand": [
+        "./docker/prod/web"
+      ],
+      "template": {
+        "id": "openproject",
+        "version": 2
+      }
+    },
+    {
+      "after": [
+        "openproject"
+      ],
+      "env": {
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "GOOD_JOB_PROBE_PORT": {
+          "value": "7001"
+        },
+        "OPENPROJECT_ATTACHMENTS__STORAGE": {
+          "value": "fog"
+        },
+        "OPENPROJECT_CACHE__MEMCACHE__SERVER": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET": {
+          "value": "${{ openproject.OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET }}"
+        },
+        "OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__URL": {
+          "value": "wss://${{ hocuspocus.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_DEFAULT__LANGUAGE": {
+          "value": "en"
+        },
+        "OPENPROJECT_DIRECT__UPLOADS": {
+          "value": "false"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_AWS__ACCESS__KEY__ID": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_AWS__SECRET__ACCESS__KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_ENDPOINT": {
+          "value": "https://${{ s3.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_PATH__STYLE": {
+          "value": "true"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_PROVIDER": {
+          "value": "AWS"
+        },
+        "OPENPROJECT_FOG_CREDENTIALS_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "OPENPROJECT_FOG_DIRECTORY": {
+          "value": "openproject"
+        },
+        "OPENPROJECT_HOST__NAME": {
+          "value": "${{ openproject.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "OPENPROJECT_HTTPS": {
+          "value": "true"
+        },
+        "OPENPROJECT_RAILS__CACHE__STORE": {
+          "value": "memcache"
+        },
+        "SECRET_KEY_BASE": {
+          "value": "${{ openproject.SECRET_KEY_BASE }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/status/connected",
+        "port": 7001,
+        "timeoutSeconds": 300
+      },
+      "key": "worker",
+      "source": {
+        "image": "openproject/openproject:18-slim",
+        "kind": "image"
+      },
+      "startCommand": [
+        "./docker/prod/worker"
+      ]
+    },
+    {
+      "env": {
+        "OPENPROJECT_HTTPS": {
+          "value": "true"
+        },
+        "OPENPROJECT_URL": {
+          "value": "http://${{ openproject.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "SECRET": {
+          "value": "${{ openproject.OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/",
+        "port": 1234,
+        "timeoutSeconds": 120
+      },
+      "key": "hocuspocus",
+      "public": {
+        "port": 1234
+      },
+      "source": {
+        "image": "openproject/hocuspocus:18",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "openproject"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "MEMCACHED_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MEMCACHED_PORT": {
+          "exported": true,
+          "value": "11211"
+        }
+      },
+      "healthcheck": {
+        "command": "echo version | nc -w 1 127.0.0.1 11211 | grep -q VERSION"
+      },
+      "key": "memcached",
+      "source": {
+        "image": "memcached:1.6-alpine",
+        "kind": "image"
+      },
+      "startCommand": "memcached -I 1M"
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "openproject"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "public": {
+        "port": 8333
+      },
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 10
+    }
+  ]
+}

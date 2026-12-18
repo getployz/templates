@@ -71,13 +71,13 @@ export const meta: TemplateMeta = {
   pairsWith: ["nocodb", "n8n"],
 };
 
-import { base64, group, hex, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { base64, group, hex, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 
-const version = 3;
+const version = 4;
 
 const db = postgres("postgres", { database: "baserow" });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "baserow", public: true, publicRead: ["baserow/*"] });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "baserow", public: true, publicRead: ["baserow/*"] });
 
 const app = service("baserow", {
   image: "baserow/baserow:3.0.1",
@@ -116,7 +116,7 @@ const app = service("baserow", {
 export default template({
   id: "baserow",
   version,
-  requires: ["healthcheck_port"],
+  requires: [],
   appVersion: "3.0",
   name: "Baserow",
   description: "An open source no-code database and Airtable alternative, with forms, apps and a REST API, on PostgreSQL, Redis and S3 storage.",

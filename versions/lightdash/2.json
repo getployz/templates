@@ -1,0 +1,392 @@
+{
+  "appVersion": "3.553",
+  "category": "analytics",
+  "configs": [],
+  "description": "Open-source BI on your dbt project: explore models as tables, build charts and dashboards, and schedule deliveries, with PostgreSQL and S3 storage.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "lightdash",
+        "scheduler",
+        "browser",
+        "postgres",
+        "s3"
+      ],
+      "name": "Lightdash"
+    }
+  ],
+  "icon": "lightdash",
+  "id": "lightdash",
+  "name": "Lightdash",
+  "requires": [
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "HEADLESS_BROWSER_HOST": {
+          "value": "${{ browser.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "HEADLESS_BROWSER_PORT": {
+          "value": "3000"
+        },
+        "HEADLESS_BROWSER_TOKEN": {
+          "value": "${{ browser.TOKEN }}"
+        },
+        "INTERNAL_LIGHTDASH_HOST": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "LIGHTDASH_INSTALL_TYPE": {
+          "value": "docker_image"
+        },
+        "LIGHTDASH_SECRET": {
+          "exported": true,
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "PERSISTENT_DOWNLOAD_URLS_ENABLED": {
+          "value": "true"
+        },
+        "PGDATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "PGHOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "PGPASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "PGUSER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "RUDDERSTACK_ANALYTICS_DISABLED": {
+          "value": "true"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "S3_BUCKET": {
+          "value": "lightdash"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SCHEDULER_ENABLED": {
+          "value": "false"
+        },
+        "SECURE_COOKIES": {
+          "value": "true"
+        },
+        "SITE_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "TRUST_PROXY": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/health",
+        "port": 8080,
+        "timeoutSeconds": 300
+      },
+      "key": "lightdash",
+      "public": {
+        "port": 8080
+      },
+      "source": {
+        "image": "lightdash/lightdash:3.553.9",
+        "kind": "image"
+      },
+      "template": {
+        "id": "lightdash",
+        "version": 2
+      }
+    },
+    {
+      "env": {
+        "HEADLESS_BROWSER_HOST": {
+          "value": "${{ browser.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "HEADLESS_BROWSER_PORT": {
+          "value": "3000"
+        },
+        "HEADLESS_BROWSER_TOKEN": {
+          "value": "${{ browser.TOKEN }}"
+        },
+        "INTERNAL_LIGHTDASH_HOST": {
+          "value": "http://${{ lightdash.PLOYZ_PRIVATE_DOMAIN }}:8080"
+        },
+        "LIGHTDASH_INSTALL_TYPE": {
+          "value": "docker_image"
+        },
+        "LIGHTDASH_SECRET": {
+          "value": "${{ lightdash.LIGHTDASH_SECRET }}"
+        },
+        "PERSISTENT_DOWNLOAD_URLS_ENABLED": {
+          "value": "true"
+        },
+        "PGDATABASE": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "PGHOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "PGPASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "PGUSER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "PORT": {
+          "value": "8081"
+        },
+        "RUDDERSTACK_ANALYTICS_DISABLED": {
+          "value": "true"
+        },
+        "S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "S3_BUCKET": {
+          "value": "lightdash"
+        },
+        "S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "S3_FORCE_PATH_STYLE": {
+          "value": "true"
+        },
+        "S3_REGION": {
+          "value": "${{ s3.S3_REGION }}"
+        },
+        "S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SCHEDULER_ENABLED": {
+          "value": "true"
+        },
+        "SECURE_COOKIES": {
+          "value": "true"
+        },
+        "SITE_URL": {
+          "value": "https://${{ lightdash.PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "TRUST_PROXY": {
+          "value": "true"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/v1/health",
+        "port": 8081,
+        "timeoutSeconds": 300
+      },
+      "key": "scheduler",
+      "source": {
+        "image": "lightdash/lightdash:3.553.9",
+        "kind": "image"
+      },
+      "startCommand": [
+        "node",
+        "dist/scheduler.js"
+      ]
+    },
+    {
+      "env": {
+        "CONCURRENT": {
+          "value": "5"
+        },
+        "DEBUG": {
+          "value": "browserless*,-**:trace,-**:verbose"
+        },
+        "PORT": {
+          "value": "3000"
+        },
+        "QUEUED": {
+          "value": "10"
+        },
+        "TIMEOUT": {
+          "value": "180000"
+        },
+        "TOKEN": {
+          "exported": true,
+          "value": "${{ secret(48, \"0-9a-f\") }}"
+        }
+      },
+      "healthcheck": {
+        "command": "curl -fsS -o /dev/null -H \"Authorization: Bearer $TOKEN\" http://127.0.0.1:3000/active",
+        "timeoutSeconds": 120
+      },
+      "key": "browser",
+      "source": {
+        "image": "ghcr.io/browserless/chromium:v2.66.0",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "lightdash"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "lightdash"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "version": 2,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ]
+    }
+  ]
+}

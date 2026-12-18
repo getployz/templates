@@ -1,0 +1,1745 @@
+{
+  "appVersion": "26.11.0",
+  "category": "observability",
+  "configs": [
+    {
+      "files": [
+        {
+          "content": "<clickhouse>\n    <listen_host>::</listen_host>\n    <listen_host>0.0.0.0</listen_host>\n    <listen_try>1</listen_try>\n</clickhouse>\n",
+          "name": "docker_related_config.xml"
+        },
+        {
+          "content": "<clickhouse>\n    <logger>\n        <level>warning</level>\n        <console>true</console>\n    </logger>\n    <metric_log remove=\"remove\" />\n    <asynchronous_metric_log remove=\"remove\" />\n    <query_metric_log remove=\"remove\" />\n    <text_log remove=\"remove\" />\n    <trace_log remove=\"remove\" />\n    <background_schedule_pool_log remove=\"remove\" />\n    <opentelemetry_span_log remove=\"remove\" />\n    <query_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_log>\n    <query_thread_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_thread_log>\n    <query_views_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </query_views_log>\n    <part_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </part_log>\n    <error_log>\n        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>\n    </error_log>\n</clickhouse>\n",
+          "name": "logs.xml"
+        },
+        {
+          "content": "<yandex>\n    <listen_host>::</listen_host>\n    <listen_host>0.0.0.0</listen_host>\n    <listen_try>1</listen_try>\n <!-- This include is important! It is required for the version of Clickhouse used on ARM to read the environment variable. This must be a one-liner to avoid errors in Clickhouse. -->\n    <max_server_memory_usage_to_ram_ratio from_env=\"MAX_MEMORY_USAGE_RATIO\"/>\n    <logger>\n        <level>warning</level>\n        <console>true</console>\n    </logger>\n    <query_thread_log remove=\"remove\"/>\n    <query_log remove=\"remove\"/>\n    <query_views_log remove=\"remove\"/>\n    <text_log remove=\"remove\"/>\n    <trace_log remove=\"remove\"/>\n    <metric_log remove=\"remove\"/>\n    <asynchronous_metric_log remove=\"remove\"/>\n\n    <!-- Update: Required for newer versions of Clickhouse -->\n    <session_log remove=\"remove\"/>\n    <part_log remove=\"remove\"/>\n    <query_views_log remove=\"remove\"/>\n    <processors_profile_log remove=\"remove\"/>\n    <error_log remove=\"remove\"/>\n    <latency_log remove=\"remove\"/>\n\n\n    <profiles>\n        <default>\n            <log_queries>0</log_queries>\n            <log_query_threads>0</log_query_threads>\n        </default>\n    </profiles>\n    <merge_tree>\n        <allow_nullable_key>1</allow_nullable_key>\n        <enable_mixed_granularity_parts>1</enable_mixed_granularity_parts>\n         <!-- Increase \"max_suspicious_broken_parts\" in case of errors with Clickhouse like \"Suspiciously many broken parts to remove\".\n              see: https://github.com/getsentry/self-hosted/issues/2832 -->\n        <max_suspicious_broken_parts>100</max_suspicious_broken_parts>\n    </merge_tree>\n</yandex>\n",
+          "name": "server.xml"
+        }
+      ],
+      "key": "clickhouse-config",
+      "mounts": [
+        {
+          "path": "/etc/clickhouse-server/config.d",
+          "service": "clickhouse"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "# This file is just Python, with a touch of Django which means\n# you can inherit and tweak settings to your hearts content.\n\nfrom sentry.conf.server import *  # NOQA\n\nimport os\nimport sys\n\n# Ployz: every host, port and password comes from env, which the template wires\n# with references. The S3 nodestore backend is vendored next to this file.\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n\nBYTE_MULTIPLIER = 1024\nUNITS = (\"K\", \"M\", \"G\")\n\n\ndef unit_text_to_bytes(text):\n    unit = text[-1].upper()\n    power = UNITS.index(unit) + 1\n    return float(text[:-1]) * (BYTE_MULTIPLIER**power)\n\n\n# Generously adapted from pynetlinux: https://github.com/rlisagor/pynetlinux/blob/e3f16978855c6649685f0c43d4c3fcf768427ae5/pynetlinux/ifconfig.py#L197-L223\ndef get_internal_network():\n    import ctypes\n    import fcntl\n    import math\n    import socket\n    import struct\n\n    iface = b\"eth0\"\n    sockfd = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)\n    ifreq = struct.pack(b\"16sH14s\", iface, socket.AF_INET, b\"\\x00\" * 14)\n\n    try:\n        ip = struct.unpack(\n            b\"!I\", struct.unpack(b\"16sH2x4s8x\", fcntl.ioctl(sockfd, 0x8915, ifreq))[2]\n        )[0]\n        netmask = socket.ntohl(\n            struct.unpack(b\"16sH2xI8x\", fcntl.ioctl(sockfd, 0x891B, ifreq))[2]\n        )\n    except IOError:\n        return ()\n    base = socket.inet_ntoa(struct.pack(b\"!I\", ip & netmask))\n    netmask_bits = 32 - int(round(math.log(ctypes.c_uint32(~netmask).value + 1, 2), 1))\n    return \"{0:s}/{1:d}\".format(base, netmask_bits)\n\n\nINTERNAL_SYSTEM_IPS = (get_internal_network(),)\n\n\nDATABASES = {\n    \"default\": {\n        \"ENGINE\": \"sentry.db.postgres\",\n        \"NAME\": env(\"SENTRY_DB_NAME\"),\n        \"USER\": env(\"SENTRY_DB_USER\"),\n        \"PASSWORD\": env(\"SENTRY_DB_PASSWORD\"),\n        \"HOST\": env(\"SENTRY_DB_HOST\"),\n        \"PORT\": env(\"SENTRY_DB_PORT\"),\n    }\n}\n\n# If you're expecting any kind of real traffic on Sentry, we highly recommend\n# configuring the CACHES and Redis settings\n\n###########\n# General #\n###########\n\n# Instruct Sentry that this install intends to be run by a single organization\n# and thus various UI optimizations should be enabled.\nSENTRY_SINGLE_ORGANIZATION = True\n\n# Sentry event retention days specifies how long events are retained in the database.\n# This should be set on your `.env` or `.env.custom` file, instead of modifying\n# the value here.\n# NOTE: The longer the days, the more disk space is required.\nSENTRY_OPTIONS[\"system.event-retention-days\"] = int(\n    env(\"SENTRY_EVENT_RETENTION_DAYS\", \"90\")\n)\n\n# The secret key is being used for various cryptographic operations, such as\n# generating a CSRF token, session token, and registering Relay instances.\n# The secret key value should be set on your `.env` or `.env.custom` file\n# instead of modifying the value here.\n#\n# If the key ever becomes compromised, it's important to generate a new key.\n# Changing this value will result in all current sessions being invalidated.\n# A new key can be generated with `$ sentry config generate-secret-key`\nSENTRY_OPTIONS[\"system.internal-url-prefix\"] = env(\"SENTRY_INTERNAL_URL_PREFIX\")\nif env(\"SENTRY_SYSTEM_SECRET_KEY\"):\n    SENTRY_OPTIONS[\"system.secret-key\"] = env(\"SENTRY_SYSTEM_SECRET_KEY\", \"\")\n\n# Self-hosted Sentry infamously has a lot of Docker containers required to make\n# all the features work. Oftentimes, users don't use the full feature set that\n# requires all the containers. This is a way to enable only the error monitoring\n# feature which also reduces the amount of containers required to run Sentry.\n#\n# To make Sentry work with all features, set `COMPOSE_PROFILES` to `feature-complete`\n# in your `.env` file. To enable only the error monitoring feature, set\n# `COMPOSE_PROFILES` to `errors-only`.\n#\n# See https://develop.sentry.dev/self-hosted/optional-features/errors-only/\nSENTRY_SELF_HOSTED_ERRORS_ONLY = env(\"COMPOSE_PROFILES\") != \"feature-complete\"\n\n# When running in an air-gapped environment, set this to True to entirely disable\n# external network calls and features that require Internet connectivity.\n#\n# Setting the value to False while running in an air-gapped environment will\n# cause some containers to raise exceptions. One known example is fetching\n# AI model prices from various public APIs.\nSENTRY_AIR_GAP = False\n\n# As of 25.9.0 (September 2025 release), Sentry enforces tighter restrictions\n# of allowed IP addresses for outgoing requests. This is to prevent\n# accidentally leaking sensitive information to third parties.\n#\n# By default, Sentry will not allow requests to private IP addresses.\n# You can override this by configuring the allowed IP addresses here.\n# Below is the default value, which is a list of IP addresses that are\n# considered \"private\" and \"reserved\".\n#\n# SENTRY_DISALLOWED_IPS: tuple[str, ...] = (\n#     # https://en.wikipedia.org/wiki/Reserved_IP_addresses#IPv4\n#     \"0.0.0.0/8\",\n#     \"10.0.0.0/8\",\n#     \"100.64.0.0/10\",\n#     \"127.0.0.0/8\",\n#     \"169.254.0.0/16\",\n#     \"172.16.0.0/12\",\n#     \"192.0.0.0/29\",\n#     \"192.0.2.0/24\",\n#     \"192.88.99.0/24\",\n#     \"192.168.0.0/16\",\n#     \"198.18.0.0/15\",\n#     \"198.51.100.0/24\",\n#     \"224.0.0.0/4\",\n#     \"240.0.0.0/4\",\n#     \"255.255.255.255/32\",\n#     # https://en.wikipedia.org/wiki/IPv6#IPv4-mapped_IPv6_addresses\n#     # Subnets match the IPv4 subnets above\n#     \"::ffff:0:0/104\",\n#     \"::ffff:a00:0/104\",\n#     \"::ffff:6440:0/106\",\n#     \"::ffff:7f00:0/104\",\n#     \"::ffff:a9fe:0/112\",\n#     \"::ffff:ac10:0/108\",\n#     \"::ffff:c000:0/125\",\n#     \"::ffff:c000:200/120\",\n#     \"::ffff:c058:6300/120\",\n#     \"::ffff:c0a8:0/112\",\n#     \"::ffff:c612:0/111\",\n#     \"::ffff:c633:6400/120\",\n#     \"::ffff:e000:0/100\",\n#     \"::ffff:f000:0/100\",\n#     \"::ffff:ffff:ffff/128\",\n#     # https://en.wikipedia.org/wiki/Reserved_IP_addresses#IPv6\n#     \"::1/128\",\n#     \"::ffff:0:0/96\",\n#     \"64:ff9b::/96\",\n#     \"64:ff9b:1::/48\",\n#     \"100::/64\",\n#     \"2001:0000::/32\",\n#     \"2001:20::/28\",\n#     \"2001:db8::/32\",\n#     \"2002::/16\",\n#     \"fc00::/7\",\n#     \"fe80::/10\",\n#     \"ff00::/8\",\n# )\n\n################\n# Node Storage #\n################\n\n# Sentry uses an abstraction layer called \"node storage\" to store raw events.\n# Previously, it used PostgreSQL as the backend, but this didn't scale for\n# high-throughput environments. Read more about this in the documentation:\n# https://develop.sentry.dev/backend/application-domains/nodestore/\n#\n# Through this setting, you can use the provided blob storage or\n# your own S3-compatible API from your infrastructure.\n# Other backend implementations for node storage developed by the community\n# are available in public GitHub repositories.\n\nSENTRY_NODESTORE = \"sentry_nodestore_s3.S3PassthroughDjangoNodeStorage\"\nSENTRY_NODESTORE_OPTIONS = {\n    \"compression\": True,\n    \"endpoint_url\": env(\"SENTRY_S3_ENDPOINT\"),\n    \"bucket_path\": \"nodestore\",\n    \"bucket_name\": \"nodestore\",\n    \"region_name\": \"us-east-1\",\n    \"aws_access_key_id\": env(\"SENTRY_S3_ACCESS_KEY\"),\n    \"aws_secret_access_key\": env(\"SENTRY_S3_SECRET_KEY\"),\n}\n\n#########\n# Redis #\n#########\n\n# Generic Redis configuration used as defaults for various things including:\n# Buffers, Quotas, TSDB\n\nSENTRY_OPTIONS[\"redis.clusters\"] = {\n    \"default\": {\n        \"hosts\": {0: {\"host\": env(\"SENTRY_REDIS_HOST\"), \"password\": env(\"SENTRY_REDIS_PASSWORD\"), \"port\": env(\"SENTRY_REDIS_PORT\"), \"db\": \"0\"}}\n    }\n}\n\n#########\n# Cache #\n#########\n\n# Sentry currently utilizes two separate mechanisms. While CACHES is not a\n# requirement, it will optimize several high throughput patterns.\n\nCACHES = {\n    \"default\": {\n        \"BACKEND\": \"sentry.cache.backends.reconnectingmemcache.ReconnectingMemcache\",\n        \"LOCATION\": [env(\"SENTRY_MEMCACHED\")],\n        \"TIMEOUT\": 3600,\n        \"OPTIONS\": {\"ignore_exc\": True, \"reconnect_age\": 300},\n    }\n}\n\n# A primary cache is required for things such as processing events\nSENTRY_CACHE = \"sentry.cache.redis.RedisCache\"\n\nDEFAULT_KAFKA_OPTIONS = {\n    \"bootstrap.servers\": env(\"SENTRY_KAFKA_BROKERS\"),\n    \"message.max.bytes\": 50000000,\n    \"socket.timeout.ms\": 1000,\n}\n\nSENTRY_EVENTSTREAM = \"sentry.eventstream.kafka.KafkaEventStream\"\nSENTRY_EVENTSTREAM_OPTIONS = {\"producer_configuration\": DEFAULT_KAFKA_OPTIONS}\n\nKAFKA_CLUSTERS[\"default\"] = DEFAULT_KAFKA_OPTIONS\n\n###############\n# Rate Limits #\n###############\n\n# Rate limits apply to notification handlers and are enforced per-project\n# automatically.\n\nSENTRY_RATELIMITER = \"sentry.ratelimits.redis.RedisRateLimiter\"\n\n##################\n# Update Buffers #\n##################\n\n# Buffers (combined with queueing) act as an intermediate layer between the\n# database and the storage API. They will greatly improve efficiency on large\n# numbers of the same events being sent to the API in a short amount of time.\n# (read: if you send any kind of real data to Sentry, you should enable buffers)\n\nSENTRY_BUFFER = \"sentry.buffer.redis.RedisBuffer\"\n\n##########\n# Quotas #\n##########\n\n# Quotas allow you to rate limit individual projects or the Sentry install as\n# a whole.\n\nSENTRY_QUOTAS = \"sentry.quotas.redis.RedisQuota\"\n\n########\n# TSDB #\n########\n\n# The TSDB is used for building charts as well as making things like per-rate\n# alerts possible.\n\nSENTRY_TSDB = \"sentry.tsdb.snuba.SnubaTSDB\"\n\n#########\n# SNUBA #\n#########\n\nSENTRY_SEARCH = \"sentry.search.snuba.EventsDatasetSnubaSearchBackend\"\nSENTRY_SEARCH_OPTIONS = {}\nSENTRY_TAGSTORE_OPTIONS = {}\n\n###########\n# Digests #\n###########\n\n# The digest backend powers notification summaries.\n\nSENTRY_DIGESTS = \"sentry.digests.backends.redis.RedisBackend\"\n\n##############\n# Web Server #\n##############\n\nSENTRY_WEB_HOST = \"0.0.0.0\"\nSENTRY_WEB_PORT = 9000\nSENTRY_WEB_OPTIONS = {\n    \"http\": \"%s:%s\" % (SENTRY_WEB_HOST, SENTRY_WEB_PORT),\n    \"protocol\": \"uwsgi\",\n    # This is needed in order to prevent https://github.com/getsentry/sentry/blob/c6f9660e37fcd9c1bbda8ff4af1dcfd0442f5155/src/sentry/services/http.py#L70\n    \"uwsgi-socket\": None,\n    \"so-keepalive\": True,\n    # Keep this between 15s-75s as that's what Relay supports\n    \"http-keepalive\": 15,\n    \"http-chunked-input\": True,\n    # the number of web workers\n    \"workers\": 3,\n    \"threads\": 4,\n    \"memory-report\": False,\n    # The `harakiri` option terminates requests that take longer than the\n    # defined amount of time (in seconds) which can help avoid stuck workers\n    # caused by GIL issues or deadlocks.\n    # Ensure nginx `proxy_read_timeout` configuration (default: 90)\n    # on your `nginx.conf` file to be at least 5 seconds longer than this.\n    # \"harakiri\": 85,\n    # Some stuff so uwsgi will cycle workers sensibly\n    \"max-requests\": 100000,\n    \"max-requests-delta\": 500,\n    \"max-worker-lifetime\": 86400,\n    # Duplicate options from sentry default just so we don't get\n    # bit by sentry changing a default value that we depend on.\n    \"thunder-lock\": True,\n    \"log-x-forwarded-for\": False,\n    \"buffer-size\": 32768,\n    \"limit-post\": 209715200,\n    \"disable-logging\": True,\n    \"reload-on-rss\": 600,\n    \"ignore-sigpipe\": True,\n    \"ignore-write-errors\": True,\n    \"disable-write-exception\": True,\n}\n\n###########\n# SSL/TLS #\n###########\n\n# If you're using a reverse SSL proxy, you should enable the X-Forwarded-Proto\n# header and enable the settings below\n\n# Ployz terminates TLS at its ingress and forwards X-Forwarded-Proto.\nSECURE_PROXY_SSL_HEADER = (\"HTTP_X_FORWARDED_PROTO\", \"https\")\nUSE_X_FORWARDED_HOST = True\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\nSOCIAL_AUTH_REDIRECT_IS_HTTPS = True\n\n\n# End of SSL/TLS settings\n\n########\n# Mail #\n########\n\nSENTRY_OPTIONS[\"mail.list-namespace\"] = env(\"SENTRY_MAIL_HOST\", \"localhost\")\nSENTRY_OPTIONS[\"mail.from\"] = f\"sentry@{SENTRY_OPTIONS['mail.list-namespace']}\"\n\n############\n# Features #\n############\n\n# Sentry uses feature flags to enable certain features. Some features may\n# require additional configuration or containers. To learn more about how\n# Sentry uses feature flags, see https://develop.sentry.dev/backend/application-domains/feature-flags/\n#\n# The features listed here are stable and generally available on SaaS.\n# To enable preview features, see https://develop.sentry.dev/self-hosted/configuration/#enabling-preview-features\n\nSENTRY_FEATURES[\"projects:sample-events\"] = False\nSENTRY_FEATURES.update(\n    {\n        feature: True\n        for feature in (\n            \"organizations:discover\",\n            \"organizations:global-views\",\n            \"organizations:issue-views\",\n            \"organizations:integrations-issue-basic\",\n            \"organizations:integrations-issue-sync\",\n            \"organizations:invite-members\",\n            \"organizations:sso-basic\",\n            \"organizations:sso-saml2\",\n            \"organizations:advanced-search\",\n            \"organizations:issue-platform\",\n            \"organizations:monitors\",\n            \"organizations:dashboards-mep\",\n            \"organizations:mep-rollout-flag\",\n            \"organizations:dashboards-rh-widget\",\n            \"organizations:dynamic-sampling\",\n            \"organizations:workflow-engine-ui\",\n            \"organizations:workflow-engine-rule-serializers\",\n            \"projects:custom-inbound-filters\",\n            \"projects:data-forwarding\",\n            \"projects:discard-groups\",\n            \"projects:plugins\",\n            \"projects:rate-limits\",\n            \"projects:servicehooks\",\n        )\n        # Performance/Tracing/Spans related flags\n        + (\n            \"organizations:performance-view\",\n            \"organizations:span-stats\",\n            \"organizations:visibility-explore-view\",\n            \"organizations:visibility-explore-range-high\",\n            \"organizations:transaction-metrics-extraction\",\n            \"organizations:indexed-spans-extraction\",\n            \"organizations:insights-entry-points\",\n            \"organizations:insights-initial-modules\",\n            \"organizations:insights-addon-modules\",\n            \"organizations:insights-modules-use-eap\",\n            \"organizations:starfish-mobile-appstart\",\n            \"organizations:on-demand-metrics-extraction\",\n            \"projects:span-metrics-extraction\",\n            \"projects:span-metrics-extraction-addons\",\n        )\n        # Session Replay related flags\n        + (\n            \"organizations:session-replay\",\n        )\n        # User Feedback related flags\n        + (\n            \"organizations:user-feedback-ui\",\n        )\n        # Profiling related flags\n        + (\n            \"organizations:profiling\",\n            \"organizations:profiling-view\",\n        )\n        # Continuous Profiling related flags\n        + (\n            \"organizations:continuous-profiling\",\n            \"organizations:continuous-profiling-stats\",\n        )\n        # Uptime Monitoring related flags\n        + (\n            \"organizations:uptime\",\n            \"organizations:uptime-create-issues\",\n        )\n        # Logs related flags\n        + (\n            \"organizations:ourlogs-enabled\",\n            \"organizations:ourlogs-ingestion\",\n            \"organizations:ourlogs-stats\",\n            \"organizations:ourlogs-replay-ui\",\n        )\n        # Metrics related flags\n        + (\n            \"organizations:tracemetrics-enabled\",\n            \"organizations:tracemetrics-alerts\",\n            \"organizations:tracemetrics-ingestion\",\n            \"organizations:tracemetrics-equations-in-alerts\",\n            \"organizations:tracemetrics-equations-in-explore\",\n            \"organizations:tracemetrics-multi-metric-selection-in-dashboards\",\n            \"organizations:tracemetrics-units-ui\",\n            \"organizations:tracemetrics-stats-bytes-ui\",\n            \"organizations:tracemetrics-pii-scrubbing-ui\",\n        )\n        # Transaction widgets/alerts/saved queries migration UI flags\n        + (\n            \"organizations:discover-saved-queries-deprecation\",\n            \"organizations:expose-migrated-discover-queries\",\n            \"organizations:performance-transaction-deprecation-banner\",\n        )\n    }\n)\n\n##########\n# Uptime #\n##########\n\n# The uptime-checker container exposes an HTTP API (port 12345) that Sentry\n# calls to run \"Test Monitor\" previews and to validate assertions when a\n# monitor is created or updated. Sentry's default region has no API endpoint,\n# so on self-hosted those calls are silently skipped: \"Test Monitor\" fails\n# with an empty HTTP 400 and invalid assertions are saved without validation.\n# Scheduled uptime checks do not use this endpoint.\nfrom sentry.conf.types.uptime import UptimeRegionConfig\n\nUPTIME_REGIONS = [\n    UptimeRegionConfig(\n        slug=\"default\",\n        name=\"Default Region\",\n        config_redis_cluster=SENTRY_UPTIME_DETECTOR_CLUSTER,\n        api_endpoint=env(\"SENTRY_UPTIME_CHECKER\"),\n    ),\n]\n\n#######################\n# MaxMind Integration #\n#######################\n\n\n#########################\n# Bitbucket Integration #\n#########################\n\n# BITBUCKET_CONSUMER_KEY = 'YOUR_BITBUCKET_CONSUMER_KEY'\n# BITBUCKET_CONSUMER_SECRET = 'YOUR_BITBUCKET_CONSUMER_SECRET'\n\n##############################################\n# Content Security Policy settings\n##############################################\n\n# CSP_REPORT_URI = \"https://{your-sentry-installation}/api/{csp-project}/security/?sentry_key={sentry-key}\"\nCSP_REPORT_ONLY = True\n\n# optional extra permissions\n# https://django-csp.readthedocs.io/en/latest/configuration.html\n# CSP_SCRIPT_SRC += [\"example.com\"]\n\n############################\n# Sentry Endpoint Settings #\n############################\n\n# If your Sentry installation has different hostnames for ingestion and web UI,\n# in which your web UI is accessible via private corporate network, yet your\n# ingestion hostname is accessible from the public internet, you can uncomment\n# this following options in order to have the ingestion hostname rendered\n# correctly on the SDK configuration UI.\n#\n# SENTRY_ENDPOINT = \"https://sentry.ingest.example.com\"\n\n#################\n# CSRF Settings #\n#################\n\n# Since version 24.1.0, Sentry migrated to Django 4 which contains stricter CSRF protection.\n# If you are accessing Sentry from multiple domains behind a reverse proxy, you should set\n# this to match your IPs/domains. Ports should be included if you are using custom ports.\n# https://docs.djangoproject.com/en/4.2/ref/settings/#std-setting-CSRF_TRUSTED_ORIGINS\n\n# CSRF_TRUSTED_ORIGINS = [\"https://example.com\", \"http://127.0.0.1:9000\"]\n\n#################\n# JS SDK Loader #\n#################\n\n# Configure Sentry JS SDK bundle URL template for Loader Scripts.\n# Learn more about the Loader Scripts: https://docs.sentry.io/platforms/javascript/install/loader/\n# If you wish to host your own JS SDK bundles, set `SETUP_JS_SDK_ASSETS` environment variable to `1`\n# on your `.env` or `.env.custom` file. Then, replace the value below with your own public URL.\n# For example: \"https://sentry.example.com/js-sdk/%s/bundle%s.min.js\"\n#\n# By default, the previous JS SDK assets version will be pruned during upgrades, if you wish\n# to keep the old assets, set `SETUP_JS_SDK_KEEP_OLD_ASSETS` environment variable to any value on\n# your `.env` or `.env.custom` file. The files should only be a few KBs, and this might be useful\n# if you're using it directly like a CDN instead of using the loader script.\nJS_SDK_LOADER_DEFAULT_SDK_URL = \"https://browser.sentry-cdn.com/%s/bundle%s.min.js\"\n\n#########\n# Spans #\n#########\n\n# Segments are processed by a taskworker task rather than the dedicated\n# process-segments Kafka consumer, so there is no such consumer in\n# docker-compose.yml. This is set explicitly (rather than relying on the default\n# in sentry) because self-hosted and sentry are released on different cadences.\nSENTRY_OPTIONS[\"spans.buffer.process-segments-task-rollout-rate\"] = 1.0\n\n#####################\n# Insights Settings #\n#####################\n\n# Since version 24.3.0, Insights features are available on self-hosted. For Requests module,\n# there are scrubbing logic done on Relay to prevent high cardinality of stored HTTP hosts.\n# However in self-hosted scenario, the amount of stored HTTP hosts might be consistent,\n# and you may have allow list of hosts that you want to keep. Uncomment the following line\n# to allow specific hosts. It might be IP addresses or domain names (without `http://` or `https://`).\n\n# SENTRY_OPTIONS[\"relay.span-normalization.allowed_hosts\"] = [\"example.com\", \"192.168.10.1\"]\n\n##############\n# Monitoring #\n##############\n\n# By default, Sentry uses dummy statsd monitoring backend that is a no-op.\n# If you have a statsd server, you can utilize that to monitor self-hosted\n# Sentry for \"sentry\"-related containers.\n\nSENTRY_STATSD_ADDR = env(\"SENTRY_STATSD_ADDR\")\nif SENTRY_STATSD_ADDR:\n    host, _, port = SENTRY_STATSD_ADDR.partition(\":\")\n    port = int(port or 8125)\n    SENTRY_METRICS_BACKEND = 'sentry.metrics.statsd.StatsdMetricsBackend'\n    SENTRY_METRICS_OPTIONS: dict[str, Any] = {\n        'host': host,\n        'port': port,\n    }\n# SENTRY_METRICS_SAMPLE_RATE = 1.0   # Adjust this to your needs, default is 1.0\n# SENTRY_METRICS_PREFIX = \"sentry.\"  # Adjust this to your needs, default is \"sentry.\"\n\n# Ployz: attachments, debug files and release files go to S3 instead of a\n# local /data volume, so every Sentry container stays stateless.\nSENTRY_OPTIONS[\"filestore.backend\"] = \"s3\"\nSENTRY_OPTIONS[\"filestore.options\"] = {\n    \"bucket_acl\": \"private\",\n    \"default_acl\": \"private\",\n    \"access_key\": env(\"SENTRY_S3_ACCESS_KEY\"),\n    \"secret_key\": env(\"SENTRY_S3_SECRET_KEY\"),\n    \"bucket_name\": \"files\",\n    \"region_name\": \"us-east-1\",\n    \"endpoint_url\": env(\"SENTRY_S3_ENDPOINT\"),\n    \"addressing_style\": \"path\",\n    \"signature_version\": \"s3v4\",\n}\nSENTRY_OPTIONS[\"filestore.profiles-backend\"] = \"s3\"\nSENTRY_OPTIONS[\"filestore.profiles-options\"] = dict(\n    SENTRY_OPTIONS[\"filestore.options\"], bucket_name=\"profiles\"\n)\nSENTRY_OPTIONS[\"symbolicator.enabled\"] = True\nSENTRY_OPTIONS[\"symbolicator.options\"] = {\"url\": env(\"SENTRY_SYMBOLICATOR_URL\")}\nSENTRY_OPTIONS[\"mail.backend\"] = env(\"SENTRY_MAIL_BACKEND\", \"dummy\")\nif env(\"SENTRY_SMTP_HOST\"):\n    SENTRY_OPTIONS[\"mail.host\"] = env(\"SENTRY_SMTP_HOST\")\n    SENTRY_OPTIONS[\"mail.port\"] = int(env(\"SENTRY_SMTP_PORT\", \"587\"))\n    SENTRY_OPTIONS[\"mail.username\"] = env(\"SENTRY_SMTP_USER\", \"\")\n    SENTRY_OPTIONS[\"mail.password\"] = env(\"SENTRY_SMTP_PASSWORD\", \"\")\n    SENTRY_OPTIONS[\"mail.use-tls\"] = env(\"SENTRY_SMTP_USE_TLS\", \"true\").lower() == \"true\"\n",
+          "name": "sentry.conf.py"
+        },
+        {
+          "content": "transaction-events.force-disable-internal-project: true\n",
+          "name": "config.yml"
+        },
+        {
+          "content": "import os\n\nimport boto3\n\ns3 = boto3.client(\n    \"s3\",\n    endpoint_url=os.environ[\"SENTRY_S3_ENDPOINT\"],\n    aws_access_key_id=os.environ[\"SENTRY_S3_ACCESS_KEY\"],\n    aws_secret_access_key=os.environ[\"SENTRY_S3_SECRET_KEY\"],\n    region_name=\"us-east-1\",\n)\ndays = int(os.environ[\"SENTRY_EVENT_RETENTION_DAYS\"])\nfor bucket in (\"nodestore\", \"profiles\"):\n    s3.put_bucket_lifecycle_configuration(\n        Bucket=bucket,\n        LifecycleConfiguration={\"Rules\": [{\"ID\": f\"sentry-{bucket}\", \"Status\": \"Enabled\", \"Filter\": {}, \"Expiration\": {\"Days\": days}}]},\n    )\n",
+          "name": "s3_lifecycle.py"
+        },
+        {
+          "content": "from .backend import S3PassthroughDjangoNodeStorage  # NOQA\n",
+          "name": "sentry_nodestore_s3/__init__.py"
+        },
+        {
+          "content": "# Vendored from https://github.com/getsentry/sentry-nodestore-s3 at 2087f641bd3d1699fc8f984e651c33be0b57aa06.\n# The MIT License (MIT)\n# Copyright (c) 2024 Alex Bouma\n#\n# Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\nfrom __future__ import annotations\n\nfrom typing import Any, Mapping\nfrom datetime import datetime, timedelta\nimport os\n\nimport urllib3\nimport boto3\nfrom botocore.config import Config\n\nfrom sentry.utils.codecs import Codec, ZstdCodec\nfrom sentry.nodestore.base import NodeStorage\nfrom sentry.nodestore.django import DjangoNodeStorage\n\n\nclass S3PassthroughDjangoNodeStorage(DjangoNodeStorage, NodeStorage):\n    compression_strategies: Mapping[str, Codec[bytes, bytes]] = {\n        \"zstd\": ZstdCodec(),\n    }\n\n    def __init__(\n            self,\n            delete_through=False,\n            write_through=False,\n            read_through=False,\n            compression=True,\n            bucket_name=None,\n            region_name=None,\n            bucket_path=None,\n            endpoint_url=None,\n            retry_attempts=3,\n            aws_access_key_id=None,\n            aws_secret_access_key=None,\n            signature_version=None,\n            use_ssl=True,\n            ca_bundle_path=os.getenv('DEFAULT_CA_BUNDLE', None),\n            skip_tls_verify=False,\n            object_sharding=False,\n            object_sharding_fallback=False,\n    ):\n        self.delete_through = delete_through\n        self.write_through = write_through\n        self.read_through = read_through\n\n        if compression:\n            self.compression = \"zstd\"\n        else:\n            self.compression = None\n\n        if ca_bundle_path:\n            verify = ca_bundle_path\n        else:\n            verify = not skip_tls_verify\n\n        if verify == False:\n            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)\n\n        self.bucket_name = bucket_name\n        self.bucket_path = bucket_path\n        self.client = boto3.client(\n            config=Config(\n                retries={\n                    'mode': 'standard',\n                    'max_attempts': retry_attempts,\n                },\n                signature_version=signature_version,\n            ),\n            region_name=region_name,\n            service_name='s3',\n            endpoint_url=endpoint_url,\n            aws_access_key_id=aws_access_key_id,\n            aws_secret_access_key=aws_secret_access_key,\n            use_ssl=use_ssl,\n            verify=verify,\n        )\n\n        self.object_sharding = object_sharding\n        self.object_sharding_fallback = object_sharding_fallback\n\n    def delete(self, id):\n        if self.delete_through:\n            super().delete(id)\n        self.__delete_from_bucket(id, self.object_sharding)\n        self._delete_cache_item(id)\n\n    def _get_bytes(self, id: str) -> bytes | None:\n        if self.read_through:\n            return self.__read_from_bucket(id, self.object_sharding) or super()._get_bytes(id)\n        return self.__read_from_bucket(id, self.object_sharding)\n\n    def _get_bytes_multi(self, id_list: list[str]) -> dict[str, bytes | None]:\n        return {id: self._get_bytes(id) for id in id_list}\n\n    def delete_multi(self, id_list: list[str]) -> None:\n        if self.delete_through:\n            super().delete_multi(id_list)\n        # TODO: Maybe we should use the bulk delete API of the S3 client instead\n        for id in id_list:\n            self.__delete_from_bucket(id, self.object_sharding)\n        self._delete_cache_items(id_list)\n\n    def _set_bytes(self, id: str, data: Any, ttl: timedelta | None = None) -> None:\n        if self.write_through:\n            super()._set_bytes(id, data, ttl)\n        self.__write_to_bucket(id, data)\n\n    def cleanup(self, cutoff_timestamp: datetime) -> None:\n        if self.delete_through:\n            super().cleanup(cutoff_timestamp)\n\n    def __get_key_for_id(self, id: str, sharding: bool = False) -> str:\n        if self.bucket_path is None:\n            return self.__format_id(id, sharding)\n        return self.bucket_path + '/' + self.__format_id(id, sharding)\n\n    def __format_id(self, id: str, sharding: bool = False) -> str:\n        if sharding:\n            return '/'.join(part for part in (id[:2], id[2:6], id[6:]) if part)\n        return id\n\n    def __read_from_bucket(self, id: str, sharding: bool = False) -> bytes | None:\n        try:\n            obj = self.client.get_object(\n                Key=self.__get_key_for_id(id, sharding),\n                Bucket=self.bucket_name,\n            )\n\n            data = obj.get('Body').read()\n\n            marker = obj.get('Metadata', {}).get('sentry-codec')\n            if marker is None:\n                codec = self.compression_strategies.get(obj.get('ContentEncoding'))\n            else:\n                codec = self.compression_strategies[marker]\n\n            return codec.decode(data) if codec else data\n        except self.client.exceptions.NoSuchKey:\n            if sharding and self.object_sharding_fallback:\n                return self.__read_from_bucket(id, False)\n            return None\n\n    def __write_to_bucket(self, id: str, data: Any) -> None:\n        content_encoding = ''\n\n        if self.compression is not None:\n            codec = self.compression_strategies[self.compression]\n            compressed_data = codec.encode(data)\n\n            # Check if compression is worth it, otherwise store the data uncompressed\n            if len(compressed_data) <= len(data):\n                data = compressed_data\n                content_encoding = self.compression\n\n        # AWS directory bucket names end in --<zone-id>--x-s3.\n        # https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-naming-rules.html\n        if self.bucket_name.endswith('--x-s3'):\n            encoding_options = {'Metadata': {'sentry-codec': content_encoding}} if content_encoding else {}\n        else:\n            encoding_options = {'ContentEncoding': content_encoding}\n\n        self.client.put_object(\n            Key=self.__get_key_for_id(id, self.object_sharding),\n            Body=data,\n            Bucket=self.bucket_name,\n            **encoding_options,\n        )\n\n    def __delete_from_bucket(self, id: str, sharding: bool = False) -> None:\n        try:\n            self.client.delete_object(\n                Key=self.__get_key_for_id(id, sharding),\n                Bucket=self.bucket_name,\n            )\n        except self.client.exceptions.NoSuchKey:\n            pass\n\n        if sharding and self.object_sharding_fallback:\n            self.__delete_from_bucket(id, False)\n",
+          "name": "sentry_nodestore_s3/backend.py"
+        }
+      ],
+      "key": "sentry-config",
+      "mounts": [
+        {
+          "path": "/etc/sentry",
+          "service": "web"
+        },
+        {
+          "path": "/etc/sentry",
+          "service": "taskworker"
+        },
+        {
+          "path": "/etc/sentry",
+          "service": "taskscheduler"
+        },
+        {
+          "path": "/etc/sentry",
+          "service": "cleanup"
+        },
+        {
+          "path": "/etc/sentry",
+          "service": "events-consumer"
+        },
+        {
+          "path": "/etc/sentry",
+          "service": "attachments-consumer"
+        },
+        {
+          "path": "/etc/sentry",
+          "service": "post-process-forwarder-errors"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "relay:\n  upstream: \"${RELAY_UPSTREAM}\"\n  host: 0.0.0.0\n  port: 3000\nlogging:\n  level: WARN\nprocessing:\n  enabled: true\n  kafka_config:\n    - {name: \"bootstrap.servers\", value: \"${RELAY_KAFKA_BROKERS}\"}\n    - {name: \"message.max.bytes\", value: 50000000}\n  redis: \"${RELAY_REDIS_URL}\"\n",
+          "name": "config.yml"
+        },
+        {
+          "content": "{\"secret_key\":\"${RELAY_SECRET_KEY}\",\"public_key\":\"${RELAY_PUBLIC_KEY}\",\"id\":\"${RELAY_ID}\"}\n",
+          "name": "credentials.json"
+        }
+      ],
+      "key": "relay-config",
+      "mounts": [
+        {
+          "path": "/etc/relay",
+          "service": "relay"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "cache_dir: \"/data\"\nbind: \"0.0.0.0:3021\"\nlogging:\n  level: \"warn\"\n",
+          "name": "config.yml"
+        }
+      ],
+      "key": "symbolicator-config",
+      "mounts": [
+        {
+          "path": "/etc/symbolicator",
+          "service": "symbolicator"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "# See https://github.com/getsentry/taskbroker/pull/667 for the config format.\n# The feature-complete stack can temporarily starve Kafka during startup.\n# Self-hosted runs one taskbroker, so fast consumer failover provides little benefit.\nkafka_session_timeout_ms: 60000\n\nkafka_deadletter_topic: taskworker-dlq\nkafka_retry_topic: taskworker\n\nkafka_topics:\n  taskworker:\n    cluster: default\n    consumer_group: taskworker\n  taskworker-dlq:\n    cluster: default\n    consumer_group: taskworker\n    produce_only: true\n  events-subscription-results:\n    cluster: default\n    consumer_group: query-subscription-consumer\n    raw:\n      namespace: snuba.subscriptions.events.raw\n      application: sentry\n      taskname: sentry.snuba.query_subscriptions.run.process_events_subscription_from_kafka\n      processing_deadline_duration: 60\n  transactions-subscription-results:\n    cluster: default\n    consumer_group: query-subscription-consumer\n    raw:\n      namespace: snuba.subscriptions.transactions.raw\n      application: sentry\n      taskname: sentry.snuba.query_subscriptions.run.process_transactions_subscription_from_kafka\n      processing_deadline_duration: 60\n  metrics-subscription-results:\n    cluster: default\n    consumer_group: query-subscription-consumer\n    raw:\n      namespace: snuba.subscriptions.metrics.raw\n      application: sentry\n      taskname: sentry.snuba.query_subscriptions.run.process_metrics_subscription_from_kafka\n      processing_deadline_duration: 60\n  subscription-results-eap-items:\n    cluster: default\n    consumer_group: subscription-results-eap-items\n    raw:\n      namespace: snuba.subscriptions.eap.raw\n      application: sentry\n      taskname: sentry.snuba.query_subscriptions.run.process_eap_subscription_from_kafka\n      processing_deadline_duration: 60\n  profiles:\n    cluster: default\n    consumer_group: ingest-profiles-consumers-0\n    raw:\n      namespace: ingest.profiling.passthrough\n      application: sentry\n      taskname: sentry.profiles.task.process_profile_from_kafka\n      processing_deadline_duration: 60\n  ingest-replay-recordings:\n    cluster: default\n    consumer_group: ingest-replay-recordings\n    raw:\n      namespace: replays.raw\n      application: sentry\n      taskname: sentry.replays.tasks.process_replay_recording\n      processing_deadline_duration: 90\n",
+          "name": "config.yml"
+        }
+      ],
+      "key": "taskbroker-config",
+      "mounts": [
+        {
+          "path": "/etc/taskbroker",
+          "service": "taskbroker"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "content": "user nginx;\nworker_processes auto;\n\nerror_log /var/log/nginx/error.log warn;\npid /var/run/nginx.pid;\n\n\nevents {\n\tworker_connections 1024;\n}\n\n\nhttp {\n\tinclude /etc/nginx/mime.types;\n\tdefault_type application/octet-stream;\n\n\tlog_format main '$remote_addr - $remote_user [$time_local] \"$request\" '\n\t'$status $body_bytes_sent \"$http_referer\" '\n\t'\"$http_user_agent\" \"$http_x_forwarded_for\"';\n\n\taccess_log /var/log/nginx/access.log main;\n\n\tsendfile on;\n\ttcp_nopush on;\n\ttcp_nodelay on;\n\treset_timedout_connection on;\n\n\tkeepalive_timeout 75s;\n\n\tgzip off;\n\tserver_tokens off;\n\n\tserver_names_hash_bucket_size 64;\n\ttypes_hash_max_size 2048;\n\ttypes_hash_bucket_size 64;\n\tclient_body_buffer_size 64k;\n\tclient_max_body_size 100m;\n\n\tproxy_http_version 1.1;\n\tproxy_redirect off;\n\tproxy_buffer_size          128k;\n\tproxy_buffers              4 256k;\n\tproxy_busy_buffers_size    256k;\n\tset_real_ip_from 10.0.0.0/8;\n\tset_real_ip_from fc00::/7;\n\treal_ip_header X-Forwarded-For;\n\tmap $http_x_forwarded_proto $forwarded_proto {\n\t\tdefault $http_x_forwarded_proto;\n\t\t'' $scheme;\n\t}\n\treal_ip_recursive on;\n\tproxy_set_header Connection '';\n\tproxy_set_header Host $host;\n\tproxy_set_header X-Forwarded-For $remote_addr;\n\tproxy_set_header X-Forwarded-Proto $forwarded_proto;\n\tproxy_set_header X-Request-Id $request_id;\n\tproxy_read_timeout 90s;\n\tproxy_send_timeout 5s;\n\n\tupstream relay {\n\t\tserver ${SENTRY_RELAY_HOST}:3000;\n\t\tkeepalive 2;\n\t}\n\n\tupstream sentry {\n\t\tserver ${SENTRY_WEB_HOST}:9000;\n\t\tkeepalive 2;\n\t}\n\n\tserver {\n\t\tlisten 80;\n\t\tlisten [::]:80;\n\n\t\tlocation /api/store/ {\n\t\t\tproxy_pass http://relay;\n\t\t}\n\t\tlocation ~ ^/api/[1-9]\\d*/ {\n\t\t\tproxy_pass http://relay;\n\t\t}\n\t\tlocation ^~ /api/0/relays/ {\n\t\t\tproxy_pass http://relay;\n\t\t}\n\t\tlocation / {\n\t\t\tproxy_pass http://sentry;\n\t\t}\n\t\tlocation /_assets/ {\n\t\t\tproxy_pass http://sentry/_static/dist/sentry/;\n\t\t\tproxy_hide_header Content-Disposition;\n\t\t}\n\t\tlocation /_static/ {\n\t\t\tproxy_pass http://sentry;\n\t\t\tproxy_hide_header Content-Disposition;\n\t\t}\n\t}\n}\n",
+          "name": "nginx.conf.template"
+        }
+      ],
+      "key": "nginx-config",
+      "mounts": [
+        {
+          "path": "/etc/nginx/templates",
+          "service": "sentry"
+        }
+      ]
+    }
+  ],
+  "description": "Self-hosted Sentry error tracking, with performance, replays, profiling and crons in the Full build.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "sentry",
+        "web",
+        "relay",
+        "taskworker",
+        "taskscheduler",
+        "cleanup",
+        "symbolicator",
+        "taskbroker"
+      ],
+      "name": "Sentry"
+    },
+    {
+      "children": [],
+      "members": [
+        "events-consumer",
+        "attachments-consumer",
+        "post-process-forwarder-errors"
+      ],
+      "name": "Sentry consumers"
+    },
+    {
+      "children": [],
+      "members": [
+        "snuba-api",
+        "snuba-errors-consumer",
+        "snuba-outcomes-consumer",
+        "snuba-outcomes-billing-consumer",
+        "snuba-group-attributes-consumer",
+        "snuba-replacer",
+        "snuba-subscription-consumer-events",
+        "snuba-subscription-consumer-eap-items"
+      ],
+      "name": "Snuba"
+    },
+    {
+      "children": [],
+      "members": [
+        "postgres",
+        "redis",
+        "memcached",
+        "clickhouse",
+        "kafka",
+        "s3"
+      ],
+      "name": "Data"
+    }
+  ],
+  "icon": "sentry",
+  "id": "sentry",
+  "inputs": [
+    {
+      "format": "email",
+      "hint": "You sign in to Sentry with this email. Put your own: Sentry sends alerts to it once email is set up.",
+      "key": "ADMIN_EMAIL",
+      "kind": "string",
+      "label": "Your email",
+      "required": true
+    },
+    {
+      "hint": "Only used to create your account; change it later in Sentry under User settings.",
+      "key": "ADMIN_PASSWORD",
+      "kind": "secret",
+      "label": "Your password",
+      "required": true
+    }
+  ],
+  "name": "Sentry",
+  "requires": [
+    "uuid",
+    "healthcheck_port"
+  ],
+  "services": [
+    {
+      "env": {
+        "NGINX_ENVSUBST_OUTPUT_DIR": {
+          "value": "/etc/nginx"
+        },
+        "SENTRY_RELAY_HOST": {
+          "value": "${{ relay.PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "SENTRY_WEB_HOST": {
+          "value": "${{ web.PLOYZ_PRIVATE_DOMAIN }}"
+        }
+      },
+      "healthcheck": {
+        "path": "/_health/",
+        "port": 80,
+        "timeoutSeconds": 300
+      },
+      "key": "sentry",
+      "public": {
+        "port": 80
+      },
+      "source": {
+        "image": "nginx:1.31-alpine",
+        "kind": "image"
+      },
+      "template": {
+        "id": "sentry",
+        "variant": "errors",
+        "version": 5
+      }
+    },
+    {
+      "after": [
+        "snuba-api"
+      ],
+      "env": {
+        "COMPOSE_PROFILES": {
+          "value": "errors-only"
+        },
+        "SENTRY_ADMIN_EMAIL": {
+          "value": "${{ inputs.ADMIN_EMAIL }}"
+        },
+        "SENTRY_ADMIN_PASSWORD": {
+          "value": "${{ inputs.ADMIN_PASSWORD }}"
+        },
+        "SENTRY_CONF": {
+          "value": "/etc/sentry"
+        },
+        "SENTRY_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "SENTRY_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "SENTRY_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SENTRY_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "SENTRY_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SENTRY_INTERNAL_URL_PREFIX": {
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:9000"
+        },
+        "SENTRY_KAFKA_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "SENTRY_MAIL_BACKEND": {
+          "value": "dummy"
+        },
+        "SENTRY_MEMCACHED": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "SENTRY_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "SENTRY_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "SENTRY_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "SENTRY_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "SENTRY_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SENTRY_SECRET_KEY": {
+          "secret": true,
+          "value": "${{ secret(50, \"a-z0-9@#%^&*(_=+)\") }}"
+        },
+        "SENTRY_SYMBOLICATOR_URL": {
+          "value": "http://${{ symbolicator.PLOYZ_PRIVATE_DOMAIN }}:3021"
+        },
+        "SENTRY_SYSTEM_SECRET_KEY": {
+          "value": "${{ SENTRY_SECRET_KEY }}"
+        },
+        "SNUBA": {
+          "value": "http://${{ snuba-api.PLOYZ_PRIVATE_DOMAIN }}:1218"
+        }
+      },
+      "healthcheck": {
+        "path": "/_health/",
+        "port": 9000,
+        "timeoutSeconds": 300
+      },
+      "key": "web",
+      "preDeployCommand": "python3 /etc/sentry/s3_lifecycle.py && sentry upgrade --noinput --create-kafka-topics && sentry createuser --email \"$SENTRY_ADMIN_EMAIL\" --password \"$SENTRY_ADMIN_PASSWORD\" --superuser --no-input",
+      "preDeployTimeout": 1800,
+      "source": {
+        "image": "ghcr.io/getsentry/sentry:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "run web"
+    },
+    {
+      "after": [
+        "web"
+      ],
+      "env": {
+        "RELAY_ID": {
+          "value": "${{ uuid() }}"
+        },
+        "RELAY_KAFKA_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "RELAY_REDIS_URL": {
+          "value": "${{ redis.REDIS_URL }}"
+        },
+        "RELAY_SECRET_KEY": {
+          "value": "${{ keypair(\"ed25519\", \"RELAY_PUBLIC_KEY\") }}"
+        },
+        "RELAY_UPSTREAM": {
+          "value": "http://${{ web.PLOYZ_PRIVATE_DOMAIN }}:9000/"
+        }
+      },
+      "healthcheck": {
+        "path": "/api/relay/healthcheck/ready/",
+        "port": 3000,
+        "timeoutSeconds": 300
+      },
+      "key": "relay",
+      "source": {
+        "image": "ghcr.io/getsentry/relay:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "run --config /etc/relay"
+    },
+    {
+      "after": [
+        "web"
+      ],
+      "env": {
+        "COMPOSE_PROFILES": {
+          "value": "errors-only"
+        },
+        "SENTRY_CONF": {
+          "value": "/etc/sentry"
+        },
+        "SENTRY_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "SENTRY_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "SENTRY_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SENTRY_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "SENTRY_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SENTRY_INTERNAL_URL_PREFIX": {
+          "value": "http://${{ web.PLOYZ_PRIVATE_DOMAIN }}:9000"
+        },
+        "SENTRY_KAFKA_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "SENTRY_MAIL_BACKEND": {
+          "value": "dummy"
+        },
+        "SENTRY_MEMCACHED": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "SENTRY_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "SENTRY_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "SENTRY_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "SENTRY_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "SENTRY_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SENTRY_SYMBOLICATOR_URL": {
+          "value": "http://${{ symbolicator.PLOYZ_PRIVATE_DOMAIN }}:3021"
+        },
+        "SENTRY_SYSTEM_SECRET_KEY": {
+          "value": "${{ web.SENTRY_SECRET_KEY }}"
+        },
+        "SNUBA": {
+          "value": "http://${{ snuba-api.PLOYZ_PRIVATE_DOMAIN }}:1218"
+        },
+        "TASKBROKER_HOST": {
+          "value": "${{ taskbroker.TASKBROKER_HOST }}"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "taskworker",
+      "source": {
+        "image": "ghcr.io/getsentry/sentry:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec sentry run taskworker --concurrency=4 --rpc-host=\"$TASKBROKER_HOST\" --health-check-file-path=/tmp/health.txt --max-child-task-count=10000'"
+    },
+    {
+      "after": [
+        "web"
+      ],
+      "env": {
+        "COMPOSE_PROFILES": {
+          "value": "errors-only"
+        },
+        "SENTRY_CONF": {
+          "value": "/etc/sentry"
+        },
+        "SENTRY_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "SENTRY_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "SENTRY_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SENTRY_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "SENTRY_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SENTRY_INTERNAL_URL_PREFIX": {
+          "value": "http://${{ web.PLOYZ_PRIVATE_DOMAIN }}:9000"
+        },
+        "SENTRY_KAFKA_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "SENTRY_MAIL_BACKEND": {
+          "value": "dummy"
+        },
+        "SENTRY_MEMCACHED": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "SENTRY_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "SENTRY_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "SENTRY_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "SENTRY_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "SENTRY_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SENTRY_SYMBOLICATOR_URL": {
+          "value": "http://${{ symbolicator.PLOYZ_PRIVATE_DOMAIN }}:3021"
+        },
+        "SENTRY_SYSTEM_SECRET_KEY": {
+          "value": "${{ web.SENTRY_SECRET_KEY }}"
+        },
+        "SNUBA": {
+          "value": "http://${{ snuba-api.PLOYZ_PRIVATE_DOMAIN }}:1218"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import sys; sys.exit(0 if b\"taskworker-scheduler\" in open(\"/proc/1/cmdline\",\"rb\").read() else 1)"
+        ]
+      },
+      "key": "taskscheduler",
+      "source": {
+        "image": "ghcr.io/getsentry/sentry:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "run taskworker-scheduler"
+    },
+    {
+      "after": [
+        "web"
+      ],
+      "env": {
+        "COMPOSE_PROFILES": {
+          "value": "errors-only"
+        },
+        "SENTRY_CONF": {
+          "value": "/etc/sentry"
+        },
+        "SENTRY_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "SENTRY_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "SENTRY_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SENTRY_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "SENTRY_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SENTRY_INTERNAL_URL_PREFIX": {
+          "value": "http://${{ web.PLOYZ_PRIVATE_DOMAIN }}:9000"
+        },
+        "SENTRY_KAFKA_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "SENTRY_MAIL_BACKEND": {
+          "value": "dummy"
+        },
+        "SENTRY_MEMCACHED": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "SENTRY_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "SENTRY_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "SENTRY_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "SENTRY_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "SENTRY_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SENTRY_SYMBOLICATOR_URL": {
+          "value": "http://${{ symbolicator.PLOYZ_PRIVATE_DOMAIN }}:3021"
+        },
+        "SENTRY_SYSTEM_SECRET_KEY": {
+          "value": "${{ web.SENTRY_SECRET_KEY }}"
+        },
+        "SNUBA": {
+          "value": "http://${{ snuba-api.PLOYZ_PRIVATE_DOMAIN }}:1218"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import sys; sys.exit(0 if b\"sleep 86400\" in open(\"/proc/1/cmdline\",\"rb\").read() else 1)"
+        ]
+      },
+      "key": "cleanup",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "ghcr.io/getsentry/sentry:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "while true; do sleep 86400; sentry cleanup --days \"$SENTRY_EVENT_RETENTION_DAYS\"; done"
+      ]
+    },
+    {
+      "after": [
+        "web"
+      ],
+      "env": {
+        "COMPOSE_PROFILES": {
+          "value": "errors-only"
+        },
+        "SENTRY_CONF": {
+          "value": "/etc/sentry"
+        },
+        "SENTRY_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "SENTRY_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "SENTRY_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SENTRY_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "SENTRY_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SENTRY_INTERNAL_URL_PREFIX": {
+          "value": "http://${{ web.PLOYZ_PRIVATE_DOMAIN }}:9000"
+        },
+        "SENTRY_KAFKA_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "SENTRY_MAIL_BACKEND": {
+          "value": "dummy"
+        },
+        "SENTRY_MEMCACHED": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "SENTRY_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "SENTRY_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "SENTRY_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "SENTRY_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "SENTRY_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SENTRY_SYMBOLICATOR_URL": {
+          "value": "http://${{ symbolicator.PLOYZ_PRIVATE_DOMAIN }}:3021"
+        },
+        "SENTRY_SYSTEM_SECRET_KEY": {
+          "value": "${{ web.SENTRY_SECRET_KEY }}"
+        },
+        "SNUBA": {
+          "value": "http://${{ snuba-api.PLOYZ_PRIVATE_DOMAIN }}:1218"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "events-consumer",
+      "source": {
+        "image": "ghcr.io/getsentry/sentry:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "run consumer ingest-events --consumer-group ingest-consumer --auto-offset-reset=earliest --no-strict-offset-reset --healthcheck-file-path /tmp/health.txt --max-poll-interval-ms 300000"
+    },
+    {
+      "after": [
+        "web"
+      ],
+      "env": {
+        "COMPOSE_PROFILES": {
+          "value": "errors-only"
+        },
+        "SENTRY_CONF": {
+          "value": "/etc/sentry"
+        },
+        "SENTRY_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "SENTRY_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "SENTRY_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SENTRY_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "SENTRY_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SENTRY_INTERNAL_URL_PREFIX": {
+          "value": "http://${{ web.PLOYZ_PRIVATE_DOMAIN }}:9000"
+        },
+        "SENTRY_KAFKA_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "SENTRY_MAIL_BACKEND": {
+          "value": "dummy"
+        },
+        "SENTRY_MEMCACHED": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "SENTRY_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "SENTRY_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "SENTRY_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "SENTRY_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "SENTRY_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SENTRY_SYMBOLICATOR_URL": {
+          "value": "http://${{ symbolicator.PLOYZ_PRIVATE_DOMAIN }}:3021"
+        },
+        "SENTRY_SYSTEM_SECRET_KEY": {
+          "value": "${{ web.SENTRY_SECRET_KEY }}"
+        },
+        "SNUBA": {
+          "value": "http://${{ snuba-api.PLOYZ_PRIVATE_DOMAIN }}:1218"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "attachments-consumer",
+      "source": {
+        "image": "ghcr.io/getsentry/sentry:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "run consumer ingest-attachments --consumer-group ingest-consumer --auto-offset-reset=earliest --no-strict-offset-reset --healthcheck-file-path /tmp/health.txt --max-poll-interval-ms 300000"
+    },
+    {
+      "after": [
+        "web"
+      ],
+      "env": {
+        "COMPOSE_PROFILES": {
+          "value": "errors-only"
+        },
+        "SENTRY_CONF": {
+          "value": "/etc/sentry"
+        },
+        "SENTRY_DB_HOST": {
+          "value": "${{ postgres.PGHOST }}"
+        },
+        "SENTRY_DB_NAME": {
+          "value": "${{ postgres.PGDATABASE }}"
+        },
+        "SENTRY_DB_PASSWORD": {
+          "value": "${{ postgres.POSTGRES_PASSWORD }}"
+        },
+        "SENTRY_DB_PORT": {
+          "value": "${{ postgres.PGPORT }}"
+        },
+        "SENTRY_DB_USER": {
+          "value": "${{ postgres.PGUSER }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SENTRY_INTERNAL_URL_PREFIX": {
+          "value": "http://${{ web.PLOYZ_PRIVATE_DOMAIN }}:9000"
+        },
+        "SENTRY_KAFKA_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "SENTRY_MAIL_BACKEND": {
+          "value": "dummy"
+        },
+        "SENTRY_MEMCACHED": {
+          "value": "${{ memcached.MEMCACHED_HOST }}:${{ memcached.MEMCACHED_PORT }}"
+        },
+        "SENTRY_REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "SENTRY_REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "SENTRY_REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_S3_ACCESS_KEY": {
+          "value": "${{ s3.RUSTFS_ACCESS_KEY }}"
+        },
+        "SENTRY_S3_ENDPOINT": {
+          "value": "${{ s3.S3_ENDPOINT }}"
+        },
+        "SENTRY_S3_SECRET_KEY": {
+          "value": "${{ s3.RUSTFS_SECRET_KEY }}"
+        },
+        "SENTRY_SYMBOLICATOR_URL": {
+          "value": "http://${{ symbolicator.PLOYZ_PRIVATE_DOMAIN }}:3021"
+        },
+        "SENTRY_SYSTEM_SECRET_KEY": {
+          "value": "${{ web.SENTRY_SECRET_KEY }}"
+        },
+        "SNUBA": {
+          "value": "http://${{ snuba-api.PLOYZ_PRIVATE_DOMAIN }}:1218"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "post-process-forwarder-errors",
+      "source": {
+        "image": "ghcr.io/getsentry/sentry:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "run consumer post-process-forwarder-errors --consumer-group post-process-forwarder --synchronize-commit-log-topic=snuba-commit-log --synchronize-commit-group=snuba-consumers --auto-offset-reset=earliest --no-strict-offset-reset --healthcheck-file-path /tmp/health.txt --max-poll-interval-ms 300000"
+    },
+    {
+      "env": {
+        "CLICKHOUSE_HOST": {
+          "value": "${{ clickhouse.CLICKHOUSE_HOST }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DEFAULT_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SNUBA_SETTINGS": {
+          "value": "self_hosted"
+        }
+      },
+      "healthcheck": {
+        "path": "/health",
+        "port": 1218,
+        "timeoutSeconds": 120
+      },
+      "key": "snuba-api",
+      "preDeployCommand": [
+        "snuba",
+        "bootstrap",
+        "--force"
+      ],
+      "preDeployTimeout": 1800,
+      "source": {
+        "image": "ghcr.io/getsentry/snuba:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "api"
+    },
+    {
+      "after": [
+        "snuba-api"
+      ],
+      "env": {
+        "CLICKHOUSE_HOST": {
+          "value": "${{ clickhouse.CLICKHOUSE_HOST }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DEFAULT_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SNUBA_SETTINGS": {
+          "value": "self_hosted"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "snuba-errors-consumer",
+      "source": {
+        "image": "ghcr.io/getsentry/snuba:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "rust-consumer --storage errors --consumer-group snuba-consumers --auto-offset-reset=latest --max-batch-time-ms 750 --no-strict-offset-reset --health-check-file /tmp/health.txt --max-poll-interval-ms 300000"
+    },
+    {
+      "after": [
+        "snuba-api"
+      ],
+      "env": {
+        "CLICKHOUSE_HOST": {
+          "value": "${{ clickhouse.CLICKHOUSE_HOST }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DEFAULT_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SNUBA_SETTINGS": {
+          "value": "self_hosted"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "snuba-outcomes-consumer",
+      "source": {
+        "image": "ghcr.io/getsentry/snuba:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "rust-consumer --storage outcomes_raw --consumer-group snuba-consumers --auto-offset-reset=earliest --max-batch-time-ms 750 --no-strict-offset-reset --health-check-file /tmp/health.txt --max-poll-interval-ms 300000"
+    },
+    {
+      "after": [
+        "snuba-api"
+      ],
+      "env": {
+        "CLICKHOUSE_HOST": {
+          "value": "${{ clickhouse.CLICKHOUSE_HOST }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DEFAULT_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SNUBA_SETTINGS": {
+          "value": "self_hosted"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "snuba-outcomes-billing-consumer",
+      "source": {
+        "image": "ghcr.io/getsentry/snuba:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "rust-consumer --storage outcomes_raw --consumer-group snuba-consumers --auto-offset-reset=earliest --max-batch-time-ms 750 --raw-events-topic outcomes-billing --no-strict-offset-reset --health-check-file /tmp/health.txt --max-poll-interval-ms 300000"
+    },
+    {
+      "after": [
+        "snuba-api"
+      ],
+      "env": {
+        "CLICKHOUSE_HOST": {
+          "value": "${{ clickhouse.CLICKHOUSE_HOST }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DEFAULT_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SNUBA_SETTINGS": {
+          "value": "self_hosted"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "snuba-group-attributes-consumer",
+      "source": {
+        "image": "ghcr.io/getsentry/snuba:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "rust-consumer --storage group_attributes --consumer-group snuba-group-attributes-consumers --auto-offset-reset=latest --max-batch-time-ms 750 --no-strict-offset-reset --health-check-file /tmp/health.txt --max-poll-interval-ms 300000"
+    },
+    {
+      "after": [
+        "snuba-api"
+      ],
+      "env": {
+        "CLICKHOUSE_HOST": {
+          "value": "${{ clickhouse.CLICKHOUSE_HOST }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DEFAULT_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SNUBA_SETTINGS": {
+          "value": "self_hosted"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "snuba-replacer",
+      "source": {
+        "image": "ghcr.io/getsentry/snuba:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "replacer --storage errors --auto-offset-reset=latest --no-strict-offset-reset --health-check-file /tmp/health.txt --max-poll-interval-ms 300000"
+    },
+    {
+      "after": [
+        "snuba-api"
+      ],
+      "env": {
+        "CLICKHOUSE_HOST": {
+          "value": "${{ clickhouse.CLICKHOUSE_HOST }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DEFAULT_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SNUBA_SETTINGS": {
+          "value": "self_hosted"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "snuba-subscription-consumer-events",
+      "source": {
+        "image": "ghcr.io/getsentry/snuba:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "subscriptions-scheduler-executor --dataset events --entity events --auto-offset-reset=latest --no-strict-offset-reset --consumer-group=snuba-events-subscriptions-consumers --followed-consumer-group=snuba-consumers --schedule-ttl=60 --stale-threshold-seconds=900 --health-check-file /tmp/health.txt"
+    },
+    {
+      "after": [
+        "snuba-api"
+      ],
+      "env": {
+        "CLICKHOUSE_HOST": {
+          "value": "${{ clickhouse.CLICKHOUSE_HOST }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_HTTP_PORT }}"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "value": "${{ clickhouse.CLICKHOUSE_PASSWORD }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "value": "${{ clickhouse.CLICKHOUSE_PORT }}"
+        },
+        "CLICKHOUSE_USER": {
+          "value": "${{ clickhouse.CLICKHOUSE_USER }}"
+        },
+        "DEFAULT_BROKERS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        },
+        "REDIS_HOST": {
+          "value": "${{ redis.REDISHOST }}"
+        },
+        "REDIS_PASSWORD": {
+          "value": "${{ redis.REDIS_PASSWORD }}"
+        },
+        "REDIS_PORT": {
+          "value": "${{ redis.REDISPORT }}"
+        },
+        "SENTRY_EVENT_RETENTION_DAYS": {
+          "value": "90"
+        },
+        "SNUBA_SETTINGS": {
+          "value": "self_hosted"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "python3",
+          "-c",
+          "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime(\"/tmp/health.txt\") < 120 else 1)"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "snuba-subscription-consumer-eap-items",
+      "source": {
+        "image": "ghcr.io/getsentry/snuba:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "subscriptions-scheduler-executor --dataset events_analytics_platform --entity eap_items --auto-offset-reset=latest --no-strict-offset-reset --consumer-group=snuba-eap-items-subscriptions-consumers --followed-consumer-group=eap_items_group --schedule-ttl=60 --stale-threshold-seconds=900 --health-check-file /tmp/health.txt"
+    },
+    {
+      "env": {},
+      "healthcheck": {
+        "path": "/healthcheck",
+        "port": 3021
+      },
+      "key": "symbolicator",
+      "source": {
+        "image": "ghcr.io/getsentry/symbolicator:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "run -c /etc/symbolicator/config.yml"
+    },
+    {
+      "after": [
+        "web"
+      ],
+      "env": {
+        "TASKBROKER_DB_PATH": {
+          "value": "/opt/sqlite/taskbroker-activations.sqlite"
+        },
+        "TASKBROKER_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}:50051"
+        },
+        "TASKBROKER_KAFKA_CLUSTERS__DEFAULT__ADDRESS": {
+          "value": "${{ kafka.KAFKA_BROKERS }}"
+        }
+      },
+      "healthcheck": {
+        "command": "test -s /opt/sqlite/taskbroker-activations.sqlite",
+        "timeoutSeconds": 300
+      },
+      "key": "taskbroker",
+      "source": {
+        "image": "ghcr.io/getsentry/taskbroker:26.11.0",
+        "kind": "image"
+      },
+      "startCommand": "/opt/taskbroker -c /etc/taskbroker/config.yml"
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "sentry"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "replaceEntrypoint": false,
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "startCommand": [
+        "postgres",
+        "-p",
+        "5432",
+        "-c",
+        "listen_addresses=*",
+        "-c",
+        "max_connections=400"
+      ],
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "REDISHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "REDISPASSWORD": {
+          "exported": true,
+          "value": "${{ REDIS_PASSWORD }}"
+        },
+        "REDISPORT": {
+          "exported": true,
+          "value": "6379"
+        },
+        "REDISUSER": {
+          "exported": true,
+          "value": "default"
+        },
+        "REDIS_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "REDIS_URL": {
+          "exported": true,
+          "value": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}"
+        }
+      },
+      "healthcheck": {
+        "command": "redis-cli -h 127.0.0.1 -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"
+      },
+      "key": "redis",
+      "source": {
+        "image": "redis:8.2",
+        "kind": "image"
+      },
+      "startCommand": "sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save 60 1 --dir /data'",
+      "template": {
+        "id": "redis",
+        "variant": "8-2",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "MEMCACHED_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "MEMCACHED_PORT": {
+          "exported": true,
+          "value": "11211"
+        }
+      },
+      "healthcheck": {
+        "command": "echo version | nc -w 1 127.0.0.1 11211 | grep -q VERSION"
+      },
+      "key": "memcached",
+      "source": {
+        "image": "memcached:1.6-alpine",
+        "kind": "image"
+      },
+      "startCommand": "memcached -I 1M"
+    },
+    {
+      "env": {
+        "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": {
+          "exported": true,
+          "value": "1"
+        },
+        "CLICKHOUSE_HOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "CLICKHOUSE_HTTP_PORT": {
+          "exported": true,
+          "value": "8123"
+        },
+        "CLICKHOUSE_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "CLICKHOUSE_PORT": {
+          "exported": true,
+          "value": "9000"
+        },
+        "CLICKHOUSE_USER": {
+          "exported": true,
+          "value": "default"
+        },
+        "MAX_MEMORY_USAGE_RATIO": {
+          "value": "0.3"
+        }
+      },
+      "healthcheck": {
+        "path": "/ping",
+        "port": 8123,
+        "timeoutSeconds": 120
+      },
+      "key": "clickhouse",
+      "source": {
+        "image": "clickhouse/clickhouse-server:26.8",
+        "kind": "image"
+      },
+      "template": {
+        "id": "clickhouse",
+        "variant": "26-8",
+        "version": 4
+      }
+    },
+    {
+      "env": {
+        "CLUSTER_ID": {
+          "value": "${{ secret(22, \"A-Za-z0-9_\") }}"
+        },
+        "KAFKA_ADVERTISED_LISTENERS": {
+          "value": "PLAINTEXT://127.0.0.1:29092,EXTERNAL://${{ PLOYZ_PRIVATE_DOMAIN }}:9092"
+        },
+        "KAFKA_BROKERS": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}:9092"
+        },
+        "KAFKA_CONTROLLER_LISTENER_NAMES": {
+          "value": "CONTROLLER"
+        },
+        "KAFKA_CONTROLLER_QUORUM_VOTERS": {
+          "value": "1001@127.0.0.1:29093"
+        },
+        "KAFKA_INTER_BROKER_LISTENER_NAME": {
+          "value": "PLAINTEXT"
+        },
+        "KAFKA_LISTENERS": {
+          "value": "PLAINTEXT://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093"
+        },
+        "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP": {
+          "value": "PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT"
+        },
+        "KAFKA_LOG_DIRS": {
+          "value": "/var/lib/kafka/data/logs"
+        },
+        "KAFKA_LOG_RETENTION_HOURS": {
+          "value": "24"
+        },
+        "KAFKA_MAX_REQUEST_SIZE": {
+          "value": "50000000"
+        },
+        "KAFKA_MESSAGE_MAX_BYTES": {
+          "value": "50000000"
+        },
+        "KAFKA_NODE_ID": {
+          "value": "1001"
+        },
+        "KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS": {
+          "value": "1"
+        },
+        "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR": {
+          "value": "1"
+        },
+        "KAFKA_PROCESS_ROLES": {
+          "value": "broker,controller"
+        },
+        "KAFKA_TRANSACTION_STATE_LOG_MIN_ISR": {
+          "value": "1"
+        },
+        "KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR": {
+          "value": "1"
+        }
+      },
+      "healthcheck": {
+        "command": "KAFKA_HEAP_OPTS=-Xmx64m KAFKA_JVM_PERFORMANCE_OPTS=\"-XX:TieredStopAtLevel=1 -XX:+UseSerialGC\" /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server 127.0.0.1:29092 >/dev/null",
+        "timeoutSeconds": 120
+      },
+      "key": "kafka",
+      "source": {
+        "image": "apache/kafka:4.3.2",
+        "kind": "image"
+      }
+    },
+    {
+      "env": {
+        "RUSTFS_ACCESS_KEY": {
+          "exported": true,
+          "value": "${{ secret(20, \"A-Z0-9\") }}"
+        },
+        "RUSTFS_ADDRESS": {
+          "value": "0.0.0.0:8333"
+        },
+        "RUSTFS_BOOTSTRAP_ENDPOINT": {
+          "value": "http://127.0.0.1:8333"
+        },
+        "RUSTFS_CONSOLE_ENABLE": {
+          "value": "false"
+        },
+        "RUSTFS_CORS_ALLOWED_ORIGINS": {
+          "value": "*"
+        },
+        "RUSTFS_OBS_LOG_DIRECTORY": {
+          "value": ""
+        },
+        "RUSTFS_SECRET_KEY": {
+          "exported": true,
+          "value": "${{ secret(40, \"a-zA-Z0-9\") }}"
+        },
+        "S3_BUCKETS": {
+          "value": "nodestore,files,profiles"
+        },
+        "S3_ENDPOINT": {
+          "exported": true,
+          "value": "http://${{ PLOYZ_PRIVATE_DOMAIN }}:8333"
+        },
+        "S3_PUBLIC_READ": {
+          "value": ""
+        },
+        "S3_REGION": {
+          "exported": true,
+          "value": "us-east-1"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "sh",
+          "-c",
+          "curl -fsS -o /dev/null http://127.0.0.1:8333/health/ready && for bucket in $(echo \"$S3_BUCKETS\" | tr ',' ' '); do curl -fsS -o /dev/null -I --aws-sigv4 \"aws:amz:$S3_REGION:s3\" -u \"$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY\" http://127.0.0.1:8333/$bucket || exit 1; done"
+        ],
+        "timeoutSeconds": 120
+      },
+      "key": "s3",
+      "replaceEntrypoint": true,
+      "source": {
+        "image": "rustfs/rustfs:1.0.7",
+        "kind": "image"
+      },
+      "startCommand": [
+        "sh",
+        "-c",
+        "set -e\ndir=/tmp/rustfs-bootstrap\nrm -rf $dir && mkdir -p $dir/policies\njq -n --arg b \"$S3_BUCKETS\" '$b | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\")) | map(select(length > 0))' > $dir/buckets.json\necho '{\"block_public_acls\":false,\"ignore_public_acls\":true,\"block_public_policy\":false,\"restrict_public_buckets\":false}' > $dir/public-access-block.json\nfor bucket in $(jq -r '.[]' $dir/buckets.json); do\n  jq -n --arg b \"arn:aws:s3:::$bucket/\" --arg p \"$S3_PUBLIC_READ\" '$p | split(\" \") | map(select(startswith($b))) | select(length > 0) | {Version: \"2012-10-17\", Statement: [{Effect: \"Allow\", Principal: {AWS: [\"*\"]}, Action: [\"s3:GetObject\"], Resource: .}]}' > $dir/policies/$bucket.json\n  [ -s $dir/policies/$bucket.json ] || rm $dir/policies/$bucket.json\ndone\nexport RUSTFS_BOOTSTRAP_DIR=$dir\nexec /etc/rustfs/entrypoint.sh rustfs"
+      ],
+      "template": {
+        "id": "rustfs",
+        "version": 1
+      }
+    }
+  ],
+  "variant": "errors",
+  "version": 5,
+  "volumes": [
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    },
+    {
+      "key": "redis-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "redis"
+        }
+      ]
+    },
+    {
+      "key": "clickhouse-data",
+      "mounts": [
+        {
+          "path": "/var/lib/clickhouse",
+          "service": "clickhouse"
+        }
+      ],
+      "sizeGb": 20
+    },
+    {
+      "key": "kafka-data",
+      "mounts": [
+        {
+          "path": "/var/lib/kafka/data",
+          "service": "kafka"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "s3-data",
+      "mounts": [
+        {
+          "path": "/data",
+          "service": "s3"
+        }
+      ],
+      "sizeGb": 20
+    },
+    {
+      "key": "taskbroker-data",
+      "mounts": [
+        {
+          "path": "/opt/sqlite",
+          "service": "taskbroker"
+        }
+      ],
+      "sizeGb": 2
+    }
+  ]
+}

@@ -1,15 +1,15 @@
 import { readFileSync } from "node:fs";
-import { config, group, hex, input, inputRef, postgres, redis, ref, seaweedfs, service, template, volume } from "../../src/helpers.ts";
+import { config, group, hex, input, inputRef, postgres, redis, ref, rustfs, service, template, volume } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
-const version = 1;
+const version = 2;
 const caddyfile = readFileSync(new URL("./files/Caddyfile", import.meta.url), "utf8");
 
 // AppFlowy keeps AI search embeddings with pgvector, which this PostgreSQL build carries.
 const db = postgres("postgres", { database: "appflowy", vectorchord: true });
 const cache = redis("redis");
 // AppFlowy signs file links for its private S3 address; the appflowy front service serves them at /minio-api.
-const s3 = seaweedfs("s3", { sizeGb: 20, buckets: "appflowy" });
+const s3 = rustfs("s3", { sizeGb: 20, buckets: "appflowy" });
 
 const publicUrl = `https://${ref("appflowy", "PLOYZ_PUBLIC_DOMAIN")}`;
 const gotrueUrl = `http://${ref("gotrue", "PLOYZ_PRIVATE_DOMAIN")}:9999`;

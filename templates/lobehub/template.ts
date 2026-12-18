@@ -1,13 +1,13 @@
 import type { TemplateMeta } from "../../src/meta.ts";
-import { base64, config, group, hex, input, inputRef, ollama, postgres, redis, ref, seaweedfs, service, template } from "../../src/helpers.ts";
+import { base64, config, group, hex, input, inputRef, ollama, postgres, redis, ref, rustfs, service, template } from "../../src/helpers.ts";
 import { searxngService } from "../searxng/searxng.ts";
 
-const version = 1;
+const version = 2;
 const chatModel = inputRef("CHAT_MODEL");
 
 const db = postgres("postgres", { database: "lobehub", vectorchord: true });
 const cache = redis("redis");
-const s3 = seaweedfs("s3", { sizeGb: 10, buckets: "lobehub", public: true });
+const s3 = rustfs("s3", { sizeGb: 10, buckets: "lobehub", public: true });
 const llm = ollama("ollama", { models: `bge-m3 ${chatModel}`, sizeGb: 10 });
 const search = searxngService("searxng", { access: "internal", configKey: "searxng-config" });
 

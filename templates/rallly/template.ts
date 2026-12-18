@@ -1,4 +1,4 @@
-import { group, hex, input, inputRef, postgres, seaweedfs, service, template } from "../../src/helpers.ts";
+import { group, hex, input, inputRef, postgres, rustfs, service, template } from "../../src/helpers.ts";
 import type { TemplateMeta } from "../../src/meta.ts";
 
 export const meta: TemplateMeta = {
@@ -78,11 +78,11 @@ export const meta: TemplateMeta = {
 };
 
 const db = postgres("postgres", { database: "rallly" });
-const s3 = seaweedfs("s3", { sizeGb: 5, buckets: "rallly" });
+const s3 = rustfs("s3", { sizeGb: 5, buckets: "rallly" });
 
 const app = service("rallly", {
   image: "lukevella/rallly:4",
-  template: { id: "rallly", version: 1 },
+  template: { id: "rallly", version: 2 },
   healthcheck: { path: "/api/status", port: 3000, timeoutSeconds: 300 },
   public: { port: 3000 },
   env: {
@@ -107,7 +107,7 @@ const app = service("rallly", {
 
 export default template({
   id: "rallly",
-  version: 1,
+  version: 2,
   requires: ["healthcheck_port"],
   appVersion: "4",
   name: "Rallly",

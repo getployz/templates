@@ -54,6 +54,7 @@ const onlyFullVersions: Record<string, string> = {
   "ghcr.io/karakeep-app/karakeep-chrome": "Karakeep's Chrome image publishes only full Chrome versions with a build revision (-r1, -r2), release and latest",
   "milvusdb/milvus": "Milvus publishes only full release tags such as v3.0.8, plus dated branch builds and latest",
   "miniflux/miniflux": "Miniflux publishes only full release tags, each also distroless, plus nightly and latest",
+  "dgtlmoon/sockpuppetbrowser": "Sockpuppetbrowser, changedetection.io's Chrome service, publishes only full release tags such as 0.0.5, plus latest",
   "ghcr.io/plankanban/planka": "PLANKA publishes only full release tags, release candidates, nightly and latest",
   "chocobozzz/peertube": "PeerTube publishes only full release tags, production and develop",
   "daveearley/hi.events-all-in-one": "Hi.Events publishes only full release tags, alphas, betas, release candidates, main and latest",
@@ -83,6 +84,9 @@ const onlyFullVersions: Record<string, string> = {
   "yidadaa/chatgpt-next-web": "NextChat publishes only full release tags such as v2.16.1, and latest",
   "decolua/9router": "9Router publishes only full release tags such as 0.6.3, several a week, and latest",
   "ghcr.io/berriai/litellm": "LiteLLM publishes only full release tags, branch builds and latest",
+  "ghcr.io/simstudioai/simstudio": "Sim publishes only full release tags (v0.9.83), a tag per commit and latest, and asks for the app, realtime and migrations on the same release",
+  "ghcr.io/simstudioai/realtime": "Sim publishes only full release tags (v0.9.83), a tag per commit and latest, on the same release as its app",
+  "ghcr.io/simstudioai/cron": "Sim publishes only full release tags (v0.9.83) and latest for its scheduler",
   "ghcr.io/convex/convex-backend": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
   "ghcr.io/convex/convex-dashboard": "Convex publishes only latest and a tag per git commit, and asks for the backend and dashboard on the same commit",
   "lobehub/lobehub": "LobeHub publishes only full release tags, canary and nightly builds, a tag per pull request and latest",
@@ -181,6 +185,7 @@ const onlyFullVersions: Record<string, string> = {
  */
 const onlyLatest: Record<string, string> = {
   "excalidraw/excalidraw": "Excalidraw publishes only latest, built from its release branch; its last sha- tag is from 2021. The app is a static page that keeps drawings in the browser",
+  "diygod/rsshub:chromium-bundled": "RSSHub publishes only rolling latest and chromium-bundled builds from master, plus a frozen date and commit tag for each; it fixes broken routes almost daily. It keeps no data, only a Redis cache",
   "ghcr.io/khoj-ai/terrarium": "Khoj publishes its Terrarium code sandbox only as latest. It runs each piece of code in a fresh Pyodide sandbox and keeps nothing",
   "yanwk/comfyui-boot:cpu": "Comfy Org publishes no image; this CPU build is tagged only cpu and dated weekly rebuilds (cpu-20261215). It copies ComfyUI onto its volume once, so a new build changes only the image's Python and packages, never the data on the volume",
 };

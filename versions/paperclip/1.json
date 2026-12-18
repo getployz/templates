@@ -1,0 +1,175 @@
+{
+  "appVersion": "2026.1214",
+  "category": "ai",
+  "description": "Run a team of AI agents on Claude Code, Codex and more, with an org chart, tasks, budgets and reviews.",
+  "groups": [
+    {
+      "children": [],
+      "members": [
+        "paperclip",
+        "postgres"
+      ],
+      "name": "Paperclip"
+    }
+  ],
+  "icon": "paperclip",
+  "id": "paperclip",
+  "name": "Paperclip",
+  "services": [
+    {
+      "env": {
+        "BETTER_AUTH_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "DATABASE_URL": {
+          "value": "${{ postgres.DATABASE_URL }}"
+        },
+        "PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST": {
+          "value": "/opt/paperclip-runner/provider-pack/package.json"
+        },
+        "PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT": {
+          "value": "/opt/paperclip-runner/provider-pack"
+        },
+        "PAPERCLIP_AGENT_JWT_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "PAPERCLIP_ALLOWED_HOSTNAMES": {
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PAPERCLIP_AUTH_RATE_LIMIT_ENABLED": {
+          "value": "true"
+        },
+        "PAPERCLIP_DEPLOYMENT_EXPOSURE": {
+          "value": "private"
+        },
+        "PAPERCLIP_DEPLOYMENT_MODE": {
+          "value": "authenticated"
+        },
+        "PAPERCLIP_PUBLIC_URL": {
+          "value": "https://${{ PLOYZ_PUBLIC_DOMAIN }}"
+        },
+        "PAPERCLIP_SECRETS_MASTER_KEY": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "PAPERCLIP_TOOL_ACTION_SIGNING_SECRET": {
+          "value": "${{ secret(64, \"0-9a-f\") }}"
+        },
+        "PORT": {
+          "value": "3100"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "curl",
+          "-fsS",
+          "-o",
+          "/dev/null",
+          "http://localhost:3100/api/ready"
+        ],
+        "timeoutSeconds": 300
+      },
+      "key": "paperclip",
+      "public": {
+        "port": 3100
+      },
+      "source": {
+        "image": "ghcr.io/paperclipai/paperclip:2026.1214",
+        "kind": "image"
+      },
+      "stopGracePeriod": 90,
+      "template": {
+        "id": "paperclip",
+        "version": 1
+      }
+    },
+    {
+      "env": {
+        "DATABASE_URL": {
+          "exported": true,
+          "value": "postgresql://${{ PGUSER }}:${{ POSTGRES_PASSWORD }}@${{ PLOYZ_PRIVATE_DOMAIN }}:5432/${{ PGDATABASE }}"
+        },
+        "PGDATA": {
+          "exported": true,
+          "value": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGDATABASE": {
+          "exported": true,
+          "value": "${{ POSTGRES_DB }}"
+        },
+        "PGHOST": {
+          "exported": true,
+          "value": "${{ PLOYZ_PRIVATE_DOMAIN }}"
+        },
+        "PGPASSWORD": {
+          "exported": true,
+          "value": "${{ POSTGRES_PASSWORD }}"
+        },
+        "PGPORT": {
+          "exported": true,
+          "value": "5432"
+        },
+        "PGUSER": {
+          "exported": true,
+          "value": "${{ POSTGRES_USER }}"
+        },
+        "POSTGRES_DB": {
+          "exported": true,
+          "value": "paperclip"
+        },
+        "POSTGRES_PASSWORD": {
+          "exported": true,
+          "value": "${{ secret(32, \"a-zA-Z\") }}"
+        },
+        "POSTGRES_USER": {
+          "exported": true,
+          "value": "postgres"
+        },
+        "SSL_CERT_DAYS": {
+          "exported": true,
+          "value": "820"
+        }
+      },
+      "healthcheck": {
+        "command": [
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-p",
+          "5432"
+        ]
+      },
+      "key": "postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "kind": "image"
+      },
+      "template": {
+        "id": "postgres",
+        "variant": "18",
+        "version": 4
+      }
+    }
+  ],
+  "version": 1,
+  "volumes": [
+    {
+      "key": "paperclip-data",
+      "mounts": [
+        {
+          "path": "/paperclip",
+          "service": "paperclip"
+        }
+      ],
+      "sizeGb": 10
+    },
+    {
+      "key": "postgres-data",
+      "mounts": [
+        {
+          "path": "/var/lib/postgresql/data",
+          "service": "postgres"
+        }
+      ]
+    }
+  ]
+}
